@@ -125,7 +125,7 @@ With a free Apple ID the app stops opening after 7 days; run step 5 again to ren
 | Route | What it does |
 |---|---|
 | `GET /v1/products/:barcode` | Looks a barcode up in USDA, then DSLD, then Open Food Facts, and says which source answered; at most 30 a minute from one connection |
-| `GET /v1/rules` | The current rules, with their version as the ETag; an unchanged copy is an empty 304 |
+| `GET /v1/rules` | The current rules, with an ETag derived from their content; an unchanged copy is an empty 304 |
 | `POST /v1/reports` | Stores a "Report a problem": barcode, reason, note, app and rules versions; at most 5 a minute from one connection |
 
 Each source's records are kept as fetched, in their own table.
@@ -144,9 +144,11 @@ Deploying is a separate step, taken by the project owner; nothing in this reposi
 5. Create its tables: `npx wrangler d1 migrations apply stack --remote`.
 6. Store the USDA key as a secret, never in a file: `npx wrangler secret put USDA_API_KEY`.
 7. In `wrangler.jsonc`, add a contact address to `OFF_USER_AGENT`, as Open Food Facts asks: `stack/0.2.0 (you@example.com)`.
-8. Deploy: `npm run deploy`.
+8. Check the two rate limits in `wrangler.jsonc`: `REPORT_LIMITER` allows 5 reports a minute and `LOOKUP_LIMITER` allows 30 product lookups a minute from one connection.
+   Both are declared there, so deploying creates them; give each a `namespace_id` that no other Worker on your account uses.
+9. Deploy: `npm run deploy`.
    Wrangler prints the address, such as `https://stack-api.<your-subdomain>.workers.dev`.
-9. Build the app with `EXPO_PUBLIC_API_URL` set to that address.
+10. Build the app with `EXPO_PUBLIC_API_URL` set to that address.
 
 To turn Open Food Facts off in an emergency, set `OFF_READS_PER_MINUTE` to `0` and deploy; lookups it would have answered say "busy" instead.
 

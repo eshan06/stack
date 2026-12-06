@@ -5,7 +5,7 @@ import { takeRead } from '../src/budget';
 import { readsPerMinute } from '../src/sources';
 import type { Deps, Env } from '../src/env';
 import { handle } from '../src/index';
-import { RULES, RULES_ETAG } from '../src/rules';
+import { RULES, RULES_BODY, RULES_ETAG, rulesEtag } from '../src/rules';
 import { DSLD_LABEL, DSLD_SEARCH, FIXTURES, OFF, ok, upstream, USDA, type Answer } from './upstream';
 
 const NOW = Date.UTC(2026, 11, 6, 12, 0, 0);
@@ -47,10 +47,19 @@ describe('GET /v1/rules', () => {
   it('serves the rules with an ETag derived from their content', async () => {
     const { res, body } = await get('/v1/rules', deps([]).deps);
     expect(res.status).toBe(200);
-    expect(res.headers.get('etag')).toBe(RULES_ETAG);
+    expect(res.headers.get('etag')).toBe(rulesEtag(RULES_BODY));
     // Never reused unasked: a changed weight must reach the very next launch.
     expect(res.headers.get('cache-control')).toBe('no-cache');
     expect(body).toEqual(JSON.parse(JSON.stringify(RULES)));
+  });
+
+  it('gives rules that differ in one weight a different ETag, even with the same version', () => {
+    const changed = {
+      ...RULES,
+      clean: { ...RULES.clean, rules: RULES.clean.rules.map((r, i) => (i === 0 ? { ...r, points: r.points + 1 } : r)) },
+    };
+    expect(changed.version).toBe(RULES.version);
+    expect(rulesEtag(JSON.stringify(changed))).not.toBe(RULES_ETAG);
   });
 
   it('answers 304 when the app already has these rules', async () => {
@@ -58,6 +67,8 @@ describe('GET /v1/rules', () => {
     expect(res.status).toBe(304);
   });
 });
+
+const offRoutesForLimit: [string, Answer][] = [...EVERYWHERE_MISSING, [OFF, ok(FIXTURES.offBarebells)]];
 
 describe('GET /v1/products/:barcode', () => {
   it('refuses something that is not a barcode', async () => {
@@ -119,20 +130,30 @@ describe('GET /v1/products/:barcode', () => {
     expect(body).toMatchObject({ status: 'bad-barcode' });
   });
 
-  it('allows 30 lookups a minute from one connection, then says busy before asking anyone', async () => {
-    const ip = { 'cf-connecting-ip': '198.51.100.20' };
-    const statuses: number[] = [];
-    const { deps: d, calls } = deps(EVERYWHERE_MISSING);
-    for (let i = 0; i < 31; i++) statuses.push((await get('/v1/products/0089999417303', d, ip)).res.status);
-    expect(statuses.slice(0, 30)).toEqual(Array(30).fill(404));
-    expect(statuses[30]).toBe(429);
-    const callsBefore = calls.length;
-    const { res, body } = await get('/v1/products/0089999417303', d, ip);
-    expect(res.status).toBe(429);
-    expect(body).toEqual({ status: 'busy', retryAfter: 60 });
-    expect(res.headers.get('retry-after')).toBe('60');
-    expect(calls.length).toBe(callsBefore);
-    expect((await get('/v1/products/0089999417303', d, { 'cf-connecting-ip': '198.51.100.21' })).res.status).toBe(404);
+  describe('per-connection lookup limit', () => {
+    const limiter = (success: boolean) => {
+      const keys: string[] = [];
+      return { keys, limit: async ({ key }: { key: string }) => (keys.push(key), { success }) } as unknown as RateLimit & { keys: string[] };
+    };
+
+    it('lets a lookup through while the connection is under its limit', async () => {
+      const l = limiter(true);
+      const { deps: d } = deps([...EVERYWHERE_MISSING, [OFF, ok(FIXTURES.offBarebells)]], { LOOKUP_LIMITER: l });
+      const { res } = await get('/v1/products/0850000429093', d, { 'cf-connecting-ip': '198.51.100.20' });
+      expect(res.status).toBe(200);
+      expect(l.keys).toEqual(['198.51.100.20']);
+    });
+
+    it('says busy over the limit, before any cache or upstream work', async () => {
+      const { deps: d, calls } = deps(offRoutesForLimit, { LOOKUP_LIMITER: limiter(false) });
+      const { res, body } = await get('/v1/products/0850000429093', d);
+      expect(res.status).toBe(429);
+      expect(body).toEqual({ status: 'busy', retryAfter: 60 });
+      expect(res.headers.get('retry-after')).toBe('60');
+      expect(calls).toHaveLength(0);
+      expect(await count('off_products')).toBe(0);
+      expect(await count('upstream_reads')).toBe(0);
+    });
   });
 
   describe('Open Food Facts', () => {

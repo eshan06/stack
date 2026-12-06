@@ -23,4 +23,5 @@ function fnv1a(text: string): string {
 }
 
 /** Derived from the body, so any change to the rules reaches apps, with or without a version bump. */
-export const RULES_ETAG = `"rules-${fnv1a(RULES_BODY)}-${RULES_BODY.length}"`;
+export const rulesEtag = (body: string): string => `"rules-${fnv1a(body)}-${body.length}"`;
+export const RULES_ETAG = rulesEtag(RULES_BODY);
