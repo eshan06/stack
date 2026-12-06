@@ -1,7 +1,8 @@
+import { RULES } from '../__fixtures__/rules';
 import { bandFor, computeGains, isUnscorable, linearPoints, type GainsInput, type GainsResult } from '../gains';
 
 function gains(input: Partial<GainsInput>): GainsResult {
-  const result = computeGains({ proteinG: 20, kcal: 200, ingredients: null, category: 'other', ...input });
+  const result = computeGains({ proteinG: 20, kcal: 200, ingredients: null, category: 'other', ...input }, RULES.gains);
   if (isUnscorable(result)) throw new Error(`unscorable: ${result.unscorable}`);
   return result;
 }
@@ -84,6 +85,25 @@ describe('category scaling', () => {
     expect(g.score).toBe(54);
   });
 
+  it('puts beef protein isolate in the 50 percent band', () => {
+    // REDCON1 Whole Food bar (USDA FDC 2271597): 29.85 g protein and 388 kcal per 100 g,
+    // a 67 g bar, so 20 g and 260 kcal on the label; beef protein isolate, then egg albumin.
+    // Q = (2 x 0.5 + 1.0) / 3 = 0.667; Pc 13.33 g. Density 5.13 g per 100 kcal: 0.49.
+    // Per serving: (13.33 - 10) / 15 x 30 = 6.67. Leucine 20 x 7% = 1.4 g: 5.33.
+    // Raw 12.49, as a bar 12.49 / 60 x 100 = 20.8.
+    const g = gains({
+      proteinG: 20,
+      kcal: 260,
+      category: 'bar',
+      ingredients:
+        'PROTEIN BLEND (BEEF PROTEIN ISOLATE, SALMON PROTEIN, CHICKEN PROTEIN EGG ALBUMIN, BROWN RICE PROTEIN, PEA PROTEIN), GLUTEN-FREE ROLLED OATS, SOY PROTEIN ISOLATE, WHEY PROTEIN (FROM COATING)',
+    });
+    expect(g.sources[0].id).toBe('beef');
+    expect(g.quality).toBeCloseTo(2 / 3, 10);
+    expect(g.raw).toBeCloseTo(12.49, 2);
+    expect(g.score).toBe(21);
+  });
+
   it('never leaves 0 to 100', () => {
     expect(gains({ proteinG: 3, kcal: 250, category: 'bar' }).score).toBe(0);
     expect(gains({ proteinG: 30, kcal: 120, ingredients: 'Whey protein isolate', category: 'bar' }).score).toBe(100);
@@ -123,14 +143,20 @@ describe('the 70 cap for free amino acids and creatine', () => {
 
 describe('unscorable labels', () => {
   it('needs protein and calories', () => {
-    expect(computeGains({ proteinG: 0, kcal: 200, ingredients: null, category: 'bar' })).toEqual({ unscorable: 'missing-numbers' });
-    expect(computeGains({ proteinG: 20, kcal: 0, ingredients: null, category: 'bar' })).toEqual({ unscorable: 'missing-numbers' });
-    expect(computeGains({ proteinG: NaN, kcal: 100, ingredients: null, category: 'bar' })).toEqual({ unscorable: 'missing-numbers' });
+    expect(computeGains({ proteinG: 0, kcal: 200, ingredients: null, category: 'bar' }, RULES.gains)).toEqual({
+      unscorable: 'missing-numbers',
+    });
+    expect(computeGains({ proteinG: 20, kcal: 0, ingredients: null, category: 'bar' }, RULES.gains)).toEqual({
+      unscorable: 'missing-numbers',
+    });
+    expect(computeGains({ proteinG: NaN, kcal: 100, ingredients: null, category: 'bar' }, RULES.gains)).toEqual({
+      unscorable: 'missing-numbers',
+    });
   });
 
   it('refuses calories too low to hold the protein', () => {
     // 20 g protein alone is 80 kcal: a label saying 8 kcal is a data error.
-    expect(computeGains({ proteinG: 20, kcal: 8, ingredients: null, category: 'powder' })).toEqual({
+    expect(computeGains({ proteinG: 20, kcal: 8, ingredients: null, category: 'powder' }, RULES.gains)).toEqual({
       unscorable: 'numbers-do-not-add-up',
     });
   });

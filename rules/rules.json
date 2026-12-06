@@ -1,0 +1,369 @@
+{
+  "schema": 1,
+  "version": "1.0.0",
+  "updated": "2026-12-06",
+  "changes": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-06",
+      "summary": "First published method: the Gains score from milestone 1, now read from these rules, and Clean score v1 with its avoid list."
+    }
+  ],
+  "gains": {
+    "parts": {
+      "density": { "zeroAt": 5, "fullAt": 18, "points": 50 },
+      "perServing": { "zeroAt": 10, "fullAt": 25, "points": 30 },
+      "leucine": { "zeroAt": 1.0, "fullAt": 2.5, "points": 20 }
+    },
+    "spikingCap": 70,
+    "categoryScale": {
+      "bar": { "zeroAt": 0, "fullAt": 60 },
+      "powder": { "zeroAt": 0, "fullAt": 100 },
+      "other": { "zeroAt": 0, "fullAt": 100 }
+    },
+    "quality": {
+      "unknownSource": 0.8,
+      "defaultLeucineShare": 0.07,
+      "complementaryFloor": 0.8,
+      "sources": {
+        "whey": { "quality": 1.0, "leucineShare": 0.108 },
+        "milk": { "quality": 1.0, "leucineShare": 0.087 },
+        "casein": { "quality": 1.0, "leucineShare": 0.079 },
+        "egg": { "quality": 1.0, "leucineShare": 0.069 },
+        "beef": { "quality": 0.5, "leucineShare": 0.07 },
+        "soy": { "quality": 0.9, "leucineShare": 0.068 },
+        "potato": { "quality": 0.9, "leucineShare": 0.07 },
+        "pea": { "quality": 0.8, "leucineShare": 0.071 },
+        "legume": { "quality": 0.8, "leucineShare": 0.07 },
+        "rice": { "quality": 0.5, "leucineShare": 0.073 },
+        "hemp": { "quality": 0.5, "leucineShare": 0.07 },
+        "oat": { "quality": 0.5, "leucineShare": 0.07 },
+        "wheat": { "quality": 0.5, "leucineShare": 0.07 },
+        "nut": { "quality": 0.5, "leucineShare": 0.07 },
+        "seed": { "quality": 0.5, "leucineShare": 0.07 },
+        "collagen": { "quality": 0.0, "leucineShare": 0.025 }
+      }
+    },
+    "rules": [
+      {
+        "id": "G1",
+        "title": "Protein quality",
+        "summary": "Protein grams count by their source's quality: whey, milk, casein and egg in full; soy and potato at 90 percent; pea and other legumes at 80; rice, hemp, oat, wheat, beef protein isolate, nuts and seeds alone at 50; collagen not at all, wherever it is listed. Gelatin counts only when it is the first protein source on the label; collagen always counts. With two or more sources, the first two listed are weighted 2 to 1, and a legume or potato with a grain or seed counts at least 80 percent, because each supplies the amino acid the other runs short of.",
+        "evidence": { "grade": "moderate", "label": "Moderate", "note": "Quality scores for each source vary from study to study, so sources are grouped into bands." },
+        "sources": [
+          { "title": "FDA: 21 CFR 101.9, corrected protein", "detail": "eCFR, current to Dec 3, 2026", "url": "https://www.ecfr.gov/current/title-21/section-101.9" },
+          { "title": "FAO: Dietary protein quality evaluation", "detail": "Report, 2013", "url": "https://www.fao.org/ag/humannutrition/35978-02317b979a686a57aa4593304ffc17f06.pdf" },
+          { "title": "Hoffman and Falvo: Protein, which is best?", "detail": "J Sports Sci Med, 2004", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3905294/" },
+          { "title": "Hertzler et al.: Plant proteins", "detail": "Nutrients, 2020", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7760812/" },
+          { "title": "Herreman et al.: Plant and animal protein quality", "detail": "Food Sci Nutr, 2020", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7590266/" }
+        ]
+      },
+      {
+        "id": "G2",
+        "title": "Protein per 100 kcal",
+        "summary": "Quality-corrected protein for every 100 kcal: no points at 5 g or less, rising in a straight line to full points at 18 g or more.",
+        "evidence": { "grade": "strong", "label": "Strong", "note": "Arithmetic on numbers every label must print." },
+        "sources": [
+          { "title": "FAO: Dietary protein quality evaluation", "detail": "Report, 2013", "url": "https://www.fao.org/ag/humannutrition/35978-02317b979a686a57aa4593304ffc17f06.pdf" },
+          { "title": "ISSN position stand: protein and exercise", "detail": "Jäger et al., 2017", "url": "https://pubmed.ncbi.nlm.nih.gov/28642676/" }
+        ]
+      },
+      {
+        "id": "G3",
+        "title": "Protein per serving",
+        "summary": "Quality-corrected protein in one serving: no points at 10 g or less, rising to full points at 25 g or more. More than that is not penalized.",
+        "evidence": { "grade": "strong", "label": "Strong", "note": "Muscle-building responses to a serving rise up to about 20 to 25 g of good protein." },
+        "sources": [
+          { "title": "ISSN position stand: protein and exercise", "detail": "Jäger et al., 2017", "url": "https://pubmed.ncbi.nlm.nih.gov/28642676/" },
+          { "title": "Moore et al.: Protein dose response", "detail": "AJCN, 2009", "url": "https://pubmed.ncbi.nlm.nih.gov/19056590/" },
+          { "title": "Trommelen et al.: No upper limit to the response", "detail": "Cell Rep Med, 2023", "url": "https://pubmed.ncbi.nlm.nih.gov/38118410/" }
+        ]
+      },
+      {
+        "id": "G4",
+        "title": "Leucine, estimated",
+        "summary": "Protein grams times the leucine share of the first-listed source: no points at 1.0 g or less, rising to full points at 2.5 g or more. It is an estimate, because labels rarely print amino acids.",
+        "evidence": { "grade": "moderate", "label": "Moderate", "note": "Leucine shares come from published amino acid profiles of each protein source." },
+        "sources": [
+          { "title": "Gorissen et al.: Amino acids in protein isolates", "detail": "Amino Acids, 2018", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6245118/" },
+          { "title": "Burd et al.: Food-first protein for recovery", "detail": "Sports Med, 2019", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6445816/" },
+          { "title": "ISSN position stand: protein and exercise", "detail": "Jäger et al., 2017", "url": "https://pubmed.ncbi.nlm.nih.gov/28642676/" }
+        ]
+      },
+      {
+        "id": "G5",
+        "title": "Capped at 70 for added amino acids",
+        "summary": "Label protein is measured from nitrogen, so added glycine, taurine, glutamine, arginine, citrulline, beta-alanine or creatine can count toward it. When any of them is listed, the Gains score stops at 70.",
+        "evidence": { "grade": "strong", "label": "Strong, for the method", "note": "Strong that the nitrogen method counts them; any one product may still be fine." },
+        "sources": [
+          { "title": "FDA: 21 CFR 101.9, how protein is measured", "detail": "eCFR, current to Dec 3, 2026", "url": "https://www.ecfr.gov/current/title-21/section-101.9" },
+          { "title": "Eashoo v. Iovate settlement", "detail": "C.D. Cal., approved Apr 5, 2016", "url": "https://truthinadvertising.org/wp-content/uploads/2015/11/Eashoo-v-Iovate-Health-final-approval-of-settlement.pdf" }
+        ]
+      }
+    ]
+  },
+  "clean": {
+    "start": 100,
+    "floor": 0,
+    "rules": [
+      {
+        "id": "C1",
+        "kind": "nutrient",
+        "applies": "always",
+        "group": "nutrients",
+        "title": "Added sugars",
+        "nutrient": "addedSugarG",
+        "unit": "g",
+        "lowMax": 2.5,
+        "highMin": 10,
+        "points": { "medium": 10, "high": 25 },
+        "pointsText": "Up to −25",
+        "why": "FDA's proposed package-front cut-offs rate added sugars as low at 2.5 g or less a serving and high at 10 g or more. The US Dietary Guidelines recommend limiting added sugars. We deduct 10 for medium and 25 for high.",
+        "evidence": { "grade": "strong", "label": "Strong", "note": "Consistent advice from FDA and the Dietary Guidelines." },
+        "sourcesShort": "FDA, Dietary Guidelines",
+        "sources": [
+          { "title": "FDA: Front-of-package labeling proposal", "detail": "Proposed rule, Jan 16, 2025", "url": "https://www.federalregister.gov/documents/2025/01/16/2025-00778/food-labeling-front-of-package-nutrition-information" },
+          { "title": "FDA: The \"healthy\" claim", "detail": "Updated Jan 16, 2025", "url": "https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/use-healthy-claim-food-labeling" },
+          { "title": "US Dietary Guidelines 2025-2030", "detail": "Jan 6, 2026", "url": "https://www.realfood.gov/documents/DGA.pdf" }
+        ]
+      },
+      {
+        "id": "C2",
+        "kind": "nutrient",
+        "applies": "always",
+        "group": "nutrients",
+        "title": "Saturated fat",
+        "nutrient": "satFatG",
+        "unit": "g",
+        "lowMax": 1,
+        "highMin": 4,
+        "points": { "medium": 5, "high": 15 },
+        "pointsText": "Up to −15",
+        "why": "FDA's proposed package-front cut-offs rate saturated fat as low at 1 g or less a serving and high at 4 g or more. The American Heart Association advises choosing unsaturated fats in its place. Palm and coconut oils count only through this number. We deduct 5 for medium and 15 for high.",
+        "evidence": { "grade": "strong", "label": "Strong", "note": "Consistent advice from FDA, the American Heart Association and the Dietary Guidelines." },
+        "sourcesShort": "FDA, American Heart Assn.",
+        "sources": [
+          { "title": "FDA: Front-of-package labeling proposal", "detail": "Proposed rule, Jan 16, 2025", "url": "https://www.federalregister.gov/documents/2025/01/16/2025-00778/food-labeling-front-of-package-nutrition-information" },
+          { "title": "FDA: The \"healthy\" claim", "detail": "Updated Jan 16, 2025", "url": "https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/use-healthy-claim-food-labeling" },
+          { "title": "AHA: Dietary fats and heart disease", "detail": "Presidential advisory, 2017", "url": "https://pubmed.ncbi.nlm.nih.gov/28620111/" },
+          { "title": "AHA: Dietary guidance statement", "detail": "2026", "url": "https://pubmed.ncbi.nlm.nih.gov/41914202/" }
+        ]
+      },
+      {
+        "id": "C3",
+        "kind": "nutrient",
+        "applies": "always",
+        "group": "nutrients",
+        "title": "Sodium",
+        "nutrient": "sodiumMg",
+        "unit": "mg",
+        "lowMax": 115,
+        "highMin": 460,
+        "points": { "medium": 3, "high": 10 },
+        "pointsText": "Up to −10",
+        "why": "FDA's proposed package-front cut-offs rate sodium as low at 115 mg or less a serving and high at 460 mg or more. We deduct 3 for medium and 10 for high.",
+        "evidence": { "grade": "strong", "label": "Strong", "note": "Part of FDA's proposed package-front nutrition box." },
+        "sourcesShort": "FDA front-of-pack proposal",
+        "sources": [
+          { "title": "FDA: Front-of-package labeling proposal", "detail": "Proposed rule, Jan 16, 2025", "url": "https://www.federalregister.gov/documents/2025/01/16/2025-00778/food-labeling-front-of-package-nutrition-information" },
+          { "title": "FDA: The \"healthy\" claim", "detail": "Updated Jan 16, 2025", "url": "https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/use-healthy-claim-food-labeling" }
+        ]
+      },
+      {
+        "id": "C4",
+        "kind": "ingredient",
+        "applies": "always",
+        "group": "additives",
+        "title": "Certified dyes",
+        "points": 10,
+        "pointsText": "−10",
+        "match": {
+          "names": [
+            { "name": "Red 40", "terms": ["red 40", "allura red", "e129"] },
+            { "name": "Yellow 5", "terms": ["yellow 5", "tartrazine", "e102"] },
+            { "name": "Yellow 6", "terms": ["yellow 6", "sunset yellow", "e110"] },
+            { "name": "Blue 1", "terms": ["blue 1", "brilliant blue", "e133"] },
+            { "name": "Blue 2", "terms": ["blue 2", "indigo carmine", "indigotine", "e132"] },
+            { "name": "Green 3", "terms": ["green 3", "fast green", "e143"] }
+          ]
+        },
+        "why": "FDA is working with food makers to phase out these six petroleum-based dyes, and California's OEHHA found they can affect attention in some children. The US Dietary Guidelines say to limit them. We deduct 10 once, however many are listed.",
+        "evidence": { "grade": "moderate", "label": "Moderate", "note": "Moderate evidence for sensitive children; strong policy support." },
+        "sourcesShort": "FDA, California OEHHA",
+        "sources": [
+          { "title": "FDA: Phasing out petroleum-based dyes", "detail": "Announcement, Apr 22, 2025", "url": "https://www.fda.gov/news-events/press-announcements/hhs-fda-phase-out-petroleum-based-synthetic-dyes-nations-food-supply" },
+          { "title": "FDA: Tracking industry pledges on dyes", "detail": "Updated Oct 16, 2026", "url": "https://www.fda.gov/food/color-additives-information-consumers/tracking-food-industry-pledges-remove-petroleum-based-food-dyes" },
+          { "title": "OEHHA: Food dyes and children's behavior", "detail": "Assessment, 2021", "url": "https://oehha.ca.gov/risk-assessment/press-release/report-links-synthetic-food-dyes-hyperactivity-and-other-neurobehavioral-effects-children" },
+          { "title": "US Dietary Guidelines 2025-2030", "detail": "Jan 6, 2026", "url": "https://www.realfood.gov/documents/DGA.pdf" }
+        ]
+      },
+      {
+        "id": "C5",
+        "kind": "ingredient",
+        "applies": "always",
+        "group": "additives",
+        "title": "Red No. 3",
+        "points": 20,
+        "pointsText": "−20",
+        "match": {
+          "names": [{ "name": "Red 3", "terms": ["red 3", "erythrosine", "erythrosin", "e127"] }]
+        },
+        "why": "FDA revoked the authorization of Red No. 3 in food; food use ends after Jan 15, 2027. FDA says the reason, a finding in male rats, does not apply to people. We rate it as a regulatory fact and deduct 20.",
+        "evidence": { "grade": "strong", "label": "Strong, as a regulatory fact", "note": "A regulatory fact. Evidence of harm to people is weak." },
+        "sourcesShort": "FDA revoked its use in food",
+        "sources": [
+          { "title": "FDA: Revoking Red No. 3 in food", "detail": "Jan 15, 2025", "url": "https://www.fda.gov/food/hfp-constituent-updates/fda-revoke-authorization-use-red-no-3-food-and-ingested-drugs" },
+          { "title": "FDA: Color additive status, Red No. 3", "detail": "Status listing", "url": "https://www.hfpappexternal.fda.gov/scripts/fdcc/index.cfm?set=ColorAdditives&id=FDCRed3" }
+        ]
+      },
+      {
+        "id": "C6",
+        "kind": "ingredient",
+        "applies": "always",
+        "group": "additives",
+        "title": "Titanium dioxide",
+        "points": 10,
+        "pointsText": "−10",
+        "match": {
+          "names": [{ "name": "titanium dioxide", "terms": ["titanium dioxide", "e171"] }]
+        },
+        "why": "Not permitted as a food additive in the EU since 2022, after EFSA could not rule out harm to DNA. Still permitted in the US. We deduct 10.",
+        "evidence": { "grade": "moderate", "label": "Moderate, precautionary", "note": "A precautionary decision by EU regulators." },
+        "sourcesShort": "Not allowed in EU food",
+        "sources": [
+          { "title": "EFSA: Titanium dioxide no longer considered safe", "detail": "May 6, 2021", "url": "https://www.efsa.europa.eu/en/news/titanium-dioxide-e171-no-longer-considered-safe-when-used-food-additive" },
+          { "title": "EU: Regulation 2022/63", "detail": "Jan 14, 2022", "url": "https://eur-lex.europa.eu/eli/reg/2022/63/oj" }
+        ]
+      },
+      {
+        "id": "C7",
+        "kind": "ingredient",
+        "applies": "switchable",
+        "group": "sweeteners",
+        "title": "Sweeteners",
+        "points": 5,
+        "pointsText": "−5",
+        "match": {
+          "names": [
+            { "name": "sucralose", "terms": ["sucralose"] },
+            { "name": "acesulfame K", "terms": ["acesulfame", "ace-k", "ace k"] },
+            { "name": "aspartame", "terms": ["aspartame"] },
+            { "name": "saccharin", "terms": ["saccharin"] },
+            { "name": "neotame", "terms": ["neotame"] },
+            { "name": "advantame", "terms": ["advantame"] },
+            { "name": "stevia", "terms": ["stevia", "steviol", "rebaudioside", "reb a", "reb m"] },
+            { "name": "monk fruit", "terms": ["monk fruit", "monkfruit", "luo han guo", "mogroside", "siraitia"] }
+          ]
+        },
+        "why": "WHO advises against non-sugar sweeteners for weight control, and the US Dietary Guidelines say to limit them. We rate the whole class −5, once, however many are listed.",
+        "note": "FDA considers each one safe at approved levels.",
+        "evidence": { "grade": "moderate", "label": "Moderate, from health policy", "note": "Moderate support from health policy. Evidence of harm at normal amounts is weak." },
+        "sourcesShort": "WHO, Dietary Guidelines",
+        "avoid": { "title": "Sweeteners", "detail": "Sucralose, ace-K, stevia, monk fruit and more. −5 in the standard score." },
+        "sources": [
+          { "title": "WHO: non-sugar sweeteners", "detail": "Guideline, May 15, 2023", "url": "https://www.who.int/news/item/15-05-2023-who-advises-not-to-use-non-sugar-sweeteners-for-weight-control-in-newly-released-guideline" },
+          { "title": "US Dietary Guidelines 2025-2030", "detail": "Jan 6, 2026", "url": "https://www.realfood.gov/documents/DGA.pdf" },
+          { "title": "FDA: sweeteners in food", "detail": "Updated Feb 27, 2025", "url": "https://www.fda.gov/food/food-additives-petitions/aspartame-and-other-sweeteners-food" }
+        ]
+      },
+      {
+        "id": "C10",
+        "kind": "ingredient",
+        "applies": "opt-in",
+        "group": "preferences",
+        "title": "Seed oils",
+        "points": 5,
+        "pointsText": "−5 if you pick it",
+        "match": {
+          "names": [
+            { "name": "canola oil", "terms": ["canola", "rapeseed oil"], "inOil": ["rapeseed"] },
+            { "name": "soybean oil", "terms": ["soybean oil", "soya oil", "soy oil"], "inOil": ["soybean", "soy"] },
+            { "name": "sunflower oil", "terms": ["sunflower oil"], "inOil": ["sunflower"] },
+            { "name": "safflower oil", "terms": ["safflower oil"], "inOil": ["safflower"] },
+            { "name": "corn oil", "terms": ["corn oil"], "inOil": ["corn"] },
+            { "name": "cottonseed oil", "terms": ["cottonseed oil"], "inOil": ["cottonseed"] },
+            { "name": "grapeseed oil", "terms": ["grapeseed oil", "grape seed oil"], "inOil": ["grapeseed"] },
+            { "name": "rice bran oil", "terms": ["rice bran oil"] },
+            { "name": "peanut oil", "terms": ["peanut oil"], "inOil": ["peanut"] }
+          ]
+        },
+        "why": "You chose to avoid seed oils, so we take 5 points off your own Clean score. This is your preference, not a health penalty: mainstream evidence favors these oils over saturated fat. The standard score does not count them.",
+        "evidence": { "grade": "opinion", "label": "Opinion", "note": "No mainstream body finds harm. Large studies link these oils to lower heart risk than saturated fat." },
+        "sourcesShort": "Your preference",
+        "avoid": { "title": "Seed oils", "detail": "Canola, soybean, sunflower, corn. Evidence favors them over saturated fat." },
+        "sources": [
+          { "title": "AHA: Dietary fats and heart disease", "detail": "Presidential advisory, 2017", "url": "https://pubmed.ncbi.nlm.nih.gov/28620111/" },
+          { "title": "Marklund et al.: Linoleic acid in 30 cohorts", "detail": "Circulation, 2019", "url": "https://pubmed.ncbi.nlm.nih.gov/30971107/" },
+          { "title": "Zhang et al.: Plant oils and mortality", "detail": "JAMA Intern Med, 2025", "url": "https://pubmed.ncbi.nlm.nih.gov/40048719/" },
+          { "title": "Johnson and Fritsche: Linoleic acid and inflammation", "detail": "J Acad Nutr Diet, 2012", "url": "https://pubmed.ncbi.nlm.nih.gov/22889633/" }
+        ]
+      },
+      {
+        "id": "C8",
+        "kind": "ingredient",
+        "applies": "opt-in",
+        "infoAlways": true,
+        "group": "preferences",
+        "title": "Erythritol",
+        "points": 5,
+        "pointsText": "−5 if you pick it",
+        "match": {
+          "names": [{ "name": "erythritol", "terms": ["erythritol"] }]
+        },
+        "why": "Studies have linked high blood erythritol with heart events, and a small trial found it made platelets more reactive. FDA says these studies did not show it causes harm. We take 5 points off only if you pick it in your avoid list.",
+        "info": "Contains erythritol. Studies link it to platelet changes; FDA sees no proven harm. No deduction unless you pick it.",
+        "evidence": { "grade": "weak", "label": "Weak to moderate evidence", "note": "Associations and small trials; no regulator has found harm at normal intake." },
+        "sourcesShort": "Your preference",
+        "avoid": { "title": "Erythritol", "detail": "A sugar alcohol in many low-sugar bars." },
+        "sources": [
+          { "title": "Witkowski et al.: Erythritol and cardiac events", "detail": "Nature Medicine, 2023", "url": "https://pubmed.ncbi.nlm.nih.gov/36849732/" },
+          { "title": "Witkowski et al.: Erythritol and platelets", "detail": "ATVB, 2024", "url": "https://pubmed.ncbi.nlm.nih.gov/39114916/" },
+          { "title": "FDA: sweeteners in food", "detail": "Updated Feb 27, 2025", "url": "https://www.fda.gov/food/food-additives-petitions/aspartame-and-other-sweeteners-food" }
+        ]
+      },
+      {
+        "id": "C9",
+        "kind": "nutrient-min",
+        "applies": "opt-in",
+        "infoAlways": true,
+        "group": "preferences",
+        "title": "Sugar alcohols",
+        "nutrient": "sugarAlcoholG",
+        "unit": "g",
+        "min": 10,
+        "points": 5,
+        "pointsText": "−5 if you pick it",
+        "why": "At 10 g or more a serving, sugar alcohols may cause stomach upset in some people; FDA requires a laxative-effect warning on foods likely to supply 50 g of sorbitol a day. We take 5 points off only if you pick it in your avoid list.",
+        "info": "10 g or more of sugar alcohols. May upset some stomachs. No deduction unless you pick it.",
+        "evidence": { "grade": "strong", "label": "Strong, for stomach upset", "note": "Stomach effects rise with the dose." },
+        "sourcesShort": "Your preference",
+        "avoid": { "title": "Sugar alcohols", "detail": "10 g or more per serving." },
+        "sources": [
+          { "title": "FDA: 21 CFR 184.1835, sorbitol", "detail": "eCFR", "url": "https://www.ecfr.gov/current/title-21/section-184.1835" },
+          { "title": "EFSA: Erythritol re-evaluation", "detail": "2023", "url": "https://www.efsa.europa.eu/en/efsajournal/pub/8430" },
+          { "title": "FDA: 21 CFR 101.9, sugar alcohol line", "detail": "eCFR, current to Dec 3, 2026", "url": "https://www.ecfr.gov/current/title-21/section-101.9" }
+        ]
+      },
+      {
+        "id": "C11",
+        "kind": "ingredient",
+        "applies": "opt-in",
+        "group": "preferences",
+        "title": "Carrageenan",
+        "points": 5,
+        "pointsText": "−5 if you pick it",
+        "match": {
+          "names": [{ "name": "carrageenan", "terms": ["carrageenan", "e407"] }]
+        },
+        "why": "EFSA kept carrageenan as a permitted additive but noted open questions for people with inflammatory bowel conditions, and one small trial looked at relapse in ulcerative colitis. We take 5 points off only if you pick it in your avoid list.",
+        "evidence": { "grade": "weak", "label": "Weak evidence", "note": "No regulator has found harm; the evidence is small and uncertain." },
+        "sourcesShort": "Your preference",
+        "avoid": { "title": "Carrageenan", "detail": "A thickener in shakes and fillings." },
+        "sources": [
+          { "title": "EFSA: Carrageenan re-evaluation", "detail": "2018", "url": "https://www.efsa.europa.eu/en/efsajournal/pub/5238" },
+          { "title": "Bhattacharyya et al.: Carrageenan in ulcerative colitis", "detail": "Nutr Healthy Aging, 2017", "url": "https://pubmed.ncbi.nlm.nih.gov/28447072/" }
+        ]
+      }
+    ]
+  }
+}

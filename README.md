@@ -1,32 +1,73 @@
 # stack
 
 A barcode scanner for people who lift.
-Point your phone at a protein bar or a tub of protein and get a Gains score: how useful its protein is for building muscle, from 0 to 100.
+Point your phone at a protein bar or a tub of protein and get two scores from its label, each from 0 to 100.
+- **Clean** rates what else comes with the protein: added sugars, saturated fat, sodium, dyes, additives and sweeteners.
+- **Gains** rates how useful the protein is for building muscle.
+
 "stack" is a working name.
 
-This is milestone 1: the smallest thing that proves the core loop works on real products.
-It is one Expo app for iPhone and Android, with no server, no paywall and no accounts.
+This is milestone 2: scores you can defend.
+Every rule is data with an evidence grade and a source, the method is public and versioned, and 100 real products pin both scores.
+The app is one Expo app for iPhone and Android; a small API (a Cloudflare Worker, in `worker/`) looks products up and serves the rules.
+There is no paywall and no account.
 
-## What milestone 1 does
+## What it does
 
-- **Scan:** the camera with corner brackets reads UPC-A, UPC-E, EAN-13 and EAN-8 barcodes.
-  Every code is normalized to one canonical form, so the same product always looks up the same code (`src/core/barcode.ts`).
-- **Look it up:** one call to [Open Food Facts](https://world.openfoodfacts.org) per scan, straight from the phone.
-- **Result:** the Gains score, protein, calories, protein per 100 kcal, the main protein source and the ingredient list.
-- **Not found yet:** says plainly when a barcode is not in Open Food Facts, or when its record cannot be scored.
-- **Camera permission:** explains why the camera is needed before the phone asks, and how to switch it back on.
+- **Scan:** the camera reads UPC-A, UPC-E, EAN-13 and EAN-8 barcodes, normalized to one form (`src/core/barcode.ts`).
+- **Look it up:** the API asks [USDA FoodData Central](https://fdc.nal.usda.gov) first, then the [NIH Dietary Supplement Label Database](https://dsld.od.nih.gov), then [Open Food Facts](https://world.openfoodfacts.org).
+- **Result:** the Clean score with what it deducted for and why, the Gains score, and what is good about the product.
+  Every flag opens its detail: why the rule exists, how strong the evidence is, and links to its sources.
+- **Avoid list:** seed oils, erythritol, sugar alcohols and carrageenan are off by default.
+  Each one you pick takes 5 points off your own Clean score and is marked on the Result; the standard score never changes.
+  Sweeteners can be switched off for your score too.
+- **How we score:** the whole method in the app, rule by rule, with its version and change log.
+- **Report a problem:** sends the barcode, app and rules versions and your note; nothing about you.
+- **Your data:** the avoid list and recent lookups stay on the phone, and "Delete my data" removes them.
 
-How the Gains score works, with its sources and a worked golden file of 30 real products, is in [docs/gains-score.md](docs/gains-score.md).
+The method, with every rule, number and source, is in [docs/methodology.md](docs/methodology.md).
+The 100 hand-scored products, with worked examples, are in [docs/golden-set.md](docs/golden-set.md).
+
+## Rules are data
+
+All scoring numbers live in one versioned file, [rules/rules.json](rules/rules.json): weights, thresholds, ingredient match lists and wording, never code.
+The scoring engine in `src/core/` is plain TypeScript that both the app and the API run.
+The app ships a copy of the rules for its first launch, asks the API for the current rules on every launch, and keeps the last good copy on the phone.
+So a changed weight reaches every phone on its next launch, with no app release.
+
+To change a rule:
+1. Edit `rules/rules.json`, raise its `version`, and add an entry at the top of `changes` saying what changed.
+2. Run `npm run docs:methodology` to regenerate `docs/methodology.md`, and update the golden expectations the change moves.
+3. Deploy the API.
 
 ## Run it
 
 You need Node.js 20 or later, and Xcode (for iPhone) or Android Studio (for Android).
+
+Start the API on your Mac first.
+It runs locally with `wrangler dev` and a local D1 database; nothing here needs a Cloudflare account.
+
+```sh
+cd worker
+npm install
+cp .dev.vars.example .dev.vars   # USDA_API_KEY=DEMO_KEY, data.gov's public demo key
+npm run db:migrate:local
+npm run dev                       # http://localhost:8787
+```
+
+`DEMO_KEY` allows only a few USDA lookups an hour; past that, lookups fall through to the next source.
+For more, get a free key at [api.data.gov](https://api.data.gov/signup/) and put it in `.dev.vars`, which git ignores.
+
+Then, from the repository root, in a second terminal:
 
 ```sh
 npm install
 npm run ios          # builds and opens the app in the iOS Simulator
 npm run android      # builds and opens the app on an Android emulator or phone
 ```
+
+The app finds the API at `EXPO_PUBLIC_API_URL`, read when the JavaScript is bundled, and `http://localhost:8787` when it is not set, which is right for the iOS Simulator.
+The Android emulator reaches the Mac at `10.0.2.2`: start it with `EXPO_PUBLIC_API_URL=http://10.0.2.2:8787 npm run android`.
 
 The simulator has no camera, so open a product with the test link instead of scanning:
 
@@ -39,6 +80,23 @@ xcrun simctl openurl booted stack://lookup/0888849000470
 The app runs on your own phone as a development build, which you build on your Mac.
 Nothing here needs a paid account.
 
+### Reach the API over Wi-Fi
+
+The phone and the Mac must be on the same Wi-Fi network.
+`npm run dev` already listens on every network interface, not only on the Mac itself.
+
+1. Find the Mac's local name with `scutil --get LocalHostName`; the address is that name plus `.local`, for example `http://my-mac.local:8787`.
+   The Mac's Wi-Fi IP address works too (System Settings, Wi-Fi, Details).
+2. Check it from the phone's browser: `http://my-mac.local:8787` should answer with the API's name and rules version.
+   If it does not, allow incoming connections for `workerd` in the Mac's firewall (System Settings, Network, Firewall).
+3. Build the app with that address, as in the steps below: `EXPO_PUBLIC_API_URL=http://my-mac.local:8787 npx expo run:ios --device`.
+   If you then run Metro on its own, start it the same way: `EXPO_PUBLIC_API_URL=http://my-mac.local:8787 npx expo start`.
+
+Plain `http` is fine here.
+iOS allows it for `.local` names and local IP addresses, and Android allows it in debug builds.
+A release build on Android needs the deployed API, which is `https`.
+If iOS asks whether stack may find devices on your local network, allow it.
+
 ### iPhone
 
 1. Plug the iPhone into the Mac and unlock it.
@@ -47,8 +105,8 @@ Nothing here needs a paid account.
 3. In Xcode, select the `stack` target, open Signing & Capabilities, tick "Automatically manage signing" and pick your Team.
    A free Apple ID works: add it under Xcode, Settings, Accounts, and it shows up as a "Personal Team".
 4. If Xcode says the bundle identifier is taken, change `ios.bundleIdentifier` in `app.json` to something unique to you (for example `com.yourname.stack`), then run `npx expo prebuild --platform ios --clean` and go back to step 3.
-5. Run `npx expo run:ios --device` and pick your iPhone.
-   For a build that runs without the Mac nearby, use `npx expo run:ios --device --configuration Release`.
+5. Run `EXPO_PUBLIC_API_URL=http://my-mac.local:8787 npx expo run:ios --device` and pick your iPhone.
+   For a build that runs without Metro, add `--configuration Release`; it still needs the API.
 6. The first time, the iPhone refuses to open an app from a new developer.
    Trust it under Settings, General, VPN & Device Management, then open stack.
 
@@ -58,36 +116,78 @@ With a free Apple ID the app stops opening after 7 days; run step 5 again to ren
 
 1. On the phone, turn on Developer options (tap Build number seven times in Settings, About phone), then turn on USB debugging.
 2. Plug the phone in and accept the "Allow USB debugging" prompt.
-3. Run `npx expo run:android --device` and pick your phone.
-   Use `--variant release` for a build that runs without the Mac.
+3. Run `EXPO_PUBLIC_API_URL=http://my-mac.local:8787 npx expo run:android --device` and pick your phone.
+
+## The API
+
+`worker/` is a Cloudflare Worker with a D1 database (Cloudflare's SQLite).
+
+| Route | What it does |
+|---|---|
+| `GET /v1/products/:barcode` | Looks a barcode up in USDA, then DSLD, then Open Food Facts, and says which source answered; at most 30 a minute from one connection |
+| `GET /v1/rules` | The current rules, with an ETag derived from their content; an unchanged copy is an empty 304 |
+| `POST /v1/reports` | Stores a "Report a problem": barcode, reason, note, app and rules versions; at most 5 a minute from one connection |
+
+Each source's records are kept as fetched, in their own table.
+Open Food Facts data is never merged with the others and always travels with its attribution.
+Every app user reaches Open Food Facts through the API, so the API keeps to its limit of 15 product reads a minute for everyone together, and answers "busy, try again in N seconds" past it.
+Answers are cached in D1: USDA and DSLD records for a month, Open Food Facts records for a week; a barcode USDA or DSLD lacks is asked again after a week, and one Open Food Facts lacks after a day, so a scan rarely costs an upstream call.
+
+### Deploying the API
+
+Deploying is a separate step, taken by the project owner; nothing in this repository deploys on its own.
+
+1. Create a Cloudflare account and subscribe to the Workers Paid plan.
+2. Get a data.gov API key at [api.data.gov/signup](https://api.data.gov/signup/).
+3. In `worker/`, log in: `npx wrangler login`.
+4. Create the database: `npx wrangler d1 create stack`, and put the `database_id` it prints into `wrangler.jsonc` in place of the zeros.
+5. Create its tables: `npx wrangler d1 migrations apply stack --remote`.
+6. Store the USDA key as a secret, never in a file: `npx wrangler secret put USDA_API_KEY`.
+7. In `wrangler.jsonc`, add a contact address to `OFF_USER_AGENT`, as Open Food Facts asks: `stack/0.2.0 (you@example.com)`.
+8. Check the two rate limits in `wrangler.jsonc`: `REPORT_LIMITER` allows 5 reports a minute and `LOOKUP_LIMITER` allows 30 product lookups a minute from one connection.
+   Both are declared there, so deploying creates them; give each a `namespace_id` that no other Worker on your account uses.
+9. Deploy: `npm run deploy`.
+   Wrangler prints the address, such as `https://stack-api.<your-subdomain>.workers.dev`.
+10. Build the app with `EXPO_PUBLIC_API_URL` set to that address.
+
+To turn Open Food Facts off in an emergency, set `OFF_READS_PER_MINUTE` to `0` and deploy; lookups it would have answered say "busy" instead.
 
 ## Test
 
 ```sh
-npm test             # Jest: barcode normalization, the Gains math and the golden file
+npm test               # Jest: the engine, every rule, the golden set of 100, the app's data layer
 npm run typecheck
 npm run lint
-npm run e2e:ios      # Maestro: opens the test link and checks the Result screen's score
+npm run docs:methodology   # regenerates docs/methodology.md from rules/rules.json
+(cd worker && npm test)    # the API on recorded upstream answers, with a local D1; no network
+(cd worker && npm run typecheck)
+npm run e2e:ios        # Maestro, on the iOS Simulator
 ```
 
-GitHub Actions runs the typecheck, lint and Jest on every pull request (`.github/workflows/ci.yml`).
-The Maestro flow (`.maestro/test-link-score.yaml`) needs [Maestro](https://docs.maestro.dev) and a Java runtime, an app already installed on a booted simulator or emulator, and a network connection: it looks products up live in Open Food Facts.
+GitHub Actions runs the typecheck, lint and Jest for the app, and the typecheck and tests for the API, on every pull request (`.github/workflows/ci.yml`).
+The Maestro flows in `.maestro/` need [Maestro](https://docs.maestro.dev) and a Java runtime, the app installed on a booted simulator, and the API running with a network connection behind it:
+- `test-link-score.yaml` opens two products by test link and checks their Gains scores.
+- `avoid-list.yaml` reads a bar's Clean score, picks Seed oils in the avoid list, and checks that only your own score drops by 5.
 
 ## Project layout
 
 | Path | What it holds |
 |---|---|
-| `src/app/` | Screens, one file per route (Expo Router): Scan, Result, Not found yet, and the test link |
-| `src/features/scan/` | The Scan screen's parts: camera permission, camera off, Looking it up |
-| `src/core/` | Pure TypeScript with no React Native imports, so the milestone 2 server can share it: barcodes, protein sources, the Gains score, Open Food Facts parsing |
-| `src/data/` | The Open Food Facts client (User-Agent, rate limit) and the in-memory hand-off between screens |
+| `rules/rules.json` | Every scoring rule, as data |
+| `src/core/` | Pure TypeScript shared with the API: barcodes, products, the rules and their checks, Gains, Clean, the method page, USDA, DSLD and Open Food Facts parsing |
+| `src/app/` | Screens, one file per route (Expo Router): Scan, Result, How this score works, a rule's detail, Report, Profile, Avoid list, How we score, Delete my data |
+| `src/features/` | Parts of the Scan and Result screens |
+| `src/data/` | The API client and what the phone keeps: rules, avoid list, recent lookups |
 | `src/ui/` | Buddy Dark tokens, the mascot, icons and shared components |
-| `docs/` | The Gains method and its golden table |
+| `worker/` | The API: routes, upstream sources, the shared read budget, D1 migrations and tests |
+| `docs/` | The method and the golden set |
 
 ## Data
 
-Product data comes from [Open Food Facts](https://world.openfoodfacts.org), © Open Food Facts contributors, under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/).
-The app shows that attribution and a link to each product's page on the Result screen.
-It asks for one product per real scan, stays under Open Food Facts' limit of 15 product reads a minute, identifies itself with a User-Agent naming this repository, and keeps no copy of the data.
+- [USDA FoodData Central](https://fdc.nal.usda.gov) Branded Foods is in the public domain.
+- The [NIH Dietary Supplement Label Database](https://dsld.od.nih.gov) is in the public domain; using it implies no NIH endorsement.
+- [Open Food Facts](https://world.openfoodfacts.org) data is © Open Food Facts contributors, under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/).
+  The Result screen shows that attribution and a link to the product's page whenever Open Food Facts supplied the product.
+  The API identifies itself with a User-Agent and keeps to Open Food Facts' read limit.
 
-The golden file's products come from [USDA FoodData Central](https://fdc.nal.usda.gov) Branded Foods, which is in the public domain.
+The golden set's products come from USDA FoodData Central.

@@ -1,6 +1,6 @@
 # Opens the test link stack://lookup/<barcode> and checks the Result screen's Gains score.
-# It looks the products up live in Open Food Facts, so it needs a network connection.
-# Expected scores are worked out in docs/gains-score.md ("Test-link products").
+# Needs the API running (cd worker && npm run dev) and a network connection behind it.
+# Expected scores are worked out in docs/golden-set.md ("Test-link products").
 appId: app.stackscan.stack
 name: Test link shows the right Gains score
 ---
@@ -21,8 +21,7 @@ name: Test link shows the right Gains score
     timeout: 15000
 - assertVisible:
     id: gains-score
-    text: "Gains score 85 out of 100"
-- assertVisible: "Scored against other bars"
+    text: "Gains 85"
 - tapOn:
     id: scan-another
 
@@ -38,5 +37,4 @@ name: Test link shows the right Gains score
     timeout: 15000
 - assertVisible:
     id: gains-score
-    text: "Gains score 98 out of 100"
-- assertVisible: "Scored against other powders"
+    text: "Gains 98"

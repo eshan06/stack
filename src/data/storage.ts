@@ -1,0 +1,31 @@
+/**
+ * Everything the app keeps lives on this phone, in AsyncStorage, under these keys. There is
+ * no account and no copy anywhere else.
+ */
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+export const KEYS = {
+  /** The last good rules from the API, with their ETag. Not personal. */
+  rules: 'stack.rules.v1',
+  /** The avoid list. */
+  avoidList: 'stack.avoid-list.v1',
+  /** Recent lookups, newest first. */
+  recent: 'stack.recent.v1',
+} as const;
+
+export async function readJson<T>(key: string): Promise<T | null> {
+  try {
+    const raw = await AsyncStorage.getItem(key);
+    return raw === null ? null : (JSON.parse(raw) as T);
+  } catch {
+    return null;
+  }
+}
+
+export async function writeJson(key: string, value: unknown): Promise<void> {
+  await AsyncStorage.setItem(key, JSON.stringify(value));
+}
+
+export async function remove(...keys: string[]): Promise<void> {
+  await AsyncStorage.multiRemove(keys);
+}

@@ -1,0 +1,46 @@
+// The stack API: product lookups, the scoring rules, and "Report a problem".
+// Local work: `npm run dev` (wrangler dev with a local D1). Deploying is a step the project
+// owner takes; see "Deploying the API" in the README.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "stack-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "stack",
+      // Replace with the id `wrangler d1 create stack` prints before the first deploy.
+      // Local development and tests ignore it.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Report a problem: at most 5 reports a minute from one connection. Cloudflare keeps the
+  // counter; the API stores no address.
+  "ratelimits": [
+    {
+      "name": "REPORT_LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 5, "period": 60 }
+    },
+    // Product lookups: at most 30 a minute from one connection, so no one can use up the
+    // shared USDA key.
+    {
+      "name": "LOOKUP_LIMITER",
+      "namespace_id": "1002",
+      "simple": { "limit": 30, "period": 60 }
+    }
+  ],
+  "vars": {
+    // Open Food Facts allows 15 product reads a minute from one server: every app user
+    // shares this budget.
+    "OFF_READS_PER_MINUTE": "15",
+    // Open Food Facts asks apps to name themselves; add a contact address at deploy time:
+    // "stack/0.2.0 (you@example.com)".
+    "OFF_USER_AGENT": "stack/0.2.0 (https://github.com/eshan06/stack)"
+  }
+  // Secret, never in this file: USDA_API_KEY (`wrangler secret put USDA_API_KEY`).
+  // Local development reads it from .dev.vars (gitignored); see .dev.vars.example.
+}

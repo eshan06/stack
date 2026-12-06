@@ -23,8 +23,8 @@ export type LookupStep = 'finding' | 'scoring' | 'done';
 
 const STEPS: { id: Exclude<LookupStep, 'done'> | 'read'; text: string }[] = [
   { id: 'read', text: 'Barcode read' },
-  { id: 'finding', text: 'Finding it in Open Food Facts' },
-  { id: 'scoring', text: 'Working out the Gains score' },
+  { id: 'finding', text: 'Finding its label' },
+  { id: 'scoring', text: 'Working out both scores' },
 ];
 
 function stateOf(stepIndex: number, current: LookupStep): 'done' | 'now' | 'next' {

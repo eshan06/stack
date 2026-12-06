@@ -1,0 +1,3 @@
+# Copy to .dev.vars (gitignored) for `npm run dev`. DEMO_KEY is data.gov's public demo key:
+# 30 requests an hour. Deployed, the API uses a real key set with `wrangler secret put`.
+USDA_API_KEY=DEMO_KEY

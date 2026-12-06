@@ -1,10 +1,12 @@
 {
   "name": "stack",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/manrope": "^0.4.3",
     "@expo-google-fonts/unbounded": "^0.4.1",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@react-native-community/netinfo": "12.0.1",
     "expo": "~58.1.1",
     "expo-build-properties": "~58.0.12",
     "expo-camera": "~58.0.14",
@@ -28,6 +30,7 @@
   },
   "devDependencies": {
     "@types/jest": "30.0.0",
+    "@types/node": "26.6.11",
     "@types/react": "~19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-expo": "~58.0.4",
@@ -42,7 +45,8 @@
     "test": "jest",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
-    "e2e:ios": "maestro test .maestro"
+    "e2e:ios": "maestro test .maestro",
+    "docs:methodology": "UPDATE_DOCS=1 jest src/core/__tests__/methodology.test.ts"
   },
   "private": true,
   "jest": {
@@ -50,7 +54,11 @@
     "testPathIgnorePatterns": [
       "/node_modules/",
       "/ios/",
-      "/android/"
+      "/android/",
+      "/worker/"
+    ],
+    "setupFiles": [
+      "./jest.setup.js"
     ]
   }
 }

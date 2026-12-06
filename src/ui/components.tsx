@@ -32,13 +32,15 @@ export function Brackets({
   );
 }
 
-/** 44 px round icon button at 10 percent white. */
+/** 44 px round icon button at 10 percent white (40 px with an 18 px icon in sheets). */
 export function IconButton({
   icon,
   label,
   onPress,
   disabled,
   strokeWidth = 2,
+  size = layout.iconButton,
+  iconSize = 20,
   testID,
 }: {
   icon: IconName;
@@ -46,6 +48,8 @@ export function IconButton({
   onPress?: () => void;
   disabled?: boolean;
   strokeWidth?: number;
+  size?: number;
+  iconSize?: number;
   testID?: string;
 }) {
   return (
@@ -57,33 +61,47 @@ export function IconButton({
       onPress={onPress}
       hitSlop={6}
       testID={testID}
-      style={({ pressed }) => [styles.iconButton, disabled && { opacity: 0.35 }, pressed && { opacity: 0.7 }]}
+      style={({ pressed }) => [styles.iconButton, { width: size, height: size }, disabled && { opacity: 0.35 }, pressed && { opacity: 0.7 }]}
     >
-      <Icon name={icon} strokeWidth={strokeWidth} />
+      <Icon name={icon} size={iconSize} strokeWidth={strokeWidth} />
     </Pressable>
   );
 }
 
-/** The primary 56 px pill: Text background, Ink label. */
+/**
+ * The primary 56 px pill: Text background, Ink label. `color` changes the fill (Terracotta
+ * for "Delete my data"); disabled pills use Surface 2 with a muted label.
+ */
 export function PillButton({
   label,
   onPress,
+  color = colors.text,
+  disabled,
   style,
   testID,
 }: {
   label: string;
   onPress: () => void;
+  color?: string;
+  disabled?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }) {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityState={{ disabled: !!disabled }}
+      disabled={disabled}
       onPress={onPress}
       testID={testID}
-      style={({ pressed }) => [styles.pill, pressed && { opacity: 0.85 }, style]}
+      style={({ pressed }) => [
+        styles.pill,
+        { backgroundColor: disabled ? colors.surface2 : color },
+        pressed && { opacity: 0.85 },
+        style,
+      ]}
     >
-      <Text style={type.button}>{label}</Text>
+      <Text style={[type.button, disabled && { color: colors.muted }, styles.tabular]}>{label}</Text>
     </Pressable>
   );
 }
@@ -169,4 +187,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
   rowDivider: { borderTopWidth: 1, borderTopColor: colors.line },
   rowText: { flex: 1, minWidth: 0 },
+  tabular: { fontVariant: ['tabular-nums'] },
 });

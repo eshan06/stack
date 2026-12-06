@@ -1,0 +1,281 @@
+# How stack scores
+
+Method v1.0 (rules 1.0.0), updated Dec 6, 2026.
+
+<!-- Generated from rules/rules.json by src/core/methodology.ts. Edit those, then run: npm run docs:methodology -->
+
+Two scores, both from the label.
+Every product gets the same rules, and every rule has a source.
+Scores are never for sale.
+The app shows this same page under Profile, How we score.
+
+## Reading a score
+
+| Score | Meaning |
+|---|---|
+| 80 to 100 | Good. Keep it. |
+| 50 to 79 | Fine, now and then. |
+| 0 to 49 | Not a pick. |
+
+## Gains: protein value
+
+### Protein per 100 kcal (G2): 50 pts
+
+Quality-corrected protein for every 100 kcal: no points at 5 g or less, rising in a straight line to full points at 18 g or more.
+
+Evidence: **Strong**.
+Arithmetic on numbers every label must print.
+
+Sources:
+
+- [FAO: Dietary protein quality evaluation](https://www.fao.org/ag/humannutrition/35978-02317b979a686a57aa4593304ffc17f06.pdf), Report, 2013
+- [ISSN position stand: protein and exercise](https://pubmed.ncbi.nlm.nih.gov/28642676/), Jäger et al., 2017
+
+### Protein per serving (G3): 30 pts
+
+Quality-corrected protein in one serving: no points at 10 g or less, rising to full points at 25 g or more.
+More than that is not penalized.
+
+Evidence: **Strong**.
+Muscle-building responses to a serving rise up to about 20 to 25 g of good protein.
+
+Sources:
+
+- [ISSN position stand: protein and exercise](https://pubmed.ncbi.nlm.nih.gov/28642676/), Jäger et al., 2017
+- [Moore et al.: Protein dose response](https://pubmed.ncbi.nlm.nih.gov/19056590/), AJCN, 2009
+- [Trommelen et al.: No upper limit to the response](https://pubmed.ncbi.nlm.nih.gov/38118410/), Cell Rep Med, 2023
+
+### Leucine, estimated (G4): 20 pts
+
+Protein grams times the leucine share of the first-listed source: no points at 1.0 g or less, rising to full points at 2.5 g or more.
+It is an estimate, because labels rarely print amino acids.
+
+Evidence: **Moderate**.
+Leucine shares come from published amino acid profiles of each protein source.
+
+Sources:
+
+- [Gorissen et al.: Amino acids in protein isolates](https://pmc.ncbi.nlm.nih.gov/articles/PMC6245118/), Amino Acids, 2018
+- [Burd et al.: Food-first protein for recovery](https://pmc.ncbi.nlm.nih.gov/articles/PMC6445816/), Sports Med, 2019
+- [ISSN position stand: protein and exercise](https://pubmed.ncbi.nlm.nih.gov/28642676/), Jäger et al., 2017
+
+## Clean: starts at 100
+
+### Added sugars (C1): −25
+
+FDA's proposed package-front cut-offs rate added sugars as low at 2.5 g or less a serving and high at 10 g or more.
+The US Dietary Guidelines recommend limiting added sugars.
+We deduct 10 for medium and 25 for high.
+
+Evidence: **Strong**.
+Consistent advice from FDA and the Dietary Guidelines.
+
+Sources:
+
+- [FDA: Front-of-package labeling proposal](https://www.federalregister.gov/documents/2025/01/16/2025-00778/food-labeling-front-of-package-nutrition-information), Proposed rule, Jan 16, 2025
+- [FDA: The "healthy" claim](https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/use-healthy-claim-food-labeling), Updated Jan 16, 2025
+- [US Dietary Guidelines 2025-2030](https://www.realfood.gov/documents/DGA.pdf), Jan 6, 2026
+
+### Saturated fat (C2): −15
+
+FDA's proposed package-front cut-offs rate saturated fat as low at 1 g or less a serving and high at 4 g or more.
+The American Heart Association advises choosing unsaturated fats in its place.
+Palm and coconut oils count only through this number.
+We deduct 5 for medium and 15 for high.
+
+Evidence: **Strong**.
+Consistent advice from FDA, the American Heart Association and the Dietary Guidelines.
+
+Sources:
+
+- [FDA: Front-of-package labeling proposal](https://www.federalregister.gov/documents/2025/01/16/2025-00778/food-labeling-front-of-package-nutrition-information), Proposed rule, Jan 16, 2025
+- [FDA: The "healthy" claim](https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/use-healthy-claim-food-labeling), Updated Jan 16, 2025
+- [AHA: Dietary fats and heart disease](https://pubmed.ncbi.nlm.nih.gov/28620111/), Presidential advisory, 2017
+- [AHA: Dietary guidance statement](https://pubmed.ncbi.nlm.nih.gov/41914202/), 2026
+
+### Sodium (C3): −10
+
+FDA's proposed package-front cut-offs rate sodium as low at 115 mg or less a serving and high at 460 mg or more.
+We deduct 3 for medium and 10 for high.
+
+Evidence: **Strong**.
+Part of FDA's proposed package-front nutrition box.
+
+Sources:
+
+- [FDA: Front-of-package labeling proposal](https://www.federalregister.gov/documents/2025/01/16/2025-00778/food-labeling-front-of-package-nutrition-information), Proposed rule, Jan 16, 2025
+- [FDA: The "healthy" claim](https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/use-healthy-claim-food-labeling), Updated Jan 16, 2025
+
+### Certified dyes (C4): −10
+
+FDA is working with food makers to phase out these six petroleum-based dyes, and California's OEHHA found they can affect attention in some children.
+The US Dietary Guidelines say to limit them.
+We deduct 10 once, however many are listed.
+
+Evidence: **Moderate**.
+Moderate evidence for sensitive children; strong policy support.
+
+Sources:
+
+- [FDA: Phasing out petroleum-based dyes](https://www.fda.gov/news-events/press-announcements/hhs-fda-phase-out-petroleum-based-synthetic-dyes-nations-food-supply), Announcement, Apr 22, 2025
+- [FDA: Tracking industry pledges on dyes](https://www.fda.gov/food/color-additives-information-consumers/tracking-food-industry-pledges-remove-petroleum-based-food-dyes), Updated Oct 16, 2026
+- [OEHHA: Food dyes and children's behavior](https://oehha.ca.gov/risk-assessment/press-release/report-links-synthetic-food-dyes-hyperactivity-and-other-neurobehavioral-effects-children), Assessment, 2021
+- [US Dietary Guidelines 2025-2030](https://www.realfood.gov/documents/DGA.pdf), Jan 6, 2026
+
+### Red No. 3 (C5): −20
+
+FDA revoked the authorization of Red No.
+3 in food; food use ends after Jan 15, 2027.
+FDA says the reason, a finding in male rats, does not apply to people.
+We rate it as a regulatory fact and deduct 20.
+
+Evidence: **Strong, as a regulatory fact**.
+A regulatory fact.
+Evidence of harm to people is weak.
+
+Sources:
+
+- [FDA: Revoking Red No. 3 in food](https://www.fda.gov/food/hfp-constituent-updates/fda-revoke-authorization-use-red-no-3-food-and-ingested-drugs), Jan 15, 2025
+- [FDA: Color additive status, Red No. 3](https://www.hfpappexternal.fda.gov/scripts/fdcc/index.cfm?set=ColorAdditives&id=FDCRed3), Status listing
+
+### Titanium dioxide (C6): −10
+
+Not permitted as a food additive in the EU since 2022, after EFSA could not rule out harm to DNA.
+Still permitted in the US.
+We deduct 10.
+
+Evidence: **Moderate, precautionary**.
+A precautionary decision by EU regulators.
+
+Sources:
+
+- [EFSA: Titanium dioxide no longer considered safe](https://www.efsa.europa.eu/en/news/titanium-dioxide-e171-no-longer-considered-safe-when-used-food-additive), May 6, 2021
+- [EU: Regulation 2022/63](https://eur-lex.europa.eu/eli/reg/2022/63/oj), Jan 14, 2022
+
+### Sweeteners (C7): −5
+
+WHO advises against non-sugar sweeteners for weight control, and the US Dietary Guidelines say to limit them.
+We rate the whole class −5, once, however many are listed.
+FDA considers each one safe at approved levels.
+
+Evidence: **Moderate, from health policy**.
+Moderate support from health policy.
+Evidence of harm at normal amounts is weak.
+
+Sources:
+
+- [WHO: non-sugar sweeteners](https://www.who.int/news/item/15-05-2023-who-advises-not-to-use-non-sugar-sweeteners-for-weight-control-in-newly-released-guideline), Guideline, May 15, 2023
+- [US Dietary Guidelines 2025-2030](https://www.realfood.gov/documents/DGA.pdf), Jan 6, 2026
+- [FDA: sweeteners in food](https://www.fda.gov/food/food-additives-petitions/aspartame-and-other-sweeteners-food), Updated Feb 27, 2025
+
+## Your avoid list
+
+Off until you pick them.
+Each pick takes points off your own Clean score, never the standard one.
+
+### Seed oils (C10): −5
+
+You chose to avoid seed oils, so we take 5 points off your own Clean score.
+This is your preference, not a health penalty: mainstream evidence favors these oils over saturated fat.
+The standard score does not count them.
+
+Evidence: **Opinion**.
+No mainstream body finds harm.
+Large studies link these oils to lower heart risk than saturated fat.
+
+Sources:
+
+- [AHA: Dietary fats and heart disease](https://pubmed.ncbi.nlm.nih.gov/28620111/), Presidential advisory, 2017
+- [Marklund et al.: Linoleic acid in 30 cohorts](https://pubmed.ncbi.nlm.nih.gov/30971107/), Circulation, 2019
+- [Zhang et al.: Plant oils and mortality](https://pubmed.ncbi.nlm.nih.gov/40048719/), JAMA Intern Med, 2025
+- [Johnson and Fritsche: Linoleic acid and inflammation](https://pubmed.ncbi.nlm.nih.gov/22889633/), J Acad Nutr Diet, 2012
+
+### Erythritol (C8): −5
+
+Studies have linked high blood erythritol with heart events, and a small trial found it made platelets more reactive.
+FDA says these studies did not show it causes harm.
+We take 5 points off only if you pick it in your avoid list.
+
+Evidence: **Weak to moderate evidence**.
+Associations and small trials; no regulator has found harm at normal intake.
+
+Sources:
+
+- [Witkowski et al.: Erythritol and cardiac events](https://pubmed.ncbi.nlm.nih.gov/36849732/), Nature Medicine, 2023
+- [Witkowski et al.: Erythritol and platelets](https://pubmed.ncbi.nlm.nih.gov/39114916/), ATVB, 2024
+- [FDA: sweeteners in food](https://www.fda.gov/food/food-additives-petitions/aspartame-and-other-sweeteners-food), Updated Feb 27, 2025
+
+### Sugar alcohols (C9): −5
+
+At 10 g or more a serving, sugar alcohols may cause stomach upset in some people; FDA requires a laxative-effect warning on foods likely to supply 50 g of sorbitol a day.
+We take 5 points off only if you pick it in your avoid list.
+
+Evidence: **Strong, for stomach upset**.
+Stomach effects rise with the dose.
+
+Sources:
+
+- [FDA: 21 CFR 184.1835, sorbitol](https://www.ecfr.gov/current/title-21/section-184.1835), eCFR
+- [EFSA: Erythritol re-evaluation](https://www.efsa.europa.eu/en/efsajournal/pub/8430), 2023
+- [FDA: 21 CFR 101.9, sugar alcohol line](https://www.ecfr.gov/current/title-21/section-101.9), eCFR, current to Dec 3, 2026
+
+### Carrageenan (C11): −5
+
+EFSA kept carrageenan as a permitted additive but noted open questions for people with inflammatory bowel conditions, and one small trial looked at relapse in ulcerative colitis.
+We take 5 points off only if you pick it in your avoid list.
+
+Evidence: **Weak evidence**.
+No regulator has found harm; the evidence is small and uncertain.
+
+Sources:
+
+- [EFSA: Carrageenan re-evaluation](https://www.efsa.europa.eu/en/efsajournal/pub/5238), 2018
+- [Bhattacharyya et al.: Carrageenan in ulcerative colitis](https://pubmed.ncbi.nlm.nih.gov/28447072/), Nutr Healthy Aging, 2017
+
+## Gains: adjustments
+
+Bars are scored against bars, where 60 points on one scale shows as 100, and powders against powders, where 100 does.
+
+### Protein quality (G1): × Q
+
+Protein grams count by their source's quality: whey, milk, casein and egg in full; soy and potato at 90 percent; pea and other legumes at 80; rice, hemp, oat, wheat, beef protein isolate, nuts and seeds alone at 50; collagen not at all, wherever it is listed.
+Gelatin counts only when it is the first protein source on the label; collagen always counts.
+With two or more sources, the first two listed are weighted 2 to 1, and a legume or potato with a grain or seed counts at least 80 percent, because each supplies the amino acid the other runs short of.
+
+Evidence: **Moderate**.
+Quality scores for each source vary from study to study, so sources are grouped into bands.
+
+Sources:
+
+- [FDA: 21 CFR 101.9, corrected protein](https://www.ecfr.gov/current/title-21/section-101.9), eCFR, current to Dec 3, 2026
+- [FAO: Dietary protein quality evaluation](https://www.fao.org/ag/humannutrition/35978-02317b979a686a57aa4593304ffc17f06.pdf), Report, 2013
+- [Hoffman and Falvo: Protein, which is best?](https://pmc.ncbi.nlm.nih.gov/articles/PMC3905294/), J Sports Sci Med, 2004
+- [Hertzler et al.: Plant proteins](https://pmc.ncbi.nlm.nih.gov/articles/PMC7760812/), Nutrients, 2020
+- [Herreman et al.: Plant and animal protein quality](https://pmc.ncbi.nlm.nih.gov/articles/PMC7590266/), Food Sci Nutr, 2020
+
+### Capped at 70 for added amino acids (G5): Max 70
+
+Label protein is measured from nitrogen, so added glycine, taurine, glutamine, arginine, citrulline, beta-alanine or creatine can count toward it.
+When any of them is listed, the Gains score stops at 70.
+
+Evidence: **Strong, for the method**.
+Strong that the nitrogen method counts them; any one product may still be fine.
+
+Sources:
+
+- [FDA: 21 CFR 101.9, how protein is measured](https://www.ecfr.gov/current/title-21/section-101.9), eCFR, current to Dec 3, 2026
+- [Eashoo v. Iovate settlement](https://truthinadvertising.org/wp-content/uploads/2015/11/Eashoo-v-Iovate-Health-final-approval-of-settlement.pdf), C.D. Cal., approved Apr 5, 2016
+
+## Where the data comes from
+
+- **[USDA FoodData Central](https://fdc.nal.usda.gov)**: Packaged foods, from labels brands send in.
+  Public domain.
+- **[NIH Dietary Supplement Label Database](https://dsld.od.nih.gov)**: Supplement Facts labels.
+  Public domain; no NIH endorsement is implied.
+- **[Open Food Facts](https://world.openfoodfacts.org)**: Used only when neither has the product.
+  © Open Food Facts contributors, under the Open Database License.
+  Kept as fetched, never merged with the others.
+
+## Changes
+
+- **1.0.0**, Dec 6, 2026: First published method: the Gains score from milestone 1, now read from these rules, and Clean score v1 with its avoid list.

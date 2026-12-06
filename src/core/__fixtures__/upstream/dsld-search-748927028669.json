@@ -1,0 +1,364 @@
+{
+ "hits": [
+  {
+   "_index": "dsldnxt_labels_upc1244",
+   "_type": "_doc",
+   "_id": "289172",
+   "_score": 16.828535,
+   "_source": {
+    "userGroups": [
+     {
+      "dailyValueTargetGroupName": "Adults and children 4 or more years of age",
+      "langualCodeDescription": "Adults and Children 4 years and above",
+      "langualCode": "P0250"
+     }
+    ],
+    "brandName": "Optimum Nutrition",
+    "physicalState": {
+     "langualCodeDescription": "Powder",
+     "langualCode": "E0162"
+    },
+    "entryDate": "2023-03-22",
+    "allIngredients": [
+     {
+      "ingredientGroup": "Calories",
+      "notes": "",
+      "name": "Calories",
+      "category": "other"
+     },
+     {
+      "ingredientGroup": "Fat (unspecified)",
+      "notes": "",
+      "name": "Total Fat",
+      "category": "fat"
+     },
+     {
+      "ingredientGroup": "Saturated fat",
+      "notes": "",
+      "name": "Saturated Fat",
+      "category": "fat"
+     },
+     {
+      "ingredientGroup": "Cholesterol",
+      "notes": "",
+      "name": "Cholesterol",
+      "category": "fat"
+     },
+     {
+      "ingredientGroup": "Sodium",
+      "notes": "",
+      "name": "Sodium",
+      "category": "mineral"
+     },
+     {
+      "ingredientGroup": "Carbohydrate",
+      "notes": "",
+      "name": "Total Carbohydrates",
+      "category": "sugar"
+     },
+     {
+      "ingredientGroup": "Fiber (unspecified)",
+      "notes": "",
+      "name": "Dietary Fiber",
+      "category": "fiber"
+     },
+     {
+      "ingredientGroup": "Calcium",
+      "notes": "",
+      "name": "Calcium",
+      "category": "mineral"
+     },
+     {
+      "ingredientGroup": "Iron",
+      "notes": "",
+      "name": "Iron",
+      "category": "mineral"
+     },
+     {
+      "ingredientGroup": "Potassium",
+      "notes": "",
+      "name": "Potassium",
+      "category": "mineral"
+     },
+     {
+      "ingredientGroup": "Whey Protein",
+      "notes": "",
+      "name": "Whey Protein Isolate",
+      "category": "protein"
+     },
+     {
+      "ingredientGroup": "Whey Protein",
+      "notes": "",
+      "name": "Whey Protein concentrate",
+      "category": "protein"
+     },
+     {
+      "ingredientGroup": "Whey Protein",
+      "notes": "",
+      "name": "Whey Peptides",
+      "category": "protein"
+     },
+     {
+      "ingredientGroup": "cocoa",
+      "notes": "",
+      "name": "Cocoa powder",
+      "category": "botanical"
+     },
+     {
+      "ingredientGroup": "lecithin",
+      "notes": "",
+      "name": "Lecithin",
+      "category": "fat"
+     },
+     {
+      "ingredientGroup": "Flavor",
+      "notes": "",
+      "name": "Natural and Artificial flavor",
+      "category": "other"
+     },
+     {
+      "ingredientGroup": "Acesulfame potassium",
+      "notes": "",
+      "name": "Acesulfame Potassium",
+      "category": "non-nutrient/non-botanical"
+     },
+     {
+      "ingredientGroup": "Lactase",
+      "notes": "",
+      "name": "Lactase",
+      "category": "enzyme"
+     }
+    ],
+    "claims": [
+     {
+      "langualCodeDescription": "Nutrient ",
+      "langualCode": "P0065"
+     },
+     {
+      "langualCodeDescription": "All Other",
+      "langualCode": "P0115"
+     },
+     {
+      "langualCodeDescription": "Structure/Function",
+      "langualCode": "P0265"
+     }
+    ],
+    "fullName": "Gold Standard 100% Whey Double Rich Chocolate",
+    "offMarket": 0,
+    "netContents": [
+     {
+      "unit": "lb(s)",
+      "quantity": 5,
+      "display": "5 lb(s)",
+      "order": 1
+     },
+     {
+      "unit": "KG(s)",
+      "quantity": 2.27,
+      "display": "2.27 KG(s)",
+      "order": 2
+     }
+    ],
+    "productType": {
+     "langualCodeDescription": "Amino acid/Protein",
+     "langualCode": "A1305"
+    },
+    "events": [
+     {
+      "date": "2023-03-22",
+      "type": "Date entered into DSLD"
+     }
+    ]
+   }
+  },
+  {
+   "_index": "dsldnxt_labels_upc1244",
+   "_type": "_doc",
+   "_id": "41065",
+   "_score": 16.826717,
+   "_source": {
+    "userGroups": [
+     {
+      "dailyValueTargetGroupName": "Adults and children 4 or more years of age",
+      "langualCodeDescription": "Adults and Children 4 years and above",
+      "langualCode": "P0250"
+     }
+    ],
+    "brandName": "ON Optimum Nutrition",
+    "physicalState": {
+     "langualCodeDescription": "Powder",
+     "langualCode": "E0162"
+    },
+    "entryDate": "2015-01-23",
+    "allIngredients": [
+     {
+      "ingredientGroup": "Calories",
+      "notes": "",
+      "name": "Calories",
+      "category": "other"
+     },
+     {
+      "ingredientGroup": "Calories",
+      "notes": "",
+      "name": "Calories from Fat",
+      "category": "other"
+     },
+     {
+      "ingredientGroup": "Fat (unspecified)",
+      "notes": "",
+      "name": "Total Fat",
+      "category": "fat"
+     },
+     {
+      "ingredientGroup": "Saturated fat",
+      "notes": "",
+      "name": "Saturated Fat",
+      "category": "fat"
+     },
+     {
+      "ingredientGroup": "Trans fat",
+      "notes": "",
+      "name": "Trans Fat",
+      "category": "fat"
+     },
+     {
+      "ingredientGroup": "Cholesterol",
+      "notes": "",
+      "name": "Cholesterol",
+      "category": "fat"
+     },
+     {
+      "ingredientGroup": "Sodium",
+      "notes": "",
+      "name": "Sodium",
+      "category": "mineral"
+     },
+     {
+      "ingredientGroup": "Carbohydrate",
+      "notes": "",
+      "name": "Total Carbohydrates",
+      "category": "sugar"
+     },
+     {
+      "ingredientGroup": "Sugar",
+      "notes": "",
+      "name": "Sugar",
+      "category": "sugar"
+     },
+     {
+      "ingredientGroup": "Protein (unspecified)",
+      "notes": "",
+      "name": "Protein",
+      "category": "protein"
+     },
+     {
+      "ingredientGroup": "Vitamin A",
+      "notes": "",
+      "name": "Vitamin A",
+      "category": "vitamin"
+     },
+     {
+      "ingredientGroup": "Calcium",
+      "notes": "",
+      "name": "Calcium",
+      "category": "mineral"
+     },
+     {
+      "ingredientGroup": "Vitamin C",
+      "notes": "",
+      "name": "Vitamin C",
+      "category": "vitamin"
+     },
+     {
+      "ingredientGroup": "Iron",
+      "notes": "",
+      "name": "Iron",
+      "category": "mineral"
+     },
+     {
+      "ingredientGroup": "Blend (Amino Acid/Protein)",
+      "notes": "",
+      "name": "Protein Blend",
+      "category": "blend"
+     },
+     {
+      "ingredientGroup": "cocoa",
+      "notes": "",
+      "name": "Cocoa",
+      "category": "botanical"
+     },
+     {
+      "ingredientGroup": "lecithin",
+      "notes": "",
+      "name": "Lecithin",
+      "category": "fat"
+     },
+     {
+      "ingredientGroup": "Flavor",
+      "notes": "",
+      "name": "Natural and Artificial flavor",
+      "category": "other"
+     },
+     {
+      "ingredientGroup": "Acesulfame potassium",
+      "notes": "",
+      "name": "Acesulfame Potassium",
+      "category": "non-nutrient/non-botanical"
+     },
+     {
+      "ingredientGroup": "Proprietary Blend",
+      "notes": "",
+      "name": "Aminogen",
+      "category": "blend"
+     },
+     {
+      "ingredientGroup": "Lactase",
+      "notes": "",
+      "name": "Lactase",
+      "category": "enzyme"
+     }
+    ],
+    "claims": [
+     {
+      "langualCodeDescription": "Nutrient ",
+      "langualCode": "P0065"
+     },
+     {
+      "langualCodeDescription": "All Other",
+      "langualCode": "P0115"
+     }
+    ],
+    "fullName": "Gold Standard 100% Whey Double Rich Chocolate",
+    "offMarket": 0,
+    "netContents": [
+     {
+      "unit": "lb",
+      "quantity": 5,
+      "display": "5 lb",
+      "order": 1
+     },
+     {
+      "unit": "kg",
+      "quantity": 2.27,
+      "display": "2.27 kg",
+      "order": 2
+     }
+    ],
+    "productType": {
+     "langualCodeDescription": "Multi-Vitamin and Mineral (MVM)",
+     "langualCode": "A1315"
+    },
+    "events": [
+     {
+      "date": "2015-01-23",
+      "type": "Date entered into DSLD"
+     }
+    ]
+   }
+  }
+ ],
+ "stats": {
+  "count": 2,
+  "pct": 9.311420457190745e-06
+ }
+}

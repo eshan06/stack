@@ -25,8 +25,30 @@ describe('parseOffResponse', () => {
         proteinG: 20,
         kcal: 200,
         ingredients: 'Protein blend (milk protein isolate, whey protein isolate), soluble corn fiber, almonds',
+        addedSugarG: null,
+        satFatG: null,
+        sodiumMg: null,
+        sugarAlcoholG: null,
+        source: 'off',
       },
     });
+  });
+
+  it('reads the Clean score nutrients per serving, sodium in mg, rounded as a label rounds them', () => {
+    const p: OffProduct = {
+      ...bar,
+      nutriments: {
+        ...bar.nutriments,
+        'added-sugars_serving': 3.4,
+        'saturated-fat_100g': 6.6,
+        sodium_serving: 0.2125,
+        polyols_serving: 11.2,
+      },
+    };
+    const out = parseOffResponse('x', { status: 1, product: p });
+    expect(out.kind === 'product' && [out.product.addedSugarG, out.product.satFatG, out.product.sodiumMg, out.product.sugarAlcoholG]).toEqual([
+      3, 4, 210, 11,
+    ]);
   });
 
   it('works per serving from per-100 g values and the serving size', () => {
@@ -43,7 +65,7 @@ describe('parseOffResponse', () => {
   it('turns kJ into kcal when kcal is missing', () => {
     const p: OffProduct = { ...bar, nutriments: { proteins_serving: 20, 'energy-kj_serving': 836.8 } };
     const out = parseOffResponse('x', { status: 1, product: p });
-    expect(out.kind === 'product' && out.product.kcal).toBeCloseTo(200, 6);
+    expect(out.kind === 'product' && out.product.kcal).toBe(200);
   });
 
   it('treats a whole bar as one serving when no serving size is given', () => {

@@ -1,0 +1,60 @@
+# Opens the test link for a bar with seed oils, reads its Clean score, turns on Seed oils in
+# the avoid list, and checks that only this user's own Clean score changes: it drops by 5,
+# and the standard score shown beside it stays what it was.
+# Needs the API running (cd worker && npm run dev) and a network connection behind it.
+appId: app.stackscan.stack
+name: Avoid list changes only your own Clean score
+---
+- launchApp:
+    clearState: true
+    permissions:
+      camera: allow
+
+# Barebells Caramel Cashew protein bar: its label lists sunflower oil.
+- openLink: stack://lookup/0850000429093
+# iOS asks before an app opens its own link; Android does not.
+- tapOn:
+    text: "Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: clean-score
+    timeout: 20000
+- assertVisible:
+    id: clean-score
+    text: "Clean score \\d+ out of 100"
+- assertVisible: "How this score works"
+- copyTextFrom:
+    id: clean-score
+- evalScript: ${output.standard = Number(maestro.copiedText.match(/\d+/)[0])}
+- evalScript: ${output.yours = output.standard - 5}
+
+# Turn on Seed oils.
+- tapOn:
+    id: scan-another
+- tapOn:
+    id: open-profile
+- tapOn:
+    id: open-avoid-list
+- tapOn:
+    id: avoid-C10
+- tapOn:
+    id: back
+- tapOn:
+    id: back
+
+# The same bar again: the API answers from its cache.
+- openLink: stack://lookup/0850000429093
+- tapOn:
+    text: "Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: clean-score
+    timeout: 20000
+- assertVisible:
+    id: clean-score
+    text: "Your Clean score ${output.yours} out of 100. Standard score ${output.standard}."
+- assertVisible:
+    id: row-C10
+    text: "Seed oils, on your avoid list\\..*minus 5 points"

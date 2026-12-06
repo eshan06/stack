@@ -1,18 +1,20 @@
+import { RULES } from '../__fixtures__/rules';
 import { findNonProteinNitrogen, findProteinSources, qualityFactor } from '../proteinSources';
 
-const ids = (ingredients: string) => findProteinSources(ingredients).map((m) => m.source.id);
+const ids = (ingredients: string) => findProteinSources(ingredients).map((m) => m.id);
 
 describe('findProteinSources', () => {
   it('lists sources in label order, each once', () => {
-    expect(ids('Protein blend (whey protein isolate, micellar casein, milk protein isolate), cocoa, whey protein isolate')).toEqual([
-      'whey',
-      'casein',
-      'milk',
-    ]);
+    expect(
+      ids('Protein blend (whey protein isolate, micellar casein, milk protein isolate), cocoa, whey protein isolate'),
+    ).toEqual(['whey', 'casein', 'milk']);
   });
 
   it('skips ingredients that come before the protein', () => {
-    expect(ids('Maltodextrin, protein blend (milk protein isolate, calcium sodium caseinate)')).toEqual(['milk', 'casein']);
+    expect(ids('Maltodextrin, protein blend (milk protein isolate, calcium sodium caseinate)')).toEqual([
+      'milk',
+      'casein',
+    ]);
   });
 
   it('reads allergen notes and Open Food Facts allergen marks out of the names', () => {
@@ -21,7 +23,41 @@ describe('findProteinSources', () => {
   });
 
   it('keeps the words as printed for display', () => {
-    expect(findProteinSources('Organic yellow pea protein isolate.')[0].text).toBe('organic yellow pea protein isolate');
+    expect(findProteinSources('Organic yellow pea protein isolate.')[0].text).toBe(
+      'organic yellow pea protein isolate',
+    );
+  });
+
+  it('reads a blend by its parts, not its name', () => {
+    expect(
+      ids(
+        'Milk protein blend (whey protein isolate, whey protein concentrate, milk protein concentrate), soy protein isolate',
+      ),
+    ).toEqual(['whey', 'milk', 'soy']);
+    expect(ids('Dairy protein blend (acid casein, whey protein isolate), wheat flour')).toEqual(['casein', 'whey']);
+    expect(ids('Dairy protein blend, sugar')).toEqual(['milk']);
+  });
+
+  it('counts gelatin only when it is listed first, and collagen wherever it is', () => {
+    // GNC Marvel whey powder (USDA FDC): gelatin sets the texture further down the label.
+    expect(ids('Whey protein blend (whey protein concentrate, whey protein isolate), cocoa, gelatin, salt')).toEqual([
+      'whey',
+    ]);
+    expect(ids('Whey protein isolate, bovine gelatin, milk protein isolate')).toEqual(['whey', 'milk']);
+    expect(ids('Gelatin, whey protein isolate')).toEqual(['collagen', 'whey']);
+    expect(ids('Whey protein isolate, hydrolyzed collagen, gelatin')).toEqual(['whey', 'collagen']);
+    expect(ids('Sugar, gelatin, whey protein isolate')).toEqual(['collagen', 'whey']);
+    expect(ids('Whey protein isolate, sugar, gelatin')).toEqual(['whey']);
+  });
+
+  it('finds beef protein isolate, and egg albumin spelled either way', () => {
+    // REDCON1 Whole Food protein bar (USDA FDC 2271597), as printed, comma missing and all.
+    expect(
+      ids(
+        'Protein blend (beef protein isolate, salmon protein, chicken protein egg albumin, brown rice protein, pea protein)',
+      ),
+    ).toEqual(['beef', 'egg', 'rice', 'pea']);
+    expect(ids('Egg albumen')).toEqual(['egg']);
   });
 
   it('does not take milk chocolate or plain whey for a protein source', () => {
@@ -41,9 +77,12 @@ describe('findProteinSources', () => {
     ['Almond protein powder', 'nut'],
     ['Peanut flour', 'nut'],
     ['Organic pumpkin seed protein', 'seed'],
+    ['Cold-pressed watermelon seed powder', 'seed'],
+    ['Sacha inchi protein powder', 'seed'],
     ['Chickpea protein concentrate', 'legume'],
     ['Nonfat dry milk', 'milk'],
     ['Sodium caseinate', 'casein'],
+    ['Hydrolyzed beef protein isolate', 'beef'],
   ])('%s is %s', (ingredients, id) => {
     expect(ids(ingredients)).toEqual([id]);
   });
@@ -56,7 +95,7 @@ describe('findProteinSources', () => {
 });
 
 describe('qualityFactor', () => {
-  const q = (ingredients: string) => qualityFactor(findProteinSources(ingredients));
+  const q = (ingredients: string) => qualityFactor(findProteinSources(ingredients), RULES.gains.quality);
 
   it('uses a single source as is', () => {
     expect(q('Whey protein isolate')).toBe(1);
@@ -72,14 +111,16 @@ describe('qualityFactor', () => {
     expect(q('Rice protein, hemp protein')).toBeCloseTo(0.5, 10);
   });
 
-  it('gives a legume plus grain or seed blend at least 0.8', () => {
+  it('gives a legume or potato plus grain or seed blend at least 0.8', () => {
     expect(q('Pea protein, brown rice protein')).toBe(0.8);
+    expect(q('Potato protein isolate, oat protein')).toBeCloseTo(Math.max((2 * 0.9 + 0.5) / 3, 0.8), 10);
+    expect(q('Rice protein, potato protein')).toBe(0.8);
     expect(q('Rice protein, pea protein')).toBe(0.8);
     expect(q('Pea protein, pumpkin seed protein, hemp seed protein')).toBe(0.8);
   });
 
   it('uses 0.8 when no source is listed', () => {
-    expect(qualityFactor([])).toBe(0.8);
+    expect(qualityFactor([], RULES.gains.quality)).toBe(0.8);
   });
 });
 

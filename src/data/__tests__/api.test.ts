@@ -1,0 +1,137 @@
+import { RULES } from '../../core/__fixtures__/rules';
+import { API_URL, fetchRules, lookupProduct, sendReport } from '../api';
+
+function response(status: number, body: unknown, headers: Record<string, string> = {}): Response {
+  return {
+    status,
+    ok: status >= 200 && status < 300,
+    json: async () => body,
+    headers: new Headers(headers),
+  } as Response;
+}
+
+const source = {
+  id: 'usda',
+  name: 'USDA FoodData Central',
+  url: 'https://fdc.nal.usda.gov/food-details/2663833/nutrients',
+  license: 'Public domain (CC0 1.0)',
+  licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+  attribution: null,
+  fetchedAt: '2026-12-06T12:00:00.000Z',
+};
+const product = {
+  code: '0850000429093',
+  name: 'Caramel-Cashew Protein Bar',
+  brand: 'Barebells',
+  category: 'bar',
+  servingLabel: '1 bar (55 g)',
+  proteinG: 20,
+  kcal: 200,
+  addedSugarG: 0,
+  satFatG: 4,
+  sodiumMg: 50,
+  sugarAlcoholG: null,
+  ingredients: 'Milk protein',
+  source: 'usda',
+};
+const online = async () => true;
+const offline = async () => false;
+
+describe('lookupProduct', () => {
+  it('asks the stack API, not Open Food Facts', async () => {
+    const fetchImpl = jest.fn().mockResolvedValue(response(200, { status: 'found', product, source, scores: {} }));
+    const out = await lookupProduct('0850000429093', { fetchImpl, isOnline: online });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(fetchImpl.mock.calls[0][0]).toBe(`${API_URL}/v1/products/0850000429093`);
+    expect(out).toEqual({ kind: 'found', product, source });
+  });
+
+  it.each([
+    [404, { status: 'not-found', code: '0089999417303' }, { kind: 'not-found', code: '0089999417303' }],
+    [
+      200,
+      { status: 'incomplete', code: 'x', name: 'Mystery', brand: null, source },
+      { kind: 'incomplete', code: 'x', name: 'Mystery', brand: null, source },
+    ],
+    [429, { status: 'busy', retryAfter: 42 }, { kind: 'error', reason: 'busy', retryAfter: 42 }],
+    [429, { status: 'busy', retryAfter: 60, reason: 'visitor' }, { kind: 'error', reason: 'busy', retryAfter: 60, visitor: true }],
+    [502, { status: 'upstream-error' }, { kind: 'error', reason: 'down' }],
+    [500, 'not json', { kind: 'error', reason: 'down' }],
+  ])('maps HTTP %p to the right outcome', async (status, body, expected) => {
+    const fetchImpl = jest
+      .fn()
+      .mockResolvedValue(
+        body === 'not json'
+          ? ({ status, ok: false, json: async () => JSON.parse('<') } as unknown as Response)
+          : response(status, body),
+      );
+    await expect(lookupProduct('0850000429093', { fetchImpl, isOnline: online })).resolves.toEqual(expected);
+  });
+
+  it('says offline when the phone has no connection, and down when only the API is unreachable', async () => {
+    const fetchImpl = jest.fn().mockRejectedValue(new TypeError('Network request failed'));
+    await expect(lookupProduct('1', { fetchImpl, isOnline: offline })).resolves.toEqual({
+      kind: 'error',
+      reason: 'offline',
+    });
+    await expect(lookupProduct('1', { fetchImpl, isOnline: online })).resolves.toEqual({
+      kind: 'error',
+      reason: 'down',
+    });
+  });
+});
+
+describe('fetchRules', () => {
+  it('sends the ETag it has and accepts 304 as "no change"', async () => {
+    const fetchImpl = jest.fn().mockResolvedValue(response(304, null));
+    await expect(fetchRules('"rules-1.0.0"', { fetchImpl })).resolves.toEqual({ kind: 'same' });
+    expect(fetchImpl.mock.calls[0][1].headers).toEqual({ 'if-none-match': '"rules-1.0.0"' });
+  });
+
+  it('accepts a good rules document with its ETag', async () => {
+    const fetchImpl = jest.fn().mockResolvedValue(response(200, RULES, { etag: '"rules-1.0.0"' }));
+    await expect(fetchRules(null, { fetchImpl })).resolves.toEqual({
+      kind: 'new',
+      rules: RULES,
+      etag: '"rules-1.0.0"',
+    });
+  });
+
+  it('refuses a document that fails its checks, and network failures', async () => {
+    const broken = { ...RULES, clean: { ...RULES.clean, rules: [{ ...RULES.clean.rules[0], sources: [] }] } };
+    await expect(fetchRules(null, { fetchImpl: jest.fn().mockResolvedValue(response(200, broken)) })).resolves.toEqual({
+      kind: 'failed',
+    });
+    await expect(fetchRules(null, { fetchImpl: jest.fn().mockRejectedValue(new TypeError('x')) })).resolves.toEqual({
+      kind: 'failed',
+    });
+  });
+});
+
+describe('sendReport', () => {
+  const report = {
+    barcode: '0850000429093',
+    reason: 'wrong-data' as const,
+    details: '',
+    appVersion: '0.2.0',
+    rulesVersion: '1.0.0',
+  };
+
+  it('posts the report and nothing else', async () => {
+    const fetchImpl = jest.fn().mockResolvedValue(response(201, { status: 'received' }));
+    await expect(sendReport(report, { fetchImpl, isOnline: online })).resolves.toBe('sent');
+    const [url, init] = fetchImpl.mock.calls[0];
+    expect(url).toBe(`${API_URL}/v1/reports`);
+    expect(JSON.parse(init.body)).toEqual(report);
+  });
+
+  it.each([
+    [429, 'busy'],
+    [400, 'refused'],
+    [500, 'down'],
+  ])('maps %p to %p', async (status, expected) => {
+    await expect(
+      sendReport(report, { fetchImpl: jest.fn().mockResolvedValue(response(status, {})), isOnline: online }),
+    ).resolves.toBe(expected);
+  });
+});

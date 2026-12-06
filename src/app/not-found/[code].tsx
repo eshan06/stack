@@ -1,31 +1,31 @@
 /**
- * Approved design 3, Not found yet (milestone 1: no label-photo option; it arrives in M3).
- * The same layout also explains the rarer outcomes: a record without protein and calories,
- * numbers that cannot be right, and a lookup that could not reach Open Food Facts.
+ * Approved design 3, Not found yet (no label-photo option; it arrives in M3). The same layout
+ * explains the rarer outcomes: a record without protein and calories, and numbers that cannot
+ * both be right. Failed lookups (offline, down, busy) stay on Scan instead.
  */
 import { router, useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatBarcode, normalizeBarcode } from '../../core/barcode';
-import { getLastLookup } from '../../data/lastLookup';
-import type { LookupOutcome } from '../../data/offClient';
 import { Card, IconButton, PillButton, Row, RowText, SectionLabel, TintIcon } from '../../ui/components';
 import type { IconName } from '../../ui/Icon';
 import { Mascot } from '../../ui/Mascot';
 import { colors, fonts, layout, type } from '../../ui/theme';
+
+export type MissReason = 'not-found' | 'incomplete' | 'unscorable';
 
 const TIPS: { icon: IconName; title: string; detail: string }[] = [
   { icon: 'box', title: 'Scanned the box?', detail: 'Multipacks often carry their own code. Try a single bar.' },
   { icon: 'digits', title: 'Check the number', detail: "If it doesn't match the pack, scan again." },
 ];
 
-function messageFor(outcome: LookupOutcome | undefined): { title: string; body: string; tips: boolean } {
-  switch (outcome?.kind) {
+function messageFor(why: MissReason, source: string | undefined): { title: string; body: string; tips: boolean } {
+  switch (why) {
     case 'incomplete':
       return {
         title: "Can't score this one yet.",
-        body: 'Open Food Facts has this barcode, but not its protein and calories per serving yet.',
+        body: `${source ?? 'The database'} has this barcode, but not its protein and calories per serving yet.`,
         tips: false,
       };
     case 'unscorable':
@@ -34,22 +34,10 @@ function messageFor(outcome: LookupOutcome | undefined): { title: string; body: 
         body: "The protein and calories on file can't both be right, so I won't score it.",
         tips: false,
       };
-    case 'error':
-      return outcome.reason === 'rate-limited'
-        ? {
-            title: 'Easy. One at a time.',
-            body: 'Open Food Facts takes 15 lookups a minute. Give it a moment, then scan again.',
-            tips: false,
-          }
-        : {
-            title: "Can't reach Open Food Facts.",
-            body: 'Check your connection, then scan again.',
-            tips: false,
-          };
     default:
       return {
         title: 'Never seen this one.',
-        body: "This barcode isn't in Open Food Facts yet, so I can't score it.",
+        body: "This barcode isn't in USDA, NIH or Open Food Facts yet, so I can't score it.",
         tips: true,
       };
   }
@@ -57,10 +45,9 @@ function messageFor(outcome: LookupOutcome | undefined): { title: string; body: 
 
 export default function NotFoundScreen() {
   const insets = useSafeAreaInsets();
-  const { code } = useLocalSearchParams<{ code: string }>();
-  const lookup = getLastLookup(code);
-  const barcode = lookup?.barcode ?? normalizeBarcode(code);
-  const message = messageFor(lookup?.outcome);
+  const { code, why, source } = useLocalSearchParams<{ code: string; why?: MissReason; source?: string }>();
+  const barcode = normalizeBarcode(code);
+  const message = messageFor(why ?? 'not-found', source);
 
   return (
     <View style={styles.screen} testID="not-found">

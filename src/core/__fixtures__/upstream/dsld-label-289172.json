@@ -1,0 +1,721 @@
+{
+ "src": "01-raw/2025-09-25/data/label_186.json",
+ "id": 289172,
+ "nhanesId": "",
+ "bundleName": "",
+ "fullName": "Gold Standard 100% Whey Double Rich Chocolate",
+ "brandName": "Optimum Nutrition",
+ "brandIpSymbol": "®",
+ "upcSku": "7 48927 02866 9",
+ "productVersionCode": "6050179 V.2.866.0419US",
+ "pdf": "289172_document.pdf",
+ "thumbnail": "289172_thumbnail.jpg",
+ "servingsPerContainer": "74",
+ "hasOuterCarton": null,
+ "percentDvFootnote": "The % Daily Value tells you how much a nutrient in a serving of food contributes to a daily diet. 2,000 calories a day is used for general nutrition advice.",
+ "labelRelationships": [
+  {
+   "type": "Flavor difference",
+   "labelId": 308401
+  },
+  {
+   "type": "Flavor difference",
+   "labelId": 171606
+  },
+  {
+   "type": "Flavor difference",
+   "labelId": 30974
+  },
+  {
+   "type": "Flavor difference",
+   "labelId": 171607
+  },
+  {
+   "type": "Flavor difference",
+   "labelId": 41064
+  },
+  {
+   "type": "Flavor difference",
+   "labelId": 171612
+  },
+  {
+   "type": "Flavor difference",
+   "labelId": 30978
+  },
+  {
+   "type": "Flavor difference",
+   "labelId": 40967
+  },
+  {
+   "type": "Flavor difference",
+   "labelId": 41068
+  },
+  {
+   "type": "Flavor difference",
+   "labelId": 41065
+  },
+  {
+   "type": "Flavor difference",
+   "labelId": 308396
+  },
+  {
+   "type": "Package size difference, same product",
+   "labelId": 308406
+  },
+  {
+   "type": "Flavor difference",
+   "labelId": 308413
+  },
+  {
+   "type": "Flavor difference",
+   "labelId": 308418
+  },
+  {
+   "type": "Flavor difference",
+   "labelId": 308417
+  },
+  {
+   "type": "Flavor difference",
+   "labelId": 308400
+  },
+  {
+   "type": "Package size difference, same product",
+   "labelId": 171614
+  },
+  {
+   "type": "Package size difference, same product",
+   "labelId": 180216
+  },
+  {
+   "type": "Package size difference, same product",
+   "labelId": 41102
+  },
+  {
+   "type": "Package size difference, same product",
+   "labelId": 41065
+  },
+  {
+   "type": "Flavor difference",
+   "labelId": 308393
+  },
+  {
+   "type": "Flavor difference",
+   "labelId": 41061
+  },
+  {
+   "type": "Flavor difference",
+   "labelId": 218575
+  },
+  {
+   "type": "Flavor difference",
+   "labelId": 17587
+  },
+  {
+   "type": "Flavor difference",
+   "labelId": 41066
+  },
+  {
+   "type": "Flavor difference",
+   "labelId": 204547
+  },
+  {
+   "type": "Flavor difference",
+   "labelId": 171620
+  },
+  {
+   "type": "Flavor difference",
+   "labelId": 30976
+  },
+  {
+   "type": "Package size difference, same product",
+   "labelId": 308405
+  }
+ ],
+ "contacts": [
+  {
+   "contactId": 23333,
+   "text": "Manufactured by",
+   "types": [
+    "Distributor"
+   ],
+   "contactDetails": {
+    "src": "01-raw/2025-09-25/data/contact_4.json",
+    "id": 23333,
+    "name": "Optimum Nutrition, Inc.",
+    "streetAddress": "3500 Lacey Road, Suite 1200",
+    "city": "Downers Grove",
+    "state": "IL",
+    "country": "",
+    "zipCode": "60515",
+    "phoneNumber": "1 (800) 705-5226",
+    "email": "",
+    "webAddress": "wwww.optimumnutrition.com"
+   }
+  }
+ ],
+ "netContents": [
+  {
+   "order": 1,
+   "quantity": 5,
+   "unit": "lb(s)",
+   "display": "5 lb(s)"
+  },
+  {
+   "order": 2,
+   "quantity": 2.27,
+   "unit": "KG(s)",
+   "display": "2.27 KG(s)"
+  }
+ ],
+ "physicalState": {
+  "langualCode": "E0162",
+  "langualCodeDescription": "Powder"
+ },
+ "servingSizes": [
+  {
+   "order": 1,
+   "minQuantity": 30.4,
+   "maxQuantity": 30.4,
+   "minDailyServings": 1,
+   "maxDailyServings": null,
+   "unit": "Gram(s)",
+   "notes": "1 Scoop",
+   "inSFB": true
+  }
+ ],
+ "targetGroups": [
+  "Adult (18 - 50 Years)",
+  "Gluten Free"
+ ],
+ "productType": {
+  "langualCode": "A1305",
+  "langualCodeDescription": "Amino acid/Protein"
+ },
+ "statements": [
+  {
+   "type": "Formula re: Contains",
+   "notes": "Why Gold Standard 100% Whey?\r\nPacked with 24 grams of high-quality protein per serving to help build muscle.\r\nWhey Protein Isolate (WPI) is the primary ingredient with further carbs and fat 'isolated' out.\r\n11 grams of naturally occurring Essential Amino Acids (EAAs) to support muscle recovery.\r\nThe Gold Standard for protein quality, fueling over 2 billion workout recoveries worldwide since 1998.\r\nWhen taken over time with regular resistance training."
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Strength training\r\nSports performance\r\nActive lifestyle"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Optimum Nutrition has been trusted to provide the highest quality in post-workout recovery, pre-workout energy, and on-the-go sports nutrition for over 30 years and in 90+ countries. After careful supplier selection, each ingredient is tested to assure exceptional purity, potency and composition. We hold ourselves to the highest production standards, all so you can unlock your body's full potential.\r\nTo find out more about the science and ingredients behind our products, visit OptimumNutrition.com."
+  },
+  {
+   "type": "Formulation re: Does NOT Contain",
+   "notes": "No artificial growth hormones\r\nNo significant difference has been shown between milk derived from RBST-treated and non-RBST treated cows."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Authentic Optimum Nutrition Product\r\nOptimumNutrition.com/authentic"
+  },
+  {
+   "type": "Formulation re: Does NOT Contain",
+   "notes": "Gluten free"
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "Informed-Choice.org\r\nTrusted by Sport\r\nInformed-Choice is a quality assurance program for sports nutrition products. The program certifies that nutritional supplements that bear the Informed-Choice logo have been tested for banned substances by the world class sports anti-doping lab, LGC Limited."
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "For muscle support & recovery"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "24 g protein\r\nHelps build and maintain muscle\r\n5.5 g BCAAs\r\nNaturally occurring amino acids\r\nSupports endurance and recovery\r\nWhey protein isolate primary source"
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "Banned Substance Tested"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Double Rich Chocolate naturally & artificially flavored\r\n100% of the protein from whey"
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Protein powder drink mix"
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Notice: Use this product as a food supplement only. Do not use for weight reduction."
+  },
+  {
+   "type": "Precautions re: Allergies",
+   "notes": "Contains: Milk and soy."
+  },
+  {
+   "type": "Storage",
+   "notes": "Store in a cool, dry place."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Serving scoop included, but may settle to the bottom during shipping."
+  },
+  {
+   "type": "Suggested/Recommended/Usage/Directions",
+   "notes": "30.4 grams about 1 scoop whey protein powder\r\n6-8 fl oz cold water, milk or other beverage\r\n30 seconds stir, shake or blend until dissolved\r\nFor best results, mix up your shake 30-60 minutes after you work out, or have it as an anytime snack in your balanced, high-protein diet."
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Gold Standard 100% Whey is designed for maximum mixability and superior drinkability."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Check out OptimumNutrition.com for recipes and training tips."
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "Manufactured in the USA \r\nThis product contains ingredients of international and domestic origin"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Contents sold by weight not volume. Some settling will occur."
+  },
+  {
+   "type": "Suggested/Recommended/Usage/Directions",
+   "notes": "Suggested Use: For healthy adults, consume enough protein to meet your daily protein requirements with a combination of high protein foods and protein supplements throughout the day as part of a balanced diet and exercise program. "
+  },
+  {
+   "type": "Formulation re: Does NOT Contain",
+   "notes": "Banned Substance Tested"
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Not a significant source of trans fat, added sugars and vitamin D."
+  }
+ ],
+ "claims": [
+  {
+   "langualCode": "P0065",
+   "langualCodeDescription": "Nutrient "
+  },
+  {
+   "langualCode": "P0115",
+   "langualCodeDescription": "All Other"
+  },
+  {
+   "langualCode": "P0265",
+   "langualCodeDescription": "Structure/Function"
+  }
+ ],
+ "events": [
+  {
+   "date": "2023-03-22",
+   "type": "Date entered into DSLD"
+  }
+ ],
+ "userGroups": [
+  {
+   "dailyValueTargetGroupName": "Adults and children 4 or more years of age",
+   "langualCode": "P0250",
+   "langualCodeDescription": "Adults and Children 4 years and above"
+  }
+ ],
+ "ingredientRows": [
+  {
+   "order": 1,
+   "ingredientId": 284519,
+   "description": "",
+   "notes": "",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "servingSizeQuantity": 30.4,
+     "operator": "=",
+     "quantity": 120,
+     "unit": "Calorie(s)",
+     "dailyValueTargetGroup": [],
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "nestedRows": [],
+   "name": "Calories",
+   "category": "other",
+   "ingredientGroup": "Calories",
+   "uniiCode": "1",
+   "alternateNames": [],
+   "forms": []
+  },
+  {
+   "order": 2,
+   "ingredientId": 289354,
+   "description": "",
+   "notes": "",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "servingSizeQuantity": 30.4,
+     "operator": "=",
+     "quantity": 1.5,
+     "unit": "Gram(s)",
+     "dailyValueTargetGroup": [
+      {
+       "name": "Adults and children 4 or more years of age",
+       "operator": "=",
+       "percent": 2,
+       "footnote": null
+      }
+     ],
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "nestedRows": [
+    {
+     "order": 3,
+     "ingredientId": 285556,
+     "description": "",
+     "notes": "",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "servingSizeQuantity": 30.4,
+       "operator": "=",
+       "quantity": 0.5,
+       "unit": "Gram(s)",
+       "dailyValueTargetGroup": [
+        {
+         "name": "Adults and children 4 or more years of age",
+         "operator": "=",
+         "percent": 3,
+         "footnote": null
+        }
+       ],
+       "servingSizeUnit": "Gram(s)"
+      }
+     ],
+     "nestedRows": [],
+     "name": "Saturated Fat",
+     "category": "fat",
+     "ingredientGroup": "Saturated fat",
+     "uniiCode": "1",
+     "alternateNames": [],
+     "forms": []
+    }
+   ],
+   "name": "Total Fat",
+   "category": "fat",
+   "ingredientGroup": "Fat (unspecified)",
+   "uniiCode": "1",
+   "alternateNames": [],
+   "forms": []
+  },
+  {
+   "order": 4,
+   "ingredientId": 3675,
+   "description": "",
+   "notes": "",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "servingSizeQuantity": 30.4,
+     "operator": "=",
+     "quantity": 35,
+     "unit": "mg",
+     "dailyValueTargetGroup": [
+      {
+       "name": "Adults and children 4 or more years of age",
+       "operator": "=",
+       "percent": 12,
+       "footnote": null
+      }
+     ],
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "nestedRows": [],
+   "name": "Cholesterol",
+   "category": "fat",
+   "ingredientGroup": "Cholesterol",
+   "uniiCode": null,
+   "alternateNames": [],
+   "forms": []
+  },
+  {
+   "order": 5,
+   "ingredientId": 292597,
+   "description": "",
+   "notes": "",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "servingSizeQuantity": 30.4,
+     "operator": "=",
+     "quantity": 50,
+     "unit": "mg",
+     "dailyValueTargetGroup": [
+      {
+       "name": "Adults and children 4 or more years of age",
+       "operator": "=",
+       "percent": 2,
+       "footnote": null
+      }
+     ],
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "nestedRows": [],
+   "name": "Sodium",
+   "category": "mineral",
+   "ingredientGroup": "Sodium",
+   "uniiCode": "9NEZ333N27",
+   "alternateNames": [
+    "Na"
+   ],
+   "forms": []
+  },
+  {
+   "order": 6,
+   "ingredientId": 283702,
+   "description": "",
+   "notes": "",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "servingSizeQuantity": 30.4,
+     "operator": "=",
+     "quantity": 3,
+     "unit": "Gram(s)",
+     "dailyValueTargetGroup": [
+      {
+       "name": "Adults and children 4 or more years of age",
+       "operator": "=",
+       "percent": 1,
+       "footnote": null
+      }
+     ],
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "nestedRows": [
+    {
+     "order": 7,
+     "ingredientId": 299424,
+     "description": "",
+     "notes": "",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "servingSizeQuantity": 30.4,
+       "operator": "<",
+       "quantity": 1,
+       "unit": "Gram(s)",
+       "dailyValueTargetGroup": [
+        {
+         "name": "Adults and children 4 or more years of age",
+         "operator": "=",
+         "percent": 2,
+         "footnote": null
+        }
+       ],
+       "servingSizeUnit": "Gram(s)"
+      }
+     ],
+     "nestedRows": [],
+     "name": "Dietary Fiber",
+     "category": "fiber",
+     "ingredientGroup": "Fiber (unspecified)",
+     "uniiCode": "0",
+     "alternateNames": [],
+     "forms": []
+    }
+   ],
+   "name": "Total Carbohydrates",
+   "category": "sugar",
+   "ingredientGroup": "Carbohydrate",
+   "uniiCode": "0",
+   "alternateNames": [],
+   "forms": []
+  },
+  {
+   "order": 8,
+   "ingredientId": 281043,
+   "description": "",
+   "notes": "",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "servingSizeQuantity": 30.4,
+     "operator": "=",
+     "quantity": 130,
+     "unit": "mg",
+     "dailyValueTargetGroup": [
+      {
+       "name": "Adults and children 4 or more years of age",
+       "operator": "=",
+       "percent": 10,
+       "footnote": null
+      }
+     ],
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "nestedRows": [],
+   "name": "Calcium",
+   "category": "mineral",
+   "ingredientGroup": "Calcium",
+   "uniiCode": "SY7Q814VUP",
+   "alternateNames": [
+    "Ca"
+   ],
+   "forms": []
+  },
+  {
+   "order": 9,
+   "ingredientId": 292411,
+   "description": "",
+   "notes": "",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "servingSizeQuantity": 30.4,
+     "operator": "=",
+     "quantity": 0.7,
+     "unit": "mg",
+     "dailyValueTargetGroup": [
+      {
+       "name": "Adults and children 4 or more years of age",
+       "operator": "=",
+       "percent": 4,
+       "footnote": null
+      }
+     ],
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "nestedRows": [],
+   "name": "Iron",
+   "category": "mineral",
+   "ingredientGroup": "Iron",
+   "uniiCode": "E1UOL152H7",
+   "alternateNames": [
+    "Fe"
+   ],
+   "forms": []
+  },
+  {
+   "order": 10,
+   "ingredientId": 292477,
+   "description": "",
+   "notes": "",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "servingSizeQuantity": 30.4,
+     "operator": "=",
+     "quantity": 210,
+     "unit": "mg",
+     "dailyValueTargetGroup": [
+      {
+       "name": "Adults and children 4 or more years of age",
+       "operator": "=",
+       "percent": 4,
+       "footnote": null
+      }
+     ],
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "nestedRows": [],
+   "name": "Potassium",
+   "category": "mineral",
+   "ingredientGroup": "Potassium",
+   "uniiCode": "RWP5GA015D",
+   "alternateNames": [
+    "K"
+   ],
+   "forms": []
+  }
+ ],
+ "otheringredients": {
+  "text": null,
+  "ingredients": [
+   {
+    "order": 1,
+    "ingredientId": 4834,
+    "name": "Whey Protein Isolate",
+    "category": "protein",
+    "ingredientGroup": "Whey Protein",
+    "uniiCode": null,
+    "alternateNames": [],
+    "forms": []
+   },
+   {
+    "order": 2,
+    "ingredientId": 62745,
+    "name": "Whey Protein concentrate",
+    "category": "protein",
+    "ingredientGroup": "Whey Protein",
+    "uniiCode": null,
+    "alternateNames": [],
+    "forms": []
+   },
+   {
+    "order": 3,
+    "ingredientId": 51509,
+    "name": "Whey Peptides",
+    "category": "protein",
+    "ingredientGroup": "Whey Protein",
+    "uniiCode": null,
+    "alternateNames": [],
+    "forms": []
+   },
+   {
+    "order": 4,
+    "ingredientId": 9759,
+    "name": "Cocoa powder",
+    "category": "botanical",
+    "ingredientGroup": "cocoa",
+    "uniiCode": null,
+    "alternateNames": [],
+    "forms": []
+   },
+   {
+    "order": 5,
+    "ingredientId": 4025,
+    "name": "Lecithin",
+    "category": "fat",
+    "ingredientGroup": "lecithin",
+    "uniiCode": null,
+    "alternateNames": [],
+    "forms": []
+   },
+   {
+    "order": 6,
+    "ingredientId": 4073,
+    "name": "Natural and Artificial flavor",
+    "category": "other",
+    "ingredientGroup": "Flavor",
+    "uniiCode": null,
+    "alternateNames": [],
+    "forms": []
+   },
+   {
+    "order": 7,
+    "ingredientId": 4728,
+    "name": "Acesulfame Potassium",
+    "category": "non-nutrient/non-botanical",
+    "ingredientGroup": "Acesulfame potassium",
+    "uniiCode": null,
+    "alternateNames": [],
+    "forms": []
+   },
+   {
+    "order": 8,
+    "ingredientId": 16904,
+    "name": "Lactase",
+    "category": "enzyme",
+    "ingredientGroup": "Lactase",
+    "uniiCode": null,
+    "alternateNames": [],
+    "forms": []
+   }
+  ]
+ },
+ "offMarket": 0,
+ "entryDate": "2023-03-22"
+}

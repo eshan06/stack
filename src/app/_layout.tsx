@@ -6,8 +6,9 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 
+import { AppStateProvider, useAppState } from '../data/AppState';
 import { colors } from '../ui/theme';
 
 void SplashScreen.preventAutoHideAsync();
@@ -20,22 +21,44 @@ export default function RootLayout() {
     Manrope_800ExtraBold,
   });
 
-  useEffect(() => {
-    if (loaded || error) void SplashScreen.hideAsync();
-  }, [loaded, error]);
-
-  if (!loaded && !error) return null;
-
+  const fontsReady = loaded || !!error;
   return (
-    <>
+    <AppStateProvider>
       <StatusBar style="light" />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: colors.background },
-          animation: 'fade',
-        }}
-      />
-    </>
+      <WhenReady fontsReady={fontsReady}>
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: colors.background },
+            animation: 'fade',
+          }}
+        >
+          {/* Sheets draw over the screen under them and animate themselves. */}
+          {SHEETS.map((name) => (
+            <Stack.Screen
+              key={name}
+              name={name}
+              options={{
+                presentation: 'transparentModal',
+                animation: 'none',
+                contentStyle: { backgroundColor: 'transparent' },
+              }}
+            />
+          ))}
+        </Stack>
+      </WhenReady>
+    </AppStateProvider>
   );
+}
+
+const SHEETS = ['how/[code]', 'rule/[id]', 'report', 'delete-data'];
+
+/** Keeps the splash screen up until the fonts and the phone's saved rules and settings are loaded. */
+function WhenReady({ fontsReady, children }: { fontsReady: boolean; children: ReactNode }) {
+  const { ready } = useAppState();
+  const show = fontsReady && ready;
+  useEffect(() => {
+    if (show) void SplashScreen.hideAsync();
+  }, [show]);
+  return show ? children : null;
 }
