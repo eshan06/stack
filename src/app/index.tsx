@@ -1,5 +1,5 @@
 /**
- * Scan: camera, corner brackets and the mascot. A barcode read freezes the frame, locks the
+ * Scan: camera and corner brackets. A barcode read freezes the frame, locks the
  * brackets and shows the Looking it up sheet until the result is ready.
  * Also opened by the test link stack://lookup/<barcode>, which skips the camera.
  */
@@ -19,7 +19,6 @@ import { CameraPermission } from '../features/scan/CameraPermission';
 import { LookingItUp, type LookupStep } from '../features/scan/LookingItUp';
 import { ScanTopBar } from '../features/scan/ScanTopBar';
 import { Brackets } from '../ui/components';
-import { ScanMascot } from '../ui/ScanMascot';
 import { colors, layout } from '../ui/theme';
 
 const BARCODE_TYPES = ['ean13', 'upc_a', 'upc_e', 'ean8'] as const;
@@ -164,11 +163,7 @@ export default function ScanScreen() {
       />
       <ScanTopBar top={barTop} torchOn={torch} onToggleTorch={() => setTorch((on) => !on)} />
       <BottomFade />
-      {lookup ? (
-        <LookingItUp barcode={lookup.barcode} step={lookup.step} />
-      ) : (
-        <ScanMascot bottom={insets.bottom + 206} />
-      )}
+      {lookup ? <LookingItUp barcode={lookup.barcode} step={lookup.step} /> : null}
     </View>
   );
 }
