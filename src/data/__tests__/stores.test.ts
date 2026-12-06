@@ -48,6 +48,15 @@ describe('rules', () => {
     expect(next.rules.clean.rules.find((r) => r.id === 'C7')).toMatchObject({ points: 10 });
   });
 
+  it('does not downgrade to rules older than the shipped ones', async () => {
+    const older = { ...RULES, version: '0.9.0' };
+    const fetched = await refreshRules(await loadRules(), {
+      fetchImpl: jest.fn().mockResolvedValue(response(200, older, '"rules-old"')),
+    });
+    expect(fetched).toBeNull();
+    expect(await AsyncStorage.getItem(KEYS.rules)).toBeNull();
+  });
+
   it('keeps the current rules when the API is down or sends a bad copy', async () => {
     const current = await loadRules();
     expect(await refreshRules(current, { fetchImpl: jest.fn().mockRejectedValue(new TypeError('x')) })).toBeNull();

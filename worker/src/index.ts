@@ -33,7 +33,19 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
   const product = /^\/v1\/products\/([^/]+)$/.exec(path);
   if (product) {
     if (request.method !== 'GET') return error(405, 'method-not-allowed');
-    const normalized = normalizeBarcode(decodeURIComponent(product[1]));
+    const limiter = deps.env.LOOKUP_LIMITER;
+    if (limiter) {
+      const key = request.headers.get('cf-connecting-ip') ?? 'unknown';
+      const { success } = await limiter.limit({ key });
+      if (!success) return json({ status: 'busy', retryAfter: 60 }, { status: 429, headers: { 'retry-after': '60' } });
+    }
+    let raw: string;
+    try {
+      raw = decodeURIComponent(product[1]);
+    } catch {
+      return error(400, 'bad-barcode');
+    }
+    const normalized = normalizeBarcode(raw);
     if (!normalized) return error(400, 'bad-barcode');
     const result = await lookup(deps, normalized.code, RULES);
     switch (result.status) {

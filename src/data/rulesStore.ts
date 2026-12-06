@@ -34,7 +34,7 @@ export async function loadRules(): Promise<ActiveRules> {
 /** Asks the API for newer rules; returns them (and saves them) or null to keep the current ones. */
 export async function refreshRules(current: ActiveRules, options: Options = {}): Promise<ActiveRules | null> {
   const result = await fetchRules(current.etag, options);
-  if (result.kind !== 'new') return null;
+  if (result.kind !== 'new' || isNewerVersion(BUNDLED_RULES.version, result.rules.version)) return null;
   await writeJson(KEYS.rules, { etag: result.etag, rules: result.rules } satisfies Saved);
   return { rules: result.rules, etag: result.etag, from: 'api' };
 }

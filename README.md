@@ -124,7 +124,7 @@ With a free Apple ID the app stops opening after 7 days; run step 5 again to ren
 
 | Route | What it does |
 |---|---|
-| `GET /v1/products/:barcode` | Looks a barcode up in USDA, then DSLD, then Open Food Facts, and says which source answered |
+| `GET /v1/products/:barcode` | Looks a barcode up in USDA, then DSLD, then Open Food Facts, and says which source answered; at most 30 a minute from one connection |
 | `GET /v1/rules` | The current rules, with their version as the ETag; an unchanged copy is an empty 304 |
 | `POST /v1/reports` | Stores a "Report a problem": barcode, reason, note, app and rules versions; at most 5 a minute from one connection |
 

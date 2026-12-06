@@ -5,7 +5,7 @@ import { takeRead } from '../src/budget';
 import { readsPerMinute } from '../src/sources';
 import type { Deps, Env } from '../src/env';
 import { handle } from '../src/index';
-import { RULES } from '../src/rules';
+import { RULES, RULES_ETAG } from '../src/rules';
 import { DSLD_LABEL, DSLD_SEARCH, FIXTURES, OFF, ok, upstream, USDA, type Answer } from './upstream';
 
 const NOW = Date.UTC(2026, 11, 6, 12, 0, 0);
@@ -44,17 +44,17 @@ describe('GET /', () => {
 });
 
 describe('GET /v1/rules', () => {
-  it('serves the rules with their version as the ETag', async () => {
+  it('serves the rules with an ETag derived from their content', async () => {
     const { res, body } = await get('/v1/rules', deps([]).deps);
     expect(res.status).toBe(200);
-    expect(res.headers.get('etag')).toBe(`"rules-${RULES.version}"`);
+    expect(res.headers.get('etag')).toBe(RULES_ETAG);
     // Never reused unasked: a changed weight must reach the very next launch.
     expect(res.headers.get('cache-control')).toBe('no-cache');
     expect(body).toEqual(JSON.parse(JSON.stringify(RULES)));
   });
 
-  it('answers 304 when the app already has this version', async () => {
-    const { res } = await get('/v1/rules', deps([]).deps, { 'if-none-match': `"rules-${RULES.version}"` });
+  it('answers 304 when the app already has these rules', async () => {
+    const { res } = await get('/v1/rules', deps([]).deps, { 'if-none-match': RULES_ETAG });
     expect(res.status).toBe(304);
   });
 });
@@ -111,6 +111,28 @@ describe('GET /v1/products/:barcode', () => {
       source: { id: 'dsld', url: 'https://dsld.od.nih.gov/label/41065', attribution: null },
     });
     expect(calls.some((c) => c.url.includes(OFF))).toBe(false);
+  });
+
+  it('answers 400 for a barcode that is not valid percent-encoding', async () => {
+    const { res, body } = await get('/v1/products/%E0%A4%A', deps([]).deps);
+    expect(res.status).toBe(400);
+    expect(body).toMatchObject({ status: 'bad-barcode' });
+  });
+
+  it('allows 30 lookups a minute from one connection, then says busy before asking anyone', async () => {
+    const ip = { 'cf-connecting-ip': '198.51.100.20' };
+    const statuses: number[] = [];
+    const { deps: d, calls } = deps(EVERYWHERE_MISSING);
+    for (let i = 0; i < 31; i++) statuses.push((await get('/v1/products/0089999417303', d, ip)).res.status);
+    expect(statuses.slice(0, 30)).toEqual(Array(30).fill(404));
+    expect(statuses[30]).toBe(429);
+    const callsBefore = calls.length;
+    const { res, body } = await get('/v1/products/0089999417303', d, ip);
+    expect(res.status).toBe(429);
+    expect(body).toEqual({ status: 'busy', retryAfter: 60 });
+    expect(res.headers.get('retry-after')).toBe('60');
+    expect(calls.length).toBe(callsBefore);
+    expect((await get('/v1/products/0089999417303', d, { 'cf-connecting-ip': '198.51.100.21' })).res.status).toBe(404);
   });
 
   describe('Open Food Facts', () => {

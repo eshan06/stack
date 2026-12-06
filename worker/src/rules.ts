@@ -16,4 +16,11 @@ export const RULES: Rules = load();
 
 /** The rules document as served, and its ETag. */
 export const RULES_BODY = JSON.stringify(RULES);
-export const RULES_ETAG = `"rules-${RULES.version}"`;
+function fnv1a(text: string): string {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193) >>> 0;
+  return hash.toString(16).padStart(8, '0');
+}
+
+/** Derived from the body, so any change to the rules reaches apps, with or without a version bump. */
+export const RULES_ETAG = `"rules-${fnv1a(RULES_BODY)}-${RULES_BODY.length}"`;
