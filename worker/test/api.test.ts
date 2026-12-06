@@ -56,7 +56,10 @@ describe('GET /v1/rules', () => {
   it('gives rules that differ in one weight a different ETag, even with the same version', () => {
     const changed = {
       ...RULES,
-      clean: { ...RULES.clean, rules: RULES.clean.rules.map((r, i) => (i === 0 ? { ...r, points: r.points + 1 } : r)) },
+      clean: {
+        ...RULES.clean,
+        rules: RULES.clean.rules.map((r, i) => (i === 0 ? { ...r, points: 99 } : r)),
+      },
     };
     expect(changed.version).toBe(RULES.version);
     expect(rulesEtag(JSON.stringify(changed))).not.toBe(RULES_ETAG);
