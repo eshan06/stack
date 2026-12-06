@@ -247,6 +247,10 @@ function checkGains(c: Checker, value: unknown): void {
   }
 
   const rules = c.arr(g.rules, 'gains.rules');
+  if (rules) {
+    const ids = new Set(rules.map((r) => (r && typeof r === 'object' ? (r as { id?: unknown }).id : undefined)));
+    for (const id of ['G1', 'G2', 'G3', 'G4', 'G5']) if (!ids.has(id)) c.fail('gains.rules', `is missing rule ${id}`);
+  }
   rules?.forEach((r, i) => {
     const path = `gains.rules[${i}]`;
     const o = c.obj(r, path);

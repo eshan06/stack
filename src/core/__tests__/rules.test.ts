@@ -124,6 +124,14 @@ describe('parseRules refuses what the app cannot use', () => {
     expect(parseRules(broken).ok).toBe(false);
   });
 
+  it.each(['G1', 'G2', 'G3', 'G4', 'G5'])('refuses a Gains rules list that lacks %s', (id) => {
+    const broken = clone(rulesJson);
+    broken.gains.rules = broken.gains.rules.filter((r) => r.id !== id);
+    const parsed = parseRules(broken);
+    expect(parsed.ok).toBe(false);
+    expect(parsed.ok ? [] : parsed.errors.join(' ')).toContain(`missing rule ${id}`);
+  });
+
   it('refuses a missing protein source', () => {
     const broken = clone(rulesJson) as { gains: { quality: { sources: Record<string, unknown> } } };
     delete broken.gains.quality.sources.pea;
