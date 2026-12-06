@@ -2,7 +2,7 @@
  * The stack API's wire format, shared by the Worker (worker/) and the app.
  *
  *   GET  /v1/products/:barcode   LookupResponse
- *   GET  /v1/rules               the rules document (rules.ts), ETag "rules-<version>"
+ *   GET  /v1/rules               the rules document (rules.ts), ETag derived from the document body
  *   POST /v1/reports             ReportBody, answered 201 { status: 'received' }
  *
  * Pure TypeScript with no React Native imports.
