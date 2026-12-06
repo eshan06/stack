@@ -5,7 +5,7 @@ const expoConfig = require('eslint-config-expo/flat');
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: ['dist/*', 'ios/*', 'android/*'],
+    ignores: ['dist/*', 'ios/*', 'android/*', 'worker/*'],
   },
   {
     // The scoring core is shared with the milestone 2 server: keep it free of app code.

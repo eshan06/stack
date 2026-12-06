@@ -4,23 +4,25 @@ import { IconButton } from '../../ui/components';
 import { layout, type } from '../../ui/theme';
 
 /**
- * Wordmark between two 44 px buttons. Milestone 1 has no Home screen to close to, so the
- * left slot is an empty spacer that keeps the wordmark centered.
+ * Wordmark between two 44 px buttons: Profile on the left (until Home arrives in milestone 5)
+ * and the flash on the right.
  */
 export function ScanTopBar({
   top,
   torchOn,
   onToggleTorch,
   torchDisabled,
+  onProfile,
 }: {
   top: number;
   torchOn?: boolean;
   onToggleTorch?: () => void;
   torchDisabled?: boolean;
+  onProfile?: () => void;
 }) {
   return (
     <View style={[styles.bar, { top }]}>
-      <View style={styles.spacer} />
+      <IconButton icon="user" label="Profile and settings" onPress={onProfile} disabled={!onProfile} testID="open-profile" />
       <Text style={type.wordmark} accessibilityRole="header">
         stack
       </Text>
@@ -44,5 +46,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  spacer: { width: layout.iconButton, height: layout.iconButton },
 });

@@ -1,12 +1,14 @@
 /**
- * Reading Open Food Facts product records (API v2) into what the Gains score needs.
- * Fetching lives in src/data/offClient.ts; this file only parses, so it stays pure
- * TypeScript with no React Native imports and the server can share it.
+ * Reading Open Food Facts product records (API v2) into a Product. The server stores each
+ * record exactly as fetched and reads it with this file on every lookup, so nothing derived
+ * from Open Food Facts is ever stored.
  *
- * Open Food Facts data is © Open Food Facts contributors, under the Open Database License.
+ * Open Food Facts data is © Open Food Facts contributors, under the Open Database License;
+ * every response that uses it carries OFF_ATTRIBUTION and a link to the product page.
+ * Pure TypeScript with no React Native imports, so the server can share it.
  */
 
-import type { ProductCategory } from './gains';
+import { labelRound, type Product, type ProductCategory } from './product';
 
 export const OFF_BASE_URL = 'https://world.openfoodfacts.org';
 
@@ -24,6 +26,10 @@ export const OFF_FIELDS = [
   'ingredients_text',
   'ingredients_text_en',
 ] as const;
+
+/** The notice the Open Database License asks for, shown wherever the data is used. */
+export const OFF_ATTRIBUTION = 'Contains data from Open Food Facts, available under the Open Database License (ODbL).';
+export const OFF_LICENSE_URL = 'https://opendatacommons.org/licenses/odbl/1-0/';
 
 export function offApiUrl(code: string): string {
   return `${OFF_BASE_URL}/api/v2/product/${encodeURIComponent(code)}.json?fields=${OFF_FIELDS.join(',')}`;
@@ -56,20 +62,8 @@ export type OffResponse = {
   product?: OffProduct;
 };
 
-export type ScannedProduct = {
-  code: string;
-  name: string | null;
-  brand: string | null;
-  category: ProductCategory;
-  /** The serving as printed, such as "1 bar (60 g)", when known. */
-  servingLabel: string | null;
-  proteinG: number;
-  kcal: number;
-  ingredients: string | null;
-};
-
 export type ParseOutcome =
-  | { kind: 'product'; product: ScannedProduct }
+  | { kind: 'product'; product: Product }
   | { kind: 'not-found' }
   | { kind: 'incomplete'; name: string | null; brand: string | null };
 
@@ -121,30 +115,33 @@ export function detectCategory(p: OffProduct, protein100g: number | null): Produ
 const MAX_SINGLE_BAR_G = 120;
 
 /**
- * Per-serving protein and kcal, in order of trust:
- * the serving values on the record, then per-100 g values times the serving size,
- * then (bars only) per-100 g values times the pack weight, since one bar is one serving.
+ * The grams in one serving, in order of trust: the serving size on the record, then (bars
+ * only) the pack weight, since one bar is one serving.
  */
-function perServing(
-  p: OffProduct,
-  category: ProductCategory,
-): { proteinG: number; kcal: number } | null {
-  const n = p.nutriments ?? {};
-  const protein = num(n.proteins_serving);
-  const kcal = kcalFor(n, 'serving');
-  if (protein !== null && kcal !== null) return { proteinG: protein, kcal };
+function servingGrams(p: OffProduct, category: ProductCategory): number | null {
+  const grams = num(p.serving_quantity);
+  if (grams !== null && grams > 0) return grams;
+  if (category !== 'bar') return null;
+  const pack = num(p.product_quantity);
+  return pack !== null && pack > 0 && pack <= MAX_SINGLE_BAR_G ? pack : null;
+}
 
-  const protein100 = num(n.proteins_100g);
-  const kcal100 = kcalFor(n, '100g');
-  if (protein100 === null || kcal100 === null) return null;
+/**
+ * One nutrient per serving: the serving value on the record, else the per-100 g value times
+ * the serving size. `scale` converts Open Food Facts' unit (grams) to ours.
+ */
+function perServing(n: Record<string, Num>, key: string, grams: number | null, scale = 1): number | null {
+  const serving = num(n[`${key}_serving`]);
+  if (serving !== null) return serving * scale;
+  const per100 = num(n[`${key}_100g`]);
+  return per100 === null || grams === null ? null : (per100 * grams * scale) / 100;
+}
 
-  let grams = num(p.serving_quantity);
-  if ((grams === null || grams <= 0) && category === 'bar') {
-    const pack = num(p.product_quantity);
-    grams = pack !== null && pack > 0 && pack <= MAX_SINGLE_BAR_G ? pack : null;
-  }
-  if (grams === null || grams <= 0) return null;
-  return { proteinG: (protein100 * grams) / 100, kcal: (kcal100 * grams) / 100 };
+function kcalPerServing(n: Record<string, Num>, grams: number | null): number | null {
+  const serving = kcalFor(n, 'serving');
+  if (serving !== null) return serving;
+  const per100 = kcalFor(n, '100g');
+  return per100 === null || grams === null ? null : (per100 * grams) / 100;
 }
 
 export function parseOffResponse(code: string, response: OffResponse): ParseOutcome {
@@ -153,10 +150,14 @@ export function parseOffResponse(code: string, response: OffResponse): ParseOutc
 
   const name = text(p.product_name_en) ?? text(p.product_name);
   const brand = text(p.brands?.split(',')[0]);
-  const category = detectCategory(p, num(p.nutriments?.proteins_100g));
-  const serving = perServing(p, category);
-  if (!serving) return { kind: 'incomplete', name, brand };
+  const n = p.nutriments ?? {};
+  const category = detectCategory(p, num(n.proteins_100g));
+  const grams = servingGrams(p, category);
+  const protein = perServing(n, 'proteins', grams);
+  const kcal = kcalPerServing(n, grams);
+  if (protein === null || kcal === null) return { kind: 'incomplete', name, brand };
 
+  const round = (v: number | null, f: (x: number) => number) => (v === null ? null : f(v));
   return {
     kind: 'product',
     product: {
@@ -165,9 +166,14 @@ export function parseOffResponse(code: string, response: OffResponse): ParseOutc
       brand,
       category,
       servingLabel: text(p.serving_size),
-      proteinG: serving.proteinG,
-      kcal: serving.kcal,
+      proteinG: labelRound.grams(protein),
+      kcal: labelRound.kcal(kcal),
+      addedSugarG: round(perServing(n, 'added-sugars', grams), labelRound.grams),
+      satFatG: round(perServing(n, 'saturated-fat', grams), labelRound.fat),
+      sodiumMg: round(perServing(n, 'sodium', grams, 1000), labelRound.sodium),
+      sugarAlcoholG: round(perServing(n, 'polyols', grams), labelRound.grams),
       ingredients: text(p.ingredients_text_en) ?? text(p.ingredients_text),
+      source: 'off',
     },
   };
 }

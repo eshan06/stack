@@ -8,12 +8,35 @@
     "proteinG": 20,
     "kcal": 180,
     "ingredients": "PROTEIN BLEND (MILK PROTEIN ISOLATE, WHEY PROTEIN ISOLATE), POLYDEXTROSE (PREBIOTIC FIBER), WATER, ERYTHRITOL, ALMONDS, PALM KERNEL OIL, GLYCERIN, SODIUM CASEINATE, NATURAL FLAVORS. CONTAINS LESS THAN 2% OF THE FOLLOWING: SEA SALT, GUM ARABIC, SPIRULINA EXTRACT (COLOR), RED CABBAGE EXTRACT (COLOR), TURMERIC EXTRACT (COLOR), RADISH EXTRACT (COLOR), SUCRALOSE, LECITHIN (SUNFLOWER AND/OR SOY LECITHIN).",
+    "per100": {
+      "addedSugar": 0.0,
+      "satFat": 6.67,
+      "sodium": 417.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 0,
+    "satFatG": 4.0,
+    "sodiumMg": 250,
+    "sugarAlcoholG": null,
     "expected": {
       "mainSource": "milk",
       "quality": 1.0,
       "raw": 53.4,
       "capped": false,
-      "score": 89
+      "score": 89,
+      "clean": {
+        "score": 77,
+        "deductions": {
+          "C2": 15,
+          "C3": 3,
+          "C7": 5
+        },
+        "avoid": {
+          "C8": [
+            "erythritol"
+          ]
+        }
+      }
     }
   },
   {
@@ -25,12 +48,30 @@
     "proteinG": 20,
     "kcal": 240,
     "ingredients": "INGREDIENTS: PROTEIN BLEND (MILK PROTEIN ISOLATE, WHEY PROTEIN ISOLATE), ISOMALTO-OLIGOSACCHARIDES (VEGETABLE SOURCE), PALM KERNEL OIL, MALTITOL, VEGETABLE GLYCERIN, MILK PROTEIN CONCENTRATE, POLYDEXTROSE, ALMONDS, COCONUT, NATURAL FLAVORS, COCOA POWDER (PROCESSED WITH ALKALI), WHEY PROTEIN CONCENTRATE, CALCIUM CASEINATE, SOY LECITHIN (AN EMULSIFIER), TAPIOCA STARCH, SEA SALT, CALCIUM CARBONATE AND SUCRALOSE.",
+    "per100": {
+      "addedSugar": 0.0,
+      "satFat": 11.67,
+      "sodium": 192.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 0,
+    "satFatG": 7,
+    "sodiumMg": 115,
+    "sugarAlcoholG": null,
     "expected": {
       "mainSource": "milk",
       "quality": 1.0,
       "raw": 42.7,
       "capped": false,
-      "score": 71
+      "score": 71,
+      "clean": {
+        "score": 80,
+        "deductions": {
+          "C2": 15,
+          "C7": 5
+        },
+        "avoid": {}
+      }
     }
   },
   {
@@ -42,12 +83,35 @@
     "proteinG": 20,
     "kcal": 190,
     "ingredients": "PROTEIN BLEND (MILK PROTEIN ISOLATE, WHEY PROTEIN CONCENTRATE, WHEY PROTEIN ISOLATE), CHOCOLATE FLAVORED COATING (MALTITOL, FRACTIONATED PALM KERNEL OIL, WHEY PROTEIN CONCENTRATE, COCOA [PROCESSED WITH ALKALI], CALCIUM CARBONATE, NATURAL FLAVORS, SOY LECITHIN, SUCRALOSE), CARAMEL LAYER (MALTITOL SYRUP, NONFAT DRY MILK, HEAVY CREAM [CREAM, MILK, CELLULOSE GEL, MILK SOLIDS, CELLULOSE GUM], WATER, MILK PROTEIN CONCENTRATE, PALM KERNEL OIL, BUTTER, DISODIUM PHOSPHATE, CARAMEL, NATURAL FLAVOR, SOY LECITHIN, CARRAGEENAN), HYDROLYZED COLLAGEN, GLYCERIN, WATER, PEANUTS, NATURAL FLAVORS, SOY CRISPS (SOY PROTEIN ISOLATE, TAPIOCA STARCH, SALT), SUCRALOSE, ALMOND BUTTER.",
+    "per100": {
+      "addedSugar": null,
+      "satFat": 7.0,
+      "sodium": 360.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": null,
+    "satFatG": 3.5,
+    "sodiumMg": 180,
+    "sugarAlcoholG": null,
     "expected": {
       "mainSource": "milk",
       "quality": 1.0,
       "raw": 51.1,
       "capped": false,
-      "score": 85
+      "score": 85,
+      "clean": {
+        "score": 87,
+        "deductions": {
+          "C2": 5,
+          "C3": 3,
+          "C7": 5
+        },
+        "avoid": {
+          "C11": [
+            "carrageenan"
+          ]
+        }
+      }
     }
   },
   {
@@ -59,12 +123,35 @@
     "proteinG": 20,
     "kcal": 200,
     "ingredients": "PROTEIN BLEND (CALCIUM CASEINATE, WHEY PROTEIN CONCENTRATE, WHEY PROTEIN ISOLATE), GLYCEROL, COLLAGEN, MALITIOL, POLYDEXTROSE, COCOA BUTTER, WATER, CASHEW, MILK POWDER, SUNFLOWER OIL, COCOA MASS, PEANUT PASTE PEANUTS, PEANUT OIL), COCOA POWDER, NATURAL AND ARTIFICIAL FLAVORS, SOY LECITHIN, SUCRALOSE, ACESULFAME-K.",
+    "per100": {
+      "addedSugar": 0.0,
+      "satFat": 7.27,
+      "sodium": 95.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 0,
+    "satFatG": 4.0,
+    "sodiumMg": 50,
+    "sugarAlcoholG": null,
     "expected": {
       "mainSource": "casein",
       "quality": 1.0,
       "raw": 47.0,
       "capped": false,
-      "score": 78
+      "score": 78,
+      "clean": {
+        "score": 80,
+        "deductions": {
+          "C2": 15,
+          "C7": 5
+        },
+        "avoid": {
+          "C10": [
+            "sunflower oil",
+            "peanut oil"
+          ]
+        }
+      }
     }
   },
   {
@@ -76,12 +163,30 @@
     "proteinG": 17,
     "kcal": 140,
     "ingredients": "PREMIUM COLLAGEN PROTEIN BLEND (COLLAGEN PEPTIDES, PARTIALLY HYDROLYZED WHEY PROTEIN ISOLATE), DARK CHOCOLATE (SUGAR, CHOCOLATE LIQUOR, COCOA BUTTER, MILKFAT, SOY LECITHIN, VANILLA), GLYCERIN, WATER, SUGAR, GELATIN, NATURAL FLAVORS, NONFAT DRY MILK OR CULTURED DEXTROSE.",
+    "per100": {
+      "addedSugar": 15.0,
+      "satFat": 3.75,
+      "sodium": 225.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 6,
+    "satFatG": 1.5,
+    "sodiumMg": 90,
+    "sugarAlcoholG": null,
     "expected": {
       "mainSource": "collagen",
       "quality": 0.3333,
       "raw": 0.0,
       "capped": false,
-      "score": 0
+      "score": 0,
+      "clean": {
+        "score": 85,
+        "deductions": {
+          "C1": 10,
+          "C2": 5
+        },
+        "avoid": {}
+      }
     }
   },
   {
@@ -93,12 +198,29 @@
     "proteinG": 12,
     "kcal": 210,
     "ingredients": "DATES, EGG WHITES, ALMONDS, CASHEWS, APPLES, NATURAL FLAVORS, CINNAMON.",
+    "per100": {
+      "addedSugar": 0.0,
+      "satFat": 1.92,
+      "sodium": 240.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 0,
+    "satFatG": 1.0,
+    "sodiumMg": 125,
+    "sugarAlcoholG": null,
     "expected": {
       "mainSource": "egg",
       "quality": 1.0,
       "raw": 6.7,
       "capped": false,
-      "score": 11
+      "score": 11,
+      "clean": {
+        "score": 97,
+        "deductions": {
+          "C3": 3
+        },
+        "avoid": {}
+      }
     }
   },
   {
@@ -110,12 +232,30 @@
     "proteinG": 12,
     "kcal": 230,
     "ingredients": "ALMONDS, PEANUTS, SOY PROTEIN ISOLATE, CHICORY ROOT FIBER, HONEY, SUGAR, GLUCOSE SYRUP, PALM KERNEL OIL, PALM OIL, UNSWEETENED CHOCOLATE, NATURAL FLAVOR, NONFAT MILK POWDER, COCOA POWDER, SOY LECITHIN, SEA SALT, COCOA BUTTER.",
+    "per100": {
+      "addedSugar": 12.0,
+      "satFat": 7.0,
+      "sodium": 220.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 6,
+    "satFatG": 3.5,
+    "sodiumMg": 110,
+    "sugarAlcoholG": null,
     "expected": {
       "mainSource": "soy",
       "quality": 0.9333,
       "raw": 2.4,
       "capped": false,
-      "score": 4
+      "score": 4,
+      "clean": {
+        "score": 85,
+        "deductions": {
+          "C1": 10,
+          "C2": 5
+        },
+        "avoid": {}
+      }
     }
   },
   {
@@ -127,12 +267,34 @@
     "proteinG": 22,
     "kcal": 190,
     "ingredients": "PROTEIN BLEND (BROWN RICE PROTEIN, PEA PROTEIN), SOLUBLE CORN FIBER, GLYCERINE, ALMONDS, PALM OIL*, NATURAL FLAVOR, SWEETENER BLEND (ERYTHRITOL, STEVIA LEAF REB M, MONK FRUIT), COCOA BUTTER, SALT, WATER, CITRIC ACID.",
+    "per100": {
+      "addedSugar": 0.0,
+      "satFat": 1.67,
+      "sodium": 267.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 0,
+    "satFatG": 1.0,
+    "sodiumMg": 160,
+    "sugarAlcoholG": null,
     "expected": {
       "mainSource": "rice",
       "quality": 0.8,
       "raw": 39.7,
       "capped": false,
-      "score": 66
+      "score": 66,
+      "clean": {
+        "score": 92,
+        "deductions": {
+          "C3": 3,
+          "C7": 5
+        },
+        "avoid": {
+          "C8": [
+            "erythritol"
+          ]
+        }
+      }
     }
   },
   {
@@ -144,12 +306,34 @@
     "proteinG": 14,
     "kcal": 240,
     "ingredients": "PROTEIN BLEND* (BROWN RICE PROTEIN* PUMPKIN SEED PROTEIN*), SUNFLOWER SEED BUTTER* (ROASTED SUNFLOWER SEEDS*, SUNFLOWER OIL*), TAPIOCA FIBER*, TAPIOCA SYRUP*, CHOCOLATE CHIPS* (CANE SUGAR*, CHOCOLATE*, COCOA BUTTER*, VANILLA POWDER*), VEGETABLE GLYCERIN*, BROWN SUGAR*, COCOA NIBS*, BROWN RICE CRISPS* (BROWN RICE*, BROWN RICE SYRUP*, SALT), NATURAL FLAVOR*, VANILLA EXTRACT*, SEA SALT, SUNFLOWER LECITHIN*",
+    "per100": {
+      "addedSugar": 7.1,
+      "satFat": 4.46,
+      "sodium": 188.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 4,
+    "satFatG": 2.5,
+    "sodiumMg": 105,
+    "sugarAlcoholG": null,
     "expected": {
       "mainSource": "rice",
       "quality": 0.5,
       "raw": 0.3,
       "capped": false,
-      "score": 0
+      "score": 0,
+      "clean": {
+        "score": 85,
+        "deductions": {
+          "C1": 10,
+          "C2": 5
+        },
+        "avoid": {
+          "C10": [
+            "sunflower oil"
+          ]
+        }
+      }
     }
   },
   {
@@ -161,12 +345,34 @@
     "proteinG": 20,
     "kcal": 230,
     "ingredients": "PROTEIN BLEND (SOY PROTEIN ISOLATE, CALCIUM CASEINATE, WHEY PROTEIN ISOLATE), MALTITOL SYRUP, VEGETABLE GLYCERIN, WATER, ALMOND BUTTER, COCOA BUTTER, ALKALIZED COCOA, CHOCOLATE, SUNFLOWER OIL, LECITHIN, SODIUM CASEINATE, NATURAL FLAVOR,TAPIOCA STARCH, MILK FAT, SALT.",
+    "per100": {
+      "addedSugar": 0.0,
+      "satFat": 5.0,
+      "sodium": 317.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 0,
+    "satFatG": 3.0,
+    "sodiumMg": 190,
+    "sugarAlcoholG": null,
     "expected": {
       "mainSource": "soy",
       "quality": 0.9333,
       "raw": 34.1,
       "capped": false,
-      "score": 57
+      "score": 57,
+      "clean": {
+        "score": 92,
+        "deductions": {
+          "C2": 5,
+          "C3": 3
+        },
+        "avoid": {
+          "C10": [
+            "sunflower oil"
+          ]
+        }
+      }
     }
   },
   {
@@ -178,12 +384,35 @@
     "proteinG": 16,
     "kcal": 240,
     "ingredients": "PROTEIN BLEND (SOY PROTEIN ISOLATE, COLLAGEN, WHEY PROTEIN ISOLATE, WHEY PROTEIN CONCENTRATE), POLYDEXTROSE, PEANUTS, VEGETABLE GLYCERIN, PALM KERNEL AND PALM OIL, NATURAL FLAVORS, WATER, CELLULOSE POWDER COCOA POWDER (PROCESSED WITH ALKALI), CONTAINS LESS THAN 2% OF: PEANUT OIL, SOY LECITHIN, BUTTERFAT, OLIVE OIL, SALT, MILK, GUAR GUM, SUCRALOSE.",
+    "per100": {
+      "addedSugar": 0.0,
+      "satFat": 13.33,
+      "sodium": 433.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 0,
+    "satFatG": 8,
+    "sodiumMg": 260,
+    "sugarAlcoholG": null,
     "expected": {
       "mainSource": "soy",
       "quality": 0.6,
       "raw": 1.2,
       "capped": false,
-      "score": 2
+      "score": 2,
+      "clean": {
+        "score": 77,
+        "deductions": {
+          "C2": 15,
+          "C3": 3,
+          "C7": 5
+        },
+        "avoid": {
+          "C10": [
+            "peanut oil"
+          ]
+        }
+      }
     }
   },
   {
@@ -195,12 +424,35 @@
     "proteinG": 20,
     "kcal": 350,
     "ingredients": "WHEY PROTEIN CRISP (WHEY PROTEIN CONCENTRATE, CORN STARCH, CALCIUM CARBONATE), CHOCOLATE FLAVORED COATING (SUGAR, VEGETABLE OIL [PALM KERNEL AND PALM OIL], WHEY PROTEIN ISOLATE, COCOA [PROCESSED WITH ALKALI], SOY LECITHIN, NATURAL FLAVOR), VANILLA FLAVORED CREME LAYER (SUGAR, VEGETABLE OIL [PALM KERNEL AND PALM OIL], SOYBEAN OIL, NONFAT DRY MILK, DRY WHOLE MILK, MILK FAT, SOY LECITHIN, NATURAL FLAVOR), CORN SYRUP, CARAMEL ENROBING (GLUCOSE SYRUP, SUGAR, PALM OIL, NONFAT MILK, GLYCERIN, BUTTER [CREAM, SALT], DRY WHEY, CORN STARCH, SALT, MONO AND DIGLYCERIDES, NATURAL FLAVOR, SOY LECITHIN), BROWN SUGAR, MILK PROTEIN, CHOCOLATE COOKIE PIECES (WHEAT FLOUR, SUGAR, PALM OIL, COCOA [PROCESSED WITH ALKALI), SALT, SODIUM BICARBONATE), VEGETABLE SHORTENING (PALM KERNEL OIL, PALM OIL, CITRIC ACID), WATER, SALT, NATURAL FLAVOR, MIXED TOCOPHEROLS (PRESERVATIVE), CITRIC ACID.",
+    "per100": {
+      "addedSugar": 36.2,
+      "satFat": 12.5,
+      "sodium": 250.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 29,
+    "satFatG": 10,
+    "sodiumMg": 200,
+    "sugarAlcoholG": null,
     "expected": {
       "mainSource": "whey",
       "quality": 1.0,
       "raw": 38.2,
       "capped": false,
-      "score": 64
+      "score": 64,
+      "clean": {
+        "score": 57,
+        "deductions": {
+          "C1": 25,
+          "C2": 15,
+          "C3": 3
+        },
+        "avoid": {
+          "C10": [
+            "soybean oil"
+          ]
+        }
+      }
     }
   },
   {
@@ -212,12 +464,30 @@
     "proteinG": 5,
     "kcal": 220,
     "ingredients": "DATES, PEANUTS, SEMISWEET CHOCOLATE CHIPS* (UNSWEETENED CHOCOLATE, SUGAR, COCOA BUTTER, VANILLA EXTRACT), SEA SALT.",
+    "per100": {
+      "addedSugar": 8.9,
+      "satFat": 6.67,
+      "sodium": 156.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 4,
+    "satFatG": 3.0,
+    "sodiumMg": 70,
+    "sugarAlcoholG": null,
     "expected": {
       "mainSource": null,
       "quality": 0.8,
       "raw": 0.0,
       "capped": false,
-      "score": 0
+      "score": 0,
+      "clean": {
+        "score": 85,
+        "deductions": {
+          "C1": 10,
+          "C2": 5
+        },
+        "avoid": {}
+      }
     }
   },
   {
@@ -229,12 +499,30 @@
     "proteinG": 13,
     "kcal": 320,
     "ingredients": "ALMOND BUTTER, HONEY*, NONFAT DRY MILK*, ALMOND PIECES, DRIED WHOLE EGG POWDER*, RICE PROTEIN*, SESAME SEEDS*, DRIED WHOLE FOOD POWDERS (KALE*, FLAX SEED *, ROSE HIP\", ORANGE*, LEMON*, PAPAYA*, TOMATO*, APPLE*, ALFALFA*, CELERY\", KELP*, DULSE *, CARROT*, SPINACH*), OLIVE OIL *, FLAX SEED OIL\", SESAME SEED OIL*, PUMPKIN SEED OIL*. *ORGANIC",
+    "per100": {
+      "addedSugar": 18.5,
+      "satFat": 2.31,
+      "sodium": 69.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 12,
+    "satFatG": 1.5,
+    "sodiumMg": 45,
+    "sugarAlcoholG": null,
     "expected": {
       "mainSource": "milk",
       "quality": 1.0,
       "raw": 7.7,
       "capped": false,
-      "score": 13
+      "score": 13,
+      "clean": {
+        "score": 70,
+        "deductions": {
+          "C1": 25,
+          "C2": 5
+        },
+        "avoid": {}
+      }
     }
   },
   {
@@ -246,12 +534,37 @@
     "proteinG": 32,
     "kcal": 310,
     "ingredients": "METAMYOSYN VPP PROTEIN BLEND (WHEY PROTEIN ISOLATE, CALCIUM CASEINATE, MILK PROTEIN CONCENTRATE, WHEY PROTEIN HYDROLYSATE, CASEIN, WHEY PROTEIN CONCENTRATE, EGG WHITE, L-GLUTAMINE), MILK CHOCOLATE FLAVORED COATING (MALTITOL, PALM KERNEL OIL, MILK PROTEIN CONCENTRATE, COCOA, CALCIUM CASEINATE, SOY LECITHIN, NATURAL FLAVOR), DARK FUDGE LAYER (MALTITOL SYRUP, MILK PROTEIN CONCENTRATE, UNSWEETENED CHOCOLATE, PALM KERNEL OIL, WATER, COCOA (PROCESSED WITH ALKALI), GLYCERIN, SOY LECITHIN, DISODIUM PHOSPHATE, SALT, CARRAGEENAN, NATURAL FLAVOR), HYDROLYZED GELATIN, GLYCERIN, WATER, DARK CHOCOLATE FLAVORED CHIP (MALTITOL, FRACTIONATED PALM KERNEL OIL, COCOA (PROCESSED WITH ALKALI), SOY LECITHIN, NATURAL FLAVOR, SALT), MALTITOL SYRUP, NATURAL FLAVORS, CANOLA OIL, COCOA (PROCESSED WITH ALKALI), VITAMIN AND MINERAL BLEND (ASCORBIC ACID, D-ALPHA TOCOPHERYL ACETATE, NIACINAMIDE, ZINC OXIDE, BIOTIN, COPPER GLUCONATE, D-CALCIUM PANTOTHENATE, POTASSIUM IODIDE, VITAMIN A PALMITATE, TRICALCIUM PHOSPHATE, PYRIDOXINE HYDROCHLORIDE, THIAMIN MONONITRATE, RIBOFLAVIN, FOLIC ACID, CYANOCOBALAMIN), SUCRALOSE, FRUCTOOLIGOSACCHARIDES, PEANUT FLOUR, ALMOND BUTTER.",
+    "per100": {
+      "addedSugar": null,
+      "satFat": 8.24,
+      "sodium": 112.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": null,
+    "satFatG": 7,
+    "sodiumMg": 95,
+    "sugarAlcoholG": null,
     "expected": {
       "mainSource": "whey",
       "quality": 1.0,
       "raw": 70.5,
       "capped": true,
-      "score": 70
+      "score": 70,
+      "clean": {
+        "score": 80,
+        "deductions": {
+          "C2": 15,
+          "C7": 5
+        },
+        "avoid": {
+          "C10": [
+            "canola oil"
+          ],
+          "C11": [
+            "carrageenan"
+          ]
+        }
+      }
     }
   },
   {
@@ -263,12 +576,27 @@
     "proteinG": 25,
     "kcal": 110,
     "ingredients": "WHEY PROTEIN ISOLATE, SUNFLOWER LECITHIN (<1%).",
+    "per100": {
+      "addedSugar": 0.0,
+      "satFat": 0.0,
+      "sodium": 161.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 0,
+    "satFatG": 0,
+    "sodiumMg": 45,
+    "sugarAlcoholG": null,
     "expected": {
       "mainSource": "whey",
       "quality": 1.0,
       "raw": 100.0,
       "capped": false,
-      "score": 100
+      "score": 100,
+      "clean": {
+        "score": 100,
+        "deductions": {},
+        "avoid": {}
+      }
     }
   },
   {
@@ -280,12 +608,29 @@
     "proteinG": 25,
     "kcal": 100,
     "ingredients": "WHEY PROTEIN ISOLATE, SOY LECITHIN.",
+    "per100": {
+      "addedSugar": 0.0,
+      "satFat": null,
+      "sodium": 552.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 0,
+    "satFatG": null,
+    "sodiumMg": 160,
+    "sugarAlcoholG": null,
     "expected": {
       "mainSource": "whey",
       "quality": 1.0,
       "raw": 100.0,
       "capped": false,
-      "score": 100
+      "score": 100,
+      "clean": {
+        "score": 97,
+        "deductions": {
+          "C3": 3
+        },
+        "avoid": {}
+      }
     }
   },
   {
@@ -297,12 +642,30 @@
     "proteinG": 25,
     "kcal": 160,
     "ingredients": "PROTEIN BLEND (ULTRAFILTERED WHEY PROTEIN CONCENTRATE [WHICH CONTAINS BETA-LACTOGLOBULIN, ALPHA-LACTALBUMIN AND GLYCOMACROPEPTIDES], MICROFILTERED WHEY PROTEIN ISOLATE), MALTODEXTRIN, NATURAL AND ARTIFICIAL FLAVORS, SOY LECITHIN, CELLULOSE GUM, XANTHAN GUM, DICALCIUM PHOSPHATE, CALCIUM CARBONATE, ACESULFAME POTASSIUM, SUCRALOSE.",
+    "per100": {
+      "addedSugar": null,
+      "satFat": 3.85,
+      "sodium": 256.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": null,
+    "satFatG": 1.5,
+    "sodiumMg": 100,
+    "sugarAlcoholG": null,
     "expected": {
       "mainSource": "whey",
       "quality": 1.0,
       "raw": 90.9,
       "capped": false,
-      "score": 91
+      "score": 91,
+      "clean": {
+        "score": 90,
+        "deductions": {
+          "C2": 5,
+          "C7": 5
+        },
+        "avoid": {}
+      }
     }
   },
   {
@@ -314,12 +677,30 @@
     "proteinG": 23,
     "kcal": 110,
     "ingredients": "PROTEIN BLEND (WHEY PROTEIN ISOLATE, MICELLAR CASEIN, MILK PROTEIN ISOLATE), COCOA (PROCESSED WITH ALKALI), NATURAL FLAVORS. CONTAINS LESS THAN 2% OF THE FOLLOWING: SUNFLOWER LECITHIN, XANTHAN GUM, CELLULOSE GUM, STEVIOL GLYCOSIDES (STEVIA), SALT, SUCRALOSE.",
+    "per100": {
+      "addedSugar": null,
+      "satFat": 0.0,
+      "sodium": 548.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": null,
+    "satFatG": 0,
+    "sodiumMg": 170,
+    "sugarAlcoholG": null,
     "expected": {
       "mainSource": "whey",
       "quality": 1.0,
       "raw": 95.8,
       "capped": false,
-      "score": 96
+      "score": 96,
+      "clean": {
+        "score": 92,
+        "deductions": {
+          "C3": 3,
+          "C7": 5
+        },
+        "avoid": {}
+      }
     }
   },
   {
@@ -331,12 +712,38 @@
     "proteinG": 20,
     "kcal": 160,
     "ingredients": "CALCIUM SODIUM CASEINATE (MILK), MILK PROTEIN ISOLATE, SOLUBLE VEGETABLE FIBER, NON DAIRY CREAMER (SUNFLOWER OIL, MALTODEXTRIN, SODIUM CASEINATE (A MILK DERIVATIVE), MONO- AND DIGLYCERIDES, TOCOPHEROLS), MALTODEXTRIN, ALKALIZED COCOA POWDER, NATURAL AND ARTIFICIAL FLAVORS, MEDIUM CHAIN TRIGLYCERIDES, CANOLA OIL, CRYSTALLINE FRUCTOSE, CALCIUM PHOSPHATE, POTASSIUM CHLORIDE, LESS THAN 1% OF: WHEY PROTEIN ISOLATE (MILK), MAGNESIUM OXIDE, ACESULFAME POTASSIUM, GUM BLEND (CELLULOSE GUM, XANTHAN GUM, CARRAGEENAN), SUCRALOSE, DL-ALPHA TOCOPHERYL ACETATE, WHEY PROTEIN CONCENTRATE (MILK), ASCORBIC ACID, FERROUS FUMARATE, WHEY PROTEIN HYDROLYSATE (MILK), VITAMIN A PALMITATE, SOY LECITHIN, NIACINAMIDE, ZINC OXIDE, COPPER GLUCONATE, D-CALCIUM PANTOTHENATE, LACTOFERRIN (MILK), CHOLECALCIFEROL, PYRIDOXINE HYDROCHLORIDE, THIAMINE MONONITRATE, RIBOFLAVIN, CHROMIUM CHLORIDE, FOLIC ACID, BIOTIN, POTASSIUM IODIDE, CYANOCOBALAMIN.",
+    "per100": {
+      "addedSugar": null,
+      "satFat": 5.0,
+      "sodium": 262.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": null,
+    "satFatG": 2.0,
+    "sodiumMg": 105,
+    "sugarAlcoholG": null,
     "expected": {
       "mainSource": "casein",
       "quality": 1.0,
       "raw": 56.6,
       "capped": false,
-      "score": 57
+      "score": 57,
+      "clean": {
+        "score": 90,
+        "deductions": {
+          "C2": 5,
+          "C7": 5
+        },
+        "avoid": {
+          "C10": [
+            "sunflower oil",
+            "canola oil"
+          ],
+          "C11": [
+            "carrageenan"
+          ]
+        }
+      }
     }
   },
   {
@@ -348,12 +755,29 @@
     "proteinG": 24,
     "kcal": 120,
     "ingredients": "YELLOW PEA PROTEIN ISOLATE.",
+    "per100": {
+      "addedSugar": 0.0,
+      "satFat": 0.0,
+      "sodium": 970.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 0,
+    "satFatG": 0,
+    "sodiumMg": 320,
+    "sugarAlcoholG": null,
     "expected": {
       "mainSource": "pea",
       "quality": 0.8,
       "raw": 70.1,
       "capped": false,
-      "score": 70
+      "score": 70,
+      "clean": {
+        "score": 97,
+        "deductions": {
+          "C3": 3
+        },
+        "avoid": {}
+      }
     }
   },
   {
@@ -365,12 +789,33 @@
     "proteinG": 24,
     "kcal": 120,
     "ingredients": "ORGANIC SPROUTED WHOLE GRAIN BROWN RICE PROTEIN ISOLATE, ORGANIC COCOA, ORGANIC SPROUTED WHOLE GRAIN BROWN RICE SYRUP SOLIDS, ORGANIC FLAVOR, ORGANIC GUAR GUM, ORGANIC GUM ARABIC, ORGANIC STEVIA, SEA SALT, ORGANIC SUNFLOWER OIL,",
+    "per100": {
+      "addedSugar": null,
+      "satFat": 0.0,
+      "sodium": 118.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": null,
+    "satFatG": 0,
+    "sodiumMg": 40,
+    "sugarAlcoholG": null,
     "expected": {
       "mainSource": "rice",
       "quality": 0.5,
       "raw": 33.3,
       "capped": false,
-      "score": 33
+      "score": 33,
+      "clean": {
+        "score": 95,
+        "deductions": {
+          "C7": 5
+        },
+        "avoid": {
+          "C10": [
+            "sunflower oil"
+          ]
+        }
+      }
     }
   },
   {
@@ -382,12 +827,27 @@
     "proteinG": 15,
     "kcal": 120,
     "ingredients": "ORGANIC HEMP PROTEIN POWDER.",
+    "per100": {
+      "addedSugar": 0.0,
+      "satFat": 0.0,
+      "sodium": 0.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 0,
+    "satFatG": 0,
+    "sodiumMg": 0,
+    "sugarAlcoholG": null,
     "expected": {
       "mainSource": "hemp",
       "quality": 0.5,
       "raw": 5.5,
       "capped": false,
-      "score": 5
+      "score": 5,
+      "clean": {
+        "score": 100,
+        "deductions": {},
+        "avoid": {}
+      }
     }
   },
   {
@@ -399,12 +859,29 @@
     "proteinG": 16,
     "kcal": 70,
     "ingredients": "ISOLATED SOY PROTEIN, SOY LECITHIN.",
+    "per100": {
+      "addedSugar": 0.0,
+      "satFat": 0.0,
+      "sodium": 1000.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 0,
+    "satFatG": 0,
+    "sodiumMg": 190,
+    "sugarAlcoholG": null,
     "expected": {
       "mainSource": "soy",
       "quality": 0.9,
       "raw": 60.0,
       "capped": false,
-      "score": 60
+      "score": 60,
+      "clean": {
+        "score": 97,
+        "deductions": {
+          "C3": 3
+        },
+        "avoid": {}
+      }
     }
   },
   {
@@ -416,12 +893,37 @@
     "proteinG": 20,
     "kcal": 150,
     "ingredients": "ORGAIN ORGANIC PROTEIN BLEND (ORGANIC PEA PROTEIN, ORGANIC BROWN RICE PROTEIN, ORGANIC CHIA SEED), ORGANIC CREAMER BASE (ORGANIC ACACIA GUM, ORGANIC HIGH OLEIC SUNFLOWER OIL, ORGANIC INULIN, ORGANIC RICE DEXTRINS, ORGANIC RICE BRAN EXTRACT, ORGANIC ROSEMARY EXTRACT), ORGANIC ERYTHRITOL, ORGANIC ALKALIZED COCOA, ORGANIC NATURAL FLAVORS, SEA SALT, ORGANIC GUAR GUM, XANTHAN GUM, ORGANIC ACACIA GUM, ORGANIC SLIM BLEND (ORGANIC MORINGA LEAF EXTRACT [FOOD-BASED CHROMIUM], ORGANIC GREEN TEA, ORGANIC CINNAMON, ORGANIC MATCHA TEA), ORGANIC STEVIA, NATURAL FLAVOR, PROBIOTIC (BACILUS SUBTILIS)",
+    "per100": {
+      "addedSugar": null,
+      "satFat": 0.0,
+      "sodium": 391.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": null,
+    "satFatG": 0,
+    "sodiumMg": 180,
+    "sugarAlcoholG": null,
     "expected": {
       "mainSource": "pea",
       "quality": 0.8,
       "raw": 39.4,
       "capped": false,
-      "score": 39
+      "score": 39,
+      "clean": {
+        "score": 92,
+        "deductions": {
+          "C3": 3,
+          "C7": 5
+        },
+        "avoid": {
+          "C10": [
+            "sunflower oil"
+          ],
+          "C8": [
+            "erythritol"
+          ]
+        }
+      }
     }
   },
   {
@@ -433,12 +935,38 @@
     "proteinG": 36,
     "kcal": 250,
     "ingredients": "METAMYOSYN PROTEIN & AMINO BLEND (MILK PROTEIN CONCENTRATE, CALCIUM SODIUM CASEINATE, L-GLUTAMINE, WHEY PROTEIN CONCENTRATE, EGG WHITE), MALTODEXTRIN, COCOA (PROCESSED WITH ALKALI), VITAMIN AND MINERAL BLEND (DICALCIUM PHOSPHATE, TRIPOTASSIUM CITRATE, DIPOTASSIUM PHOSPHATE, POTASSIUM CHLORIDE, MAGNESIUM OXIDE, ASCORBIC ACID, TRICALCIUM PHOSPHATE, DL-ALPHA TOCOPHERYL ACETATE, FERROUS FUMARATE, NIACINAMIDE, ZINC OXIDE, COPPER GLUCONATE, D-CALCIUM PANTOTHENATE, MANGANESE SULFATE, BETA-CAROTENE, PYRIDOXINE HYDROCHLORIDE, THIAMIN HYDROCHLORIDE, VITAMIN A PALMITATE, RIBOFLAVIN, CHROMIUM PICOLINATE, FOLIC ACID, BIOTIN, SODIUM MOLYBDATE, POTASSIUM IODIDE, SODIUM SELENITE, PHYTONADIONE, CHOLECALCIFEROL, CYANOCOBALAMIN), NATURAL AND ARTIFICIAL FLAVORS, NON-DAIRY CREAMER (SUNFLOWER OIL, MALTODEXTRIN, SODIUM CASEINATE, MONO- & DI-GLYCERIDES, MIXED TOCOPHEROLS [ADDED TO PROTECT FLAVOR], TRICALCIUM PHOSPHATE), CALCIUM LACTATE, CELLULOSE GUM, XANTHAN GUM, SALT, SODIUM CITRATE, ACESULFAME POTASSIUM, GUAR GUM, CARRAGEENAN, SOY LECITHIN, SUCRALOSE, GELATIN.",
+    "per100": {
+      "addedSugar": null,
+      "satFat": 2.08,
+      "sodium": 583.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": null,
+    "satFatG": 1.5,
+    "sodiumMg": 420,
+    "sugarAlcoholG": null,
     "expected": {
       "mainSource": "milk",
       "quality": 1.0,
       "raw": 86.2,
       "capped": true,
-      "score": 70
+      "score": 70,
+      "clean": {
+        "score": 87,
+        "deductions": {
+          "C2": 5,
+          "C3": 3,
+          "C7": 5
+        },
+        "avoid": {
+          "C10": [
+            "sunflower oil"
+          ],
+          "C11": [
+            "carrageenan"
+          ]
+        }
+      }
     }
   },
   {
@@ -450,12 +978,34 @@
     "proteinG": 20,
     "kcal": 270,
     "ingredients": "WHEY PROTEIN CONCENTRATE, MALTODEXTRIN, SUGAR, COCOA (PROCESSED WITH ALKALI), DEXTROSE, MILK PROTEIN ISOLATE, CARRAGEENAN, SALT, DEXTRIN, XANTHAN GUM, NATURAL AND ARTIFICIAL FLAVOR, MODIFIED FOOD STARCH, SUCRALOSE, SOY LECITHIN.",
+    "per100": {
+      "addedSugar": null,
+      "satFat": 1.41,
+      "sodium": 451.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": null,
+    "satFatG": 1.0,
+    "sodiumMg": 320,
+    "sugarAlcoholG": null,
     "expected": {
       "mainSource": "whey",
       "quality": 1.0,
       "raw": 44.7,
       "capped": false,
-      "score": 45
+      "score": 45,
+      "clean": {
+        "score": 92,
+        "deductions": {
+          "C3": 3,
+          "C7": 5
+        },
+        "avoid": {
+          "C11": [
+            "carrageenan"
+          ]
+        }
+      }
     }
   },
   {
@@ -467,12 +1017,27 @@
     "proteinG": 20,
     "kcal": 180,
     "ingredients": "ALMOND PROTEIN POWDER.",
+    "per100": {
+      "addedSugar": 0.0,
+      "satFat": 0.0,
+      "sodium": 57.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 0,
+    "satFatG": 0,
+    "sodiumMg": 25,
+    "sugarAlcoholG": null,
     "expected": {
       "mainSource": "nut",
       "quality": 0.5,
       "raw": 7.5,
       "capped": false,
-      "score": 7
+      "score": 7,
+      "clean": {
+        "score": 100,
+        "deductions": {},
+        "avoid": {}
+      }
     }
   },
   {
@@ -484,12 +1049,35 @@
     "proteinG": 16,
     "kcal": 320,
     "ingredients": "MALTODEXTRIN, PROTEIN BLEND (MILK PROTEIN ISOLATE, CALCIUM SODIUM CASEINATE, WHEY PROTEIN ISOLATE, MICELLAR CASEIN, WHEY PROTEIN CONCENTRATE, WHEY PROTEIN HYDROLYSATE, LACTOFERRIN, L-GLUTAMINE, TAURINE), SUNFLOWER OIL, ALKALIZED COCOA POWDER, SOLUBLE CORN FIBER, NATURAL AND ARTIFICIAL FLAVORS, MEDIUM CHAIN TRIGLYCERIDES, LESS THAN 1% OF: CANOLA OIL, POTASSIUM CHLORIDE, INULIN, MAGNESIUM OXIDE, POTASSIUM BICARBONATE, ACESULFAME POTASSIUM, SOY LECITHIN, DL-ALPHA TOCOPHERYL ACETATE, ASCORBIC ACID, SUCRALOSE, DICALCIUM PHOSPHATE, FERROUS FUMARATE, VITAMIN A PALMITATE, NIACINAMIDE, ZINC OXIDE, COPPER GLUCONATE, D-CALCIUM PANTOTHENATE, CHOLECALCIFEROL, L-CARNITINE, PYRIDOXINE HYDROCHLORIDE, THIAMINE MONONITRATE, RIBOFLAVIN, CHROMIUM CHLORIDE, FOLIC ACID, BIOTIN, POTASSIUM IODIDE, CYANOCOBALAMIN.",
+    "per100": {
+      "addedSugar": null,
+      "satFat": 2.47,
+      "sodium": 123.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": null,
+    "satFatG": 2.0,
+    "sodiumMg": 100,
+    "sugarAlcoholG": null,
     "expected": {
       "mainSource": "milk",
       "quality": 1.0,
       "raw": 17.2,
       "capped": true,
-      "score": 17
+      "score": 17,
+      "clean": {
+        "score": 90,
+        "deductions": {
+          "C2": 5,
+          "C7": 5
+        },
+        "avoid": {
+          "C10": [
+            "sunflower oil",
+            "canola oil"
+          ]
+        }
+      }
     }
   },
   {
@@ -501,12 +1089,2751 @@
     "proteinG": 20,
     "kcal": 130,
     "ingredients": "MICELLAR CASEIN, WHEY PROTEIN ISOLATE, PALATINOSE, CALCIUM CASEINATE, L-LEUCINE, CANE SUGAR, INULIN, COCOA PROCESSED WITH ALKALI, MAGNESIUM OXIDE, NATURAL FLAVOR, SALT, SUNFLOWER LECITHIN, REB A (STEVIA), VITAMIN D3 (CHOLECALCIFEROL), CHROMIUM PICCOLINATE",
+    "per100": {
+      "addedSugar": null,
+      "satFat": 1.32,
+      "sodium": 368.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": null,
+    "satFatG": 0.5,
+    "sodiumMg": 140,
+    "sugarAlcoholG": null,
     "expected": {
       "mainSource": "casein",
       "quality": 1.0,
       "raw": 67.7,
       "capped": false,
-      "score": 68
+      "score": 68,
+      "clean": {
+        "score": 92,
+        "deductions": {
+          "C3": 3,
+          "C7": 5
+        },
+        "avoid": {}
+      }
+    }
+  },
+  {
+    "name": "ON Deliciously Whipped Protein Snack",
+    "barcode": "748927055726",
+    "source": "USDA FoodData Central, FDC ID 1927615",
+    "category": "bar",
+    "servingSize": "63 g",
+    "proteinG": 20,
+    "kcal": 240,
+    "ingredients": "PROTEIN BLEND (MILK PROTEIN CONCENTRATE, WHEY PROTEIN ISOLATE, MILK PROTEIN ISOLATE), YOGURT FLAVORED COATING (MALTITOL, PALM KERNEL OIL, MILK PROTEIN ISOLATE, NONFAT DRY MILK SOLIDS, NONFAT YOGURT POWDER [NONFAT DRY MILK, LACTIC ACID], SOY LECITHIN, NATURAL FLAVOR), GLYCERIN, SYRUP BLEND (RICE SYRUP, GRAPE JUICE CONCENTRATE), CHICORY ROOT FIBER, ISOMALTO-OLIGOSACCHARIDE, WATER, SUNFLOWER OIL, CALCIUM CASEINATE, NATURAL AND ARTIFICIAL FLAVOR, SUGAR, SALT, CORNSTARCH, MIXED TOCOPHEROLS, SUCRALOSE, CONFECTIONER'S GLAZE, CARNAUBA WAX, YELLOW 5, BLUE 1, RED 3, RED 40, YELLOW 6, BLUE 2.",
+    "per100": {
+      "addedSugar": 4.8,
+      "satFat": 6.35,
+      "sodium": 270.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 3,
+    "satFatG": 4.0,
+    "sodiumMg": 170,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "milk",
+      "quality": 1.0,
+      "raw": 42.7,
+      "capped": false,
+      "score": 71,
+      "clean": {
+        "score": 37,
+        "deductions": {
+          "C1": 10,
+          "C2": 15,
+          "C3": 3,
+          "C4": 10,
+          "C5": 20,
+          "C7": 5
+        },
+        "avoid": {
+          "C10": [
+            "sunflower oil"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "Optimum Nutrition Chocolate Frosted Donut Protein Cake Bites, Chocolate Frosted Donut",
+    "barcode": "748927959277",
+    "source": "USDA FoodData Central, FDC ID 2153611",
+    "category": "bar",
+    "servingSize": "65 g",
+    "proteinG": 20,
+    "kcal": 220,
+    "ingredients": "PROTEIN BLEND (WHEY PROTEIN ISOLATE, MILK PROTEIN CONCENTRATE, MILK PROTEIN ISOLATE), COATING (MALTITOL, PALM KERNEL OIL, WHEY PROTEIN ISOLATE, COCOA POWDER, COCOA POWDER [PROCESSED WITH ALKALI], SOY LECITHIN), POLYDEXTROSE, GLYCERIN, MALTITOL SYRUP, WATER, SUNFLOWER OIL, CHICORY ROOT FIBER, NATURAL AND ARTIFICIAL FLAVOR, SYRUP BLEND (RICE SYRUP, GRAPE JUICE CONCENTRATE), SPRINKLES (SUGAR, CORN STARCH, CONFECTIONER'S GLAZE, YELLOW 5, CARNAUBA WAX, RED 3, BLUE 1, RED 40, YELLOW 6, BLUE 2), SALT, MIXED TOCOPHEROLS (ANTIOXIDANT), SUCRALOSE.",
+    "per100": {
+      "addedSugar": 1.5,
+      "satFat": 6.92,
+      "sodium": 231.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 1,
+    "satFatG": 4.5,
+    "sodiumMg": 150,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "whey",
+      "quality": 1.0,
+      "raw": 51.2,
+      "capped": false,
+      "score": 85,
+      "clean": {
+        "score": 47,
+        "deductions": {
+          "C2": 15,
+          "C3": 3,
+          "C4": 10,
+          "C5": 20,
+          "C7": 5
+        },
+        "avoid": {
+          "C10": [
+            "sunflower oil"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "BSN Birthday Cake Remix Flavored Protein Crisp Packed Bars, Birthday Cake Remix",
+    "barcode": "834266909650",
+    "source": "USDA FoodData Central, FDC ID 2178821",
+    "category": "bar",
+    "servingSize": "57 g",
+    "proteinG": 20,
+    "kcal": 230,
+    "ingredients": "MILK PROTEIN BLEND (WHEY PROTEIN ISOLATE, WHEY PROTEIN CONCENTRATE, MILK PROTEIN CONCENTRATE), ISOMALTO-OLIGOSACCHARIDE, SOY PROTEIN ISOLATE, VEGETABLE OIL (PALM KERNEL OIL, PALM OIL, SHEA OIL), POLYDEXTROSE, GLYCERIN, RAINBOW SPRINKLES [ICING SUGAR, FRACTIONATED PALM KERNEL OIL, CORN STARCH, GLUCOSE, SOY LECITHIN, ARTIFICIAL COLORS (RED 40, YELLOW 6, YELLOW 5, RED 3, BLUE 1), GUM ARABIC, CARNAUBA WAX], MALTITOL SYRUP, TAPIOCA STARCH, WATER, NATURAL AND ARTIFICIAL FLAVOR, LOW FAT COCOA POWDER, CALCIUM CARBONATE, RICE STARCH, DRIED EGG WHITE, ALMONDS, SOY LECITHIN, AGAR, SALT, SUCRALOSE, TOCOPHEROLS, SUNFLOWER LECITHIN.",
+    "per100": {
+      "addedSugar": 3.5,
+      "satFat": 7.89,
+      "sodium": 281.0,
+      "sugarAlcohol": 11.0
+    },
+    "addedSugarG": 2,
+    "satFatG": 4.5,
+    "sodiumMg": 160,
+    "sugarAlcoholG": 6,
+    "expected": {
+      "mainSource": "whey",
+      "quality": 1.0,
+      "raw": 49.7,
+      "capped": false,
+      "score": 83,
+      "clean": {
+        "score": 47,
+        "deductions": {
+          "C2": 15,
+          "C3": 3,
+          "C4": 10,
+          "C5": 20,
+          "C7": 5
+        },
+        "avoid": {}
+      }
+    }
+  },
+  {
+    "name": "GNC Confetti Cake Blondie Protein, Confetti Cake",
+    "barcode": "048107244569",
+    "source": "USDA FoodData Central, FDC ID 2630185",
+    "category": "bar",
+    "servingSize": "45 g",
+    "proteinG": 15,
+    "kcal": 170,
+    "ingredients": "SOY PROTEIN ISOLATE, VEGETABLE GLYCERIN, WHEY PROTEIN CONCENTRATE, TAPIOCA FIBER SYRUP, WHEY PROTEIN ISOLATE, WATER, PALM OIL, BROWN RICE FLOUR (RICE, STABILIZED RICE BRAN), RAINBOW SPRINKLES (SUGAR, CORN STARCH, VEGETABLE OIL [PALM KERNEL OIL AND/OR PALM OIL], SOY LECITHIN, DEXTRIN, CONFECTIONER'S GLAZE, FD&C RED #40 LAKE, NATURAL AND ARTIFICIAL FLAVORS, FD&C YELLOW #6 LAKE, CARNAUBA WAX, FD&C YELLOW #5 LAKE, FD&C BLUE #1 LAKE, FD&C RED #3, FD&C RED #40), SOYBEAN OIL AND LESS THAN 2%: ALMOND, BAKING SODA, BETA-CAROTENE (COLOR), MALTITOL, MONO & DIGLYCERIDES, NATURAL FLAVORS, PALM KERNEL OIL, PEANUT, POTASSIUM SORBATE (PRESERVATIVE), SALT, SOY LECITHIN, SUCRALOSE, SUNFLOWER LECITHIN, TITANIUM DIOXIDE (COLOR), VANILLA POWDER, VITAMIN A PALMITATE (COLOR), WHEY.",
+    "per100": {
+      "addedSugar": 4.4,
+      "satFat": 6.67,
+      "sodium": 733.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 2,
+    "satFatG": 3.0,
+    "sodiumMg": 330,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "soy",
+      "quality": 0.9333,
+      "raw": 20.7,
+      "capped": false,
+      "score": 35,
+      "clean": {
+        "score": 47,
+        "deductions": {
+          "C2": 5,
+          "C3": 3,
+          "C4": 10,
+          "C5": 20,
+          "C6": 10,
+          "C7": 5
+        },
+        "avoid": {
+          "C10": [
+            "soybean oil"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "Alani Confetti Cake Fit Snacks Protein Bar, Confetti Cake",
+    "barcode": "810030510161",
+    "source": "USDA FoodData Central, FDC ID 2164303",
+    "category": "bar",
+    "servingSize": "46 g",
+    "proteinG": 16,
+    "kcal": 170,
+    "ingredients": "PROTEIN BLEND (WHEY CRISPS [WHEY PROTEIN ISOLATE, WHEY PROTEIN CONCENTRATE, TAPIOCA STARCH, CALCIUM CARBONATE, SUNFLOWER LECITHIN], WHEY PROTEIN ISOLATE, WHEY PROTEIN CONCENTRATE), CORN FIBER, SOY PROTEIN ISOLATE, GLUCOSE SYRUP, BIRTHDAY CAKE FLAVORED PIECES (SUGAR, CORN SYRUP, CORN CEREAL, CORN STARCH, PALM OIL, NATURAL FLAVOR, COLORING AGENTS [FRUIT AND VEGETABLE EXTRACTS, BETA CAROTENE, TURMERIC, PAPRIKA]), GLYCERIN, ALMONDS, CHICORY ROOT FIBER, RICE FLOUR, ALMOND BUTTER, WATER, NATURAL FLAVOR, MALTITOL, PALM KERNEL OIL, SALT, SUCRALOSE, POTASSIUM SORBATE, TITANIUM DIOXIDE, SUNFLOWER LECITHIN, VANILLA POWDER AND PEANUTS.",
+    "per100": {
+      "addedSugar": 2.2,
+      "satFat": 8.7,
+      "sodium": 457.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 1,
+    "satFatG": 4.0,
+    "sodiumMg": 210,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "whey",
+      "quality": 0.9667,
+      "raw": 36.4,
+      "capped": false,
+      "score": 61,
+      "clean": {
+        "score": 67,
+        "deductions": {
+          "C2": 15,
+          "C3": 3,
+          "C6": 10,
+          "C7": 5
+        },
+        "avoid": {}
+      }
+    }
+  },
+  {
+    "name": "Chef Robert Irvine's Fitcrunch Strawberry Strudel High Protein Baked Bars, Strawberry Strudel",
+    "barcode": "817719022151",
+    "source": "USDA FoodData Central, FDC ID 2664206",
+    "category": "bar",
+    "servingSize": "46 g",
+    "proteinG": 16,
+    "kcal": 190,
+    "ingredients": "ROTEIN BLEND (WHEY PROTEIN ISOLATE, WHEY PROTEIN CONCENTRATE), VEGETABLE OILS (PALM KERNEL AND PALM), SOY PROTEIN ISOLATE, MALTITOL, GLYCERIN, GELATIN [BOVINE], SORBITOL, GRAHAM CRUMBLE (TAPIOCA STARCH, SUGAR, RICE FLOUR, PALM OIL, MOLASSES, NATURAL FLAVOR, SALT, CARAMEL COLOR, SODIUM BICARBONATE, SOY LECITHIN, XANTHAN GUM, ANNATTO). CONTAINS 2% OR LESS OF THE FOLLOWING: GLUCOSE SYRUP, WATER, SUNFLOWER OIL, NATURAL FLAVOR, SUGAR, NATURAL RED FOOD COLOR (PALM KERNEL OIL, NATURAL RED PIGMENT [BEET], NATURAL RICE BRAN EXTRACT [EMULSIFIER]. NATURAL ORANGE PIGMENT [ANNATTO], NATURAL YELLOW PIGMENT [TURMERIC]), SOYBEAN OIL, SALT, SUCRALOSE, TITANIUM DIOXIDE, SUNFLOWER LECITHIN, VANILLA POWDER, MALTODEXTRIN, SODIUM CASEINATE, BAKING SODA, PROPYLENE GLYCOL MONO ESTERS, MONO & DIGLYCERIDES, SOY LECITHIN, POTASSIUM SORBATE (PRESERVATIVE), WHEY, ACETYLATED MONOGLYCERIDES, BETA CAROTENE (FOR COLOR), VITAMIN A PALMITATE, SILICON DIOXIDE, NATURAL TOCOPHEROLS (TO PRESERVE FRESHNESS), PEANUT AND ALMOND.",
+    "per100": {
+      "addedSugar": 4.3,
+      "satFat": 15.22,
+      "sodium": 261.0,
+      "sugarAlcohol": 26.0
+    },
+    "addedSugarG": 2,
+    "satFatG": 7,
+    "sodiumMg": 120,
+    "sugarAlcoholG": 12,
+    "expected": {
+      "mainSource": "whey",
+      "quality": 0.9667,
+      "raw": 32.7,
+      "capped": false,
+      "score": 55,
+      "clean": {
+        "score": 67,
+        "deductions": {
+          "C2": 15,
+          "C3": 3,
+          "C6": 10,
+          "C7": 5
+        },
+        "avoid": {
+          "C10": [
+            "sunflower oil",
+            "soybean oil"
+          ],
+          "C9": [
+            "12 g"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "Fitcrunch Peanut Butter and Jelly High Protein Baked Bars, Peanut Butter and Jelly",
+    "barcode": "817719021147",
+    "source": "USDA FoodData Central, FDC ID 2586904",
+    "category": "bar",
+    "servingSize": "46 g",
+    "proteinG": 16,
+    "kcal": 190,
+    "ingredients": "PROTEIN BLEND (WHEY PROTEIN ISOLATE, WHEY PROTEIN CONCENTRATE), SOY PROTEIN ISOLATE, VEGETABLE OILS (PALM KERNEL OIL, PALM OIL) MALTITOL, PEAR PUREE CONCENTRATE, VEGETABLE GLYCERIN, PEANUTS, PEANUT FLOUR, GELATIN [BOVINE], GLUCOSE SYRUP SOLIDS, SORBITOL, PEANUT BUTTER (DRY ROASTED PEANUTS, PALM OIL, DEXTROSE, SALT), WATER. CONTAINS 2% OR LESS OF THE FOLLOWING: SALT, SOYBEAN OIL, RASPBERRY PUREE CONCENTRATE, NATURAL FLAVOR, SUCRALOSE, SUNFLOWER LECITHIN, ELDERBERRY JUICE CONCENTRATE, BAKING SODA, MONO & DIGLYCERIDES, SWEET WHEY, POTASSIUM SORBATE (PRESERVATIVE), SOY LECITHIN, BETA-CAROTENE (FOR COLOR), VITAMIN A PALMITATE, TITANIUM DIOXIDE, VANILLA POWDER AND ALMOND.",
+    "per100": {
+      "addedSugar": 4.3,
+      "satFat": 8.7,
+      "sodium": 435.0,
+      "sugarAlcohol": 17.0
+    },
+    "addedSugarG": 2,
+    "satFatG": 4.0,
+    "sodiumMg": 200,
+    "sugarAlcoholG": 8,
+    "expected": {
+      "mainSource": "whey",
+      "quality": 0.9667,
+      "raw": 32.7,
+      "capped": false,
+      "score": 55,
+      "clean": {
+        "score": 67,
+        "deductions": {
+          "C2": 15,
+          "C3": 3,
+          "C6": 10,
+          "C7": 5
+        },
+        "avoid": {
+          "C10": [
+            "soybean oil"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "Lindoranutrition Oatmeal Cinnamon Raisin Flavored Protein Bar, Oatmeal Cinnamon Raisin",
+    "barcode": "882178400116",
+    "source": "USDA FoodData Central, FDC ID 2170268",
+    "category": "bar",
+    "servingSize": "42 g",
+    "proteinG": 10,
+    "kcal": 160,
+    "ingredients": "PROTEIN BLEND (CALCIUM CASEINATE, SOY PROTEIN ISOLATE, WHEY PROTEIN ISOLATE, CASEIN), SUGAR, CORN SYRUP, RAISINS, FRACTIONATED PALM KERNEL OIL, POLYDEXTROSE, MOLASSES, NONFAT MILK, ROLLED OATS, GLYCERINE, ROASTED SOYBEANS, WATER, SOY LECITHIN, SOYBEAN OIL, BROWN SUGAR, MALTODEXTRIN, NONFAT YOGURT POWDER (CULTURED NONFAT MILK), CINNAMON, COCONUT, CANOLA OIL, DEXTROSE, HONEY, CORNSTARCH, NATURAL FLAVOR, TITANIUM DIOXIDE (FOR COLOR).",
+    "per100": {
+      "addedSugar": 21.4,
+      "satFat": 8.33,
+      "sodium": 95.0,
+      "sugarAlcohol": 5.0
+    },
+    "addedSugarG": 9,
+    "satFatG": 3.5,
+    "sodiumMg": 40,
+    "sugarAlcoholG": 2,
+    "expected": {
+      "mainSource": "casein",
+      "quality": 0.9667,
+      "raw": 4.0,
+      "capped": false,
+      "score": 7,
+      "clean": {
+        "score": 75,
+        "deductions": {
+          "C1": 10,
+          "C2": 5,
+          "C6": 10
+        },
+        "avoid": {
+          "C10": [
+            "soybean oil",
+            "canola oil"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "Finish First Pumpkin Pie Protein Powder Drink Mix, Pumpkin Pie",
+    "barcode": "834266008957",
+    "source": "USDA FoodData Central, FDC ID 2463729",
+    "category": "powder",
+    "servingSize": "47 g",
+    "proteinG": 22,
+    "kcal": 200,
+    "ingredients": "PROTEIN MATRIX COMPRISED OF (WHEY PROTEIN CONCENTRATE, WHEY PROTEIN ISOLATE, CALCIUM CASEINATE, MICELLAR CASEIN, MILK PROTEIN ISOLATE, EGG ALBUMEN, GLUTAMINE PEPTIDES), SUNFLOWER CREAMER (SUNFLOWER OIL, CORN SYRUP SOLIDS, SODIUM CASEINATE, MONO- AND DIGLYCERIDES, DIPOTASSIUM PHOSPHATE, TRICALCIUM PHOSPHATE, SOY LECITHIN, TOCOPHEROLS), POLYDEXTROSE, NATURAL AND ARTIFICIAL FLAVOR, LECITHIN, MCT POWDER (MEDIUM CHAIN TRIGLYCERIDES, NONFAT DRY MILK, DISODIUM PHOSPHATE, SILICON DIOXIDE), CELLULOSE GUM, GROUND CINNAMON, SALT, COCOA (PROCESSED WITH ALKALI), SUCRALOSE, ACESULFAME POTASSIUM, YELLOW 5 AND 6, PAPAIN, BROMELAIN.",
+    "per100": {
+      "addedSugar": 2.1,
+      "satFat": 3.19,
+      "sodium": 340.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 1,
+    "satFatG": 1.5,
+    "sodiumMg": 160,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "whey",
+      "quality": 1.0,
+      "raw": 65.4,
+      "capped": true,
+      "score": 65,
+      "clean": {
+        "score": 77,
+        "deductions": {
+          "C2": 5,
+          "C3": 3,
+          "C4": 10,
+          "C7": 5
+        },
+        "avoid": {
+          "C10": [
+            "sunflower oil"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "EAS Pure Whey Protein Powder, Strawberry",
+    "barcode": "791083647366",
+    "source": "USDA FoodData Central, FDC ID 2338608",
+    "category": "powder",
+    "servingSize": "44.3 g",
+    "proteinG": 30,
+    "kcal": 170,
+    "ingredients": "WHEY PROTEIN CONCENTRATE LESS THAN 2% OF: NATURAL AND ARTIFICIAL FLAVOR, XANTHAN GUM, SEA SALT, ACESULFAME POTASSIUM, SUCRALOSE, SOY LECITHIN, RED 40.",
+    "per100": {
+      "addedSugar": 0.0,
+      "satFat": 3.39,
+      "sodium": 406.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 0,
+    "satFatG": 1.5,
+    "sodiumMg": 180,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "whey",
+      "quality": 1,
+      "raw": 98.6,
+      "capped": false,
+      "score": 99,
+      "clean": {
+        "score": 77,
+        "deductions": {
+          "C2": 5,
+          "C3": 3,
+          "C4": 10,
+          "C7": 5
+        },
+        "avoid": {}
+      }
+    }
+  },
+  {
+    "name": "BSN Banana Flavored Syntha-6 Ultra Premium Protein Matrix Protein Powder Drink Mix, Banana",
+    "barcode": "834266007356",
+    "source": "USDA FoodData Central, FDC ID 2593282",
+    "category": "powder",
+    "servingSize": "47 g",
+    "proteinG": 22,
+    "kcal": 200,
+    "ingredients": "PROTEIN MATRIX COMPRISED OF (WHEY PROTEIN CONCENTRATE, WHEY PROTEIN ISOLATE, CALCIUM CASEINATE, MICELLAR CASEIN, MILK PROTEIN ISOLATE, EGG ALBUMEN, GLUTAMINE PEPTIDES), POLYDEXTROSE, SUNFLOWER CREAMER (SUNFLOWER OIL, CORN SYRUP SOLIDS, SODIUM CASEINATE, MONO- AND DIGLYCERIDES, DIPOTASSIUM PHOSPHATE, TRICALCIUM PHOSPHATE, SOY LECITHIN, TOCOPHEROLS), NATURAL AND ARTIFICIAL FLAVOR, MCT POWDER (MEDIUM CHAIN TRIGLYCERIDES, NONFAT DRY MILK, DISODIUM PHOSPHATE, SILICON DIOXIDE), LECITHIN, CELLULOSE GUM, SALT, YELLOW 5, SUCRALOSE, ACESULFAME POTASSIUM, PAPAIN, BROMELAIN.",
+    "per100": {
+      "addedSugar": 2.1,
+      "satFat": 4.26,
+      "sodium": 383.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 1,
+    "satFatG": 2.0,
+    "sodiumMg": 180,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "whey",
+      "quality": 1.0,
+      "raw": 65.4,
+      "capped": true,
+      "score": 65,
+      "clean": {
+        "score": 77,
+        "deductions": {
+          "C2": 5,
+          "C3": 3,
+          "C4": 10,
+          "C7": 5
+        },
+        "avoid": {
+          "C10": [
+            "sunflower oil"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "Fitcrunch Peanut Butter Blast Loaded Protein Cookie Bar, Peanut Butter Blast",
+    "barcode": "817719022045",
+    "source": "USDA FoodData Central, FDC ID 2628200",
+    "category": "bar",
+    "servingSize": "82 g",
+    "proteinG": 22,
+    "kcal": 360,
+    "ingredients": "CANDY COATED PEANUT BUTTER FLAVORED PIECES (SUGAR, PARTIALLY DEFATTED PEANUTS, HYDROGENATED VEGETABLE OIL [PALM KERNEL AND SOYBEAN OIL], CORN SYRUP SOLIDS, DEXTROSE, PALM KERNEL OIL, CORN SYRUP, ARTIFICIAL COLOR (YELLOW 6 LAKS, YELLOW 5 LAKE, RED 40 LAKE, BLUE 1 LAKE], CORN STARCH, SALT, CONFECTIONER'S GLAZE, SOY LECITHIN, MODIFIED CORN STARCH, CARNAUBA WAX, VANILLIN [ARTIFICIAL FLAVOR], MILK), CHOCOLATE CHIPS (MALTITOL, CHOCOLATE LIQUOR [PROCESSED WITH ALKALI], COCOA BUTTER, SORBITAN TRISTEARATE AND SOY LECITHIN, VANILLA), VEGETABLE GLYCERIN, SOY PROTEIN ISOLATE, WHEY PROTEIN CONCENTRATE, SOLUBLE TAPIOCA FIBER, WHEY PROTEIN ISOLATE, WATER, PEANUT BUTTER (DRY ROASTED PEANUTS, PALM OIL, DEXTROSE, SALT), PEANUTS, PALM OIL, BROWN RICE FLOUR. CONTAINS 2% OR LESS OF THE FOLLOWING: PALM KERNEL OIL, SUGAR, SOYBEAN OIL, SALT, COCOA (PROCESSED WITH ALKALI), MALTITOL, NATURAL FLAVOR, MONO & DIGLYCERIDES, WHEY, POTASSIUM SORBATE, SOY LECITHIN, BETA-CAROTENE (FOR COLOR), VITAMIN A PALMITATE, SUNFLOWER LECITHIN, SUCRALOSE AND ALMOND.",
+    "per100": {
+      "addedSugar": 9.8,
+      "satFat": 10.98,
+      "sodium": 427.0,
+      "sugarAlcohol": 18.0
+    },
+    "addedSugarG": 8,
+    "satFatG": 9,
+    "sodiumMg": 350,
+    "sugarAlcoholG": 15,
+    "expected": {
+      "mainSource": "soy",
+      "quality": 0.9333,
+      "raw": 30.4,
+      "capped": false,
+      "score": 51,
+      "clean": {
+        "score": 57,
+        "deductions": {
+          "C1": 10,
+          "C2": 15,
+          "C3": 3,
+          "C4": 10,
+          "C7": 5
+        },
+        "avoid": {
+          "C10": [
+            "soybean oil"
+          ],
+          "C9": [
+            "15 g"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "Lindora Nutrition Chocolate Mint Protein Bar, Chocolate Mint",
+    "barcode": "882178400031",
+    "source": "USDA FoodData Central, FDC ID 2170274",
+    "category": "bar",
+    "servingSize": "41 g",
+    "proteinG": 10,
+    "kcal": 150,
+    "ingredients": "CALCIUM CASEINATE, INVERT SUGAR, SUGAR, POLYDEXTROSE, NONFAT MILK, FRACTIONATED PALM KERNEL OIL, WATER, UNSWEETENED CHOCOLATE, COCOA (PROCESSED WITH ALKALI), NATURAL AND ARTIFICIAL FLAVOR (INCLUDES ANNATTO AND TURMERIC FOR COLOR), GLYCERINE, CORN SYRUP, SOY LECITHIN, MALTODEXTRIN, SOY FIBER, FRUCTOSE, LACTOSE, SOYBEAN OIL, DEXTROSE, HEAVY CREAM (CREAM, MILK, CELLULOSE GEL, CARRAGEENAN, CELLULOSE GUM), RED 40, YELLOW 5, SALT, BLUE 1, SUCRALOSE, CORNSTARCH.",
+    "per100": {
+      "addedSugar": 29.3,
+      "satFat": 8.54,
+      "sodium": 85.0,
+      "sugarAlcohol": 2.0
+    },
+    "addedSugarG": 12,
+    "satFatG": 3.5,
+    "sodiumMg": 35,
+    "sugarAlcoholG": 1,
+    "expected": {
+      "mainSource": "casein",
+      "quality": 1.0,
+      "raw": 6.4,
+      "capped": false,
+      "score": 11,
+      "clean": {
+        "score": 55,
+        "deductions": {
+          "C1": 25,
+          "C2": 5,
+          "C4": 10,
+          "C7": 5
+        },
+        "avoid": {
+          "C10": [
+            "soybean oil"
+          ],
+          "C11": [
+            "carrageenan"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "Finish First Mint Mint Chocolate Chocolate Chip Flavored Protein Crisp Bars, Mint Mint Chocolate Chocolate Chip",
+    "barcode": "834266908929",
+    "source": "USDA FoodData Central, FDC ID 1996609",
+    "category": "bar",
+    "servingSize": "57 g",
+    "proteinG": 20,
+    "kcal": 230,
+    "ingredients": "MILK PROTEIN BLEND (WHEY PROTEIN ISOLATE, WHEY PROTEIN CONCENTRATE, MILK PROTEIN CONCENTRATE), ISOMALTO-OLIGOSACCHARIDE, SOY PROTEIN ISOLATE, VEGETABLE OIL (PALM KERNEL OIL, PALM OIL, SHEA OIL), GLYCERIN, POLYDEXTROSE, MALTITOL SYRUP, SUGAR, TAPIOCA STARCH, NATURAL AND ARTIFICIAL FLAVOR, WATER, LOW FAT COCOA POWDER, CALCIUM CARBONATE, RICE STARCH, DRIED EGG WHITE, SALT, SOY LECITHIN, WHEY POWDER, AGAR, NONFAT DRY MILK SOLIDS, SUCRALOSE, GUM ARABIC, ANHYDROUS DEXTROSE, ARTIFICIAL COLOR (YELLOW LAKE 5, BLUE LAKE 1, RED 40, BLUE 1, YELLOW 6, YELLOW 5), ALMONDS, TOCOPHEROLS, SUNFLOWER LECITHIN.",
+    "per100": {
+      "addedSugar": 3.5,
+      "satFat": 8.77,
+      "sodium": 351.0,
+      "sugarAlcohol": 11.0
+    },
+    "addedSugarG": 2,
+    "satFatG": 5.0,
+    "sodiumMg": 200,
+    "sugarAlcoholG": 6,
+    "expected": {
+      "mainSource": "whey",
+      "quality": 1.0,
+      "raw": 49.7,
+      "capped": false,
+      "score": 83,
+      "clean": {
+        "score": 67,
+        "deductions": {
+          "C2": 15,
+          "C3": 3,
+          "C4": 10,
+          "C7": 5
+        },
+        "avoid": {}
+      }
+    }
+  },
+  {
+    "name": "Gatorade Peanut Butter Chocolate Flavored Protein Bar, Peanut Butter Chocolate",
+    "barcode": "052000010121",
+    "source": "USDA FoodData Central, FDC ID 2678502",
+    "category": "bar",
+    "servingSize": "80 g",
+    "proteinG": 20,
+    "kcal": 350,
+    "ingredients": "CHOCOLATE FLAVORED COATING (SUGAR, VEGETABLE OIL [PALM KERNEL AND PALM OIL], WHEY PROTEIN ISOLATE, COCOA [PROCESSED WITH ALKALI], SOY LECITHIN, NATURAL FLAVOR), WHEY PROTEIN CRISP (WHEY PROTEIN CONCENTRATE, CORN STARCH, CALCIUM CARBONATE), PEANUT CREME (PEANUTS, VEGETABLE OIL [PALM KERNEL AND PALM OIL], CORN SYRUP SOLIDS, DEXTROSE, SUGAR, SALT, SORBITOL, NONFAT DRY MILK, NATURAL FLAVOR, SOY LECITHIN), CORN SYRUP, BROWN SUGAR, CARAMEL (GLUCOSE, SUGAR, PALM OIL, NONFAT MILK, GLYCERIN, BUTTER [CREAM, SALT], DRY WHEY, CORN STARCH, SALT, MONO AND DIGLYCERIDES, NATURAL FLAVOR, SOY LECITHIN), BROWN RICE CRISP (WHOLE GRAIN BROWN RICE FLOUR, SUGAR, MALTED BARLEY FLOUR, SALT), GLYCERIN, INVERT SUGAR, SEMISWEET CHOCOLATE CHIPS (SUGAR, CHOCOLATE LIQUOR, COCOA BUTTER, SOY LECITHIN, VANILLA EXTRACT), MILK PROTEIN CONCENTRATE, SALT, WATER, NATURAL FLAVOR, MIXED TOCOPHEROLS (PRESERVATIVE), CITRIC ACID.",
+    "per100": {
+      "addedSugar": 30.0,
+      "satFat": 11.25,
+      "sodium": 425.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 24,
+    "satFatG": 9,
+    "sodiumMg": 340,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "whey",
+      "quality": 1.0,
+      "raw": 38.2,
+      "capped": false,
+      "score": 64,
+      "clean": {
+        "score": 57,
+        "deductions": {
+          "C1": 25,
+          "C2": 15,
+          "C3": 3
+        },
+        "avoid": {}
+      }
+    }
+  },
+  {
+    "name": "THE Best BAR Ever Dark Chocolate Peanut Butter Protein Bar, Dark Chocolate Peanut Butter",
+    "barcode": "855246005438",
+    "source": "USDA FoodData Central, FDC ID 2299237",
+    "category": "bar",
+    "servingSize": "55 g",
+    "proteinG": 15,
+    "kcal": 240,
+    "ingredients": "WHEY PROTEIN CONCENTRATE, PEANUT BUTTER (PEANUTS), ORGANIC HONEY, ROASTED PEANUTS, OATS, CHICORY ROOT FIBER, CHOCOLATE CHIPS (CANE SUGAR, UNSWEETENED CHOCOLATE, COCOA BUTTER), DARK CHOCOLATE MORSELS (UNSWEETENED CHOCOLATE, CANE SUGAR, COCOA BUTTER), MILK PROTEIN CONCENTRATE, WATER, FLAX SEEDS, NATURAL FLAVORS, MONK FRUIT JUICE CONCENTRATE, CHIA SEEDS, COCONUT OIL, SEA SALT, COCOA PROCESSED WITH ALKALI, COCOA POWDER.",
+    "per100": {
+      "addedSugar": 18.2,
+      "satFat": 7.27,
+      "sodium": 364.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 10,
+    "satFatG": 4.0,
+    "sodiumMg": 200,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "whey",
+      "quality": 1.0,
+      "raw": 23.1,
+      "capped": false,
+      "score": 38,
+      "clean": {
+        "score": 52,
+        "deductions": {
+          "C1": 25,
+          "C2": 15,
+          "C3": 3,
+          "C7": 5
+        },
+        "avoid": {}
+      }
+    }
+  },
+  {
+    "name": "Anabar White Chocolate Cinnamon Swirl Crunch Protein-packed Candy Bar, White Chocolate Cinnamon Swirl Crunch",
+    "barcode": "787790711353",
+    "source": "USDA FoodData Central, FDC ID 2627930",
+    "category": "bar",
+    "servingSize": "65 g",
+    "proteinG": 20,
+    "kcal": 280,
+    "ingredients": "PEANUT BUTTER (PEANUTS, SUGAR, CONTAINS 2% OR LESS OF FULLY HYDROGENATED VEGETABLE OILS (COTTONSEED, SOYBEAN, RAPESEED), DEXTROSE, SALT, MOLASSES. MONOGLYCERIDES), WHEY PROTEIN ISOLATE, HONEY, WHEY PROTEIN CRISP (WHEY PROTEIN ISOLATE, WHEY PROTEIN CONCENTRATE, TAPIOCA STARCH, CALCIUM CARBONATE, SUNFLOWER LECITHIN), WHITE CHOCOLATE COATING (SUGAR, VEGETABLE OIL [PALM KERNEL OIL, HYDROGENATED PALM KERNEL AND COTTONSEED OILS], NONFAT DRY MILK, MILK, GLYCERYL-LACTO ESTERS OF FATTY ACIDS, SOY LECITHIN, SALT, AND ARTIFICIAL FLAVOR), BROWN RICE SYRUP, VEGETABLE GLYCERIN, CINNAMON CEREAL (WHOLE WHITE WHEAT FLOUR, SUGAR, RICE FLOUR, CANOLA OIL, FRUCTOSE, DEXTROSE, MALTODEXTRIN, SALT, CALCIUM CARBONATE, CINNAMON, TRISODIUM PHOSPHATE, VITAMIN C [SODIUM ASCORBATE], COLOR (CARAMEL, ANNATTO EXTRACT), SOY LECITHIN, NATURAL FAVOR, VITAMIN A [PALMITATE], IRON [FERROUS FUMARATE], NIACINAMIDE, VITAMIN B1 [THIAMINE MONONITRATE], VITAMIN B6 [PYRIDOXINE HYDROCHLORIDE], VITAMIN D [CHOLECALCIFEROL], VITAMIN B2 [RIBOFLAVIN] FOLIC ACID), GROUND CINNAMON.",
+    "per100": {
+      "addedSugar": 23.1,
+      "satFat": 6.15,
+      "sodium": 192.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 15,
+    "satFatG": 4.0,
+    "sodiumMg": 125,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "whey",
+      "quality": 1.0,
+      "raw": 43.7,
+      "capped": false,
+      "score": 73,
+      "clean": {
+        "score": 57,
+        "deductions": {
+          "C1": 25,
+          "C2": 15,
+          "C3": 3
+        },
+        "avoid": {
+          "C10": [
+            "cottonseed oil",
+            "soybean oil",
+            "canola oil"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "Perfect BAR Salted Caramel Protein Bar, Salted Caramel",
+    "barcode": "855569110925",
+    "source": "USDA FoodData Central, FDC ID 2664748",
+    "category": "bar",
+    "servingSize": "62 g",
+    "proteinG": 12,
+    "kcal": 310,
+    "ingredients": "CASHEW BUTTER, PEANUT BUTTER*, MAPLE SYRUP*, NONFAT DRY MILK*, HONEY*, DRIED WHOLE EGG POWDER*, RICE PROTEIN*, VANILLA EXTRACT*, SEA SALT, DRIED WHOLE FOOD POWDERS (KALE*, FLAX SEED*, ROSE HIP*, ORANGE*, LEMON*, PAPAYA*, TOMATO*, APPLE*, ALFALFA*, CELERY*, KELP*, DULSE*, CARROT*, SPINACH*), FLAX SEED OIL*, SESAME SEED OIL*, OLIVE OIL*, PUMPKIN SEED OIL*. *ORGANIC",
+    "per100": {
+      "addedSugar": 17.7,
+      "satFat": 5.65,
+      "sodium": 210.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 11,
+    "satFatG": 3.5,
+    "sodiumMg": 130,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "milk",
+      "quality": 1.0,
+      "raw": 4.6,
+      "capped": false,
+      "score": 8,
+      "clean": {
+        "score": 67,
+        "deductions": {
+          "C1": 25,
+          "C2": 5,
+          "C3": 3
+        },
+        "avoid": {}
+      }
+    }
+  },
+  {
+    "name": "Nugo Chocolate Coconut Protein Bars, Chocolate Coconut",
+    "barcode": "691535528024",
+    "source": "USDA FoodData Central, FDC ID 2109834",
+    "category": "bar",
+    "servingSize": "50 g",
+    "proteinG": 10,
+    "kcal": 200,
+    "ingredients": "DARK CHOCOLATE (UNSWEETENED CHOCOLATE, CANE SUGAR, COCOA BUTTER), SOY CRISP (SOY PROTEIN, TAPIOCA STARCH, SALT), TAPIOCA SYRUP, AGAVE SYRUP, BROWN RICE CRISP, COCONUT, SOY PROTEIN, TOASTED COCONUT (COCONUT, CANE SUGAR, DEXTROSE, SALT), ALMONDS, GUM ACACIA, RICE FLOUR, NATURAL FLAVORS, SOY LECITHIN, SALT.",
+    "per100": {
+      "addedSugar": 30.0,
+      "satFat": 8.0,
+      "sodium": 240.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 15,
+    "satFatG": 4.0,
+    "sodiumMg": 120,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "soy",
+      "quality": 0.9,
+      "raw": 0,
+      "capped": false,
+      "score": 0,
+      "clean": {
+        "score": 57,
+        "deductions": {
+          "C1": 25,
+          "C2": 15,
+          "C3": 3
+        },
+        "avoid": {}
+      }
+    }
+  },
+  {
+    "name": "Promax Double Fudge Brownie Flavored Protein Bar, Double Fudge Brownie",
+    "barcode": "743659125945",
+    "source": "USDA FoodData Central, FDC ID 2487435",
+    "category": "bar",
+    "servingSize": "75 g",
+    "proteinG": 20,
+    "kcal": 280,
+    "ingredients": "PROTEIN BLEND (SOY PROTEIN ISOLATE, WHEY PROTEIN CONCENTRATE, CALCIUM CASEINATE), GLUCOSE SYRUP, FRUCTOSE, SUGAR, COCOA (PROCESSED WITH ALKALI), WATER, FRACTIONATED PALM KERNEL OIL, COCONUT OIL, CONTAINS 2% OR LESS: COCOA, WHEY, NONFAT MILK, NATURAL FLAVOR, SOY LECITHIN, MALTODEXTRIN, GUAR GUM, SALT, CARRAGEENAN, TOCOPHEROLS ADDED TO PROTECT FLAVOR. VITAMINS AND MINERALS: CALCIUM PHOSPHATE, MAGNESIUM OXIDE, ASCORBIC ACID, FERROUS FUMARATE, ALPHA-TOCOPHEROL ACETATE, NIACINAMIDE, ZINC OXIDE, COPPER GLUCONATE, CALCIUM PANTOTHENATE, PYRIDOXINE HYDROCHLORIDE, RIBOFLAVIN, THIAMINE HYDROCHLORIDE, VITAMIN A PALMITATE, FOLIC ACID, BIOTIN, POTASSIUM IODIDE, VITAMIN B12.",
+    "per100": {
+      "addedSugar": 37.3,
+      "satFat": 8.0,
+      "sodium": 280.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 28,
+    "satFatG": 6,
+    "sodiumMg": 210,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "soy",
+      "quality": 0.9333,
+      "raw": 28.5,
+      "capped": false,
+      "score": 48,
+      "clean": {
+        "score": 57,
+        "deductions": {
+          "C1": 25,
+          "C2": 15,
+          "C3": 3
+        },
+        "avoid": {
+          "C11": [
+            "carrageenan"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "Meijer Nut & Salted Caramel Protein Chewy Bars, Nut & Salted Caramel",
+    "barcode": "708820502994",
+    "source": "USDA FoodData Central, FDC ID 2637499",
+    "category": "bar",
+    "servingSize": "40 g",
+    "proteinG": 10,
+    "kcal": 180,
+    "ingredients": "PEANUTS, CHICORY ROOT EXTRACT, GREEK YOGURT COATING (SUGAR, PALM KERNEL AND/OR PALM OIL, DRY NONFAT GREEK YOGURT [CULTURED SKIM MILK], NONFAT DRY MILK, MILK PROTEIN CONCENTRATE, SOY LECITHIN, NATURAL FLAVOR, LACTIC ACID, VANILLA EXTRACT), ALMONDS, ISOLATED SOY PROTEIN (ISOLATED SOY PROTEIN, TAPIOCA STARCH, SALT), ISOLATED SOY PROTEIN, CORN SYRUP, CHICORY ROOT INULIN, CANOLA OIL (CANOLA OIL, ASCORBIC ACID-A PRESERVATIVE, ROSEMARY EXTRACT), GLYCERIN, NATURAL FLAVOR, MALTODEXTRIN, SALT, NATURAL FLAVOR (CONTAINS SALT, MILK), WHEAT FLAKES, DRIED UNSWEETENED COCONUT.",
+    "per100": {
+      "addedSugar": 12.5,
+      "satFat": 6.25,
+      "sodium": 188.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 5,
+    "satFatG": 2.5,
+    "sodiumMg": 75,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "milk",
+      "quality": 0.9667,
+      "raw": 1.4,
+      "capped": false,
+      "score": 2,
+      "clean": {
+        "score": 85,
+        "deductions": {
+          "C1": 10,
+          "C2": 5
+        },
+        "avoid": {
+          "C10": [
+            "canola oil"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "Eatpastry Chocolate Chip Protein Cookie Dough, Chocolate Chip",
+    "barcode": "895430002232",
+    "source": "USDA FoodData Central, FDC ID 2171652",
+    "category": "bar",
+    "servingSize": "49 g",
+    "proteinG": 5,
+    "kcal": 180,
+    "ingredients": "WHEAT FLOUR, COCONUT OIL, APPLE SAUCE [APPLES, WATER, ASCORBIC ACID VITAMIN C)]. ORGANIC COCONUT SUGAR, SEMI-SWEET CHOCOLATE [SUGAR, UNSWEETENED CHOCOLATE, COCOA BUTTER]. PEA PROTEIN, OAT FIBER, PURE VANILLA EXTRACT.",
+    "per100": {
+      "addedSugar": 18.4,
+      "satFat": 14.29,
+      "sodium": 122.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 9,
+    "satFatG": 7,
+    "sodiumMg": 60,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "pea",
+      "quality": 0.8,
+      "raw": 0,
+      "capped": false,
+      "score": 0,
+      "clean": {
+        "score": 75,
+        "deductions": {
+          "C1": 10,
+          "C2": 15
+        },
+        "avoid": {}
+      }
+    }
+  },
+  {
+    "name": "Power Crunch Key Lime Pie Protein Energy Bars, Key Lime Pie",
+    "barcode": "644225730146",
+    "source": "USDA FoodData Central, FDC ID 2665586",
+    "category": "bar",
+    "servingSize": "40 g",
+    "proteinG": 13,
+    "kcal": 220,
+    "ingredients": "PROTO WHEY PROTEIN BLEND (MICRO PEPTIDES FROM HIGH-DH HYDROLYZED WHEY PROTEIN [40% DI AND TRIPEPTIDES], WHEY PROTEIN ISOLATE, MILK PROTEIN ISOLATE), PALM OIL, ENRICHED FLOUR (WHEAT FLOUR, MALTED BARLEY FLOUR, NIACIN, REDUCED IRON, THIAMINE MONONITRATE, RIBOFLAVIN, FOLIC ACID), SUGAR, PALM KERNEL OIL, CANOLA OIL, FRUCTOSE, NATURAL FLAVORS, SOY LECITHIN, CORN FIBER, CITRIC ACID, SALT, STEVIA LEAF EXTRACT, MONK FRUIT, SPIRULINA EXTRACT, BAKING SODA, TURMERIC OLEORESIN, AMMONIUM BICARBONATE.",
+    "per100": {
+      "addedSugar": 15.0,
+      "satFat": 17.5,
+      "sodium": 250.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 6,
+    "satFatG": 7,
+    "sodiumMg": 100,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "whey",
+      "quality": 1.0,
+      "raw": 14.9,
+      "capped": false,
+      "score": 25,
+      "clean": {
+        "score": 70,
+        "deductions": {
+          "C1": 10,
+          "C2": 15,
+          "C7": 5
+        },
+        "avoid": {
+          "C10": [
+            "canola oil"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "Kind Peanut Butter Banana Dark Chocolate Breakfast Protein Bars, Peanut Butter Banana Dark Chocolate",
+    "barcode": "602652204074",
+    "source": "USDA FoodData Central, FDC ID 2636544",
+    "category": "bar",
+    "servingSize": "50 g",
+    "proteinG": 8,
+    "kcal": 220,
+    "ingredients": "OATS, TAPIOCA SYRUP, SOY PROTEIN ISOLATE, SEMI-SWEET CHOCOLATE (SUGAR, UNSWEETENED CHOCOLATE, COCOA BUTTER, SOY LECITHIN, VANILLA EXTRACT), BANANAS, CANOLA OIL, CANE SUGAR, PEANUT BUTTER (PEANUTS, SEA SALT), PEANUTS, PEANUT OIL, PEANUT FLOUR, MILLET, BUCKWHEAT, AMARANTH, QUINOA, NATURAL FLAVOR, SEA SALT, VITAMIN E (TOCOPHEROLS TO MAINTAIN FRESHNESS).",
+    "per100": {
+      "addedSugar": 14.0,
+      "satFat": 4.0,
+      "sodium": 250.0,
+      "sugarAlcohol": 0.0
+    },
+    "addedSugarG": 7,
+    "satFatG": 2.0,
+    "sodiumMg": 125,
+    "sugarAlcoholG": 0,
+    "expected": {
+      "mainSource": "soy",
+      "quality": 0.8,
+      "raw": 0,
+      "capped": false,
+      "score": 0,
+      "clean": {
+        "score": 82,
+        "deductions": {
+          "C1": 10,
+          "C2": 5,
+          "C3": 3
+        },
+        "avoid": {
+          "C10": [
+            "canola oil",
+            "peanut oil"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "ONE Vanilla Latte Coffee Shop Protein Bars, Vanilla Latte",
+    "barcode": "788434102711",
+    "source": "USDA FoodData Central, FDC ID 2627938",
+    "category": "bar",
+    "servingSize": "60 g",
+    "proteinG": 20,
+    "kcal": 220,
+    "ingredients": "PROTEIN BLEND (MILK PROTEIN ISOLATE, WHEY PROTEIN ISOLATE), SOLUBLE VEGETABLE FIBER, ISOMALTO-OLIGOSACCHARIDES (VEGETABLE SOURCE), VEGETABLE GLYCERIN, MALTITOL, PALM KERNEL OIL, WHEY PROTEIN CONCENTRATE, ALMOND BUTTER, VEGETABLE OIL (PALM OR COCOA BUTTER), NATURAL FLAVORS, SOY LECITHIN (AN EMULSIFIER), SEA SALT, NONFAT DRY MILK, TAPIOCA STARCH, COCOA POWDER (PROCESSED WITH ALKALI), DISTILLED MONOGLYCERIDES, CAFFEINE (FROM GREEN COFFEE BEANS) AND SUCRALOSE.",
+    "per100": {
+      "addedSugar": 0.0,
+      "satFat": 8.33,
+      "sodium": 367.0,
+      "sugarAlcohol": 8.0
+    },
+    "addedSugarG": 0,
+    "satFatG": 5.0,
+    "sodiumMg": 220,
+    "sugarAlcoholG": 5,
+    "expected": {
+      "mainSource": "milk",
+      "quality": 1.0,
+      "raw": 45.6,
+      "capped": false,
+      "score": 76,
+      "clean": {
+        "score": 77,
+        "deductions": {
+          "C2": 15,
+          "C3": 3,
+          "C7": 5
+        },
+        "avoid": {}
+      }
+    }
+  },
+  {
+    "name": "Jimmy! Caramel, Chocolate, Nut Protein Bar, Caramel, Chocolate, Nut",
+    "barcode": "856663007203",
+    "source": "USDA FoodData Central, FDC ID 2254170",
+    "category": "bar",
+    "servingSize": "60 g",
+    "proteinG": 25,
+    "kcal": 260,
+    "ingredients": "INGREDIENTS: PROTEIN BLEND (SOY PROTEIN CRISPS* (SOY PROTEIN ISOLATE*, TAPIOCA STARCH), PEANUTS, WHEY PROTEIN), MALTITOL, VEGETABLE GLYCERIN, CARAMEL WAFER (SUGAR, PALM KERNEL OIL, MILK, COCOA, SOY LECITHIN, NATURAL FLAVOR, PAPRIKA EXTRACT), PALM OIL[caret], WHITE CHOCOLATE COATING (VANILLA), CHOCOLATE COATING (VANILLIN), GUARANA, PEANUT OIL, TURMERIC, SEA SALT, NATURAL COLOR.",
+    "per100": {
+      "addedSugar": 5.0,
+      "satFat": 6.67,
+      "sodium": 500.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 3,
+    "satFatG": 4.0,
+    "sodiumMg": 300,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "soy",
+      "quality": 0.9333,
+      "raw": 51.3,
+      "capped": false,
+      "score": 85,
+      "clean": {
+        "score": 72,
+        "deductions": {
+          "C1": 10,
+          "C2": 15,
+          "C3": 3
+        },
+        "avoid": {
+          "C10": [
+            "peanut oil"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "Vital Proteins Stay Vital Collagen 8 G, Protein 13 G, Sugar 4 G, Fiber 11 g Bar, Brownie Sea Salt, Brownie Sea Salt",
+    "barcode": "850013279913",
+    "source": "USDA FoodData Central, FDC ID 2283166",
+    "category": "bar",
+    "servingSize": "50 g",
+    "proteinG": 13,
+    "kcal": 190,
+    "ingredients": "INGREDIENTS: PROTEIN BLEND (BOVINE COLLAGEN PEPTIDES, ALMOND PROTEIN) CHICORY ROOT FIBER, ORGANIC CHOCOLATE CHIPS (ORGANIC UNSWEETENED CHOCOLATE, ORGANIC COCONUT SUGAR, ORGANIC COCOA BUTTER), VEGETABLE GLYCERIN, MCT OR POWDER (MCT OIL, ACACIA FIBER), OAT FIBER, FILTERED WATER, ALMOND PROTEIN, ALMONDS, ORGANIC COCOA POWDER, ALMOND BUTTER, ALMOND FLOUR, HIMALAYAN PINK SEA SALT, SUNFLOWER LECITHIN, MONK FRUIT EXTRACT ROSEMARY EXTRACT",
+    "per100": {
+      "addedSugar": 4.0,
+      "satFat": 8.0,
+      "sodium": 200.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 2,
+    "satFatG": 4.0,
+    "sodiumMg": 100,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "collagen",
+      "quality": 0.1667,
+      "raw": 0,
+      "capped": false,
+      "score": 0,
+      "clean": {
+        "score": 80,
+        "deductions": {
+          "C2": 15,
+          "C7": 5
+        },
+        "avoid": {}
+      }
+    }
+  },
+  {
+    "name": "Zoneperfect High Protein Bars, Banana Nut Crunch",
+    "barcode": "638102668783",
+    "source": "USDA FoodData Central, FDC ID 1670108",
+    "category": "bar",
+    "servingSize": "60 g",
+    "proteinG": 20,
+    "kcal": 230,
+    "ingredients": "SOY PROTEIN NUGGETS (SOY PROTEIN ISOLATE, TAPIOCA STARCH, SALT), ISOMALTO-OLIGOSACCHARIDE (FROM TAPIOCA), SOY PROTEIN ISOLATE, TAPIOCA SYRUP BLEND (TAPIOCA SYRUP, SUGAR, CHICORY ROOT FIBER, COCONUT OIL, WATER, NATURAL FLAVOR, PECTIN, SOY LECITHIN, TAPIOCA STARCH), PEANUT BUTTER, FRUIT SYRUP (BROWN RICE SYRUP, WHITE GRAPE JUICE), BUTTER (CREAM, SALT), SOLUBLE CORN FIBER, ALMOND, BANANA, SEMI-SWEET CHOCOLATE DROPS (SUGAR, CHOCOLATE LIQUOR, COCOA BUTTER, SOY LECITHIN, NATURAL VANILLA FLAVOR), GLUTEN-FREE ROLLED OATS, RICE FLOUR, FRACTIONATED PALM KERNEL OIL; LESS THAN 2% OF: FIG PASTE WITH FIG CONCENTRATE, NATURAL FLAVOR, VANILLA EXTRACT, SALT, STEVIA LEAF EXTRACT AND MONK FRUIT EXTRACT. VITAMIN AND MINERAL BLEND (CALCIUM PHOSPHATE, ASCORBIC ACID [VIT. C], MAGNESIUM OXIDE, DL-ALPHA-TOCOPHERYL ACETATE [VIT. E], NIACINAMIDE [VIT. B3], ZINC OXIDE, CALCIUM PANTOTHENATE [VIT. B5], FERROUS FUMARATE [IRON], PYRIDOXINE HYDROCHLORIDE [VIT. B6], VITAMIN A PALMITATE, RIBOFLAVIN [VIT. B2], THIAMINE MONONITRATE [VIT. B1], FOLIC ACID [VIT. B9], CHROMIUM CHLORIDE, BIOTIN [VIT. B7], SODIUM SELENITE, SODIUM MOLYBDATE, CYANOCOBALAMIN [VIT. B12]).",
+    "per100": {
+      "addedSugar": 6.7,
+      "satFat": 6.67,
+      "sodium": 583.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 4,
+    "satFatG": 4.0,
+    "sodiumMg": 350,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "soy",
+      "quality": 0.9,
+      "raw": 31.7,
+      "capped": false,
+      "score": 53,
+      "clean": {
+        "score": 67,
+        "deductions": {
+          "C1": 10,
+          "C2": 15,
+          "C3": 3,
+          "C7": 5
+        },
+        "avoid": {}
+      }
+    }
+  },
+  {
+    "name": "Optimum Nutrition Chocolate Raspberry Creme Protein Wafers, Chocolate Raspberry Creme",
+    "barcode": "748927061079",
+    "source": "USDA FoodData Central, FDC ID 2163267",
+    "category": "bar",
+    "servingSize": "41 g",
+    "proteinG": 15,
+    "kcal": 190,
+    "ingredients": "DAIRY PROTEIN BLEND (ACID CASEIN, WHEY PROTEIN ISOLATE), FORTIFIED WHEAT FLOUR (WHEAT FLOUR, CALCIUM CARBONATE, REDUCED IRON, NIACINAMIDE, THIAMIN), HYDROLYZED GELATIN, PALM KERNEL OIL AND FRACTIONATED PALM OIL, SUGAR, FRUCTOSE, COCOA BUTTER, NONFAT DRY MILK, COCOA LIQUOR, SOY LECITHIN, NATURAL AND ARTIFICIAL FLAVOR, MILK FAT, PEA PROTEIN ISOLATE, SOY FLOUR, WATER, SUNFLOWER OIL, BEET JUICE POWDER (COLOR), SALT, SODIUM BICARBONATE, SUCRALOSE, CORN FLOUR.",
+    "per100": {
+      "addedSugar": 12.2,
+      "satFat": 14.63,
+      "sodium": 232.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 5,
+    "satFatG": 6,
+    "sodiumMg": 95,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "casein",
+      "quality": 1.0,
+      "raw": 23.6,
+      "capped": false,
+      "score": 39,
+      "clean": {
+        "score": 70,
+        "deductions": {
+          "C1": 10,
+          "C2": 15,
+          "C7": 5
+        },
+        "avoid": {
+          "C10": [
+            "sunflower oil"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "Think! S'mores Protein+ 150 Calorie Bar, S'mores",
+    "barcode": "753656713021",
+    "source": "USDA FoodData Central, FDC ID 2666614",
+    "category": "bar",
+    "servingSize": "40 g",
+    "proteinG": 10,
+    "kcal": 150,
+    "ingredients": "PROTEIN BLEND (SOY PROTEIN ISOLATE, WHEY PROTEIN ISOLATE, CALCIUM CASEINATE), BROWN RICE SYRUP, CHICORY ROOT FIBER, VEGETABLE GLYCERIN, SUGAR, ALMOND BUTTER, PALM KERNEL AND PALM OIL, SUNFLOWER OIL, NONFAT DRY MILK, ALKALIZED COCOA, NATURAL FLAVOR, TAPIOCA STARCH, LECITHIN, SALT, UNSWEETENED CHOCOLATE.",
+    "per100": {
+      "addedSugar": 10.0,
+      "satFat": 5.0,
+      "sodium": 425.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 4,
+    "satFatG": 2.0,
+    "sodiumMg": 170,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "soy",
+      "quality": 0.9333,
+      "raw": 4.7,
+      "capped": false,
+      "score": 8,
+      "clean": {
+        "score": 82,
+        "deductions": {
+          "C1": 10,
+          "C2": 5,
+          "C3": 3
+        },
+        "avoid": {
+          "C10": [
+            "sunflower oil"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "Skinny Ji̇mmy! Chocolate Peanut Butter High Protein Bar, Chocolate Peanut Butter",
+    "barcode": "855065004957",
+    "source": "USDA FoodData Central, FDC ID 2326944",
+    "category": "bar",
+    "servingSize": "21 g",
+    "proteinG": 6,
+    "kcal": 100,
+    "ingredients": "INGREDIENTS: PROTEIN BLEND (PEANUTS, SOY PROTEIN CRISPS* (SOY PROTEIN ISOLATE*, TAPIOCA STARCH), WHEY PROTEIN), MALTITOL, CHOCOLATE COATING (SUGAR, PALM OIL, MILK, COCOA, SOY LECITHIN, VANILLIN), VEGETABLE GLYCERIN, PALM OIL[caret], PEANUT OIL, SEA SALT.",
+    "per100": {
+      "addedSugar": 9.5,
+      "satFat": 9.52,
+      "sodium": 386.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 2,
+    "satFatG": 2.0,
+    "sodiumMg": 80,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "soy",
+      "quality": 0.9333,
+      "raw": 2.3,
+      "capped": false,
+      "score": 4,
+      "clean": {
+        "score": 95,
+        "deductions": {
+          "C2": 5
+        },
+        "avoid": {
+          "C10": [
+            "peanut oil"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "Annie's Peanut Butter Cookie Dough Protein Bar, Peanut Butter",
+    "barcode": "013562110483",
+    "source": "USDA FoodData Central, FDC ID 1728397",
+    "category": "bar",
+    "servingSize": "33 g",
+    "proteinG": 6,
+    "kcal": 140,
+    "ingredients": "ORGANIC PEANUT BUTTER (ORGANIC PEANUTS, SALT), ORGANIC HONEY, ORGANIC TAPIOCA SYRUP, SEMI-SWEET CHOCOLATE CHIPS (UNSWEETENED CHOCOLATE, NONORGANIC CANE SUGAR, COCOA BUTTER, VANILLA EXTRACT), WHEY PROTEIN CONCENTRATE, ORGANIC PEA HULL FIBER, ORGANIC PALM STEARIN, ORGANIC NONFAT DRY MILK, EGG WHITES, ORGANIC RICE, ORGANIC SOY LECITHIN, SEA SALT, ORGANIC CANE SUGAR, ORGANIC BROWN RICE SYRUP, NATURAL FLAVOR.",
+    "per100": {
+      "addedSugar": 27.3,
+      "satFat": 7.58,
+      "sodium": 333.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 9,
+    "satFatG": 2.5,
+    "sodiumMg": 110,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "whey",
+      "quality": 1.0,
+      "raw": 0,
+      "capped": false,
+      "score": 0,
+      "clean": {
+        "score": 85,
+        "deductions": {
+          "C1": 10,
+          "C2": 5
+        },
+        "avoid": {}
+      }
+    }
+  },
+  {
+    "name": "Bulletproof Peanut Butter Chocolate Chip Protein Crisp Bar, Peanut Butter Chocolate Chip",
+    "barcode": "815709020927",
+    "source": "USDA FoodData Central, FDC ID 2664180",
+    "category": "bar",
+    "servingSize": "42 g",
+    "proteinG": 11,
+    "kcal": 160,
+    "ingredients": "PEA PROTEIN CRISPS (PEA PROTEIN, TAPIOCA STARCH, CALCIUM CARBONATE), PEANUT BUTTER, INULIN, PREBIOTIC TAPIOCA FIBER, PEA PROTEIN, CHOCOLATE CHIPS (UNSWEETENED CHOCOLATE, ERYTHRITOL, COCOA BUTTER, STEVIA, SUNFLOWER LECITHIN), PEANUT FLOUR, GUM ACACIA, ROASTED PEANUTS, GLYCERIN, COCOA BUTTER, ERYTHRITOL. LESS THAN 2%: MCT OIL (CAPRYLIC AND CAPRIC ACID TRIGLYCERIDES FROM HIGH REFINED COCONUT OIL), SUNFLOWER LECITHIN, SEA SALT, PEANUT BUTTER NATURAL FLAVOR, NATURAL FLAVORS, MIXED TOCOPHEROLS, ALMOND MEAL, MONK FRUIT EXTRACT, STEVIA LEAF EXTRACT.",
+    "per100": {
+      "addedSugar": 0.0,
+      "satFat": 5.95,
+      "sodium": 738.0,
+      "sugarAlcohol": 5.0
+    },
+    "addedSugarG": 0,
+    "satFatG": 2.5,
+    "sodiumMg": 310,
+    "sugarAlcoholG": 2,
+    "expected": {
+      "mainSource": "pea",
+      "quality": 0.8,
+      "raw": 1.9,
+      "capped": false,
+      "score": 3,
+      "clean": {
+        "score": 87,
+        "deductions": {
+          "C2": 5,
+          "C3": 3,
+          "C7": 5
+        },
+        "avoid": {
+          "C8": [
+            "erythritol"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "Fitcrunch Caramel Peanut Whey Protein Baked Bars, Caramel Peanut",
+    "barcode": "839138002668",
+    "source": "USDA FoodData Central, FDC ID 2587179",
+    "category": "bar",
+    "servingSize": "88 g",
+    "proteinG": 30,
+    "kcal": 380,
+    "ingredients": "PROPRIETARY FORTIFX PROTEIN BLEND (WHEY PROTEIN ISOLATE, WHEY PROTEIN CONCENTRATE, MILK PROTEIN ISOLATE), MALTITOL, SOY PROTEIN ISOLATE, VEGETABLE OILS (PALM, PALM KERNEL), VEGETABLE GLYCERIN, NON-FAT DRY MILK, PEANUTS, SORBITOL, SUGAR, GELATIN [BOVINE], WATER, AND FRACTIONATED PALM KERNEL OIL. CONTAINS 2% OR LESS OF THE FOLLOWING: COCOA (PROCESSED WITH ALKALI), CARAMEL COLOR, BROWN RICE FLOUR, MONOGLYCERIDES, CORN SYRUP, NATURAL FLAVORS, SALT, HEAVY CREAM, SOY LECITHIN, CARRAGEENAN, DISODIUM PHOSPHATE, MONO & DIGLYCERIDES, CITRIC ACID, WHEY, BETA-CAROTENE, VITAMIN A PALMITATE, TAPIOCA STARCH, BAKING SODA, POTASSIUM SORBATE, ALMOND, AND SUCRALOSE.",
+    "per100": {
+      "addedSugar": 5.7,
+      "satFat": 9.09,
+      "sodium": 557.0,
+      "sugarAlcohol": 18.0
+    },
+    "addedSugarG": 5,
+    "satFatG": 8,
+    "sodiumMg": 490,
+    "sugarAlcoholG": 16,
+    "expected": {
+      "mainSource": "whey",
+      "quality": 1.0,
+      "raw": 61.1,
+      "capped": false,
+      "score": 100,
+      "clean": {
+        "score": 60,
+        "deductions": {
+          "C1": 10,
+          "C2": 15,
+          "C3": 10,
+          "C7": 5
+        },
+        "avoid": {
+          "C9": [
+            "16 g"
+          ],
+          "C11": [
+            "carrageenan"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "Sinister Labs Peanut Butter Crunch Flavor Double Layer High Protein Crunch Bars, Peanut Butter Crunch",
+    "barcode": "853698007338",
+    "source": "USDA FoodData Central, FDC ID 2482554",
+    "category": "bar",
+    "servingSize": "83 g",
+    "proteinG": 30,
+    "kcal": 350,
+    "ingredients": "PROTEIN BLEND (WHEY PROTEIN CONCENTRATE, WHEY PROTEIN ISOLATE), PEANUTS, SOY PROTEIN ISOLATE, VEGETABLE OILS (PALM, PALM KERNEL, SOYBEAN), VEGETABLE GLYCERIN, SUGAR, GELATIN, SORBITOL, BROWN RICE FLOUR, CORN SYRUP, WATER, SALT, SUNFLOWER OIL, REDUCED MINERAL WHEY POWDER, DEXTROSE, NATURAL FLAVORS, SOY LECITHIN, MALTODEXTRIN, PROPLYENE GLYCOL MONO ESTERS, SODIUM CASEINATE, MONO AND DIGLYCERIDES, MALTITOL, POTASSIUM SORBATE, BAKING SODA, ACETYLATED MONOGLYCERIDES, WHEY, BETA-CAROTENE, VITAMIN A PALMITATE, COCOA (PROCESSED WITH ALKALI), SUCRALOSE, NATURAL TOCOPHEROLS, SILICON DIOXIDE, AND ALMOND.",
+    "per100": {
+      "addedSugar": 8.4,
+      "satFat": 9.64,
+      "sodium": 590.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 7,
+    "satFatG": 8,
+    "sodiumMg": 490,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "whey",
+      "quality": 0.9667,
+      "raw": 62.6,
+      "capped": false,
+      "score": 100,
+      "clean": {
+        "score": 60,
+        "deductions": {
+          "C1": 10,
+          "C2": 15,
+          "C3": 10,
+          "C7": 5
+        },
+        "avoid": {
+          "C10": [
+            "soybean oil",
+            "sunflower oil"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "NOW Pea Protein 25 g Protein Powder, Vanilla Toffee, Vanilla Toffee",
+    "barcode": "733739021342",
+    "source": "USDA FoodData Central, FDC ID 1996822",
+    "category": "powder",
+    "servingSize": "41 g",
+    "proteinG": 25,
+    "kcal": 140,
+    "ingredients": "YELLOW PEA PROTEIN ISOLATE, NATURAL FLAVORS, XYLITOL, SEA SALT, ORGANIC STEVIA LEAF EXTRACT, STEVIA LEAF EXTRACT (REBAUDIOSIDE A).",
+    "per100": {
+      "addedSugar": 0.0,
+      "satFat": 0.0,
+      "sodium": 1317.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 0,
+    "satFatG": 0,
+    "sodiumMg": 540,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "pea",
+      "quality": 0.8,
+      "raw": 66.0,
+      "capped": false,
+      "score": 66,
+      "clean": {
+        "score": 85,
+        "deductions": {
+          "C3": 10,
+          "C7": 5
+        },
+        "avoid": {}
+      }
+    }
+  },
+  {
+    "name": "Premier Protein Protein 25g Plant-based Powder",
+    "barcode": "643843801429",
+    "source": "USDA FoodData Central, FDC ID 2612565",
+    "category": "powder",
+    "servingSize": "37 g",
+    "proteinG": 25,
+    "kcal": 150,
+    "ingredients": "PLANT PROTEIN BLEND (PEA PROTEIN, RICE PROTEIN), COCOA POWDER (PROCESSED WITH ALKALI). LESS THAN 2% OF: NATURAL AND ARTIFICIAL FLAVOR, GUM BLEND (GUAR GUM, GUM ACACIA, XANTHAN GUM), SALT, SUCRALOSE.",
+    "per100": {
+      "addedSugar": 0.0,
+      "satFat": 1.35,
+      "sodium": 1378.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 0,
+    "satFatG": 0,
+    "sodiumMg": 510,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "pea",
+      "quality": 0.8,
+      "raw": 62.4,
+      "capped": false,
+      "score": 62,
+      "clean": {
+        "score": 85,
+        "deductions": {
+          "C3": 10,
+          "C7": 5
+        },
+        "avoid": {}
+      }
+    }
+  },
+  {
+    "name": "Gatorade Almond Butter Flavored Whey Protein with Almond Butter Protein Bars, Almond Butter",
+    "barcode": "052000016161",
+    "source": "USDA FoodData Central, FDC ID 2483749",
+    "category": "bar",
+    "servingSize": "58 g",
+    "proteinG": 20,
+    "kcal": 220,
+    "ingredients": "PROTEIN ISOLATE BLEND (PARTIALLY HYDROLYZED WHEY PROTEIN ISOLATE, MILK PROTEIN ISOLATE), MALTODEXTRIN, ALMOND BUTTER (ALMONDS), WHEY PROTEIN CONCENTRATE CRISP (WHEY PROTEIN CONCENTRATE, CORN STARCH), HONEY, TAPIOCA SYRUP, GLYCERIN, PALM OIL, FRUCTOSE, SLICED ALMONDS, CHIA SEEDS, NATURAL FLAVOR, SALT, PURIFIED STEVIA LEAF EXTRACT.",
+    "per100": {
+      "addedSugar": 13.8,
+      "satFat": 2.59,
+      "sodium": 207.0,
+      "sugarAlcohol": 7.0
+    },
+    "addedSugarG": 8,
+    "satFatG": 1.5,
+    "sodiumMg": 120,
+    "sugarAlcoholG": 4,
+    "expected": {
+      "mainSource": "whey",
+      "quality": 1.0,
+      "raw": 51.2,
+      "capped": false,
+      "score": 85,
+      "clean": {
+        "score": 77,
+        "deductions": {
+          "C1": 10,
+          "C2": 5,
+          "C3": 3,
+          "C7": 5
+        },
+        "avoid": {}
+      }
+    }
+  },
+  {
+    "name": "Jimmy! Chocolate Peanut Butter Clean Protein Bar, Chocolate Peanut Butter",
+    "barcode": "856663007265",
+    "source": "USDA FoodData Central, FDC ID 2321567",
+    "category": "bar",
+    "servingSize": "58 g",
+    "proteinG": 18,
+    "kcal": 270,
+    "ingredients": "PROTEIN BLEND (SOY PROTEIN CRISPS, WHEY PROTEIN CONCENTRATE), PEANUT BUTTER, MALTITOL, MILK CHOCOLATE, PEANUTS, VEGETABLE GLYCERIN, PALM OIL, PEANUT EXTRACT, SEA SALT.",
+    "per100": {
+      "addedSugar": 6.9,
+      "satFat": 8.62,
+      "sodium": 397.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 4,
+    "satFatG": 5.0,
+    "sodiumMg": 230,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "soy",
+      "quality": 0.9333,
+      "raw": 21.3,
+      "capped": false,
+      "score": 35,
+      "clean": {
+        "score": 72,
+        "deductions": {
+          "C1": 10,
+          "C2": 15,
+          "C3": 3
+        },
+        "avoid": {}
+      }
+    }
+  },
+  {
+    "name": "Alani NU Peanut Butter Brownie Flavored Whey Protein Powder, Peanut Butter Brownie",
+    "barcode": "850645008103",
+    "source": "USDA FoodData Central, FDC ID 2540869",
+    "category": "powder",
+    "servingSize": "31.2 g",
+    "proteinG": 23,
+    "kcal": 120,
+    "ingredients": "WHEY PROTEIN HYDROSYLATE, WHEY PROTEIN ISOLATE, VITACHERRY SPORT, NATURAL AND ARTIFICIAL FLAVORS, TICALOID ULTRASMOOTH (CELLULOSE GUM, XANTHAN GUM, CARRAGEENAN), SALT, SILICA, DIGEZYME (PROTEASE, AMYLASE, LACTASE, LIPASE, CELLULASE), SUCRALOSE, ACESULFAME POTASSIUM.",
+    "per100": {
+      "addedSugar": 0.0,
+      "satFat": 1.6,
+      "sodium": 487.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 0,
+    "satFatG": 0,
+    "sodiumMg": 150,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "whey",
+      "quality": 1,
+      "raw": 95.8,
+      "capped": false,
+      "score": 96,
+      "clean": {
+        "score": 92,
+        "deductions": {
+          "C3": 3,
+          "C7": 5
+        },
+        "avoid": {
+          "C11": [
+            "carrageenan"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "Orgain S'mores Protein 10g Snack Bar, S'mores",
+    "barcode": "851770006378",
+    "source": "USDA FoodData Central, FDC ID 2587371",
+    "category": "bar",
+    "servingSize": "40 g",
+    "proteinG": 10,
+    "kcal": 150,
+    "ingredients": "ORGAIN ORGANIC PROTEIN BLEND [ORGANIC BROWN RICE PROTEIN, ORGANIC PROTEIN CRISPS (ORGANIC PEA PROTEIN, ORGANIC RICE FLOUR), ORGANIC GROUND CHIA SEEDS], ORGANIC TAPIOCA SYRUP, ORGANIC ISOMALTO-OLIGOSACCHARIDE, ORGANIC ALMONDS, ORGANIC CHOCOLATE CHUNKS (ORGANIC CANE SUGAR, ORGANIC CHOCOLATE LIQUOR, ORGANIC COCOA BUTTER, ORGANIC VANILLA POWDER), ORGANIC ERYTHRITOL, ORGANIC MARSHMALLOW FLAVOR, ORGANIC VEGETABLE GLYCERIN, ORGANIC GRAHAM FLAVOR, SEA SALT, ORGANIC SUNFLOWER LECITHIN.",
+    "per100": {
+      "addedSugar": 15.0,
+      "satFat": 3.75,
+      "sodium": 650.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 6,
+    "satFatG": 1.5,
+    "sodiumMg": 260,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "rice",
+      "quality": 0.8,
+      "raw": 1.3,
+      "capped": false,
+      "score": 2,
+      "clean": {
+        "score": 82,
+        "deductions": {
+          "C1": 10,
+          "C2": 5,
+          "C3": 3
+        },
+        "avoid": {
+          "C8": [
+            "erythritol"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "GNC 100% Whey Protein 24 g Powder, Galactic Cookies & Cream, Galactic Cookies & Cream",
+    "barcode": "048107244194",
+    "source": "USDA FoodData Central, FDC ID 2668973",
+    "category": "powder",
+    "servingSize": "40 g",
+    "proteinG": 24,
+    "kcal": 160,
+    "ingredients": "WHEY PROTEIN CONCENTRATE, CHOCOLATE COOKIE CRUMBS (RICE FLOUR, SUGAR, TAPIOCA STARCH, PALM OIL, COCOA [PROCESSED WITH ALKALI], CORN STARCH, SALT, CHOCOLATE LIQUOR, NATURAL FLAVOR, SODIUM BICARBONATE), CHOCOLATE MICRO COOKIE GEMS (SUGAR, TAPIOCA STARCH, RICE FLOUR, COCOA [PROCESSED WITH ALKALI], PALM OIL, CORN STARCH, NATURAL FLAVORS, SALT, SODIUM BICARBONATE, SOY LECITHIN), COCOA POWDER (PROCESSED WITH ALKALI) AND LESS THAN 2%: ACESULFAME POTASSIUM, GUM BLEND (CELLULOSE GUM, XANTHAN GUM, CARRAGEENAN), LECITHIN (SOY AND/OR SUNFLOWER), NATURAL & ARTIFICIAL FLAVORS, SALT, SILICON DIOXIDE, SUCRALOSE, WHEY PROTEIN ISOLATE.",
+    "per100": {
+      "addedSugar": 2.5,
+      "satFat": 3.75,
+      "sodium": 600.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 1,
+    "satFatG": 1.5,
+    "sodiumMg": 240,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "whey",
+      "quality": 1,
+      "raw": 86.5,
+      "capped": false,
+      "score": 86,
+      "clean": {
+        "score": 87,
+        "deductions": {
+          "C2": 5,
+          "C3": 3,
+          "C7": 5
+        },
+        "avoid": {
+          "C11": [
+            "carrageenan"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "Greenwise Vanilla Whey Protein Powder, Vanilla",
+    "barcode": "041415685772",
+    "source": "USDA FoodData Central, FDC ID 2642035",
+    "category": "powder",
+    "servingSize": "19.5 g",
+    "proteinG": 15,
+    "kcal": 80,
+    "ingredients": "WHEY PROTEIN CONCENTRATE, NATURAL FLAVOR, SUNFLOWER LECITHIN, STEVIA LEAF EXTRACT.",
+    "per100": {
+      "addedSugar": 0.0,
+      "satFat": 2.56,
+      "sodium": 154.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 0,
+    "satFatG": 0,
+    "sodiumMg": 30,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "whey",
+      "quality": 1,
+      "raw": 68.3,
+      "capped": false,
+      "score": 68,
+      "clean": {
+        "score": 95,
+        "deductions": {
+          "C7": 5
+        },
+        "avoid": {}
+      }
+    }
+  },
+  {
+    "name": "Ready Nutrition Vanilla 100% Whey Ready Protein Powder, Vanilla",
+    "barcode": "847644006100",
+    "source": "USDA FoodData Central, FDC ID 2337796",
+    "category": "powder",
+    "servingSize": "31 g",
+    "proteinG": 25,
+    "kcal": 120,
+    "ingredients": "WHEY PROTEIN ISOLATE, WHEY PROTEIN CONCENTRATE, NATURAL FLAVORS, STEVIA, MONK FRUIT. SALT",
+    "per100": {
+      "addedSugar": 0.0,
+      "satFat": 0.0,
+      "sodium": 452.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 0,
+    "satFatG": 0,
+    "sodiumMg": 140,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "whey",
+      "quality": 1,
+      "raw": 100,
+      "capped": false,
+      "score": 100,
+      "clean": {
+        "score": 92,
+        "deductions": {
+          "C3": 3,
+          "C7": 5
+        },
+        "avoid": {}
+      }
+    }
+  },
+  {
+    "name": "Garden OF Life Raw Organic Plant-based Protein 22 g Clean & Complete Powder, Chocolate, Chocolate",
+    "barcode": "658010116145",
+    "source": "USDA FoodData Central, FDC ID 2665591",
+    "category": "powder",
+    "servingSize": "35 g",
+    "proteinG": 22,
+    "kcal": 140,
+    "ingredients": "RAW ORGANIC PROTEIN BLEND: ORGANIC PEA PROTEIN, ORGANIC SPROUTED BROWN RICE PROTEIN, ORGANIC AMARANTH SPROUT, ORGANIC BUCKWHEAT SPROUT, ORGANIC MILLET SPROUT, ORGANIC CRACKED WALL CHLORELLA, ORGANIC QUINOA SPROUT, ORGANIC CHIA SEED SPROUT, ORGANIC GARBANZO BEAN SPROUT, ORGANIC LENTIL SPROUT, ORGANIC ADZUKI BEAN SPROUT, ORGANIC FLAX SEED SPROUT, ORGANIC SUNFLOWER SEED SPROUT, ORGANIC PUMPKIN SEED SPROUT, ORGANIC SESAME SEED SPROUT, ORGANIC FLAVOR BLEND: ORGANIC CHOCOLATE FLAVOR WITH OTHER NATURAL FLAVORS, ORGANIC COCOA, ORGANIC ERYTHRITOL, ORGANIC GUAR GUM, SEA SALT, ORGANIC STEVIA LEAF EXTRACT, RAW PROBIOTIC & ENZYME BLEND: LIPASE, PROTEASE, ASPERGILLOPEPSIN, BETA-GLUCANASE, CELLULASE, BROMELAIN, PHYTASE, LACTASE, PAPAIN, PEPTIDASE, PECTINASE, HEMICELLULASE, XYLANASE, BACILLUS SUBTILIS DE111 (250 MILLION CFU AT TIME OF EXPIRATION).",
+    "per100": {
+      "addedSugar": 0.0,
+      "satFat": 2.86,
+      "sodium": 1029.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 0,
+    "satFatG": 1.0,
+    "sodiumMg": 360,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "pea",
+      "quality": 0.8,
+      "raw": 51.8,
+      "capped": false,
+      "score": 52,
+      "clean": {
+        "score": 92,
+        "deductions": {
+          "C3": 3,
+          "C7": 5
+        },
+        "avoid": {
+          "C8": [
+            "erythritol"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "Sprout Living Simple Watermelon Seed Protein, Watermelon",
+    "barcode": "852457007404",
+    "source": "USDA FoodData Central, FDC ID 2321176",
+    "category": "powder",
+    "servingSize": "18 g",
+    "proteinG": 12,
+    "kcal": 100,
+    "ingredients": "COLD-PRESSED WATERMELON SEED POWDER",
+    "per100": {
+      "addedSugar": 0.0,
+      "satFat": 0.0,
+      "sodium": 0.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 0,
+    "satFatG": 0,
+    "sodiumMg": 0,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "seed",
+      "quality": 0.5,
+      "raw": 3.8,
+      "capped": false,
+      "score": 4,
+      "clean": {
+        "score": 100,
+        "deductions": {},
+        "avoid": {}
+      }
+    }
+  },
+  {
+    "name": "Jimmy! Immune Citrus Burst Protein Bar, Immune Citrus Burst",
+    "barcode": "850003833484",
+    "source": "USDA FoodData Central, FDC ID 2487622",
+    "category": "bar",
+    "servingSize": "45 g",
+    "proteinG": 9,
+    "kcal": 180,
+    "ingredients": "ALMONDS, MALTITOL, SOY PROTEIN CRISPS** (SOY PROTEIN ISOLATE, TAPIOCA STARCH, SALT), MANGO, OATS, ORANGE, WHITE CHOCOLATE COATING (SUGAR, PALM KERNEL OIL, NONFAT DRY MILK, MILK, SOY LECITHIN), ACEROLA CHERRY, TURMERIC, NATURAL FLAVOR.",
+    "per100": {
+      "addedSugar": 2.2,
+      "satFat": 2.22,
+      "sodium": 167.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 1,
+    "satFatG": 1.0,
+    "sodiumMg": 75,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "soy",
+      "quality": 0.9333,
+      "raw": 0,
+      "capped": false,
+      "score": 0,
+      "clean": {
+        "score": 100,
+        "deductions": {},
+        "avoid": {}
+      }
+    }
+  },
+  {
+    "name": "Vital Proteins Unsweetened Plant Protein Powder",
+    "barcode": "0810089955326",
+    "source": "USDA FoodData Central, FDC ID 2655473",
+    "category": "powder",
+    "servingSize": "28 g",
+    "proteinG": 20,
+    "kcal": 110,
+    "ingredients": "PEA PROTEIN, CHICKPEA PROTEIN CONCENTRATE, HEMP SEED PROTEIN, NATURAL FLAVORS, BACILLUS COAGULANS GBI-30 6086 (PROBIOTICS)",
+    "per100": {
+      "addedSugar": 0.0,
+      "satFat": 1.79,
+      "sodium": 375.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 0,
+    "satFatG": 0.5,
+    "sodiumMg": 105,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "pea",
+      "quality": 0.8,
+      "raw": 54.3,
+      "capped": false,
+      "score": 54,
+      "clean": {
+        "score": 100,
+        "deductions": {},
+        "avoid": {}
+      }
+    }
+  },
+  {
+    "name": "Unite Milk Tea Protein Bar Double Tea, Milk Tea",
+    "barcode": "858872007715",
+    "source": "USDA FoodData Central, FDC ID 2671066",
+    "category": "bar",
+    "servingSize": "45 g",
+    "proteinG": 10,
+    "kcal": 190,
+    "ingredients": "ALMOND BUTTER, SOLUBLE TAPIOCA FIBER, APPLE BITS (APPLES, ORGANIC BAOBAB FRUIT POWDER, SOYBEAN OIL, PECTIN, NATURAL FLAVOR), ISOMALTO-OLIGOSACCHARIDE SYRUP, AGAVE SYRUP, ALMOND FLOUR, WHEY PROTEIN CRISPS (WHEY PROTEIN ISOLATE, WHEY PROTEIN CONCENTRATE, TAPIOCA STARCH), WHEY PROTEIN CONCENTRATE, LIGHT BROWN SUGAR, MILK PROTEIN ISOLATE, ALMONDS, ISOMALTO-OLIGOSACCHARIDE POWDER, HEMP HEARTS, ORGANIC DATES, NATURAL FLAVORS.",
+    "per100": {
+      "addedSugar": 4.4,
+      "satFat": 2.22,
+      "sodium": 33.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 2,
+    "satFatG": 1.0,
+    "sodiumMg": 15,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "whey",
+      "quality": 1,
+      "raw": 2.1,
+      "capped": false,
+      "score": 3,
+      "clean": {
+        "score": 100,
+        "deductions": {},
+        "avoid": {
+          "C10": [
+            "soybean oil"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "NO COW Key Lime Pie Dipped Protein Bars, Key Lime Pie",
+    "barcode": "810039121238",
+    "source": "USDA FoodData Central, FDC ID 2642957",
+    "category": "bar",
+    "servingSize": "60 g",
+    "proteinG": 20,
+    "kcal": 200,
+    "ingredients": "PROTEIN BLEND (BROWN RICE PROTEIN, PEA PROTEIN), SOLUBLE CORN FIBER, WHITE COATING (SOLUBLE CORN FIBER, PALM KERNEL*, ERYTHRITOL, SUNFLOWER LECITHIN, NATURAL FLAVORS), GLYCERINE, PEA PROTEIN CRISPS (PEA PROTEIN AND RICE STARCH), ALMONDS, PALM OIL*, NATURAL FLAVORS, SWEETENER BLEND (ERYTHRITOL, STEVIA, MONK FRUIT), SALT, WATER, CITRIC ACID.",
+    "per100": {
+      "addedSugar": 0.0,
+      "satFat": 5.83,
+      "sodium": 317.0,
+      "sugarAlcohol": 12.0
+    },
+    "addedSugarG": 0,
+    "satFatG": 3.5,
+    "sodiumMg": 190,
+    "sugarAlcoholG": 7,
+    "expected": {
+      "mainSource": "rice",
+      "quality": 0.8,
+      "raw": 29.7,
+      "capped": false,
+      "score": 49,
+      "clean": {
+        "score": 87,
+        "deductions": {
+          "C2": 5,
+          "C3": 3,
+          "C7": 5
+        },
+        "avoid": {
+          "C8": [
+            "erythritol"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "Quest Birthday Cake Protein Bars, Birthday Cake",
+    "barcode": "888849006687",
+    "source": "USDA FoodData Central, FDC ID 2669726",
+    "category": "bar",
+    "servingSize": "60 g",
+    "proteinG": 20,
+    "kcal": 180,
+    "ingredients": "PROTEIN BLEND (MILK PROTEIN ISOLATE, WHEY PROTEIN ISOLATE), POLYDEXTROSE (PREBIOTIC FIBER), WATER, ERYTHRITOL, ALMONDS, PALM KERNEL OIL, GLYCERIN, SODIUM CASEINATE, NATURAL FLAVORS. CONTAINS LESS THAN 2% OF THE FOLLOWING: SEA SALT, GUM ARABIC, SPIRULINA EXTRACT (COLOR), RED CABBAGE EXTRACT (COLOR), TURMERIC EXTRACT (COLOR), RADISH EXTRACT (COLOR), SUCRALOSE, LECITHIN (SUNFLOWER AND/OR SOY LECITHIN).",
+    "per100": {
+      "addedSugar": 0.0,
+      "satFat": 6.67,
+      "sodium": 417.0,
+      "sugarAlcohol": 15.0
+    },
+    "addedSugarG": 0,
+    "satFatG": 4.0,
+    "sodiumMg": 250,
+    "sugarAlcoholG": 9,
+    "expected": {
+      "mainSource": "milk",
+      "quality": 1.0,
+      "raw": 53.4,
+      "capped": false,
+      "score": 89,
+      "clean": {
+        "score": 77,
+        "deductions": {
+          "C2": 15,
+          "C3": 3,
+          "C7": 5
+        },
+        "avoid": {
+          "C8": [
+            "erythritol"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "Garden OF Life Organic Plant-based Performance Protein 20 g Bars, Chocolate Mint, Chocolate Mint",
+    "barcode": "658010119092",
+    "source": "USDA FoodData Central, FDC ID 2665593",
+    "category": "bar",
+    "servingSize": "74 g",
+    "proteinG": 20,
+    "kcal": 260,
+    "ingredients": "ORGANIC TAPIOCA (SYRUP AND SOLUBLE FIBER), ORGANIC PEA PROTEIN, ORGANIC ALMONDS, ORGANIC VEGETABLE GLYCERIN, ORGANIC CHOCOLATE COATING (ORGANIC PALM KERNEL OIL, ORGANIC ERYTHRITOL, ORGANIC COCOA, ORGANIC TAPIOCA SOLUBLE FIBER, ORGANIC STEVIA (REBAUDIOSIDE A FROM STEVIA REBAUDIANA LEAF), NATURAL LICORICE EXTRACT), ORGANIC SPROUTED BROWN RICE PROTEIN, ORGANIC PEA CRISPS (ORGANIC PEA PROTEIN, ORGANIC PEA STARCH), ORGANIC COCOA, ORGANIC CAROB, ORGANIC ACACIA FIBER, ORGANIC NATURAL FLAVORS, ORGANIC GUAR GUM, SEA SALT, ORGANIC STEVIA (REBAUDIOSIDE A FROM STEVIA REBAUDIANA LEAF).",
+    "per100": {
+      "addedSugar": 8.1,
+      "satFat": 4.05,
+      "sodium": 149.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 6,
+    "satFatG": 3.0,
+    "sodiumMg": 110,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "pea",
+      "quality": 0.8,
+      "raw": 22.0,
+      "capped": false,
+      "score": 37,
+      "clean": {
+        "score": 80,
+        "deductions": {
+          "C1": 10,
+          "C2": 5,
+          "C7": 5
+        },
+        "avoid": {
+          "C8": [
+            "erythritol"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "Think! Lemon Delight High Protein Bars, Lemon Delight",
+    "barcode": "753656712970",
+    "source": "USDA FoodData Central, FDC ID 2666613",
+    "category": "bar",
+    "servingSize": "60 g",
+    "proteinG": 20,
+    "kcal": 230,
+    "ingredients": "PROTEIN BLEND (SOY PROTEIN ISOLATE, WHEY PROTEIN ISOLATE, CALCIUM CASEINATE, WHEY PROTEIN CONCENTRATE), MALTITOL SYRUP, VEGETABLE GLYCERIN, ALMOND BUTTER, PALM KERNEL OIL, SUNFLOWER OIL, WATER, NATURAL FLAVOR, LECITHIN, TAPIOCA STARCH, SALT, ASCORBIC ACID, CITRIC ACID.",
+    "per100": {
+      "addedSugar": 0.0,
+      "satFat": 5.83,
+      "sodium": 383.0,
+      "sugarAlcohol": 22.0
+    },
+    "addedSugarG": 0,
+    "satFatG": 3.5,
+    "sodiumMg": 230,
+    "sugarAlcoholG": 13,
+    "expected": {
+      "mainSource": "soy",
+      "quality": 0.9333,
+      "raw": 34.1,
+      "capped": false,
+      "score": 57,
+      "clean": {
+        "score": 92,
+        "deductions": {
+          "C2": 5,
+          "C3": 3
+        },
+        "avoid": {
+          "C10": [
+            "sunflower oil"
+          ],
+          "C9": [
+            "13 g"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "Fitcrunch Milk & Cookies Whey Protein Baked Bars, Milk & Cookies",
+    "barcode": "817719021598",
+    "source": "USDA FoodData Central, FDC ID 2586908",
+    "category": "bar",
+    "servingSize": "88 g",
+    "proteinG": 30,
+    "kcal": 390,
+    "ingredients": "PROTEIN BLEND (WHEY PROTEIN ISOLATE, WHEY PROTEIN CONCENTRATE), SOY PROTEIN ISOLATE, MALTITOL, VEGETABLE OILS (PALM KERNEL, PALM), GLYCERIN, GELATIN [BOVINE], SORBITOL, SUGAR, COCOA (PROCESSED WITH ALKALI), WATER. CONTAINS 2% OR LESS OF THE FOLLOWING: GLUCOSE SYRUP, SUNFLOWER OIL, TAPIOCA STARCH, NATURAL FLAVOR, SOYBEAN OIL, SALT, SUCRALOSE, SUNFLOWER LECITHIN, MALTODEXTRIN, BAKING SODA, SODIUM CASEINATE, PROPYLENE GLYCOL MONO ESTERS, TITANIUM DIOXIDE, VANILLA POWDER, MONO & DIGLYCERIDES, POTASSIUM SORBATE, SOY LECITHIN, WHEY, ACETYLATED MONOGLYCERIDES, BETA CAROTENE, VITAMIN A PALMITATE, SILICON DIOXIDE, NATURAL TOCOPHEROLS, PEANUT AND ALMOND.",
+    "per100": {
+      "addedSugar": 5.7,
+      "satFat": 15.91,
+      "sodium": 307.0,
+      "sugarAlcohol": 23.0
+    },
+    "addedSugarG": 5,
+    "satFatG": 14,
+    "sodiumMg": 270,
+    "sugarAlcoholG": 20,
+    "expected": {
+      "mainSource": "whey",
+      "quality": 0.9667,
+      "raw": 59.4,
+      "capped": false,
+      "score": 99,
+      "clean": {
+        "score": 57,
+        "deductions": {
+          "C1": 10,
+          "C2": 15,
+          "C3": 3,
+          "C6": 10,
+          "C7": 5
+        },
+        "avoid": {
+          "C10": [
+            "sunflower oil",
+            "soybean oil"
+          ],
+          "C9": [
+            "20 g"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "Thinkthin Cookies and Creme High Protein Bars, Cookies and Creme",
+    "barcode": "753656709222",
+    "source": "USDA FoodData Central, FDC ID 2666653",
+    "category": "bar",
+    "servingSize": "60 g",
+    "proteinG": 20,
+    "kcal": 220,
+    "ingredients": "PROTEIN BLEND (WHEY PROTEIN ISOLATE, SOY PROTEIN ISOLATE, CASEIN, CALCIUM CASEINATE), COATING (MALTITOL, PALM KERNEL OIL, WHEY PROTEIN CONCENTRATE, SOY LECITHIN, SALT, NATURAL FLAVOR), GLYCERIN, MALTITOL, WATER, GROUND PEANUTS, ALKALIZED COCOA, SOY CRISPS (SOY PROTEIN ISOLATE, RICE FLOUR, SALT), COCOA SOY CRISP (SOY PROTEIN ISOLATE, ALKALIZED COCOA, TAPIOCA STARCH), NATURAL FLAVOR, SUNFLOWER OIL, SUNFLOWER LECITHIN, CHOCOLATE, SEA SALT.",
+    "per100": {
+      "addedSugar": 0.0,
+      "satFat": 6.67,
+      "sodium": 300.0,
+      "sugarAlcohol": 37.0
+    },
+    "addedSugarG": 0,
+    "satFatG": 4.0,
+    "sodiumMg": 180,
+    "sugarAlcoholG": 22,
+    "expected": {
+      "mainSource": "whey",
+      "quality": 0.9667,
+      "raw": 48.7,
+      "capped": false,
+      "score": 81,
+      "clean": {
+        "score": 82,
+        "deductions": {
+          "C2": 15,
+          "C3": 3
+        },
+        "avoid": {
+          "C10": [
+            "sunflower oil"
+          ],
+          "C9": [
+            "22 g"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "GNC Marvel, 100% Whey Protein 24g Powder, High-flying S'mores, High-flying S'mores",
+    "barcode": "048107244262",
+    "source": "USDA FoodData Central, FDC ID 2642107",
+    "category": "powder",
+    "servingSize": "38 g",
+    "proteinG": 24,
+    "kcal": 150,
+    "ingredients": "WHEY PROTEIN CONCENTRATE, COCOA POWDER (PROCESSED WITH ALKALI), MINI MARSHMALLOW BITS (SUGAR, CORN SYRUP, MODIFIED CORN STARCH, GELATIN, SODIUM HEXAMETAPHOSPHATE, NATURAL & ARTIFICIAL FLAVORS, FD&C BLUE #1) AND LESS THAN 2%: ACESULFAME POTASSIUM, GUM BLEND (CELLULOSE GUM, XANTHAN GUM, CARRAGEENAN), LECITHIN (SOY AND/OR SUNFLOWER), NATURAL & ARTIFICIAL FLAVORS, SALT, SILICON DIOXIDE, SUCRALOSE, WHEY PROTEIN ISOLATE.",
+    "per100": {
+      "addedSugar": 5.3,
+      "satFat": 3.95,
+      "sodium": 500.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 2,
+    "satFatG": 1.5,
+    "sodiumMg": 190,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "whey",
+      "quality": 1,
+      "raw": 90.3,
+      "capped": false,
+      "score": 90,
+      "clean": {
+        "score": 77,
+        "deductions": {
+          "C2": 5,
+          "C3": 3,
+          "C4": 10,
+          "C7": 5
+        },
+        "avoid": {
+          "C11": [
+            "carrageenan"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "Fiber ONE Caramel Nut Protein Chewy Bars, Caramel Nut",
+    "barcode": "016000411494",
+    "source": "USDA FoodData Central, FDC ID 2674157",
+    "category": "bar",
+    "servingSize": "33 g",
+    "proteinG": 6,
+    "kcal": 130,
+    "ingredients": "CHICORY ROOT EXTRACT, ROASTED PEANUTS, SOY PROTEIN ISOLATE, PALM KERNEL AND PALM OIL, SOLUBLE CORN FIBER, ERYTHRITOL, WHEY PROTEIN CONCENTRATE, RICE FLOUR, VEGETABLE GLYCERIN, COCOA, INVERT SUGAR, CORN SYRUP, RICE STARCH, MILK PROTEIN ISOLATE, SOY LECITHIN, SALT, CORN STARCH, CANOLA OIL, NATURAL FLAVOR, SUGAR, CARRAGEENAN, DISODIUM PHOSPHATE, BARLEY MALT EXTRACT, STEVIA LEAF EXTRACT, CARAMEL COLOR, MIXED TOCOPHEROLS ADDED TO RETAIN FRESHNESS.",
+    "per100": {
+      "addedSugar": 3.0,
+      "satFat": 10.61,
+      "sodium": 394.0,
+      "sugarAlcohol": 9.0
+    },
+    "addedSugarG": 1,
+    "satFatG": 3.5,
+    "sodiumMg": 130,
+    "sugarAlcoholG": 3,
+    "expected": {
+      "mainSource": "soy",
+      "quality": 0.9333,
+      "raw": 0,
+      "capped": false,
+      "score": 0,
+      "clean": {
+        "score": 87,
+        "deductions": {
+          "C2": 5,
+          "C3": 3,
+          "C7": 5
+        },
+        "avoid": {
+          "C10": [
+            "canola oil"
+          ],
+          "C8": [
+            "erythritol"
+          ],
+          "C11": [
+            "carrageenan"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "Finish First Strawberry Milkshake Flavored Protein Powder Drink Mix, Strawberry Milkshake",
+    "barcode": "834266004492",
+    "source": "USDA FoodData Central, FDC ID 2463657",
+    "category": "powder",
+    "servingSize": "36 g",
+    "proteinG": 24,
+    "kcal": 150,
+    "ingredients": "PROTEIN MATRIX (WHEY PROTEIN CONCENTRATE, WHEY PROTEIN ISOLATE, HYDROLYZED WHEY PROTEIN, CALCIUM CASEINATE, MICELLAR CASEIN, MILK PROTEIN CONCENTRATE), SUNFLOWER CREAMER (SUNFLOWER OIL, CORN SYRUP SOLIDS, SODIUM CASEINATE, MONO- AND DIGLYCERIDES, DIPOTASSIUM PHOSPHATE, TRICALCIUM PHOSPHATE, SOY LECITHIN, TOCOPHEROLS), NATURAL AND ARTIFICIAL FLAVOR, LECITHIN, GUM BLEND (CELLULOSE GUM, XANTHAN GUM, CARRAGEENAN), SALT, BEET POWDER (COLOR), ACESULFAME POTASSIUM, SUCRALOSE.",
+    "per100": {
+      "addedSugar": 2.8,
+      "satFat": 2.78,
+      "sodium": 444.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 1,
+    "satFatG": 1.0,
+    "sodiumMg": 160,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "whey",
+      "quality": 1.0,
+      "raw": 90.3,
+      "capped": false,
+      "score": 90,
+      "clean": {
+        "score": 92,
+        "deductions": {
+          "C3": 3,
+          "C7": 5
+        },
+        "avoid": {
+          "C10": [
+            "sunflower oil"
+          ],
+          "C11": [
+            "carrageenan"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "Vega Plant-based Protein 20 g Real Food Smoothie Drink Mix, Chocolate Peanut Butter Blast, Chocolate Peanut Butter Blast",
+    "barcode": "838766001159",
+    "source": "USDA FoodData Central, FDC ID 2195664",
+    "category": "powder",
+    "servingSize": "40 g",
+    "proteinG": 20,
+    "kcal": 170,
+    "ingredients": "PEA PROTEIN, PEANUT FLOUR, COCOA POWDER (PROCESSED WITH ALKALI), SUNFLOWER OIL POWDER, OATMILK POWDER, ACACIA GUM, NATURAL FLAVORS, SPINACH POWDER, STEVIA LEAF EXTRACT, GUAR GUM, SEA SALT, XANTHAN GUM, ROSEMARY.",
+    "per100": {
+      "addedSugar": 0.0,
+      "satFat": 5.0,
+      "sodium": 650.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 0,
+    "satFatG": 2.0,
+    "sodiumMg": 260,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "pea",
+      "quality": 0.8,
+      "raw": 34.6,
+      "capped": false,
+      "score": 35,
+      "clean": {
+        "score": 87,
+        "deductions": {
+          "C2": 5,
+          "C3": 3,
+          "C7": 5
+        },
+        "avoid": {
+          "C10": [
+            "sunflower oil"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "Naturesplus Chocolate Flavored High Protein Energy Meal, Chocolate",
+    "barcode": "097467045705",
+    "source": "USDA FoodData Central, FDC ID 2479792",
+    "category": "powder",
+    "servingSize": "28 g",
+    "proteinG": 14,
+    "kcal": 100,
+    "ingredients": "PROPRIETARY NON-GMO PLANT-BASED PROTEIN BLEND (SOY [ISOLATED SOY PROTEIN AND FERMENTED SOY], RICE PROTEIN AND PEA PROTEIN), FRUCTOSE, DUTCH COCOA, DI-CALCIUM PHOSPHATE, OLIGOFRUCTOSE, NON-GMO XANTHAN GUM, POTASSIUM CITRATE, MICROCRYSTALLINE CELLULOSE, MAGNESIUM OXIDE, ASCORBIC ACID, GUAR GUM, NATURAL FLAVORS, SPIRULINA, D-ALPHA TOCOPHERYL ACETATE, CHOLINE BITARTRATE, INOSITOL, BIOTIN, APPLE PECTIN, VITAMIN A PALMITATE, NIACINAMIDE, ZINC OXIDE, PSYLLIUM, MANGANESE SULFATE, CALCIUM PANTOTHENATE, FERROUS FUMARATE, LECITHIN, LEMON BIOFLAVONOIDS, PAPAYA, BROMELAIN, CHLOROPHYLL, PYRIDOXINE HCL, RIBOFLAVIN, THIAMINE HCI, ERGOCALCIFEROL, FOLIC ACID, POTASSIUM IODIDE, CHROMIUM CHLORIDE, SODIUM MOLYBDATE, SODIUM SELENITE, METHYLCOBALAMIN",
+    "per100": {
+      "addedSugar": 50.0,
+      "satFat": 0.0,
+      "sodium": 250.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 14,
+    "satFatG": 0,
+    "sodiumMg": 70,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "soy",
+      "quality": 0.8,
+      "raw": 26.2,
+      "capped": false,
+      "score": 26,
+      "clean": {
+        "score": 75,
+        "deductions": {
+          "C1": 25
+        },
+        "avoid": {}
+      }
+    }
+  },
+  {
+    "name": "Orgain Organic Protein Powder, Peanut Butter Cup, Peanut Butter Cup",
+    "barcode": "851770008662",
+    "source": "USDA FoodData Central, FDC ID 2640622",
+    "category": "powder",
+    "servingSize": "46 g",
+    "proteinG": 21,
+    "kcal": 150,
+    "ingredients": "ORGAIN ORGANIC PROTEIN BLENDT (ORGANIC PEA PROTEIN, ORGANIC BROWN RICE PROTEIN, ORGANIC CHIA SEED), ORGANIC DEFATTED PEANUT FLOUR, ORGANIC ERYTHRITOL, ORGAIN ORGANIC CREAMER BASE (ORGANIC ACACIA, ORGANIC HIGH OLEIC SUNFLOWER OIL, ORGANIC RICE DEXTRIN, ORGANIC SUNFLOWER LECITHIN, ORGANIC ROSEMARY EXTRACT), ORGANIC NATURAL FLAVORS, ORGANIC ALKALIZED COCOA POWDER, ORGANIC ACACIA, POTASSIUM CHLORIDE, ORGANIC REB A (STEVIA EXTRACT), SEA SALT, ORGANIC GUAR GUM, NATURAL FLAVOR, XANTHAN GUM.",
+    "per100": {
+      "addedSugar": 0.0,
+      "satFat": 2.17,
+      "sodium": 935.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 0,
+    "satFatG": 1.0,
+    "sodiumMg": 430,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "pea",
+      "quality": 0.8,
+      "raw": 44.0,
+      "capped": false,
+      "score": 44,
+      "clean": {
+        "score": 92,
+        "deductions": {
+          "C3": 3,
+          "C7": 5
+        },
+        "avoid": {
+          "C10": [
+            "sunflower oil"
+          ],
+          "C8": [
+            "erythritol"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "Healthy Skoop Mocha Plant-powered Energy Protein with Caffeine, Mocha",
+    "barcode": "855286004880",
+    "source": "USDA FoodData Central, FDC ID 2365184",
+    "category": "powder",
+    "servingSize": "29 g",
+    "proteinG": 16,
+    "kcal": 110,
+    "ingredients": "ORGANIC PROTEIN BLEND (PEA PROTEIN ISOLATE, RICE PROTEIN CONCENTRATE), ORGANIC PROTEIN FLAVORS, ORGANIC COFFEE, ORGANIC COCONUT SUGAR, ORGANIC COCOA, ORGANIC COFFEEBERRY WHOLE COFFEE FRUIT EXTRACT**, ORGANIC STEVIA.",
+    "per100": {
+      "addedSugar": 6.9,
+      "satFat": 0.0,
+      "sodium": 690.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 2,
+    "satFatG": 0,
+    "sodiumMg": 200,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "pea",
+      "quality": 0.8,
+      "raw": 32.9,
+      "capped": false,
+      "score": 33,
+      "clean": {
+        "score": 92,
+        "deductions": {
+          "C3": 3,
+          "C7": 5
+        },
+        "avoid": {}
+      }
+    }
+  },
+  {
+    "name": "Optimum Nutrition Vanilla Creme Protein Wafers, Vanilla Creme",
+    "barcode": "748927961058",
+    "source": "USDA FoodData Central, FDC ID 1973676",
+    "category": "bar",
+    "servingSize": "40 g",
+    "proteinG": 15,
+    "kcal": 200,
+    "ingredients": "WHEAT FLOUR (WHEAT FLOUR, CALCIUM CARBONATE, REDUCED IRON, NIACINAMIDE, THIAMIN), DAIRY PROTEIN BLEND (MILK PROTEIN ISOLATE, WHEY PROTEIN ISOLATE, ACID CASEIN), HYDROLYZED GELATIN, PALM KERNEL OIL AND FRACTIONATED PALM OIL, SUGAR, FRUCTOSE, COCOA BUTTER, NONFAT DRY MILK, COCOA LIQUOR, SOY LECITHIN, MILK FAT, PEA PROTEIN ISOLATE, SOY FLOUR, WATER, SUNFLOWER OIL, NATURAL AND ARTIFICIAL FLAVOR, SALT, SODIUM BICARBONATE, SUCRALOSE, CORN FLOUR.",
+    "per100": {
+      "addedSugar": 5.0,
+      "satFat": 15.0,
+      "sodium": 262.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 2,
+    "satFatG": 6,
+    "sodiumMg": 105,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "milk",
+      "quality": 1.0,
+      "raw": 23.7,
+      "capped": false,
+      "score": 39,
+      "clean": {
+        "score": 80,
+        "deductions": {
+          "C2": 15,
+          "C7": 5
+        },
+        "avoid": {
+          "C10": [
+            "sunflower oil"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "Meijer Chocolate Chip Granola Protein-rich Bars, Chocolate Chip Granola",
+    "barcode": "719283232731",
+    "source": "USDA FoodData Central, FDC ID 2639171",
+    "category": "bar",
+    "servingSize": "48 g",
+    "proteinG": 17,
+    "kcal": 190,
+    "ingredients": "PROTEIN BLEND (SOY CRISPS [SOY PROTEIN ISOLATE], SOY PROTEIN ISOLATE, WHEY PROTEIN ISOLATE), FIBER BLEND (POLYDEXTROSE, SOLUBLE TAPIOCA FIBER, INULIN), GLYCERIN, PALM KERNEL OIL, SOY OIL, WHEY PROTEIN CONCENTRATE, GELATIN, ROLLED OATS, ALMONDS, GUM ARABIC, COCOA (PROCESSED WITH ALKALI), NATURAL FLAVORS, NONFAT MILK POWDER, SOY LECITHIN, SALT, SUCRALOSE.",
+    "per100": {
+      "addedSugar": 0.0,
+      "satFat": 7.29,
+      "sodium": 438.0,
+      "sugarAlcohol": 12.0
+    },
+    "addedSugarG": 0,
+    "satFatG": 3.5,
+    "sodiumMg": 210,
+    "sugarAlcoholG": 6,
+    "expected": {
+      "mainSource": "soy",
+      "quality": 0.9333,
+      "raw": 26.7,
+      "capped": false,
+      "score": 45,
+      "clean": {
+        "score": 87,
+        "deductions": {
+          "C2": 5,
+          "C3": 3,
+          "C7": 5
+        },
+        "avoid": {
+          "C10": [
+            "soybean oil"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "Wella BAR Almond Sour Cherry Almond Butter & Honey Chilled Organic Protein Bar, Almond Sour Cherry; Almond Butter & Honey",
+    "barcode": "0759035902062",
+    "source": "USDA FoodData Central, FDC ID 2580965",
+    "category": "bar",
+    "servingSize": "40 g",
+    "proteinG": 8,
+    "kcal": 200,
+    "ingredients": "ORGANIC DRY ROASTED ALMONDS, ORGANIC HONEY, ORGANIC CASHEW BUTTER (ORGANIC DRY ROASTED CASHEWS AND <5% ORGANIC HIGH OLEIC SUNFLOWER OIL), ORGANIC CHERRIES, ORGANIC DRY ROASTED SUNFLOWER SEEDS, ORGANIC SESAME SEEDS, ORGANIC DRY ROASTED PUMPKIN SEEDS, ORGANIC MILK PROTEIN CONCENTRATE, ORGANIC COCONUT, ORGANIC DRY EGG WHITES, ORGANIC VANILLA EXTRACT (CONTAINS ETHYL ALCOHOL)",
+    "per100": {
+      "addedSugar": 15.0,
+      "satFat": 6.25,
+      "sodium": 38.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 6,
+    "satFatG": 2.5,
+    "sodiumMg": 15,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "milk",
+      "quality": 1,
+      "raw": 0,
+      "capped": false,
+      "score": 0,
+      "clean": {
+        "score": 85,
+        "deductions": {
+          "C1": 10,
+          "C2": 5
+        },
+        "avoid": {
+          "C10": [
+            "sunflower oil"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "Rxbar 7g. Protein Bar, Peanut Butter Chocolate",
+    "barcode": "859162007477",
+    "source": "USDA FoodData Central, FDC ID 1957633",
+    "category": "bar",
+    "servingSize": "33 g",
+    "proteinG": 7,
+    "kcal": 130,
+    "ingredients": "DATES, PEANUTS, EGG WHITES, CHOCOLATE, COCOA, NATURAL FLAVORS.",
+    "per100": {
+      "addedSugar": 0.0,
+      "satFat": 3.03,
+      "sodium": 197.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 0,
+    "satFatG": 1.0,
+    "sodiumMg": 65,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "egg",
+      "quality": 1,
+      "raw": 1.5,
+      "capped": false,
+      "score": 2,
+      "clean": {
+        "score": 100,
+        "deductions": {},
+        "avoid": {}
+      }
+    }
+  },
+  {
+    "name": "Finish First Chocolate Cake Batter Syntha-6 Protein Powder Drink Mix, Chocolate Cake Batter",
+    "barcode": "834266006427",
+    "source": "USDA FoodData Central, FDC ID 2463661",
+    "category": "powder",
+    "servingSize": "47 g",
+    "proteinG": 22,
+    "kcal": 200,
+    "ingredients": "PROTEIN MATRIX COMPRISED OF (WHEY PROTEIN CONCENTRATE, WHEY PROTEIN ISOLATE, CALCIUM CASEINATE, MICELLAR CASEIN, MILK PROTEIN ISOLATE, EGG ALBUMEN, GLUTAMINE PEPTIDES), SUNFLOWER CREAMER (SUNFLOWER OIL, CORN SYRUP SOLIDS, SODIUM CASEINATE, MONO- AND DIGLYCERIDES, DIPOTASSIUM PHOSPHATE, TRICALCIUM PHOSPHATE, SOY LECITHIN, TOCOPHEROLS), POLYDEXTROSE, COCOA (PROCESSED WITH ALKALI), NATURAL AND ARTIFICIAL FLAVOR, LECITHIN, CELLULOSE GUM, MCT POWDER (MEDIUM CHAIN TRIGLYCERIDES, NONFAT DRY MILK, DISODIUM PHOSPHATE, SILICON DIOXIDE), SALT, ACESULFAME POTASSIUM, SUCRALOSE, PAPAIN, BROMELAIN.",
+    "per100": {
+      "addedSugar": 2.1,
+      "satFat": 4.26,
+      "sodium": 574.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 1,
+    "satFatG": 2.0,
+    "sodiumMg": 270,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "whey",
+      "quality": 1.0,
+      "raw": 65.4,
+      "capped": true,
+      "score": 65,
+      "clean": {
+        "score": 87,
+        "deductions": {
+          "C2": 5,
+          "C3": 3,
+          "C7": 5
+        },
+        "avoid": {
+          "C10": [
+            "sunflower oil"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "BSN Chocolate Peanut Butter Flavored Syntha-6 Ultra Premium Protein Matrix Protein Powder Drink Mix, Chocolate Peanut Butter",
+    "barcode": "834266007455",
+    "source": "USDA FoodData Central, FDC ID 2463659",
+    "category": "powder",
+    "servingSize": "47 g",
+    "proteinG": 22,
+    "kcal": 200,
+    "ingredients": "PROTEIN MATRIX (WHEY PROTEIN CONCENTRATE, WHEY PROTEIN ISOLATE, CALCIUM CASEINATE, MICELLAR CASEIN, MILK PROTEIN ISOLATE, EGG ALBUMEN, GLUTAMINE PEPTIDES), SUNFLOWER CREAMER (SUNFLOWER OIL, CORN SYRUP SOLIDS, SODIUM CASEINATE, MONO- AND DIGLYCERIDES, DIPOTASSIUM PHOSPHATE, TRICALCIUM PHOSPHATE, SOY LECITHIN, TOCOPHEROLS), POLYDEXTROSE, NATURAL AND ARTIFICIAL FLAVOR, COCOA (PROCESSED WITH ALKALI), COOKIE BITES (WHEAT FLOUR, SUGAR, CANOLA OIL, COCOA POWDER (PROCESSED WITH ALKALI), SALT, SODIUM BICARBONATE), CELLULOSE GUM, MCT POWDER (MEDIUM CHAIN TRIGLYCERIDES, NONFAT DRY MILK, DISODIUM PHOSPHATE, SILICON DIOXIDE), LECITHIN, SALT, ACESULFAME POTASSIUM, SUCRALOSE, PAPAIN, BROMELAIN.",
+    "per100": {
+      "addedSugar": 2.1,
+      "satFat": 4.26,
+      "sodium": 468.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 1,
+    "satFatG": 2.0,
+    "sodiumMg": 220,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "whey",
+      "quality": 1.0,
+      "raw": 65.4,
+      "capped": true,
+      "score": 65,
+      "clean": {
+        "score": 87,
+        "deductions": {
+          "C2": 5,
+          "C3": 3,
+          "C7": 5
+        },
+        "avoid": {
+          "C10": [
+            "sunflower oil",
+            "canola oil"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "Zego Organic Plant Protein",
+    "barcode": "850173005926",
+    "source": "USDA FoodData Central, FDC ID 1828561",
+    "category": "powder",
+    "servingSize": "28 g",
+    "proteinG": 17,
+    "kcal": 110,
+    "ingredients": "INGREDIENTS: SACHA INCHI PROTEIN POWDER*",
+    "per100": {
+      "addedSugar": 0.0,
+      "satFat": 0.0,
+      "sodium": 0.0,
+      "sugarAlcohol": null
+    },
+    "addedSugarG": 0,
+    "satFatG": 0,
+    "sodiumMg": 0,
+    "sugarAlcoholG": null,
+    "expected": {
+      "mainSource": "seed",
+      "quality": 0.5,
+      "raw": 13.0,
+      "capped": false,
+      "score": 13,
+      "clean": {
+        "score": 100,
+        "deductions": {},
+        "avoid": {}
+      }
+    }
+  },
+  {
+    "name": "Nutrativa Chocolate Caramel Almond Whey Protein Bar, Caramel Almond Chocolate",
+    "barcode": "850379000046",
+    "source": "USDA FoodData Central, FDC ID 2165928",
+    "category": "bar",
+    "servingSize": "50 g",
+    "proteinG": 17,
+    "kcal": 180,
+    "ingredients": "WHEY CRISP ((WHEY PROTEIN ISOLATE, WHEY PROTEIN CONCENTRATE, TAPIOCA STARCH, CALCIUM CARBONATE, SUNFLOWER LECITHIN), CORN SYRUP,ALMOND SLICED, MILK CHOCOLATE COATING (SUGAR, PALM KERNEL OIL, COCOA POWDER, SUNFLOWER LECITHIN, SALT, NATURAL FLAVOR),SOLUBLE CORN FIBER, ORGANIC ERYTHRITOL, GLYCERIN, METHYLCELLULOSE, CANOLA OIL, KOSHER BOVINE GELATIN, MILK PROTEIN, WHEY PROTEIN ISOLATE, EGG WHITES, CARAMEL (CREAM, SUGAR, CORN SYRUP, BUTTER (CREAM, SALT), VANILLA, SEA SALT), CRANBERRY PROTEIN POWDER, CRANBERRY SEED OIL, NATURAL FLAVORS.",
+    "per100": {
+      "addedSugar": 10.0,
+      "satFat": 4.0,
+      "sodium": 100.0,
+      "sugarAlcohol": 4.0
+    },
+    "addedSugarG": 5,
+    "satFatG": 2.0,
+    "sodiumMg": 50,
+    "sugarAlcoholG": 2,
+    "expected": {
+      "mainSource": "whey",
+      "quality": 1.0,
+      "raw": 42.2,
+      "capped": false,
+      "score": 70,
+      "clean": {
+        "score": 85,
+        "deductions": {
+          "C1": 10,
+          "C2": 5
+        },
+        "avoid": {
+          "C10": [
+            "canola oil"
+          ],
+          "C8": [
+            "erythritol"
+          ]
+        }
+      }
     }
   }
 ]

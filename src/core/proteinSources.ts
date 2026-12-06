@@ -1,63 +1,74 @@
 /**
  * Finds the protein sources in an ingredient list, in label order.
  *
- * Quality factors follow the Gains method (docs/gains-score.md): roughly each source's
- * PDCAAS, grouped into bands so that small study-to-study differences do not move scores.
- * Leucine shares are grams of leucine per gram of protein for the first-listed source.
+ * Each source's quality factor and leucine share are rules data (rules/rules.json): roughly
+ * each source's PDCAAS, grouped into bands so that small study-to-study differences do not
+ * move scores, and grams of leucine per gram of protein. See docs/methodology.md.
  *
  * Pure TypeScript with no React Native imports, so the server can share it.
  */
 
-export type ProteinSourceId =
-  | 'whey'
-  | 'milk'
-  | 'casein'
-  | 'egg'
-  | 'soy'
-  | 'potato'
-  | 'pea'
-  | 'legume'
-  | 'rice'
-  | 'hemp'
-  | 'oat'
-  | 'wheat'
-  | 'nut'
-  | 'seed'
-  | 'collagen';
+export const PROTEIN_SOURCE_IDS = [
+  'whey',
+  'milk',
+  'casein',
+  'egg',
+  'beef',
+  'soy',
+  'potato',
+  'pea',
+  'legume',
+  'rice',
+  'hemp',
+  'oat',
+  'wheat',
+  'nut',
+  'seed',
+  'collagen',
+] as const;
 
-export type ProteinKind = 'animal' | 'legume' | 'grain-or-seed' | 'collagen';
+export type ProteinSourceId = (typeof PROTEIN_SOURCE_IDS)[number];
 
-export type ProteinSourceInfo = {
-  id: ProteinSourceId;
-  /** Quality factor Q, 0 to 1. */
-  quality: number;
-  /** Leucine as a share of protein, 0 to 1. */
-  leucineShare: number;
-  kind: ProteinKind;
+/**
+ * - `lysine-rich`: legumes and potato. Grains and seeds run short of lysine, which these
+ *   supply, so the two kinds fill each other's gaps (see qualityFactor).
+ * - `grain-or-seed`: grains, nuts and seeds.
+ */
+export type ProteinKind = 'animal' | 'lysine-rich' | 'grain-or-seed' | 'collagen';
+
+/**
+ * What kind of protein each source is. A lysine-rich source (a legume or potato) and a grain
+ * or seed complement each other's missing amino acids (see qualityFactor). The numbers for each source, its quality factor
+ * and leucine share, are rules data: see rules/rules.json, gains.quality.sources.
+ */
+export const PROTEIN_KINDS: Record<ProteinSourceId, ProteinKind> = {
+  whey: 'animal',
+  milk: 'animal',
+  casein: 'animal',
+  egg: 'animal',
+  beef: 'animal',
+  soy: 'lysine-rich',
+  potato: 'lysine-rich',
+  pea: 'lysine-rich',
+  legume: 'lysine-rich',
+  rice: 'grain-or-seed',
+  hemp: 'grain-or-seed',
+  oat: 'grain-or-seed',
+  wheat: 'grain-or-seed',
+  nut: 'grain-or-seed',
+  seed: 'grain-or-seed',
+  collagen: 'collagen',
 };
 
-/** Leucine share used when a source has no figure of its own (near the plant median). */
-export const DEFAULT_LEUCINE_SHARE = 0.07;
+/** A source's numbers, from the rules. */
+export type SourceNumbers = { quality: number; leucineShare: number };
 
-/** Quality factor used when no protein source can be found in the ingredients. */
-export const UNKNOWN_SOURCE_QUALITY = 0.8;
-
-export const PROTEIN_SOURCES: Record<ProteinSourceId, ProteinSourceInfo> = {
-  whey: { id: 'whey', quality: 1.0, leucineShare: 0.108, kind: 'animal' },
-  milk: { id: 'milk', quality: 1.0, leucineShare: 0.087, kind: 'animal' },
-  casein: { id: 'casein', quality: 1.0, leucineShare: 0.079, kind: 'animal' },
-  egg: { id: 'egg', quality: 1.0, leucineShare: 0.069, kind: 'animal' },
-  soy: { id: 'soy', quality: 0.9, leucineShare: 0.068, kind: 'legume' },
-  potato: { id: 'potato', quality: 0.9, leucineShare: DEFAULT_LEUCINE_SHARE, kind: 'legume' },
-  pea: { id: 'pea', quality: 0.8, leucineShare: 0.071, kind: 'legume' },
-  legume: { id: 'legume', quality: 0.8, leucineShare: DEFAULT_LEUCINE_SHARE, kind: 'legume' },
-  rice: { id: 'rice', quality: 0.5, leucineShare: 0.073, kind: 'grain-or-seed' },
-  hemp: { id: 'hemp', quality: 0.5, leucineShare: DEFAULT_LEUCINE_SHARE, kind: 'grain-or-seed' },
-  oat: { id: 'oat', quality: 0.5, leucineShare: DEFAULT_LEUCINE_SHARE, kind: 'grain-or-seed' },
-  wheat: { id: 'wheat', quality: 0.5, leucineShare: DEFAULT_LEUCINE_SHARE, kind: 'grain-or-seed' },
-  nut: { id: 'nut', quality: 0.5, leucineShare: DEFAULT_LEUCINE_SHARE, kind: 'grain-or-seed' },
-  seed: { id: 'seed', quality: 0.5, leucineShare: DEFAULT_LEUCINE_SHARE, kind: 'grain-or-seed' },
-  collagen: { id: 'collagen', quality: 0, leucineShare: 0.025, kind: 'collagen' },
+/** The quality part of the Gains rules (rules.json, gains.quality). */
+export type QualityRules = {
+  unknownSource: number;
+  defaultLeucineShare: number;
+  complementaryFloor: number;
+  sources: Record<ProteinSourceId, SourceNumbers>;
 };
 
 /**
@@ -65,12 +76,28 @@ export const PROTEIN_SOURCES: Record<ProteinSourceId, ProteinSourceInfo> = {
  * "whey protein isolate" is never also read as a milk protein.
  */
 const PATTERNS: [ProteinSourceId, RegExp][] = [
-  ['collagen', /\b(?:hydrolyzed |bovine |marine |grass[- ]fed )*collagen(?: peptides| protein)?\b|\bgelatin\b|\bbone broth(?: protein)?\b/g],
-  ['whey', /\b(?:hydrolyzed |native |grass[- ]fed |organic |ultrafiltered |microfiltered |ion exchange |cold processed )*whey (?:protein(?: isolate| concentrate| hydrolysate)?|isolate|concentrate|hydrolysate)\b/g],
+  [
+    'collagen',
+    /\b(?:hydrolyzed |bovine |marine |grass[- ]fed )*collagen(?: peptides| protein)?\b|\bgelatin\b|\bbone broth(?: protein)?\b/g,
+  ],
+  [
+    'whey',
+    /\b(?:hydrolyzed |native |grass[- ]fed |organic |ultrafiltered |microfiltered |ion exchange |cold processed )*whey (?:protein(?: isolate| concentrate| hydrolysate)?|isolate|concentrate|hydrolysate)\b/g,
+  ],
   ['casein', /\b(?:micellar casein|(?:calcium sodium |calcium |sodium |potassium )?caseinate|casein)\b/g],
-  ['milk', /\b(?:(?:organic |grass[- ]fed )*milk protein(?: isolate| concentrate)?|(?:nonfat|non-fat|skim|skimmed)(?: dry)? milk(?: powder| solids)?|dry milk|milk powder|dairy protein(?: blend)?)\b/g],
-  ['egg', /\b(?:egg whites?(?: protein| powder)?|egg albumen|egg protein|albumen|dried egg whites?|whole egg powder)\b/g],
-  ['soy', /\b(?:isolated soy protein|soy protein(?: isolate| concentrate)?|soy crisps?|textured soy protein|soy flour)\b/g],
+  [
+    'milk',
+    /\b(?:(?:organic |grass[- ]fed )*milk protein(?: isolate| concentrate)?|(?:nonfat|non-fat|skim|skimmed)(?: dry)? milk(?: powder| solids)?|dry milk|milk powder|dairy protein)\b/g,
+  ],
+  [
+    'egg',
+    /\b(?:egg whites?(?: protein| powder)?|egg album[ei]n|egg protein|album[ei]n|dried egg whites?|whole egg powder)\b/g,
+  ],
+  ['beef', /\b(?:hydrolyzed )?beef protein(?: isolate| concentrate)?\b/g],
+  [
+    'soy',
+    /\b(?:isolated soy protein|soy protein(?: isolate| concentrate)?|soy crisps?|textured soy protein|soy flour)\b/g,
+  ],
   ['potato', /\bpotato protein(?: isolate)?\b/g],
   ['pea', /\b(?:yellow |organic )*pea protein(?: isolate| concentrate| powder)?\b/g],
   ['legume', /\b(?:chickpea|fava bean|faba bean|lentil|mung bean) protein(?: isolate| concentrate| powder)?\b/g],
@@ -79,14 +106,31 @@ const PATTERNS: [ProteinSourceId, RegExp][] = [
   ['oat', /\boat protein(?: concentrate)?\b/g],
   ['wheat', /\b(?:hydrolyzed wheat protein|wheat protein(?: isolate)?|vital wheat gluten|wheat gluten)\b/g],
   ['nut', /\b(?:(?:almond|peanut|cashew|walnut) protein(?: powder)?|peanut flour)\b/g],
-  ['seed', /\b(?:pumpkin|pumpkin seed|sunflower|sunflower seed|watermelon seed|chia seed|flax seed) protein(?: powder| concentrate)?\b/g],
+  [
+    'seed',
+    /\b(?:(?:pumpkin|pumpkin seed|sunflower|sunflower seed|watermelon seed|chia seed|flax seed|sacha inchi) protein(?: powder| concentrate)?|(?:sprouted |cold[- ]pressed )*(?:watermelon|pumpkin) seed powder)\b/g,
+  ],
 ];
 
+/**
+ * Gelatin counts as a protein source only when it is listed first. Further down a label it is
+ * usually there to set the texture, not to add protein. Collagen counts wherever it is listed.
+ */
+const GELATIN = /\bgelatin\b/;
+
+/**
+ * A blend's name before its parts, "milk protein blend (whey protein isolate, ...)", is a
+ * heading, not a source: the parts in brackets are the sources.
+ */
+const BLEND_HEADING = /^ (?:protein )?blend ?[([]/;
+
 /** Allergen notes like "(milk)" or "[soy]" sit inside names: drop them before matching. */
-const ALLERGEN_NOTES = /\s*[[(](?:milk|soy|egg|eggs|wheat|peanuts?|tree nuts?|almonds?|a milk derivative|from milk|dairy)[\])]/g;
+const ALLERGEN_NOTES =
+  /\s*[[(](?:milk|soy|egg|eggs|wheat|peanuts?|tree nuts?|almonds?|a milk derivative|from milk|dairy)[\])]/g;
 
 export type ProteinSourceMatch = {
-  source: ProteinSourceInfo;
+  id: ProteinSourceId;
+  kind: ProteinKind;
   /** The words as they appear on the label, lower case. */
   text: string;
   /** Position in the cleaned ingredient text; smaller means earlier on the label. */
@@ -114,32 +158,36 @@ export function findProteinSources(ingredients: string | null | undefined): Prot
       const start = m.index ?? 0;
       const end = start + m[0].length;
       if (m[0].trim() === '' || claimed.some(([a, b]) => start < b && end > a)) continue;
+      if (BLEND_HEADING.test(text.slice(end))) continue;
       claimed.push([start, end]);
-      matches.push({ source: PROTEIN_SOURCES[id], text: m[0].trim(), index: start });
+      matches.push({ id, kind: PROTEIN_KINDS[id], text: m[0].trim(), index: start });
     }
   }
 
   matches.sort((a, b) => a.index - b.index);
   const seen = new Set<ProteinSourceId>();
-  return matches.filter((m) => (seen.has(m.source.id) ? false : (seen.add(m.source.id), true)));
+  return matches
+    .filter((m, i) => i === 0 || !GELATIN.test(m.text))
+    .filter((m) => (seen.has(m.id) ? false : (seen.add(m.id), true)));
 }
 
 /**
- * Quality factor Q for a product.
+ * Quality factor Q for a product, with the numbers from the rules.
  * - One source: its own factor.
  * - Two or more: the first two listed, weighted 2:1.
- * - A legume with a grain or seed (pea with rice, soy with oat...) complement each other's
- *   missing amino acids, so such a blend gets at least 0.8.
- * - No source found: 0.8, and the result says the source was not listed.
+ * - A legume or potato with a grain or seed (pea with rice, potato with oat...) complement each
+ *   other's missing amino acids, so such a blend gets at least the complementary floor (0.8).
+ * - No source found: the unknown-source factor (0.8), and the result says it was not listed.
  */
-export function qualityFactor(sources: ProteinSourceMatch[]): number {
-  if (sources.length === 0) return UNKNOWN_SOURCE_QUALITY;
+export function qualityFactor(sources: ProteinSourceMatch[], rules: QualityRules): number {
+  if (sources.length === 0) return rules.unknownSource;
   const [first, second] = sources;
-  if (!second) return first.source.quality;
-  const weighted = (2 * first.source.quality + second.source.quality) / 3;
-  const kinds = new Set([first.source.kind, second.source.kind]);
-  const complementary = kinds.has('legume') && kinds.has('grain-or-seed');
-  return complementary ? Math.max(weighted, 0.8) : weighted;
+  const q = (m: ProteinSourceMatch) => rules.sources[m.id].quality;
+  if (!second) return q(first);
+  const weighted = (2 * q(first) + q(second)) / 3;
+  const kinds = new Set([first.kind, second.kind]);
+  const complementary = kinds.has('lysine-rich') && kinds.has('grain-or-seed');
+  return complementary ? Math.max(weighted, rules.complementaryFloor) : weighted;
 }
 
 /** Free amino acids and creatine count as "protein" under the nitrogen method. */

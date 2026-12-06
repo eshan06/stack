@@ -1,4 +1,5 @@
 /** Approved design 1b: the camera was refused or switched off; send the user to Settings. */
+import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -17,7 +18,7 @@ export function CameraOff({ onOpenSettings }: { onOpenSettings: () => void }) {
     <View style={styles.screen} testID="camera-off">
       <NoCameraBackdrop />
       <BottomFade />
-      <ScanTopBar top={barTop} torchDisabled />
+      <ScanTopBar top={barTop} torchDisabled onProfile={() => router.push('/profile')} />
 
       <View style={[styles.column, { paddingTop: barTop + 44 + 54, paddingBottom: Math.max(insets.bottom - 4, 16) }]}>
         <View style={styles.frame}>

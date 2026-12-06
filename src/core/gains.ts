@@ -1,30 +1,31 @@
 /**
  * The Gains score: how useful a product's protein is for building muscle, 0 to 100.
- * The method, its sources and the worked golden file are in docs/gains-score.md.
+ * Every number it uses comes from the rules (rules/rules.json, "gains"); the method, its
+ * sources and the worked golden file are in docs/methodology.md.
  *
  * Raw score, on one scale for every product:
- * - Corrected protein density, 50 points: 100 x corrected protein / kcal,
- *   0 points at 5 g per 100 kcal or less, full at 18 g or more.
- * - Corrected protein per serving, 30 points: 0 at 10 g or less, full at 25 g or more.
- * - Estimated leucine, 20 points: protein x leucine share of the first-listed source,
- *   0 at 1.0 g or less, full at 2.5 g or more.
+ * - Corrected protein density: 100 x corrected protein / kcal, rising from zeroAt to fullAt.
+ * - Corrected protein per serving, the same way.
+ * - Estimated leucine: protein x leucine share of the first-listed source.
  * Corrected protein = protein grams x quality factor Q (FDA's "corrected protein" idea).
  *
  * Shown score: the raw score scaled within the product's category (bars against bars,
- * powders against powders), then capped at 70 when free amino acids or creatine are listed.
+ * powders against powders), then capped when free amino acids or creatine are listed.
  *
  * Pure TypeScript with no React Native imports, so the server can share it.
  */
 
+import type { ProductCategory } from './product';
 import {
-  DEFAULT_LEUCINE_SHARE,
   findNonProteinNitrogen,
   findProteinSources,
   qualityFactor,
   type ProteinSourceMatch,
+  type SourceNumbers,
 } from './proteinSources';
+import type { GainsRules } from './rules';
 
-export type ProductCategory = 'bar' | 'powder' | 'other';
+export type { ProductCategory } from './product';
 
 export type GainsInput = {
   /** Protein per serving, grams, as printed. */
@@ -38,12 +39,16 @@ export type GainsInput = {
 
 export type ScoreBand = 'good' | 'caution' | 'bad';
 
+export type GainsSource = ProteinSourceMatch & SourceNumbers;
+
 export type GainsResult = {
   /** The score to show, 0 to 100. */
   score: number;
   band: ScoreBand;
   /** The one-scale score before category scaling and the cap, unrounded. */
   raw: number;
+  /** The raw score scaled within the category, before the cap. */
+  scaled: number;
   points: { density: number; perServing: number; leucine: number };
   quality: number;
   correctedProteinG: number;
@@ -53,9 +58,10 @@ export type GainsResult = {
   proteinPer100Kcal: number;
   leucineG: number;
   /** Protein sources in label order; the first is the main one. Empty when none found. */
-  sources: ProteinSourceMatch[];
-  /** Free amino acids or creatine that triggered the 70 cap; empty when not capped. */
+  sources: GainsSource[];
+  /** Free amino acids or creatine that triggered the cap; empty when not capped. */
   capReasons: string[];
+  /** True when the cap lowered the score. */
   capped: boolean;
 };
 
@@ -67,26 +73,7 @@ export function linearPoints(value: number, zeroAt: number, fullAt: number, max:
   return Math.min(1, Math.max(0, t)) * max;
 }
 
-export const RULES = {
-  density: { zeroAt: 5, fullAt: 18, points: 50 },
-  perServing: { zeroAt: 10, fullAt: 25, points: 30 },
-  leucine: { zeroAt: 1.0, fullAt: 2.5, points: 20 },
-  spikingCap: 70,
-} as const;
-
-/**
- * Category cut-offs: the raw score that shows as 0 and the raw score that shows as 100.
- * Tuned against the golden file (docs/gains-score.md). Bars carry fat and carbs, so the best
- * real bars reach a raw score in the low 50s: a bar shows 100 at raw 60. The best powders
- * reach 100 on the raw scale itself. Both start at 0, so a shown 0 means no useful protein
- * (collagen, or no protein to speak of) rather than merely a weak product.
- */
-export const CATEGORY_SCALE: Record<ProductCategory, { zeroAt: number; fullAt: number }> = {
-  bar: { zeroAt: 0, fullAt: 60 },
-  powder: { zeroAt: 0, fullAt: 100 },
-  other: { zeroAt: 0, fullAt: 100 },
-};
-
+/** The colour bands every score shares: 80 and up good, 50 to 79 caution, under 50 bad. */
 export function bandFor(score: number): ScoreBand {
   if (score >= 80) return 'good';
   if (score >= 50) return 'caution';
@@ -99,7 +86,7 @@ export function bandFor(score: number): ScoreBand {
  */
 const MIN_KCAL_PER_G_PROTEIN = 2.5;
 
-export function computeGains(input: GainsInput): GainsResult | Unscorable {
+export function computeGains(input: GainsInput, rules: GainsRules): GainsResult | Unscorable {
   const { proteinG, kcal, ingredients, category } = input;
   if (!Number.isFinite(proteinG) || !Number.isFinite(kcal) || proteinG <= 0 || kcal <= 0) {
     return { unscorable: 'missing-numbers' };
@@ -108,30 +95,34 @@ export function computeGains(input: GainsInput): GainsResult | Unscorable {
     return { unscorable: 'numbers-do-not-add-up' };
   }
 
-  const sources = findProteinSources(ingredients);
-  const quality = qualityFactor(sources);
+  const q = rules.quality;
+  const sources: GainsSource[] = findProteinSources(ingredients).map((m) => ({ ...m, ...q.sources[m.id] }));
+  const quality = qualityFactor(sources, q);
   const correctedProteinG = proteinG * quality;
   const correctedDensity = (100 * correctedProteinG) / kcal;
-  const leucineShare = sources[0]?.source.leucineShare ?? DEFAULT_LEUCINE_SHARE;
-  const leucineG = proteinG * leucineShare;
+  const leucineG = proteinG * (sources[0]?.leucineShare ?? q.defaultLeucineShare);
 
+  const { density, perServing, leucine } = rules.parts;
   const points = {
-    density: linearPoints(correctedDensity, RULES.density.zeroAt, RULES.density.fullAt, RULES.density.points),
-    perServing: linearPoints(correctedProteinG, RULES.perServing.zeroAt, RULES.perServing.fullAt, RULES.perServing.points),
-    leucine: linearPoints(leucineG, RULES.leucine.zeroAt, RULES.leucine.fullAt, RULES.leucine.points),
+    density: linearPoints(correctedDensity, density.zeroAt, density.fullAt, density.points),
+    perServing: linearPoints(correctedProteinG, perServing.zeroAt, perServing.fullAt, perServing.points),
+    leucine: linearPoints(leucineG, leucine.zeroAt, leucine.fullAt, leucine.points),
   };
   const raw = points.density + points.perServing + points.leucine;
 
-  const scale = CATEGORY_SCALE[category];
-  const scaled = Math.round(linearPoints(raw, scale.zeroAt, scale.fullAt, 100));
+  const scale = rules.categoryScale[category];
+  // The tiny nudge keeps a raw score that is exactly x.5 on paper from rounding down
+  // through floating-point error (for example 0.1 + 0.2).
+  const scaled = Math.round(linearPoints(raw, scale.zeroAt, scale.fullAt, 100) + 1e-9);
   const capReasons = findNonProteinNitrogen(ingredients);
-  const capped = capReasons.length > 0 && scaled > RULES.spikingCap;
-  const score = capReasons.length > 0 ? Math.min(scaled, RULES.spikingCap) : scaled;
+  const capped = capReasons.length > 0 && scaled > rules.spikingCap;
+  const score = capReasons.length > 0 ? Math.min(scaled, rules.spikingCap) : scaled;
 
   return {
     score,
     band: bandFor(score),
     raw,
+    scaled,
     points,
     quality,
     correctedProteinG,
@@ -144,6 +135,7 @@ export function computeGains(input: GainsInput): GainsResult | Unscorable {
   };
 }
 
-export function isUnscorable(result: GainsResult | Unscorable): result is Unscorable {
+/** True for a result that could not be scored (a Gains or a Clean result). */
+export function isUnscorable<R extends object>(result: R): result is Extract<R, { unscorable: string }> {
   return 'unscorable' in result;
 }

@@ -1,35 +1,85 @@
 /**
- * Result, milestone 1: the handoff's food result with the Gains score as the headline
- * (the Clean score and ingredient flags arrive in milestone 2), plus protein, calories,
- * protein per 100 kcal, the main protein source and the ingredient list.
+ * Result (approved designs 2a and 2b): the Clean score is the headline, the Gains score sits
+ * in the card under it, then what costs points ("The catch") and what is good. With an avoid
+ * list on, the headline is the user's own Clean score and a chip shows the standard one.
+ * Every row opens its explanation.
  */
 import { LinearGradient } from 'expo-linear-gradient';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, { interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import Animated, {
+  interpolate,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useSharedValue,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { offProductPageUrl } from '../../core/openFoodFacts';
-import { getLastLookup } from '../../data/lastLookup';
-import { Card, IconButton, PillButton, Row, RowText, SectionLabel } from '../../ui/components';
-import { capFlag, comparedWith, grams, productName, qualityNote, sentenceCase, servingText, verdictLine } from '../../ui/copy';
+import { isPersonal, type CleanFinding } from '../../core/clean';
+import { useScoredProduct } from '../../features/result/useProduct';
+import { Card, IconButton, PillButton, TintIcon } from '../../ui/components';
+import {
+  amount,
+  capFlag,
+  CLEAN_VERDICT,
+  findingLine,
+  GAINS_CHIP,
+  gainsLine,
+  gapsLine,
+  isCollagenLed,
+  MINUS,
+  perServing,
+  productTitle,
+  qualityNote,
+  signed,
+  sourcesTitle,
+} from '../../ui/copy';
 import { Icon } from '../../ui/Icon';
 import { Mascot } from '../../ui/Mascot';
+import { Badge, Chevron, Dot, Points, PressRow } from '../../ui/parts';
 import { bandColor, colors, fonts, layout, tint, type } from '../../ui/theme';
 
-function Stat({ title, detail, value, first }: { title: string; detail?: string; value: string; first?: boolean }) {
+type RowSpec = {
+  key: string;
+  color: string;
+  title: string;
+  detail: string;
+  points?: string;
+  mine?: boolean;
+  onPress: () => void;
+};
+
+function ResultRow({ row, first }: { row: RowSpec; first: boolean }) {
   return (
-    <Row first={first} height={detail ? 58 : 52}>
-      <RowText title={title} detail={detail} />
-      <Text style={styles.statValue}>{value}</Text>
-    </Row>
+    <PressRow
+      first={first}
+      height={58}
+      onPress={row.onPress}
+      testID={`row-${row.key}`}
+      label={`${row.title}${row.mine ? ', on your avoid list' : ''}. ${row.detail}${row.points ? `. ${row.points.replace(MINUS, 'minus ')} points` : ''}`}
+    >
+      <Dot color={row.color} />
+      <View style={styles.rowText}>
+        <View style={styles.rowTitle}>
+          <Text style={type.rowTitle}>{row.title}</Text>
+          {row.mine ? <Badge text="YOUR LIST" /> : null}
+        </View>
+        <Text style={type.secondary}>{row.detail}</Text>
+      </View>
+      {row.points ? <Points text={row.points} color={row.color} /> : null}
+      <Chevron />
+    </PressRow>
   );
 }
 
-/** Dot color for the protein source: sage for complete protein, sand for partial, terracotta for none. */
-function qualityColor(quality: number): string {
-  if (quality >= 0.9) return colors.good;
-  return quality >= 0.5 ? colors.caution : colors.bad;
+function RowCard({ rows }: { rows: RowSpec[] }) {
+  return (
+    <Card style={styles.card}>
+      {rows.map((row, i) => (
+        <ResultRow key={row.key} row={row} first={i === 0} />
+      ))}
+    </Card>
+  );
 }
 
 export default function ResultScreen() {
@@ -41,16 +91,102 @@ export default function ResultScreen() {
   });
   const scrimStyle = useAnimatedStyle(() => ({ opacity: interpolate(scrollY.value, [0, 48], [0, 1], 'clamp') }));
   const { code } = useLocalSearchParams<{ code: string }>();
-  const lookup = getLastLookup(code);
-  if (!lookup || lookup.outcome.kind !== 'scored') return <Redirect href="/" />;
+  const scored = useScoredProduct(code);
+  if (!scored) return <Redirect href="/" />;
 
-  const { product, gains } = lookup.outcome;
-  const color = bandColor[gains.band];
-  const main = gains.sources[0];
-  const blendedWith = gains.sources[1];
-  const flag = capFlag(gains);
-  const title = [product.brand, product.name && productName(product.name)].filter(Boolean).join(' ') || 'This product';
+  const { product, source, gains, clean } = scored;
+  const personal = isPersonal(clean);
+  const color = bandColor[clean.yourBand];
+  const gainsColor = bandColor[gains.band];
   const bottomPad = Math.max(insets.bottom - 4, 16);
+  const openHow = (tab: 'clean' | 'gains') =>
+    router.push({ pathname: '/how/[code]', params: { code: product.code, tab } });
+  const openFlag = (f: CleanFinding) =>
+    router.push({ pathname: '/rule/[id]', params: { id: f.rule.id, code: product.code } });
+  const find = (id: string) => clean.findings.find((f) => f.rule.id === id);
+
+  // The catch: what takes points off this user's score, biggest first, then notes.
+  const catches: RowSpec[] = clean.findings
+    .filter((f) => f.status === 'deducts' && f.yourPoints > 0)
+    .sort((a, b) => b.yourPoints - a.yourPoints)
+    .map((f) => ({
+      key: f.rule.id,
+      color: f.yourPoints >= 10 ? colors.bad : colors.caution,
+      title: f.rule.title,
+      detail: findingLine(f, product.category),
+      points: signed(-f.yourPoints),
+      mine: f.standardPoints === 0,
+      onPress: () => openFlag(f),
+    }));
+  const cap = capFlag(gains);
+  if (cap)
+    catches.push({
+      key: 'G5',
+      color: colors.caution,
+      title: cap.title,
+      detail: cap.detail,
+      onPress: () => openHow('gains'),
+    });
+  for (const f of clean.findings.filter((x) => x.status === 'info')) {
+    catches.push({
+      key: f.rule.id,
+      color: colors.muted,
+      title: f.rule.title,
+      detail: 'Not counted unless you pick it',
+      onPress: () => openFlag(f),
+    });
+  }
+
+  // The good: the protein, and low sugar and salt.
+  const goods: RowSpec[] = [];
+  const main = gains.sources[0];
+  goods.push({
+    key: 'protein',
+    color: isCollagenLed(gains)
+      ? colors.bad
+      : gains.quality >= 0.9
+        ? colors.good
+        : gains.quality >= 0.5
+          ? colors.caution
+          : colors.bad,
+    title: sourcesTitle(gains.sources),
+    detail: qualityNote(gains.quality, !!main),
+    onPress: () => openHow('gains'),
+  });
+  const sugar = find('C1');
+  const sodium = find('C3');
+  const sugarLow = sugar?.level === 'low' && sugar.amount !== undefined;
+  const sodiumLow = sodium?.level === 'low' && sodium.amount !== undefined;
+  if (sugarLow && sodiumLow) {
+    goods.push({
+      key: 'low',
+      color: colors.good,
+      title: 'Low sugar and salt',
+      detail: `${amount(sugar.amount!, 'g')} added sugars, ${amount(sodium.amount!, 'mg')} sodium`,
+      onPress: () => openHow('clean'),
+    });
+  } else if (sugarLow) {
+    goods.push({
+      key: 'low',
+      color: colors.good,
+      title: 'Low added sugars',
+      detail: `${amount(sugar.amount!, 'g')} ${perServing(product.category)}`,
+      onPress: () => openHow('clean'),
+    });
+  } else if (sodiumLow) {
+    goods.push({
+      key: 'low',
+      color: colors.good,
+      title: 'Low sodium',
+      detail: `${amount(sodium.amount!, 'mg')} ${perServing(product.category)}`,
+      onPress: () => openHow('clean'),
+    });
+  }
+
+  const gaps = gapsLine(clean);
+  const scoreLabel = personal
+    ? `Your Clean score ${clean.yourScore} out of 100. Standard score ${clean.score}.`
+    : `Clean score ${clean.score} out of 100`;
 
   return (
     <View style={styles.screen} testID="result">
@@ -68,76 +204,116 @@ export default function ResultScreen() {
         />
         <View style={styles.hero}>
           <View style={styles.mascot}>
-            <Mascot width={112} face={gains.band === 'bad' ? 'side-eye' : 'default'} lid={color} />
+            <Mascot width={112} face={clean.yourBand === 'bad' ? 'side-eye' : 'default'} lid={color} />
           </View>
-          <Text style={type.label}>GAINS SCORE</Text>
-          <Text
-            style={[type.score, styles.score, { color }]}
-            testID="gains-score"
-            accessibilityLabel={`Gains score ${gains.score} out of 100`}
-          >
-            {gains.score}
+          <Text style={type.label}>{personal ? 'YOUR CLEAN SCORE' : 'CLEAN SCORE'}</Text>
+          <Text style={[type.score, styles.score, { color }]} testID="clean-score" accessibilityLabel={scoreLabel}>
+            {clean.yourScore}
           </Text>
-          <Text style={[type.verdict, styles.verdict]}>{verdictLine(gains, product.proteinG)}</Text>
-          <Text style={[type.secondary, styles.product]} numberOfLines={2}>
-            {title}
+          <Text style={[type.verdict, styles.verdict]}>{CLEAN_VERDICT[clean.yourBand]}</Text>
+          <Text style={styles.product} numberOfLines={2}>
+            {productTitle(product)}
           </Text>
-          <Text style={[type.secondary, styles.compared]}>{comparedWith(product.category)}</Text>
+          {personal ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => openHow('clean')}
+              testID="standard-score"
+              style={({ pressed }) => [
+                styles.chip,
+                { backgroundColor: tint(color, 0.16) },
+                pressed && { opacity: 0.7 },
+              ]}
+            >
+              <Text style={[styles.chipText, { color }]}>
+                Your avoid list {signed(clean.yourScore - clean.score)}
+                <Text style={{ opacity: 0.6 }}> · </Text>Standard score {clean.score}
+              </Text>
+            </Pressable>
+          ) : (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => openHow('clean')}
+              testID="how-it-works"
+              style={({ pressed }) => [styles.chip, styles.chipNeutral, pressed && { opacity: 0.7 }]}
+            >
+              <Icon name="info" size={15} strokeWidth={2.2} />
+              <Text style={styles.chipText}>How this score works</Text>
+            </Pressable>
+          )}
         </View>
 
         <View style={styles.body}>
-          <SectionLabel>Per serving</SectionLabel>
-          <Card style={styles.card}>
-            <Stat first title="Protein" detail={product.servingLabel ? servingText(product.servingLabel) : undefined} value={grams(product.proteinG)} />
-            <Stat title="Calories" value={`${Math.round(product.kcal)} kcal`} />
-            <Stat title="Protein per 100 kcal" value={grams(gains.proteinPer100Kcal)} />
-          </Card>
-
-          <SectionLabel style={styles.section}>Main protein source</SectionLabel>
-          <Card style={styles.card}>
-            <Row first height={58}>
-              <View style={[styles.dot, { backgroundColor: main ? qualityColor(gains.quality) : colors.muted }]} />
-              <RowText
-                title={main ? sentenceCase(main.text) : 'Not listed'}
-                detail={
-                  blendedWith
-                    ? `With ${blendedWith.text}. ${qualityNote(gains.quality, true)}`
-                    : qualityNote(gains.quality, !!main)
-                }
-              />
-            </Row>
-            {flag ? (
-              <Row height={58}>
-                <View style={[styles.dot, { backgroundColor: colors.caution }]} />
-                <RowText title={flag.title} detail={flag.detail} />
-              </Row>
-            ) : null}
-          </Card>
-
-          <SectionLabel style={styles.section}>Ingredients</SectionLabel>
-          <Card style={[styles.card, styles.ingredients]}>
-            <Text style={styles.ingredientText}>
-              {product.ingredients ?? 'Not listed in Open Food Facts yet.'}
-            </Text>
-          </Card>
-
           <Pressable
-            accessibilityRole="link"
-            onPress={() => void Linking.openURL(offProductPageUrl(product.code))}
-            style={styles.attribution}
+            accessibilityRole="button"
+            accessibilityLabel={`Gains score ${gains.score} out of 100. ${gainsLine(gains, product.proteinG)}`}
+            onPress={() => openHow('gains')}
+            testID="gains-card"
+            style={({ pressed }) => [styles.gainsCard, pressed && { opacity: 0.7 }]}
           >
-            <Text style={[type.secondary, styles.attributionText]}>
-              Product data from Open Food Facts, © its contributors, under the Open Database License.
-            </Text>
-            <View style={styles.attributionLink}>
-              <Text style={styles.linkText}>View on Open Food Facts</Text>
-              <Icon name="external" size={14} color={colors.text} />
+            <TintIcon icon="dumbbell" color={gainsColor} />
+            <View style={styles.rowText}>
+              <Text style={styles.gainsTitle} testID="gains-score">
+                Gains {gains.score}
+              </Text>
+              <Text style={type.secondary}>{gainsLine(gains, product.proteinG)}</Text>
             </View>
+            <View style={[styles.gainsChip, { backgroundColor: tint(gainsColor, 0.14) }]}>
+              <Text style={[styles.chipText, { color: gainsColor }]}>{GAINS_CHIP[gains.band]}</Text>
+            </View>
+            <Chevron />
           </Pressable>
+
+          <Text style={[type.label, styles.section]}>THE CATCH</Text>
+          {catches.length > 0 ? (
+            <RowCard rows={catches} />
+          ) : (
+            <Card style={styles.card}>
+              <PressRow first height={58} onPress={() => openHow('clean')}>
+                <Dot color={colors.good} />
+                <View style={styles.rowText}>
+                  <Text style={type.rowTitle}>Nothing costs points</Text>
+                  <Text style={type.secondary}>No flagged nutrients or additives</Text>
+                </View>
+                <Chevron />
+              </PressRow>
+            </Card>
+          )}
+
+          <Text style={[type.label, styles.section]}>THE GOOD</Text>
+          <RowCard rows={goods} />
+
+          <View style={styles.notes}>
+            {gaps ? <Text style={[type.secondary, styles.note]}>{gaps}</Text> : null}
+            {source.attribution ? (
+              <Pressable
+                accessibilityRole="link"
+                onPress={() => void Linking.openURL(source.url)}
+                style={styles.attribution}
+              >
+                <Text style={[type.secondary, styles.note]}>{source.attribution}</Text>
+                <View style={styles.linkRow}>
+                  <Text style={styles.linkText}>View on {source.name}</Text>
+                  <Icon name="external" size={14} color={colors.text} />
+                </View>
+              </Pressable>
+            ) : (
+              <Text
+                style={[type.secondary, styles.note]}
+                accessibilityRole="link"
+                onPress={() => void Linking.openURL(source.url)}
+              >
+                Product data: {source.name}.
+              </Text>
+            )}
+          </View>
         </View>
       </Animated.ScrollView>
 
-      <Animated.View pointerEvents="none" style={[styles.scrim, { height: insets.top + 6 + layout.iconButton + 20 }, scrimStyle]}>
+      <Animated.View
+        pointerEvents="none"
+        style={[styles.scrim, { height: insets.top + 6 + layout.iconButton + 20 }, scrimStyle]}
+      >
         <LinearGradient
           colors={[colors.background, colors.background, tint(colors.background, 0)]}
           locations={[0, 0.6, 1]}
@@ -152,7 +328,7 @@ export default function ResultScreen() {
       <LinearGradient
         pointerEvents="box-none"
         colors={[tint(colors.background, 0), colors.background]}
-        locations={[0, 0.35]}
+        locations={[0, 0.42]}
         style={[styles.footer, { paddingBottom: bottomPad }]}
       >
         <PillButton label="Scan another" onPress={() => router.back()} testID="scan-another" />
@@ -166,23 +342,56 @@ const styles = StyleSheet.create({
   wash: { position: 'absolute', left: 0, right: 0, top: -200, height: 620 },
   topBar: { position: 'absolute', left: layout.side },
   scrim: { position: 'absolute', left: 0, right: 0, top: 0 },
-  // Mockup: mascot 112 wide at top 66, label at 214, verdict line under the 84 px score.
+  // Board 2a: mascot 112 wide at top 66, label at 214, product name and chip under the verdict.
   hero: { alignItems: 'center', paddingHorizontal: layout.side },
   mascot: { marginTop: 14, marginBottom: 12 },
   score: { marginTop: 4 },
-  verdict: { marginTop: -2, textAlign: 'center' },
-  product: { marginTop: 10, textAlign: 'center', color: colors.text },
-  compared: { marginTop: 2, textAlign: 'center' },
-  body: { marginTop: 24, paddingHorizontal: layout.side },
+  verdict: { marginTop: 8, textAlign: 'center' },
+  product: {
+    marginTop: 6,
+    textAlign: 'center',
+    fontFamily: fonts.manrope700,
+    fontSize: 14,
+    lineHeight: 19,
+    color: colors.text,
+  },
+  chip: {
+    marginTop: 12,
+    height: 30,
+    paddingHorizontal: 12,
+    borderRadius: 999,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  chipNeutral: { paddingLeft: 10, backgroundColor: 'rgba(255,255,255,0.08)' },
+  chipText: { fontFamily: fonts.manrope800, fontSize: 13, color: colors.text, fontVariant: ['tabular-nums'] },
+  body: { marginTop: 22, paddingHorizontal: layout.side },
+  gainsCard: {
+    backgroundColor: colors.surface,
+    borderRadius: layout.cardRadius,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  gainsTitle: {
+    fontFamily: fonts.manrope800,
+    fontSize: 16,
+    lineHeight: 21,
+    color: colors.text,
+    fontVariant: ['tabular-nums'],
+  },
+  gainsChip: { height: 28, paddingHorizontal: 12, borderRadius: 999, justifyContent: 'center' },
   section: { marginTop: 18 },
   card: { marginTop: 8 },
-  statValue: { fontFamily: fonts.manrope800, fontSize: 15, color: colors.text, fontVariant: ['tabular-nums'] },
-  dot: { width: 10, height: 10, borderRadius: 999 },
-  ingredients: { paddingVertical: 14 },
-  ingredientText: { fontFamily: fonts.manrope600, fontSize: 14, lineHeight: 21, color: colors.text },
-  attribution: { marginTop: 18, paddingHorizontal: 4, gap: 6 },
-  attributionText: { lineHeight: 18 },
-  attributionLink: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  rowText: { flex: 1, minWidth: 0 },
+  rowTitle: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  notes: { marginTop: 14, gap: 8 },
+  note: { lineHeight: 19 },
+  attribution: { gap: 6 },
+  linkRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   linkText: { fontFamily: fonts.manrope800, fontSize: 13, color: colors.text, textDecorationLine: 'underline' },
-  footer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 28, paddingHorizontal: layout.side },
+  footer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 40, paddingHorizontal: layout.side },
 });

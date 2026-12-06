@@ -1,0 +1,381 @@
+/**
+ * The scoring rules as data: every number, threshold, ingredient list and line of wording the
+ * Gains and Clean scores use, read from rules/rules.json. The app ships a copy for its first
+ * launch and then fetches the current one from the server, so a weight can change without an
+ * app release. Rules are numbers, lists and words only, never code (App Store rule 2.5.2).
+ *
+ * parseRules checks a rules document before anything uses it: a copy that fails is refused
+ * and the last good copy stays in use.
+ *
+ * Pure TypeScript with no React Native imports, so the server can share it.
+ */
+import type { ProductCategory } from './product';
+import { PROTEIN_SOURCE_IDS, type QualityRules } from './proteinSources';
+
+/** The rules document format this code understands. A breaking change bumps it. */
+export const RULES_SCHEMA = 1;
+
+export type EvidenceGrade = 'opinion' | 'weak' | 'moderate' | 'strong';
+
+/** Weakest to strongest, as the evidence meters show them. */
+export const EVIDENCE_GRADES: readonly EvidenceGrade[] = ['opinion', 'weak', 'moderate', 'strong'];
+
+export type Source = { title: string; detail: string; url: string };
+
+export type Evidence = { grade: EvidenceGrade; label: string; note: string };
+
+export type Range = { zeroAt: number; fullAt: number };
+export type GainsPart = Range & { points: number };
+
+export type GainsRuleText = {
+  id: string;
+  title: string;
+  summary: string;
+  evidence: Evidence;
+  sources: Source[];
+};
+
+export type GainsRules = {
+  parts: { density: GainsPart; perServing: GainsPart; leucine: GainsPart };
+  spikingCap: number;
+  categoryScale: Record<ProductCategory, Range>;
+  quality: QualityRules;
+  rules: GainsRuleText[];
+};
+
+export type NutrientKey = 'addedSugarG' | 'satFatG' | 'sodiumMg' | 'sugarAlcoholG';
+export const NUTRIENT_KEYS: readonly NutrientKey[] = ['addedSugarG', 'satFatG', 'sodiumMg', 'sugarAlcoholG'];
+
+/**
+ * always: part of everyone's score.
+ * switchable: part of the standard score; a user can switch it off for their own score.
+ * opt-in: never in the standard score; counts on a user's own score once they pick it.
+ */
+export type RuleApplies = 'always' | 'switchable' | 'opt-in';
+export type RuleGroup = 'nutrients' | 'additives' | 'sweeteners' | 'preferences';
+
+type CleanRuleBase = {
+  id: string;
+  applies: RuleApplies;
+  /** Opt-in rules that still show a note when they match and are not picked. */
+  infoAlways?: boolean;
+  group: RuleGroup;
+  title: string;
+  pointsText: string;
+  /** Why the rule exists and what it deducts, in "we rate" wording. */
+  why: string;
+  /** An extra factual line, such as the regulator's own view. */
+  note?: string;
+  /** The note shown when an opt-in rule matches but is not picked. */
+  info?: string;
+  evidence: Evidence;
+  /** Short source names for the method's rule list. */
+  sourcesShort: string;
+  sources: Source[];
+  /** Wording for the Avoid list screen; required for switchable and opt-in rules. */
+  avoid?: { title: string; detail: string };
+};
+
+export type NutrientRule = CleanRuleBase & {
+  kind: 'nutrient';
+  nutrient: NutrientKey;
+  unit: 'g' | 'mg';
+  /** Low at this much or less per serving. */
+  lowMax: number;
+  /** High at this much or more per serving. */
+  highMin: number;
+  points: { medium: number; high: number };
+};
+
+export type NutrientMinRule = CleanRuleBase & {
+  kind: 'nutrient-min';
+  nutrient: NutrientKey;
+  unit: 'g' | 'mg';
+  /** Matches at this much or more per serving. */
+  min: number;
+  points: number;
+};
+
+export type MatchName = {
+  /** How the ingredient is named on screen, as it would read mid-sentence. */
+  name: string;
+  /** Words that name it anywhere in the ingredient list. */
+  terms: string[];
+  /** Words that name it only inside an oil, such as "sunflower" in "vegetable oil (sunflower)". */
+  inOil?: string[];
+};
+
+export type IngredientRule = CleanRuleBase & {
+  kind: 'ingredient';
+  points: number;
+  match: { names: MatchName[] };
+};
+
+export type CleanRule = NutrientRule | NutrientMinRule | IngredientRule;
+
+export type CleanRules = { start: number; floor: number; rules: CleanRule[] };
+
+export type Rules = {
+  schema: typeof RULES_SCHEMA;
+  /** Semantic version: the method version people see is its major.minor. */
+  version: string;
+  /** The date the rules last changed, YYYY-MM-DD. */
+  updated: string;
+  /** The change log, newest first: every change to a rule is listed here. */
+  changes: RuleChange[];
+  gains: GainsRules;
+  clean: CleanRules;
+};
+
+export type RuleChange = { version: string; date: string; summary: string };
+
+export type ParseResult = { ok: true; rules: Rules } | { ok: false; errors: string[] };
+
+// ---------------------------------------------------------------- validation
+
+type Obj = Record<string, unknown>;
+
+class Checker {
+  readonly errors: string[] = [];
+
+  fail(path: string, message: string): void {
+    this.errors.push(`${path}: ${message}`);
+  }
+
+  obj(value: unknown, path: string): Obj | null {
+    if (typeof value === 'object' && value !== null && !Array.isArray(value)) return value as Obj;
+    this.fail(path, 'expected an object');
+    return null;
+  }
+
+  arr(value: unknown, path: string): unknown[] | null {
+    if (Array.isArray(value)) return value;
+    this.fail(path, 'expected a list');
+    return null;
+  }
+
+  num(value: unknown, path: string, { min = -Infinity, max = Infinity } = {}): number | null {
+    if (typeof value !== 'number' || !Number.isFinite(value)) {
+      this.fail(path, 'expected a number');
+      return null;
+    }
+    if (value < min || value > max) {
+      this.fail(path, `expected a number from ${min} to ${max}`);
+      return null;
+    }
+    return value;
+  }
+
+  str(value: unknown, path: string): string | null {
+    if (typeof value === 'string' && value.trim() !== '') return value;
+    this.fail(path, 'expected text');
+    return null;
+  }
+
+  oneOf<T extends string>(value: unknown, options: readonly T[], path: string): T | null {
+    if (typeof value === 'string' && (options as readonly string[]).includes(value)) return value as T;
+    this.fail(path, `expected one of ${options.join(', ')}`);
+    return null;
+  }
+
+  range(value: unknown, path: string): void {
+    const o = this.obj(value, path);
+    if (!o) return;
+    const zero = this.num(o.zeroAt, `${path}.zeroAt`);
+    const full = this.num(o.fullAt, `${path}.fullAt`);
+    if (zero !== null && full !== null && full <= zero) this.fail(path, 'fullAt must be above zeroAt');
+  }
+
+  evidence(value: unknown, path: string): void {
+    const o = this.obj(value, path);
+    if (!o) return;
+    this.oneOf(o.grade, EVIDENCE_GRADES, `${path}.grade`);
+    this.str(o.label, `${path}.label`);
+    this.str(o.note, `${path}.note`);
+  }
+
+  sources(value: unknown, path: string): void {
+    const list = this.arr(value, path);
+    if (!list) return;
+    if (list.length === 0) this.fail(path, 'every rule needs at least one source');
+    list.forEach((s, i) => {
+      const o = this.obj(s, `${path}[${i}]`);
+      if (!o) return;
+      this.str(o.title, `${path}[${i}].title`);
+      this.str(o.detail, `${path}[${i}].detail`);
+      const url = this.str(o.url, `${path}[${i}].url`);
+      if (url !== null && !/^https:\/\/[^\s]+$/.test(url)) this.fail(`${path}[${i}].url`, 'expected an https link');
+    });
+  }
+}
+
+const SEMVER = /^\d+\.\d+\.\d+$/;
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const APPLIES: readonly RuleApplies[] = ['always', 'switchable', 'opt-in'];
+const GROUPS: readonly RuleGroup[] = ['nutrients', 'additives', 'sweeteners', 'preferences'];
+const CATEGORIES: readonly ProductCategory[] = ['bar', 'powder', 'other'];
+
+function checkGains(c: Checker, value: unknown): void {
+  const g = c.obj(value, 'gains');
+  if (!g) return;
+  const parts = c.obj(g.parts, 'gains.parts');
+  if (parts) {
+    for (const key of ['density', 'perServing', 'leucine'] as const) {
+      c.range(parts[key], `gains.parts.${key}`);
+      const part = c.obj(parts[key], `gains.parts.${key}`);
+      if (part) c.num(part.points, `gains.parts.${key}.points`, { min: 0, max: 100 });
+    }
+  }
+  c.num(g.spikingCap, 'gains.spikingCap', { min: 0, max: 100 });
+  const scale = c.obj(g.categoryScale, 'gains.categoryScale');
+  if (scale) for (const cat of CATEGORIES) c.range(scale[cat], `gains.categoryScale.${cat}`);
+
+  const q = c.obj(g.quality, 'gains.quality');
+  if (q) {
+    c.num(q.unknownSource, 'gains.quality.unknownSource', { min: 0, max: 1 });
+    c.num(q.defaultLeucineShare, 'gains.quality.defaultLeucineShare', { min: 0, max: 1 });
+    c.num(q.complementaryFloor, 'gains.quality.complementaryFloor', { min: 0, max: 1 });
+    const sources = c.obj(q.sources, 'gains.quality.sources');
+    if (sources) {
+      for (const id of PROTEIN_SOURCE_IDS) {
+        const s = c.obj(sources[id], `gains.quality.sources.${id}`);
+        if (!s) continue;
+        c.num(s.quality, `gains.quality.sources.${id}.quality`, { min: 0, max: 1 });
+        c.num(s.leucineShare, `gains.quality.sources.${id}.leucineShare`, { min: 0, max: 1 });
+      }
+    }
+  }
+
+  const rules = c.arr(g.rules, 'gains.rules');
+  rules?.forEach((r, i) => {
+    const path = `gains.rules[${i}]`;
+    const o = c.obj(r, path);
+    if (!o) return;
+    c.str(o.id, `${path}.id`);
+    c.str(o.title, `${path}.title`);
+    c.str(o.summary, `${path}.summary`);
+    c.evidence(o.evidence, `${path}.evidence`);
+    c.sources(o.sources, `${path}.sources`);
+  });
+}
+
+function checkCleanRule(c: Checker, value: unknown, path: string): void {
+  const o = c.obj(value, path);
+  if (!o) return;
+  c.str(o.id, `${path}.id`);
+  const applies = c.oneOf(o.applies, APPLIES, `${path}.applies`);
+  if (o.infoAlways !== undefined && typeof o.infoAlways !== 'boolean') c.fail(`${path}.infoAlways`, 'expected true or false');
+  c.oneOf(o.group, GROUPS, `${path}.group`);
+  c.str(o.title, `${path}.title`);
+  c.str(o.pointsText, `${path}.pointsText`);
+  c.str(o.why, `${path}.why`);
+  if (o.note !== undefined) c.str(o.note, `${path}.note`);
+  if (o.info !== undefined) c.str(o.info, `${path}.info`);
+  if (o.infoAlways === true) c.str(o.info, `${path}.info`);
+  c.evidence(o.evidence, `${path}.evidence`);
+  c.str(o.sourcesShort, `${path}.sourcesShort`);
+  c.sources(o.sources, `${path}.sources`);
+  if (applies === 'switchable' || applies === 'opt-in' || o.avoid !== undefined) {
+    const avoid = c.obj(o.avoid, `${path}.avoid`);
+    if (avoid) {
+      c.str(avoid.title, `${path}.avoid.title`);
+      c.str(avoid.detail, `${path}.avoid.detail`);
+    }
+  }
+
+  const kind = c.oneOf(o.kind, ['nutrient', 'nutrient-min', 'ingredient'] as const, `${path}.kind`);
+  if (kind === 'nutrient' || kind === 'nutrient-min') {
+    c.oneOf(o.nutrient, NUTRIENT_KEYS, `${path}.nutrient`);
+    c.oneOf(o.unit, ['g', 'mg'] as const, `${path}.unit`);
+  }
+  if (kind === 'nutrient') {
+    const low = c.num(o.lowMax, `${path}.lowMax`, { min: 0 });
+    const high = c.num(o.highMin, `${path}.highMin`, { min: 0 });
+    if (low !== null && high !== null && high <= low) c.fail(path, 'highMin must be above lowMax');
+    const pts = c.obj(o.points, `${path}.points`);
+    if (pts) {
+      c.num(pts.medium, `${path}.points.medium`, { min: 0, max: 100 });
+      c.num(pts.high, `${path}.points.high`, { min: 0, max: 100 });
+    }
+  } else if (kind === 'nutrient-min') {
+    c.num(o.min, `${path}.min`, { min: 0 });
+    c.num(o.points, `${path}.points`, { min: 0, max: 100 });
+  } else if (kind === 'ingredient') {
+    c.num(o.points, `${path}.points`, { min: 0, max: 100 });
+    const match = c.obj(o.match, `${path}.match`);
+    const names = match ? c.arr(match.names, `${path}.match.names`) : null;
+    if (names && names.length === 0) c.fail(`${path}.match.names`, 'expected at least one name');
+    names?.forEach((n, i) => {
+      const np = `${path}.match.names[${i}]`;
+      const no = c.obj(n, np);
+      if (!no) return;
+      c.str(no.name, `${np}.name`);
+      for (const key of ['terms', 'inOil'] as const) {
+        if (key === 'inOil' && no.inOil === undefined) continue;
+        const terms = c.arr(no[key], `${np}.${key}`);
+        terms?.forEach((t, j) => {
+          const term = c.str(t, `${np}.${key}[${j}]`);
+          if (term !== null && term !== term.toLowerCase()) c.fail(`${np}.${key}[${j}]`, 'terms are lower case');
+        });
+      }
+    });
+  }
+}
+
+/** Checks a rules document and returns it typed, or every problem found. */
+export function parseRules(value: unknown): ParseResult {
+  const c = new Checker();
+  const root = c.obj(value, 'rules');
+  if (!root) return { ok: false, errors: c.errors };
+
+  if (root.schema !== RULES_SCHEMA) c.fail('schema', `expected ${RULES_SCHEMA}`);
+  const version = c.str(root.version, 'version');
+  if (version !== null && !SEMVER.test(version)) c.fail('version', 'expected major.minor.patch');
+  const updated = c.str(root.updated, 'updated');
+  if (updated !== null && !DATE.test(updated)) c.fail('updated', 'expected YYYY-MM-DD');
+
+  const changes = c.arr(root.changes, 'changes');
+  if (changes && changes.length === 0) c.fail('changes', 'expected at least one entry');
+  changes?.forEach((entry, i) => {
+    const o = c.obj(entry, `changes[${i}]`);
+    if (!o) return;
+    const v = c.str(o.version, `changes[${i}].version`);
+    if (v !== null && !SEMVER.test(v)) c.fail(`changes[${i}].version`, 'expected major.minor.patch');
+    const d = c.str(o.date, `changes[${i}].date`);
+    if (d !== null && !DATE.test(d)) c.fail(`changes[${i}].date`, 'expected YYYY-MM-DD');
+    c.str(o.summary, `changes[${i}].summary`);
+  });
+  const latest = (changes?.[0] as Obj | undefined)?.version;
+  if (version !== null && latest !== undefined && latest !== version) c.fail('changes', `the newest entry must be this version, ${version}`);
+
+  checkGains(c, root.gains);
+
+  const clean = c.obj(root.clean, 'clean');
+  if (clean) {
+    c.num(clean.start, 'clean.start', { min: 0, max: 100 });
+    c.num(clean.floor, 'clean.floor', { min: 0, max: 100 });
+    const rules = c.arr(clean.rules, 'clean.rules');
+    rules?.forEach((r, i) => checkCleanRule(c, r, `clean.rules[${i}]`));
+    const ids = (rules ?? []).map((r) => (r as Obj | null)?.id);
+    const dupes = ids.filter((id, i) => ids.indexOf(id) !== i);
+    if (dupes.length > 0) c.fail('clean.rules', `duplicate ids: ${dupes.join(', ')}`);
+  }
+
+  return c.errors.length === 0 ? { ok: true, rules: value as Rules } : { ok: false, errors: c.errors };
+}
+
+/** The method version people see: "1.0" for rules 1.0.3. */
+export function methodVersion(rules: Pick<Rules, 'version'>): string {
+  const [major, minor] = rules.version.split('.');
+  return `${major}.${minor}`;
+}
+
+/** True when `candidate` is a newer rules version than `current`. */
+export function isNewerVersion(candidate: string, current: string): boolean {
+  const a = candidate.split('.').map(Number);
+  const b = current.split('.').map(Number);
+  for (let i = 0; i < 3; i++) {
+    if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) > (b[i] ?? 0);
+  }
+  return false;
+}
