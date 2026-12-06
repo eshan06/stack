@@ -41,7 +41,7 @@ One pick, a beef protein bar, was swapped for another bar while beef protein iso
 The expected values come from a separate worksheet, not from the app.
 - The protein sources were read off each ingredient list by a person, in label order.
 - A blend's name is not a source; its parts in brackets are ("milk protein blend (whey protein isolate, ...)" is whey first).
-- Collagen counts wherever it is listed; gelatin counts as collagen only when it is the first source, because further down a label it is there for texture.
+- Collagen counts wherever it is listed; gelatin counts only when it is the first protein source on the label.
 - Peanut flour counts as nut protein, watermelon seed or sacha inchi powder as seed protein, and beef protein isolate in the 50 percent band.
 - Whole nuts, seeds, grains and dates are not protein sources, even when they add a few grams.
 - The arithmetic, the label rounding and the ingredient matching for every Clean rule were written again from the method text, with their own term lists.

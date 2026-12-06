@@ -239,7 +239,7 @@ Bars are scored against bars, where 60 points on one scale shows as 100, and pow
 ### Protein quality (G1): × Q
 
 Protein grams count by their source's quality: whey, milk, casein and egg in full; soy and potato at 90 percent; pea and other legumes at 80; rice, hemp, oat, wheat, beef protein isolate, nuts and seeds alone at 50; collagen not at all, wherever it is listed.
-Gelatin counts as collagen only when it is listed first; further down a label it is there for texture.
+Gelatin counts only when it is the first protein source on the label; collagen always counts.
 With two or more sources, the first two listed are weighted 2 to 1, and a legume or potato with a grain or seed counts at least 80 percent, because each supplies the amino acid the other runs short of.
 
 Evidence: **Moderate**.

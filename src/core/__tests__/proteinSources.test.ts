@@ -46,6 +46,8 @@ describe('findProteinSources', () => {
     expect(ids('Whey protein isolate, bovine gelatin, milk protein isolate')).toEqual(['whey', 'milk']);
     expect(ids('Gelatin, whey protein isolate')).toEqual(['collagen', 'whey']);
     expect(ids('Whey protein isolate, hydrolyzed collagen, gelatin')).toEqual(['whey', 'collagen']);
+    expect(ids('Sugar, gelatin, whey protein isolate')).toEqual(['collagen', 'whey']);
+    expect(ids('Whey protein isolate, sugar, gelatin')).toEqual(['whey']);
   });
 
   it('finds beef protein isolate, and egg albumin spelled either way', () => {
