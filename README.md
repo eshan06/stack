@@ -70,6 +70,7 @@ npm run lint
 npm run e2e:ios      # Maestro: opens the test link and checks the Result screen's score
 ```
 
+GitHub Actions runs the typecheck, lint and Jest on every pull request (`.github/workflows/ci.yml`).
 The Maestro flow (`.maestro/test-link-score.yaml`) needs [Maestro](https://docs.maestro.dev) and a Java runtime, an app already installed on a booted simulator or emulator, and a network connection: it looks products up live in Open Food Facts.
 
 ## Project layout
