@@ -1,0 +1,54 @@
+{
+  "expo": {
+    "name": "stack",
+    "slug": "stack",
+    "version": "0.1.0",
+    "scheme": "stack",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#1C1D20",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "app.stackscan.stack"
+    },
+    "android": {
+      "package": "app.stackscan.stack",
+      "adaptiveIcon": {
+        "backgroundColor": "#1C1D20",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#1C1D20",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 120
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "stack reads barcodes with the camera to look up and score products. No photos or video are kept.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": true
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "ios": { "deploymentTarget": "18.0" },
+          "android": { "minSdkVersion": 26 }
+        }
+      ]
+    ]
+  }
+}

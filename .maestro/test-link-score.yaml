@@ -1,0 +1,42 @@
+# Opens the test link stack://lookup/<barcode> and checks the Result screen's Gains score.
+# It looks the products up live in Open Food Facts, so it needs a network connection.
+# Expected scores are worked out in docs/gains-score.md ("Test-link products").
+appId: app.stackscan.stack
+name: Test link shows the right Gains score
+---
+- launchApp:
+    clearState: true
+    permissions:
+      camera: allow
+
+# A protein bar: Quest Coconut Cashew, 20 g protein in 190 kcal.
+- openLink: stack://lookup/0888849000470
+# iOS asks before an app opens its own link; Android does not.
+- tapOn:
+    text: "Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: gains-score
+    timeout: 15000
+- assertVisible:
+    id: gains-score
+    text: "Gains score 85 out of 100"
+- assertVisible: "Scored against other bars"
+- tapOn:
+    id: scan-another
+
+# A powder: Optimum Nutrition Gold Standard 100% Whey, 24 g protein in 120 kcal.
+- openLink: stack://lookup/0748927028669
+# iOS asks before an app opens its own link; Android does not.
+- tapOn:
+    text: "Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: gains-score
+    timeout: 15000
+- assertVisible:
+    id: gains-score
+    text: "Gains score 98 out of 100"
+- assertVisible: "Scored against other powders"
