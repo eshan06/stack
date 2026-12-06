@@ -22,7 +22,7 @@ export type LookupOutcome =
   | { kind: 'found'; product: Product; source: SourceInfo }
   | { kind: 'incomplete'; code: string; name: string | null; brand: string | null; source: SourceInfo }
   | { kind: 'not-found'; code: string }
-  | { kind: 'error'; reason: ErrorReason; retryAfter?: number };
+  | { kind: 'error'; reason: ErrorReason; retryAfter?: number; visitor?: true };
 
 export type Options = { fetchImpl?: typeof fetch; isOnline?: () => Promise<boolean> };
 
@@ -72,7 +72,12 @@ export async function lookupProduct(code: string, options: Options = {}): Promis
     case 'not-found':
       return { kind: 'not-found', code: body.code };
     case 'busy':
-      return { kind: 'error', reason: 'busy', retryAfter: Math.max(1, Math.round(body.retryAfter)) };
+      {
+      const retryAfter = Math.max(1, Math.round(body.retryAfter));
+      return body.reason === 'visitor'
+        ? { kind: 'error', reason: 'busy', retryAfter, visitor: true }
+        : { kind: 'error', reason: 'busy', retryAfter };
+    }
     default:
       return { kind: 'error', reason: 'down' };
   }

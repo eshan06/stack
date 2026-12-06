@@ -7,6 +7,7 @@ import {
   foundList,
   gainsLine,
   gapsLine,
+  lookupErrorBody,
   productName,
   productTitle,
   servingText,
@@ -85,5 +86,12 @@ describe('result wording, as the approved Result board reads', () => {
     expect(gapsLine({ ...clean, gaps: ['ingredients', 'satFatG', 'sodiumMg'] })).toBe(
       'Not on record, so not counted: the ingredient list, saturated fat and sodium.',
     );
+  });
+});
+
+describe('lookupErrorBody', () => {
+  it('blames Open Food Facts only for its shared limit, and the visitor for their own', () => {
+    expect(lookupErrorBody(false)).toBe("Open Food Facts allows 15 lookups a minute for everyone on stack, and they're used up.");
+    expect(lookupErrorBody(true)).toBe("That's a lot of lookups in one minute. Give it a minute, then try again.");
   });
 });

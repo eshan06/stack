@@ -35,7 +35,7 @@ type Lookup = {
   barcode: NormalizedBarcode;
   step: LookupStep;
   fromLink: boolean;
-  error?: { reason: ErrorReason; retryAt: number | null };
+  error?: { reason: ErrorReason; retryAt: number | null; visitor?: boolean };
 };
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -121,7 +121,7 @@ export default function ScanScreen() {
           return;
         case 'error': {
           const retryAt = outcome.retryAfter ? Date.now() + outcome.retryAfter * 1000 : null;
-          setLookup({ barcode, step: 'finding', fromLink, error: { reason: outcome.reason, retryAt } });
+          setLookup({ barcode, step: 'finding', fromLink, error: { reason: outcome.reason, retryAt, visitor: outcome.visitor } });
         }
       }
     },
@@ -181,6 +181,7 @@ export default function ScanScreen() {
         barcode={lookup.barcode}
         reason={lookup.error.reason}
         retryAt={lookup.error.retryAt}
+        visitor={lookup.error.visitor}
         onRetry={retry}
         onScanAnother={scanAnother}
       />

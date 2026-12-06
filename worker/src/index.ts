@@ -37,7 +37,7 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
     if (limiter) {
       const key = request.headers.get('cf-connecting-ip') ?? 'unknown';
       const { success } = await limiter.limit({ key });
-      if (!success) return json({ status: 'busy', retryAfter: 60 }, { status: 429, headers: { 'retry-after': '60' } });
+      if (!success) return json({ status: 'busy', retryAfter: 60, reason: 'visitor' }, { status: 429, headers: { 'retry-after': '60' } });
     }
     let raw: string;
     try {

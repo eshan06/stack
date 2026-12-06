@@ -32,8 +32,8 @@ export type LookupResponse =
     }
   | { status: 'incomplete'; code: string; name: string | null; brand: string | null; source: SourceInfo }
   | { status: 'not-found'; code: string }
-  /** Open Food Facts' shared budget is used up; try again after `retryAfter` seconds. */
-  | { status: 'busy'; retryAfter: number }
+  /** Busy for `retryAfter` seconds: Open Food Facts' shared budget is used up, or (reason 'visitor') this connection looked up too much. */
+  | { status: 'busy'; retryAfter: number; reason?: 'visitor' }
   | { status: 'upstream-error' };
 
 export const REPORT_REASONS = ['wrong-product', 'wrong-data', 'disagree', 'other'] as const;

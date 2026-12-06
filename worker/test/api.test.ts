@@ -148,7 +148,7 @@ describe('GET /v1/products/:barcode', () => {
       const { deps: d, calls } = deps(offRoutesForLimit, { LOOKUP_LIMITER: limiter(false) });
       const { res, body } = await get('/v1/products/0850000429093', d);
       expect(res.status).toBe(429);
-      expect(body).toEqual({ status: 'busy', retryAfter: 60 });
+      expect(body).toEqual({ status: 'busy', retryAfter: 60, reason: 'visitor' });
       expect(res.headers.get('retry-after')).toBe('60');
       expect(calls).toHaveLength(0);
       expect(await count('off_products')).toBe(0);

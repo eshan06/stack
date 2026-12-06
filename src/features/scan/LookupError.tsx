@@ -12,6 +12,7 @@ import { formatBarcode, type NormalizedBarcode } from '../../core/barcode';
 import type { ErrorReason } from '../../data/api';
 import { PillButton, TintIcon } from '../../ui/components';
 import type { IconName } from '../../ui/Icon';
+import { lookupErrorBody } from '../../ui/copy';
 import { colors, fonts, layout, type } from '../../ui/theme';
 
 const STATES: Record<ErrorReason, { icon: IconName; label: string; title: string; body: string }> = {
@@ -31,7 +32,7 @@ const STATES: Record<ErrorReason, { icon: IconName; label: string; title: string
     icon: 'timer',
     label: 'TOO MANY LOOKUPS',
     title: 'Easy. One minute.',
-    body: "Open Food Facts allows 15 lookups a minute for everyone on stack, and they're used up.",
+    body: lookupErrorBody(false),
   },
 };
 
@@ -55,6 +56,7 @@ export function LookupError({
   barcode,
   reason,
   retryAt,
+  visitor = false,
   onRetry,
   onScanAnother,
 }: {
@@ -62,6 +64,8 @@ export function LookupError({
   reason: ErrorReason;
   /** When the busy state lets the user try again, ms since epoch. */
   retryAt: number | null;
+  /** The busy state came from this connection's own limit, not the shared Open Food Facts one. */
+  visitor?: boolean;
   onRetry: () => void;
   onScanAnother: () => void;
 }) {
@@ -82,7 +86,7 @@ export function LookupError({
       <Text style={[type.verdict, styles.title]} accessibilityRole="header">
         {state.title}
       </Text>
-      <Text style={[type.body, styles.body]}>{state.body}</Text>
+      <Text style={[type.body, styles.body]}>{reason === 'busy' ? lookupErrorBody(visitor) : state.body}</Text>
       <View style={styles.codeRow}>
         <Text style={styles.code}>{formatBarcode(barcode)}</Text>
         <Text style={type.secondary}>Saved</Text>

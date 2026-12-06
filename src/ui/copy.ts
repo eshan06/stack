@@ -179,3 +179,10 @@ export function comparedWith(category: ProductCategory, fullAt: number): string 
   if (category === 'powder') return `A powder scores 100 at ${fullAt}`;
   return 'On the all-products scale';
 }
+
+/** The "too many lookups" body: this connection's own limit, or Open Food Facts' shared one. */
+export function lookupErrorBody(visitor: boolean): string {
+  return visitor
+    ? "That's a lot of lookups in one minute. Give it a minute, then try again."
+    : "Open Food Facts allows 15 lookups a minute for everyone on stack, and they're used up.";
+}

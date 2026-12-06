@@ -54,6 +54,7 @@ describe('lookupProduct', () => {
       { kind: 'incomplete', code: 'x', name: 'Mystery', brand: null, source },
     ],
     [429, { status: 'busy', retryAfter: 42 }, { kind: 'error', reason: 'busy', retryAfter: 42 }],
+    [429, { status: 'busy', retryAfter: 60, reason: 'visitor' }, { kind: 'error', reason: 'busy', retryAfter: 60, visitor: true }],
     [502, { status: 'upstream-error' }, { kind: 'error', reason: 'down' }],
     [500, 'not json', { kind: 'error', reason: 'down' }],
   ])('maps HTTP %p to the right outcome', async (status, body, expected) => {
