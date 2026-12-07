@@ -4,7 +4,7 @@
  * build sends the link to Home and changes nothing.
  */
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { offsetAt } from '../../core/weeks';
@@ -17,9 +17,12 @@ export default function SeedLink() {
   const { name } = useLocalSearchParams<{ name: string }>();
   const { ready, rules, catalog, avoidList } = useAppState();
   const [done, setDone] = useState(false);
+  // One run per link: rules or the catalog arriving later must not seed again.
+  const started = useRef(false);
 
   useEffect(() => {
-    if (!__DEV__ || !ready || !name || !isSeedName(name)) return;
+    if (!__DEV__ || !ready || !name || !isSeedName(name) || started.current) return;
+    started.current = true;
     const now = Date.now();
     const plan = seedPlan(name, { catalog, rules, avoid: avoidList, now, offset: offsetAt(now) });
     void writeSeed(plan).then(() => {

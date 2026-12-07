@@ -11,7 +11,7 @@ import { EMPTY_AVOID_LIST } from '../../core/clean';
 import { isFull } from '../../core/progress';
 import { buildLogView } from '../logView';
 import { makeScanLog, migrate, type LogDb } from '../scanLog';
-import { replaySeed, seedPlan, SEEDS, type SeedName } from '../seed';
+import { replaySeed, seedPlan, SEEDS, writeSeedInTurn, type SeedName } from '../seed';
 
 function nodeDb(): LogDb {
   const raw = new DatabaseSync(':memory:');
@@ -171,5 +171,40 @@ describe('this week in a seed', () => {
     const now = view.progress.weeks[view.progress.weeks.length - 1];
     expect(now.current).toBe(true);
     expect(now.average.n).toBeGreaterThanOrEqual(4);
+  });
+});
+
+describe('writeSeedInTurn', () => {
+  /** A database that counts how deep BEGINs nest: SQLite itself would refuse a second BEGIN. */
+  function watched() {
+    const inner = nodeDb();
+    const state = { open: 0, deepest: 0 };
+    const db: LogDb = {
+      ...inner,
+      exec: async (sql) => {
+        if (sql === 'BEGIN') state.deepest = Math.max(state.deepest, ++state.open);
+        if (sql === 'COMMIT' || sql === 'ROLLBACK') state.open--;
+        await new Promise((r) => setTimeout(r, 0));
+        await inner.exec(sql);
+      },
+    };
+    return { db, state };
+  }
+  const ctx = { catalog: CATALOG, rules: RULES, avoid: EMPTY_AVOID_LIST, now: NOW, offset: NY };
+
+  it('never begins a transaction inside another: overlapping seeds and a live write', async () => {
+    const { db, state } = watched();
+    await migrate(db);
+    const live = makeScanLog(db);
+    const scan = { code: '1', mode: 'food' as const, source: null, clean: 80, gains: null, safety: null, rulesVersion: '1' };
+    const product = { code: '1', mode: 'food' as const, name: 'x', brand: null, source: 'off', data: {} };
+    await Promise.all([
+      writeSeedInTurn(live, db, seedPlan('1-week', ctx)),
+      live.logScan(scan, product),
+      writeSeedInTurn(live, db, seedPlan('3-weeks', ctx)),
+      live.logScan(scan, product),
+    ]);
+    expect(state.deepest).toBe(1);
+    expect(state.open).toBe(0);
   });
 });

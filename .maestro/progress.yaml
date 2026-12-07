@@ -16,18 +16,24 @@ name: Progress shows the right points, header and note
     file: subflows/seed.yaml
     env:
       LINK: stack://seed/1-week
-- assertVisible:
-    id: open-progress
-    text: "This week: 4 products averaged Clean 84. Opens Progress"
+# The seed link may or may not show iOS's "Open" prompt first, so each section waits on its own
+# numbers (same selectors as before) instead of on Home, which can still show the last seed.
+- extendedWaitUntil:
+    visible:
+      id: open-progress
+      text: "This week: 4 products averaged Clean 84. Opens Progress"
+    timeout: 15000
 - tapOn:
     id: open-progress
 - extendedWaitUntil:
     visible:
       id: progress-chart
     timeout: 8000
-- assertVisible:
-    id: head-week
-    text: "This week: Clean 84, 4 products scanned"
+- extendedWaitUntil:
+    visible:
+      id: head-week
+      text: "This week: Clean 84, 4 products scanned"
+    timeout: 15000
 - assertVisible:
     id: head-stack
     text: "Stack: Clean 94, 2 products in your stack"
@@ -52,9 +58,11 @@ name: Progress shows the right points, header and note
     visible:
       id: progress-chart
     timeout: 8000
-- assertVisible:
-    id: head-week
-    text: "This week: Clean 91, 6 products scanned"
+- extendedWaitUntil:
+    visible:
+      id: head-week
+      text: "This week: Clean 91, 6 products scanned"
+    timeout: 15000
 - assertVisible:
     id: head-stack
     text: "Stack: Clean 88, 3 products in your stack"
@@ -86,9 +94,11 @@ name: Progress shows the right points, header and note
     visible:
       id: progress-chart
     timeout: 8000
-- assertVisible:
-    id: head-week
-    text: "This week: Clean 90, 7 products scanned"
+- extendedWaitUntil:
+    visible:
+      id: head-week
+      text: "This week: Clean 90, 7 products scanned"
+    timeout: 15000
 - assertVisible:
     id: head-stack
     text: "Stack: Clean 89, 4 products in your stack"
@@ -137,11 +147,13 @@ name: Progress shows the right points, header and note
     visible:
       id: progress-chart
     timeout: 8000
+- extendedWaitUntil:
+    visible:
+      id: progress-chart
+      text: "Clean by week: .* 89 so far\\. Stack 89\\."
+    timeout: 15000
 - assertNotVisible:
     id: method-note
-- assertVisible:
-    id: progress-chart
-    text: "Clean by week: .* 89 so far\\. Stack 89\\."
 - tapOn:
     id: score-kind-gains
 - assertVisible:

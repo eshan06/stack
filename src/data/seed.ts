@@ -16,7 +16,7 @@ import { scoreLogged } from '../core/logged';
 import type { Rules } from '../core/rules';
 import type { Mode, ProductRef, StackAction } from '../core/stack';
 import { addDays, localDay, weekOf, type Day } from '../core/weeks';
-import { makeScanLog, type LogDb, type ProductEntry, type ScanEntry } from './scanLog';
+import { makeScanLog, type LogDb, type ProductEntry, type ScanEntry, type ScanLog } from './scanLog';
 
 export const SEEDS = ['empty', '1-week', '3-weeks', '20-weeks', 'method-change'] as const;
 export type SeedName = (typeof SEEDS)[number];
@@ -232,4 +232,15 @@ export async function replaySeed(db: LogDb, events: readonly SeedEvent[]): Promi
     else if (e.kind === 'stack') await log.stackChange(e.ref, e.action);
     else await log.rulesSeen(e.version);
   }
+}
+
+/**
+ * Empties the log, then writes the plan, all inside one turn of the live log so no live write
+ * can begin a transaction in the middle of it, and two seeds run one after the other.
+ */
+export function writeSeedInTurn(live: ScanLog, db: LogDb, events: readonly SeedEvent[]): Promise<void> {
+  return live.exclusive(async () => {
+    await makeScanLog(db).deleteAll();
+    await replaySeed(db, events);
+  });
 }

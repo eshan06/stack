@@ -218,6 +218,9 @@ export function makeScanLog(db: LogDb, nowOrOptions: (() => number) | LogOptions
   const offsetFor = (value: unknown, at: number) => (value === null || value === undefined ? offsetOf(at) : Number(value));
 
   return {
+    /** Runs `work` alone, in turn with every other call, as a write: for a caller that holds the same connection. */
+    exclusive: <T,>(work: () => Promise<T>): Promise<T> => writing(work),
+
     logScan: (scan: ScanEntry, product: ProductEntry): Promise<void> =>
       writing(async () => {
         const at = now();

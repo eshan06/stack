@@ -2,7 +2,7 @@
 import * as SQLite from 'expo-sqlite';
 
 import { makeScanLog, migrate, type LogDb, type ScanLog } from './scanLog';
-import { replaySeed, type SeedEvent } from './seed';
+import { writeSeedInTurn, type SeedEvent } from './seed';
 
 const FILE = 'stack.db';
 
@@ -60,8 +60,6 @@ export function scanLog(): Promise<ScanLog | null> {
 export async function writeSeed(events: readonly SeedEvent[]): Promise<boolean> {
   const live = await scanLog();
   if (!live || !openDb) return false;
-  await live.deleteAll();
-  await replaySeed(openDb, events);
-  listeners.forEach((listener) => listener());
+  await writeSeedInTurn(live, openDb, events);
   return true;
 }
