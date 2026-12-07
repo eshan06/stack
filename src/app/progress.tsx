@@ -23,7 +23,7 @@ import { useAppState } from '../data/AppState';
 import { useLog } from '../data/LogState';
 import { chartSummary, ProgressChart, shortVersion } from '../features/progress/ProgressChart';
 import { ListCard, Score, scoreColor } from '../features/stack/parts';
-import { products } from '../features/stack/stackCopy';
+import { averageLine, products } from '../features/stack/stackCopy';
 import { SCRIM, SwapTopBar, useBarBottom } from '../features/swaps/SwapParts';
 
 const WORD: Record<ScoreKind, string> = { clean: 'Clean', gains: 'Gains' };
@@ -178,7 +178,7 @@ export default function ProgressScreen() {
                 label="STACK"
                 value={valueFor(log.stackScore, kind)}
                 word={word}
-                sub={kind === 'clean' ? `${products(log.stackScore.n)} in your stack` : `${products(log.stackScore.nGains)} with Gains`}
+                sub={kind === 'clean' ? averageLine(log.stackScore) : `${products(log.stackScore.nGains)} with Gains`}
               />
             </View>
             <View style={styles.change}>

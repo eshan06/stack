@@ -141,6 +141,41 @@ describe('the log view for Home', () => {
     for (const d of scanned) expect(d.average!.n).toBeGreaterThan(0);
   });
 
+  // A label with no ingredient list and none of the nutrients cannot be scored (computeClean).
+  const SCORED_BAR = { code: '2', name: '2', brand: null, category: 'bar', servingLabel: '1 bar', kcal: 200, proteinG: 20, addedSugarG: 1, satFatG: 2, sodiumMg: 100, sugarAlcoholG: 0, ingredients: 'water', source: 'off' };
+  const NOTHING_TO_SCORE = { code: '1', name: '1', brand: null, category: 'bar', servingLabel: null, kcal: null, proteinG: null, addedSugarG: null, satFatG: null, sodiumMg: null, sugarAlcoholG: null, ingredients: null, source: 'off' };
+
+  it('keeps a day with scans but no Clean score apart from a day with no scans, and counts only scored products in the stack score', async () => {
+    const db = nodeDb();
+    await migrate(db);
+    let clock = Date.UTC(2026, 11, 12, 15, 0);
+    const log = makeScanLog(db, { now: () => clock, offsetOf: () => NY });
+    const entry = (code: string, clean: number | null) => ({
+      scan: { code, mode: 'food' as const, source: 'off', clean, gains: 70, safety: null, rulesVersion: RULES.version },
+      product: { code, mode: 'food' as const, name: code, brand: null, source: 'off', data: clean === null ? NOTHING_TO_SCORE : SCORED_BAR },
+    });
+    const unscored = entry('1', null);
+    await log.logScan(unscored.scan, unscored.product);
+    await log.stackChange({ code: '1', mode: 'food' }, 'add');
+    const only = buildLogView(await log.history(), { rules: RULES, avoid: EMPTY_AVOID_LIST, catalog: CATALOG, now: NOW, nowOffset: NY });
+    // Home shows the stack card whenever the stack has products; its score is just empty.
+    expect(only.stack).toHaveLength(1);
+    expect(only.stackScore).toMatchObject({ n: 0, clean: null });
+    const today = only.days.find((d) => d.day === only.today)!;
+    expect(today).toMatchObject({ average: null, scanned: true });
+    expect(only.days.filter((d) => d.scanned)).toHaveLength(1);
+
+    const scored = entry('2', 80);
+    clock += 1000;
+    await log.logScan(scored.scan, scored.product);
+    await log.stackChange({ code: '2', mode: 'food' }, 'add');
+    const both = buildLogView(await log.history(), { rules: RULES, avoid: EMPTY_AVOID_LIST, catalog: CATALOG, now: NOW, nowOffset: NY });
+    expect(both.stack).toHaveLength(2);
+    // Two products in the stack, one in the average: the count beside the score must say 1.
+    expect(both.stackScore.n).toBe(1);
+    expect(both.stackScore.clean).not.toBeNull();
+  });
+
   it('names a swap target from the catalog when the log never stored it', async () => {
     const { view, history } = await seeded('20-weeks');
     const swap = history.swaps[0];

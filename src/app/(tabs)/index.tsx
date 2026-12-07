@@ -15,7 +15,7 @@ import { useLog } from '../../data/LogState';
 import { EmptyStackCard, StackCard, ThisWeekRow, Tile, WeekStrip } from '../../features/home/HomeParts';
 import { useOpenProduct } from '../../features/stack/openProduct';
 import { ListCard, NavFade, PROFILE_BUTTON, ProductRow, SectionHead, TabHeader, useHeaderTop } from '../../features/stack/parts';
-import { dateLine, formOf, modeWord, products, stackLine, whenLine } from '../../features/stack/stackCopy';
+import { dateLine, formOf, modeWord, products, stackLine, weekEmptyLine, whenLine } from '../../features/stack/stackCopy';
 
 const HOW_IT_WORKS: { icon: IconName; title: string; detail: string }[] = [
   { icon: 'barcode', title: 'Scan what you take', detail: 'Bars, powders, shakes, pre-workouts' },
@@ -29,13 +29,14 @@ export default function HomeScreen() {
   const log = useLog();
   const openProduct = useOpenProduct();
   const thisWeek = log.progress.weeks[log.progress.weeks.length - 1]?.average ?? null;
+  const weekScanned = log.days.some((d) => d.scanned);
   const hasScans = log.scans.length > 0;
   const fix = rankedSwaps(log.stack)[0] ?? null;
   const recent = log.scans.slice(0, 3);
   const weekLabel =
     thisWeek && thisWeek.clean !== null
       ? `This week: ${products(thisWeek.n)} averaged Clean ${thisWeek.clean}. Opens Progress`
-      : 'This week: no scans yet. Opens Progress';
+      : `This week: ${weekEmptyLine(weekScanned).toLowerCase()}. Opens Progress`;
 
   return (
     <View style={styles.screen} testID="home">
@@ -50,18 +51,17 @@ export default function HomeScreen() {
           testID="open-progress"
           style={({ pressed }) => [styles.week, pressed && { opacity: 0.7 }]}
         >
-          <ThisWeekRow average={thisWeek && thisWeek.n > 0 ? thisWeek : null} />
+          <ThisWeekRow average={thisWeek && thisWeek.n > 0 ? thisWeek : null} scanned={weekScanned} />
           <View style={styles.strip}>
             <WeekStrip days={log.days} today={log.today} />
           </View>
         </Pressable>
 
         <View style={styles.card}>
-          {log.stack.length > 0 && log.stackScore.clean !== null ? (
+          {log.stack.length > 0 ? (
             <StackCard
-              score={log.stackScore.clean}
-              n={log.stackScore.n}
-              line={stackLine(log.stackScore.clean, log.stack)}
+              average={log.stackScore}
+              line={log.stackScore.clean === null ? null : stackLine(log.stackScore.clean, log.stack)}
               fix={fix}
               onSwap={() => router.navigate('/swaps')}
             />

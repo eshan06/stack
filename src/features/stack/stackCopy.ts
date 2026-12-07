@@ -72,3 +72,23 @@ export function stackScoreAside(avg: Pick<Average, 'clean'>): string | undefined
 export function averageLine(avg: Pick<Average, 'n'>): string {
   return `Average of ${products(avg.n)}`;
 }
+
+/**
+ * The save toast's second line: "Stack score 88 · Average of 4 products". A product with no
+ * Clean score is left out of the average, so it says so ("No Clean score · Average of 3 products").
+ */
+export function savedDetail(after: Average, savedHasClean: boolean): string {
+  if (!savedHasClean) return after.clean === null ? 'No Clean score yet' : `No Clean score · ${averageLine(after)}`;
+  return `Stack score ${after.clean} · ${averageLine(after)}`;
+}
+
+/** Home's week line when no week average shows: scans with no Clean score are still scans. */
+export function weekEmptyLine(scanned: boolean): string {
+  return scanned ? 'No Clean score yet' : 'No scans yet';
+}
+
+/** How a day's ring on Home's week strip is drawn: coloured, solid grey (scans, none scored) or dashed (no scans). */
+export function ringKind(average: Pick<Average, 'clean'> | null, scanned: boolean): 'scored' | 'unscored' | 'empty' {
+  if (average && average.clean !== null) return 'scored';
+  return scanned ? 'unscored' : 'empty';
+}

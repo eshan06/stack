@@ -13,10 +13,13 @@ import { Swatch } from '../../ui/Swatch';
 import { colors, fonts, type, unbounded } from '../../ui/theme';
 import type { StackEntry } from '../../data/logView';
 import { scoreColor } from '../stack/parts';
-import { formOf, products } from '../stack/stackCopy';
+import { averageLine, formOf, products, ringKind, weekEmptyLine } from '../stack/stackCopy';
 
-/** "THIS WEEK" with "8 products averaged Clean 77", or "No scans yet". */
-export function ThisWeekRow({ average }: { average: Average | null }) {
+/**
+ * "THIS WEEK" with "8 products averaged Clean 77", or "No scans yet". A week of scans none of
+ * which has a Clean score says "No Clean score yet" instead.
+ */
+export function ThisWeekRow({ average, scanned }: { average: Average | null; scanned: boolean }) {
   return (
     <View style={styles.thisWeek}>
       <Text style={[type.label, styles.flex]}>THIS WEEK</Text>
@@ -29,23 +32,24 @@ export function ThisWeekRow({ average }: { average: Average | null }) {
           <Chevron />
         </>
       ) : (
-        <Text style={type.secondary}>No scans yet</Text>
+        <Text style={type.secondary}>{weekEmptyLine(scanned)}</Text>
       )}
     </View>
   );
 }
 
 /** Sunday to Saturday; each day's ring takes the colour of that day's Clean average. */
-export function WeekStrip({ days, today }: { days: { day: Day; average: Average | null }[]; today: Day }) {
+export function WeekStrip({ days, today }: { days: { day: Day; average: Average | null; scanned: boolean }[]; today: Day }) {
   return (
     <View style={styles.strip}>
-      {days.map(({ day, average }) => {
+      {days.map(({ day, average, scanned }) => {
         const isToday = day === today;
+        const kind = ringKind(average, scanned);
         const clean = average?.clean ?? null;
         return (
           <View key={day} style={[styles.dayCell, isToday && styles.today]}>
             <Text style={[styles.dayName, { color: isToday ? colors.text : colors.muted }]}>{weekdayShort(day)}</Text>
-            <View style={[styles.ring, clean === null ? styles.ringEmpty : { borderWidth: 2.5, borderColor: scoreColor(clean) }]}>
+            <View style={[styles.ring, kind === 'unscored' ? styles.ringUnscored : kind === 'empty' ? styles.ringEmpty : { borderWidth: 2.5, borderColor: scoreColor(clean ?? 0) }]}>
               <Text style={styles.dayNumber}>{dayOfMonth(day)}</Text>
             </View>
           </View>
@@ -57,15 +61,13 @@ export function WeekStrip({ days, today }: { days: { day: Day; average: Average 
 
 /** The stack card: the score, its line and the mascot, then the swap that helps most. */
 export function StackCard({
-  score,
-  n,
+  average,
   line,
   fix,
   onSwap,
 }: {
-  score: number;
-  n: number;
-  line: string;
+  average: Average;
+  line: string | null;
   fix: StackEntry | null;
   onSwap: () => void;
 }) {
@@ -73,14 +75,23 @@ export function StackCard({
     <View style={styles.stackCard} testID="stack-card">
       <View style={styles.stackTop}>
         <View style={styles.flex}>
-          <Text style={type.label}>STACK SCORE · {products(n).toUpperCase()}</Text>
-          <View style={styles.scoreLine}>
-            <Text style={[styles.bigScore, { color: colors.text }]} testID="stack-score">
-              {score}
+          <Text style={type.label}>STACK SCORE</Text>
+          {average.clean === null ? (
+            <Text style={[type.secondary, styles.noScore]} testID="stack-no-score">
+              No Clean score yet
             </Text>
-            <Text style={styles.outOf}>/ 100</Text>
-          </View>
-          <Text style={styles.line}>{line}</Text>
+          ) : (
+            <>
+              <View style={styles.scoreLine}>
+                <Text style={[styles.bigScore, { color: colors.text }]} testID="stack-score">
+                  {average.clean}
+                </Text>
+                <Text style={styles.outOf}>/ 100</Text>
+              </View>
+              <Text style={[type.secondary, styles.average]}>{averageLine(average)}</Text>
+            </>
+          )}
+          {line ? <Text style={styles.line}>{line}</Text> : null}
         </View>
         <Mascot width={84} />
       </View>
@@ -145,11 +156,14 @@ const styles = StyleSheet.create({
   today: { backgroundColor: colors.surface },
   dayName: { fontFamily: fonts.manrope700, fontSize: 12, lineHeight: 16 },
   ring: { width: 36, height: 36, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  ringUnscored: { borderWidth: 2, borderColor: colors.muted },
   ringEmpty: { borderWidth: 2, borderStyle: 'dashed', borderColor: colors.line },
   dayNumber: { fontFamily: fonts.manrope800, fontSize: 14, color: colors.text, fontVariant: ['tabular-nums'] },
   stackCard: { padding: 18, borderRadius: 24, backgroundColor: colors.surface },
   stackTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   scoreLine: { marginTop: 6, flexDirection: 'row', alignItems: 'baseline', gap: 6 },
+  noScore: { marginTop: 6 },
+  average: { marginTop: 2 },
   bigScore: { ...unbounded(52, 52, -2.08), fontVariant: ['tabular-nums'] },
   outOf: { fontFamily: fonts.manrope700, fontSize: 13, color: colors.muted },
   line: { marginTop: 6, fontFamily: fonts.manrope700, fontSize: 15, lineHeight: 20, color: colors.text },

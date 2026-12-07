@@ -23,6 +23,8 @@ name: Making a swap writes a swap-made event
       id: find-swap
     timeout: 20000
 - assertVisible: "Find me a better bar"
+# The first tap must not land during the result screen's push transition.
+- waitForAnimationToEnd
 - tapOn:
     id: find-swap
 - extendedWaitUntil:
@@ -74,6 +76,7 @@ name: Making a swap writes a swap-made event
     visible:
       id: find-swap
     timeout: 20000
+- waitForAnimationToEnd
 - tapOn:
     id: find-swap
 - extendedWaitUntil:

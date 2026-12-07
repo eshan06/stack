@@ -76,7 +76,7 @@ name: Save to and remove from the stack
 - extendedWaitUntil:
     visible: "Saved to your stack"
     timeout: 3000
-- assertVisible: "Stack score \\d+ · 3 products"
+- assertVisible: "Stack score \\d+ · Average of 3 products"
 - tapOn:
     id: back
 - extendedWaitUntil:

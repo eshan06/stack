@@ -1,7 +1,7 @@
 import { labelSlots, shortVersion } from '../../progress/ProgressChart';
 import { cardTiles } from '../../share/ShareCard';
 import type { StackEntry } from '../../../data/logView';
-import { dayHeading, products, stackLine, stackScoreAside, whenLine } from '../stackCopy';
+import { averageLine, dayHeading, products, ringKind, savedDetail, stackLine, stackScoreAside, weekEmptyLine, whenLine } from '../stackCopy';
 
 const NY = -300;
 
@@ -93,5 +93,35 @@ describe('share card tiles', () => {
     const tiles = cardTiles(['a', 'b', 'c', 'd', 'e'].map((n, i) => entry(n, 90 - i)));
     expect(tiles).toHaveLength(4);
     expect(tiles[3]).toEqual({ label: '2 more', score: null });
+  });
+});
+
+describe('saving a product to the stack', () => {
+  it('names the score and how many products it averages, as the Stack tab does', () => {
+    expect(savedDetail({ n: 4, clean: 88, nGains: 4, gains: 70 }, true)).toBe('Stack score 88 · Average of 4 products');
+    expect(savedDetail({ n: 1, clean: 70, nGains: 0, gains: null }, true)).toBe('Stack score 70 · Average of 1 product');
+  });
+
+  it('says so when the product just saved has no Clean score and so is not in the average', () => {
+    expect(savedDetail({ n: 3, clean: 88, nGains: 3, gains: 90 }, false)).toBe('No Clean score · Average of 3 products');
+    expect(savedDetail({ n: 0, clean: null, nGains: 1, gains: 70 }, false)).toBe('No Clean score yet');
+  });
+
+  it('uses the same words as the Stack tab for the count', () => {
+    expect(averageLine({ n: 3 })).toBe('Average of 3 products');
+  });
+});
+
+describe('Home with products that have no Clean score', () => {
+  it('only says "No scans yet" when nothing was scanned', () => {
+    expect(weekEmptyLine(false)).toBe('No scans yet');
+    expect(weekEmptyLine(true)).toBe('No Clean score yet');
+  });
+
+  it('draws a day with scans but no Clean score unlike a day with no scans', () => {
+    expect(ringKind(null, false)).toBe('empty');
+    expect(ringKind(null, true)).toBe('unscored');
+    expect(ringKind({ clean: null }, true)).toBe('unscored');
+    expect(ringKind({ clean: 80 }, true)).toBe('scored');
   });
 });

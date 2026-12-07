@@ -11,7 +11,7 @@ import { Icon } from '../../ui/Icon';
 import type { ToastMessage } from '../../ui/Toast';
 import { colors, layout, tint } from '../../ui/theme';
 import { useLog } from '../../data/LogState';
-import { products } from './stackCopy';
+import { savedDetail } from './stackCopy';
 
 export function AddToStackButton({
   product,
@@ -50,7 +50,7 @@ export function AddToStackButton({
     } else {
       onToast({
         title: 'Saved to your stack',
-        detail: after.clean === null ? products(after.n) : `Stack score ${after.clean} · ${products(after.n)}`,
+        detail: savedDetail(after, scores.clean !== null),
         icon: 'check',
         color: colors.good,
         action: undo,

@@ -16,7 +16,7 @@ import { colors, tint, type } from '../ui/theme';
 import { useLog } from '../data/LogState';
 import type { LoggedProduct } from '../data/logView';
 import { ListCard, ProductRow } from '../features/stack/parts';
-import { formOf, modeWord, products, whenLine } from '../features/stack/stackCopy';
+import { formOf, modeWord, savedDetail, whenLine } from '../features/stack/stackCopy';
 
 export default function PickScreen() {
   const insets = useSafeAreaInsets();
@@ -63,7 +63,7 @@ export default function PickScreen() {
           }
         : {
             title: 'Saved to your stack',
-            detail: after.clean === null ? products(after.n) : `Stack score ${after.clean} · ${products(after.n)}`,
+            detail: savedDetail(after, mine.clean !== null),
             icon: 'check',
             color: colors.good,
             action,

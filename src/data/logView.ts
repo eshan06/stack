@@ -43,7 +43,7 @@ export type LogView = {
   stackScore: Average;
   progress: Progress;
   /** This week, Sunday first: each day's products averaged as a week is (Home's week strip). */
-  days: { day: Day; average: Average | null }[];
+  days: { day: Day; average: Average | null; scanned: boolean }[];
   /** Today on the phone's calendar. */
   today: Day;
   /** Newest first. */
@@ -131,9 +131,11 @@ export function buildLogView(history: LogHistory, ctx: ViewContext): LogView {
   const thisWeek = weekAt(ctx.now, ctx.nowOffset);
   const inWeek = <T extends { at: number; offset: number }>(rows: readonly T[]) => rows.filter((r) => weekAt(r.at, r.offset) === thisWeek);
   const countedByDay = countWeekByDay(inWeek(history.scans), inWeek(swaps), scoreOf);
+  // Scans a label with nothing to score still count as scans: Recent scans lists them.
+  const scannedDays = new Set(inWeek(history.scans).map((scan) => localDay(scan.at, scan.offset)));
   const days = daysOfWeek(thisWeek).map((day) => {
     const average = averageOf((countedByDay.get(day) ?? []).map((c) => c.scores));
-    return { day, average: average.n > 0 ? average : null };
+    return { day, average: average.n > 0 ? average : null, scanned: scannedDays.has(day) };
   });
 
   return {
