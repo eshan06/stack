@@ -2,6 +2,7 @@
 
 A swap is a product of the same kind as yours that scores better and never worse.
 Swaps rank by price, never by who pays: there is no affiliate program set up, and the order would not change if there were.
+Once a program approves us, its store buttons carry a "Paid link" label and the screen says so; Amazon is never a store.
 The scores themselves are in [methodology.md](methodology.md); the numbers below live in `rules` in [catalog/catalog.json](../catalog/catalog.json).
 
 ## Which products get swaps

@@ -7,7 +7,7 @@ Point your phone at a protein bar or a tub of protein and get two scores from it
 
 "stack" is a working name.
 
-This is milestone 3: supplement mode, safety checks and label photos.
+This is milestone 4: swaps ranked by price per gram of protein, on top of supplement mode, safety checks and label photos.
 Every rule is data with an evidence grade and a source, the method is public and versioned, and 100 real products pin both scores, plus 50 supplement labels pin the safety checks.
 The app is one Expo app for iPhone and Android; a small API (a Cloudflare Worker, in `worker/`) looks products up and serves the rules.
 There is no paywall and no account.
