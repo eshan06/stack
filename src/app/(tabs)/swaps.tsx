@@ -25,7 +25,7 @@ import {
   TabHeader,
   useHeaderTop,
 } from '../../features/stack/parts';
-import { dateLine, entryForm, formOf, modeWord } from '../../features/stack/stackCopy';
+import { dateLine, entryForm, formOf, modeWord, stackScoreAside } from '../../features/stack/stackCopy';
 
 /** "A", "A or B", "A, B or C". */
 function orList(names: readonly string[]): string {
@@ -128,7 +128,7 @@ export default function SwapsTab() {
           title="Nothing to swap."
           body="Nothing I track beats these on both scores. I recheck weekly."
         />
-        <SectionHead label="YOUR STACK" aside={`Stack score ${log.stackScore.clean}`} style={styles.stackHead} />
+        <SectionHead label="YOUR STACK" aside={stackScoreAside(log.stackScore)} style={styles.stackHead} />
         <ListCard style={styles.list}>
           {log.stack.map((e, i) => (
             <ProductRow

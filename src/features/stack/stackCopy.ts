@@ -63,6 +63,11 @@ export function dayHeading(day: Day, today: Day): string {
   return `${weekdayName(day)}, ${shortDate(day)}`.toUpperCase();
 }
 
+/** "Stack score 93", or nothing when no product in the stack has a Clean score. */
+export function stackScoreAside(avg: Pick<Average, 'clean'>): string | undefined {
+  return avg.clean === null ? undefined : `Stack score ${avg.clean}`;
+}
+
 /** "Average of 5 products". */
 export function averageLine(avg: Pick<Average, 'n'>): string {
   return `Average of ${products(avg.n)}`;

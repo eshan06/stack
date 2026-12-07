@@ -1,7 +1,7 @@
 import { labelSlots, shortVersion } from '../../progress/ProgressChart';
 import { cardTiles } from '../../share/ShareCard';
 import type { StackEntry } from '../../../data/logView';
-import { dayHeading, products, stackLine, whenLine } from '../stackCopy';
+import { dayHeading, products, stackLine, stackScoreAside, whenLine } from '../stackCopy';
 
 const NY = -300;
 
@@ -17,6 +17,13 @@ function entry(name: string, clean: number | null, gain = 0, brand = 'Brand'): S
     swap: gain > 0 ? ({ gain } as StackEntry['swap']) : null,
   };
 }
+
+describe('the stack score aside', () => {
+  it('names the score, and says nothing when no product has a Clean score', () => {
+    expect(stackScoreAside({ clean: 93 })).toBe('Stack score 93');
+    expect(stackScoreAside({ clean: null })).toBeUndefined();
+  });
+});
 
 describe('stack words', () => {
   it('counts products', () => {

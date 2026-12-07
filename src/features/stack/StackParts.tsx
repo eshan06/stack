@@ -22,13 +22,21 @@ export function StackScoreCard({ average }: { average: Average }) {
     <View style={styles.scoreCard} testID="stack-score-card">
       <View style={styles.flex}>
         <Text style={type.label}>STACK SCORE</Text>
-        <View style={styles.scoreLine}>
-          <Text style={styles.bigScore} testID="stack-score">
-            {average.clean}
+        {average.clean === null ? (
+          <Text style={[type.secondary, styles.under]} testID="stack-no-score">
+            No Clean score yet
           </Text>
-          <Text style={styles.outOf}>/ 100</Text>
-        </View>
-        <Text style={[type.secondary, styles.under]}>{averageLine(average)}</Text>
+        ) : (
+          <>
+            <View style={styles.scoreLine}>
+              <Text style={styles.bigScore} testID="stack-score">
+                {average.clean}
+              </Text>
+              <Text style={styles.outOf}>/ 100</Text>
+            </View>
+            <Text style={[type.secondary, styles.under]}>{averageLine(average)}</Text>
+          </>
+        )}
       </View>
       {average.gains !== null ? (
         <View style={styles.gains}>
