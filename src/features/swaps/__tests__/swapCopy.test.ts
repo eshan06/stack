@@ -12,6 +12,7 @@ import { dropRows, findFoodSwaps, findPreworkoutSwaps, type DropRow, type Swaps 
 import { MINUS } from '../../../ui/copy';
 import {
   beatRows,
+  buyButton,
   checkedLine,
   doCount,
   dropDetail,
@@ -291,5 +292,17 @@ describe('no better swap yet', () => {
     expect(doCount(0)).toBe('None do');
     expect(doCount(1)).toBe('1 does');
     expect(doCount(473)).toBe('473 do');
+  });
+});
+
+describe('buyButton', () => {
+  it('asks for the Paid link label next to a paid link, and keeps the detail text', () => {
+    expect(buyButton(true, 'iHerb')).toEqual({ label: 'Buy at iHerb', showPaidLabel: true });
+    expect(buyButton(true)).toEqual({ label: 'Buy', showPaidLabel: true });
+  });
+
+  it('shows no Paid link label next to a plain link', () => {
+    expect(buyButton(false, 'iHerb')).toEqual({ label: 'Buy at iHerb', showPaidLabel: false });
+    expect(buyButton(false)).toEqual({ label: 'Buy', showPaidLabel: false });
   });
 });

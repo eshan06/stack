@@ -283,3 +283,8 @@ export function beatRows(
 export function doCount(count: number): string {
   return count === 0 ? 'None do' : count === 1 ? '1 does' : `${count} do`;
 }
+
+/** A Buy button's text, and whether the short "Paid link" label must sit with it (paid links only). */
+export function buyButton(paid: boolean, storeName?: string): { label: string; showPaidLabel: boolean } {
+  return { label: storeName ? `Buy at ${storeName}` : 'Buy', showPaidLabel: paid };
+}

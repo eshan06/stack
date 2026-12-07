@@ -17,6 +17,7 @@ import { Swatch } from '../../ui/Swatch';
 import { bandColor, colors, fonts, layout, type, unbounded } from '../../ui/theme';
 import { bandFor } from '../../core/gains';
 import {
+  buyButton,
   dropDetail,
   dropPoints,
   dropSummary,
@@ -221,6 +222,7 @@ export function PickRow({
   const color = scoreColor(pick.clean.yourScore);
   const priced = pick.priced;
   const old = priced?.age === 'old';
+  const buy = buyButton(priced?.link.paid ?? false);
   return (
     <View style={[styles.pickRow, !first && styles.divider]} testID={`${idPrefix}pick-${pick.key}`}>
       <Pressable
@@ -250,8 +252,8 @@ export function PickRow({
       {priced ? (
         <View style={styles.pickRight}>
           <Text style={styles.pickPrice}>${priced.perServing.toFixed(2)}</Text>
-          <RowPill label="Buy" filled onPress={onStore} testID={`${idPrefix}buy-${pick.key}`} />
-          {priced.link.paid ? <PaidLinkLabel testID={`${idPrefix}paid-${pick.key}`} /> : null}
+          <RowPill label={buy.label} filled onPress={onStore} testID={`${idPrefix}buy-${pick.key}`} />
+          {buy.showPaidLabel ? <PaidLinkLabel testID={`${idPrefix}paid-${pick.key}`} /> : null}
         </View>
       ) : (
         <RowPill label="Search" filled={false} onPress={onStore} testID={`${idPrefix}search-${pick.key}`} />

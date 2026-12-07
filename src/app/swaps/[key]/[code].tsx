@@ -14,7 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { searchLink } from '../../../core/candidates';
 import { storeDomain } from '../../../core/catalog';
 import { CompareCard, DropList, InfoRow, makeSwap, PaidLinkLabel, SwapTopBar, swapStyles, useBarBottom, SCRIM } from '../../../features/swaps/SwapParts';
-import { labelSourceTitle, longDate, money, servingsText, shownNoPrice, shownPriced, type ShownPick } from '../../../features/swaps/swapCopy';
+import { buyButton, labelSourceTitle, longDate, money, servingsText, shownNoPrice, shownPriced, type ShownPick } from '../../../features/swaps/swapCopy';
 import { useSwaps, type SwapSubject } from '../../../features/swaps/useSwaps';
 import { Card, PillButton } from '../../../ui/components';
 import { Mascot } from '../../../ui/Mascot';
@@ -93,6 +93,7 @@ export default function SwapPick() {
   const swaps: Swaps = view.swaps;
   const priced = pick.priced;
   const url = priced ? priced.link.url : searchLink(pick.noPrice!.candidate);
+  const buy = priced ? buyButton(priced.link.paid, priced.entry.store.name) : null;
   const go = () => void makeSwap(view.fromCode, pick.key, url);
   const bottomPad = Math.max(insets.bottom - 4, 16);
   const candidate = pick.noPrice?.candidate;
@@ -154,10 +155,10 @@ export default function SwapPick() {
         locations={[0, 0.36]}
         style={[styles.footer, { paddingBottom: bottomPad }]}
       >
-        {priced?.link.paid ? <PaidLinkLabel testID="paid-link" style={styles.paidLabel} /> : null}
-        {priced ? (
+        {buy?.showPaidLabel ? <PaidLinkLabel testID="paid-link" style={styles.paidLabel} /> : null}
+        {buy ? (
           <PillButton
-            label={`Buy at ${priced.entry.store.name}`}
+            label={buy.label}
             iconAfter="external"
             role="link"
             onPress={go}
