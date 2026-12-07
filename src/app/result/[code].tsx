@@ -12,7 +12,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { isPersonal, type CleanFinding } from '../../core/clean';
 import { proteinFormOf, swapCategoryFor } from '../../core/swaps';
+import { useLeaveResult } from '../../features/result/leave';
 import { useScoredProduct } from '../../features/result/useProduct';
+import { AddToStackButton } from '../../features/stack/AddToStack';
+import { Toast, useToast } from '../../ui/Toast';
 import { findLabel } from '../../features/swaps/swapCopy';
 import { Card, IconButton, PillButton, TintIcon } from '../../ui/components';
 import {
@@ -89,6 +92,8 @@ export default function ResultScreen() {
   });
   const { code } = useLocalSearchParams<{ code: string }>();
   const scored = useScoredProduct(code);
+  const leave = useLeaveResult();
+  const [toast, showToast] = useToast();
   if (!scored) return <Redirect href="/" />;
 
   const { product, source, gains, clean } = scored;
@@ -312,7 +317,14 @@ export default function ResultScreen() {
       <TopScrim scrollY={scrollY} height={insets.top + 6 + layout.iconButton + 20} />
 
       <View style={[styles.topBar, { top: insets.top + 6 }]}>
-        <IconButton icon="back" label="Back to scanner" strokeWidth={2.2} onPress={() => router.back()} testID="back" />
+        <IconButton icon="back" label="Back" strokeWidth={2.2} onPress={leave.back} testID="back" />
+      </View>
+      <View style={[styles.topRight, { top: insets.top + 6 }]}>
+        <AddToStackButton
+          product={{ code: product.code, mode: 'food' }}
+          scores={{ clean: clean.yourScore, gains: gains.score }}
+          onToast={showToast}
+        />
       </View>
 
       <LinearGradient
@@ -328,9 +340,10 @@ export default function ResultScreen() {
             testID="find-swap"
           />
         ) : (
-          <PillButton label="Scan another" onPress={() => router.back()} testID="scan-another" />
+          <PillButton label="Scan another" onPress={leave.scanAnother} testID="scan-another" />
         )}
       </LinearGradient>
+      <Toast message={toast} bottom={bottomPad + layout.pillHeight + 12} />
     </View>
   );
 }
@@ -339,6 +352,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   wash: { position: 'absolute', left: 0, right: 0, top: -200, height: 620 },
   topBar: { position: 'absolute', left: layout.side },
+  topRight: { position: 'absolute', right: layout.side },
   // Board 2a: mascot 112 wide at top 66, label at 214, product name and chip under the verdict.
   hero: { alignItems: 'center', paddingHorizontal: layout.side },
   mascot: { marginTop: 14, marginBottom: 12 },

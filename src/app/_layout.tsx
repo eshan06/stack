@@ -6,9 +6,13 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, type ReactNode } from 'react';
 
 import { AppStateProvider, useAppState } from '../data/AppState';
+import { LogStateProvider } from '../data/LogState';
 import { colors } from '../ui/theme';
 
 void SplashScreen.preventAutoHideAsync();
+
+/** Home is under every other screen, so a test link's result still goes back to it. */
+export const unstable_settings = { anchor: '(tabs)' };
 
 /**
  * Manrope without its symbol ligatures, so "(c)", "->" and "--" stay as written
@@ -29,29 +33,31 @@ export default function RootLayout() {
   const fontsReady = loaded || !!error;
   return (
     <AppStateProvider>
-      <StatusBar style="light" />
-      <WhenReady fontsReady={fontsReady}>
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: colors.background },
-            animation: 'fade',
-          }}
-        >
-          {/* Sheets draw over the screen under them and animate themselves. */}
-          {SHEETS.map((name) => (
-            <Stack.Screen
-              key={name}
-              name={name}
-              options={{
-                presentation: 'transparentModal',
-                animation: 'none',
-                contentStyle: { backgroundColor: 'transparent' },
-              }}
-            />
-          ))}
-        </Stack>
-      </WhenReady>
+      <LogStateProvider>
+        <StatusBar style="light" />
+        <WhenReady fontsReady={fontsReady}>
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: colors.background },
+              animation: 'fade',
+            }}
+          >
+            {/* Sheets draw over the screen under them and animate themselves. */}
+            {SHEETS.map((name) => (
+              <Stack.Screen
+                key={name}
+                name={name}
+                options={{
+                  presentation: 'transparentModal',
+                  animation: 'none',
+                  contentStyle: { backgroundColor: 'transparent' },
+                }}
+              />
+            ))}
+          </Stack>
+        </WhenReady>
+      </LogStateProvider>
     </AppStateProvider>
   );
 }

@@ -6,17 +6,20 @@
     {
       "version": "1.2.0",
       "date": "2026-12-07",
-      "summary": "Ultra-filtered milk, the base of shakes such as Slate and Fairlife, counts as milk protein. A shake whose label lists it now gets a Gains score instead of none."
+      "summary": "Ultra-filtered milk, the base of shakes such as Slate and Fairlife, counts as milk protein. A shake whose label lists it now gets a Gains score instead of none.",
+      "scores": ["gains"]
     },
     {
       "version": "1.1.0",
       "date": "2026-12-06",
-      "summary": "Supplement safety checks: testing seal, heavy metals, proprietary blend, caffeine and banned stimulants. Checks are a list, not a score: the Clean and Gains scores do not change."
+      "summary": "Supplement safety checks: testing seal, heavy metals, proprietary blend, caffeine and banned stimulants. Checks are a list, not a score: the Clean and Gains scores do not change.",
+      "scores": []
     },
     {
       "version": "1.0.0",
       "date": "2026-12-06",
-      "summary": "First published method: the Gains score from milestone 1, now read from these rules, and Clean score v1 with its avoid list."
+      "summary": "First published method: the Gains score from milestone 1, now read from these rules, and Clean score v1 with its avoid list.",
+      "scores": ["clean", "gains"]
     }
   ],
   "gains": {

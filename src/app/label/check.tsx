@@ -185,14 +185,9 @@ export default function CheckWhatIRead() {
       void log?.event('label-shared', { outcome: shared }).catch(() => {});
     }
     const key = code ?? PHOTO_KEY;
-    rememberSupplement({
-      key,
-      label,
-      own: true,
-      at: Date.now(),
-      source: { id: 'label-photo', name: 'Your label photos', url: null, license: 'Facts from the label', fetchedAt: new Date().toISOString() },
-    });
-    await recordScan(log, supplementRecord(label, 'label-photo', card, rules, avoidList));
+    const source = { id: 'label-photo', name: 'Your label photos', url: null, license: 'Facts from the label', fetchedAt: new Date().toISOString() } as const;
+    rememberSupplement({ key, label, own: true, at: Date.now(), source });
+    await recordScan(log, supplementRecord(label, source, card, rules, avoidList));
     saved.current = true;
     if (photos) deletePhotos(photos.panel, photos.ingredients);
     setPendingLabel(null);

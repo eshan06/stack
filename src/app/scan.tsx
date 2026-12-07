@@ -27,7 +27,7 @@ import { CameraPermission } from '../features/scan/CameraPermission';
 import { LookingItUp, type LookupStep } from '../features/scan/LookingItUp';
 import { LookupError } from '../features/scan/LookupError';
 import { ModeSwitch } from '../features/scan/ModeSwitch';
-import { ScanTopBar } from '../features/scan/ScanTopBar';
+import { closeScanner, ScanTopBar } from '../features/scan/ScanTopBar';
 import { Brackets } from '../ui/components';
 import { colors, layout } from '../ui/theme';
 
@@ -108,7 +108,7 @@ export default function ScanScreen() {
               return;
             }
             rememberSupplement({ key: code, label: found.label, source: found.source, at: Date.now() });
-            void scanLog().then((log) => recordScan(log, supplementRecord(found.label, found.source.id, card, rules, avoidList)));
+            void scanLog().then((log) => recordScan(log, supplementRecord(found.label, found.source, card, rules, avoidList)));
             setLookup({ barcode, mode: as, step: 'scoring', fromLink });
             await wait(TICK_MS);
             setLookup({ barcode, mode: as, step: 'done', fromLink });
@@ -139,7 +139,7 @@ export default function ScanScreen() {
             return;
           }
           remember({ product: outcome.product, source: outcome.source, at: Date.now() });
-          void scanLog().then((log) => recordScan(log, foodRecord(outcome.product, outcome.source.id, rules, avoidList)));
+          void scanLog().then((log) => recordScan(log, foodRecord(outcome.product, outcome.source, rules, avoidList)));
           setLookup({ barcode, mode: as, step: 'scoring', fromLink });
           await wait(TICK_MS);
           setLookup({ barcode, mode: as, step: 'done', fromLink });
@@ -215,7 +215,6 @@ export default function ScanScreen() {
   const frameTop = barTop + layout.iconButton + 54;
   const frameLeft = (width - layout.bracketBox.width) / 2;
 
-  const openProfile = () => router.push('/profile');
   const bracketColor = lookup?.error ? 'rgba(167,168,173,0.45)' : lookup ? colors.good : colors.text;
   const sheet = lookup ? (
     lookup.error ? (
@@ -241,7 +240,7 @@ export default function ScanScreen() {
       <View style={styles.screen}>
         <NoCameraBackdrop />
         <Brackets color={bracketColor} style={[styles.frame, { top: frameTop, left: frameLeft }]} />
-        <ScanTopBar top={barTop} torchDisabled onProfile={lookup.error ? openProfile : undefined} />
+        <ScanTopBar top={barTop} torchDisabled onClose={lookup.error ? closeScanner : undefined} />
         <BottomFade />
         {sheet}
       </View>
@@ -274,7 +273,7 @@ export default function ScanScreen() {
         top={barTop}
         torchOn={torch}
         onToggleTorch={() => setTorch((on) => !on)}
-        onProfile={!lookup || lookup.error ? openProfile : undefined}
+        onClose={!lookup || lookup.error ? closeScanner : undefined}
       />
       <BottomFade />
       {lookup ? null : (

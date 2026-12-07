@@ -1,5 +1,5 @@
-# Delete my data empties the on-phone scan log. No screen shows the log yet, so development
-# builds carry an invisible line on Profile with its row counts.
+# Delete my data empties the on-phone scan log, the saved stack with it. Development builds
+# carry an invisible line on Profile with the log's row counts.
 # Needs the API running (cd worker && npm run dev) and a network connection behind it.
 appId: app.stackscan.stack
 name: Delete my data empties the scan log
@@ -17,27 +17,43 @@ name: Delete my data empties the scan log
     visible:
       id: safety-passed
     timeout: 20000
-# A pre-workout's bottom pill finds a swap; its back button returns to the scanner.
+# Save it, so there is a stack to delete.
+- tapOn:
+    id: add-to-stack
+- extendedWaitUntil:
+    visible:
+      id: in-stack
+    timeout: 5000
+# A result's back button returns to the scanner, and the scanner closes to Home.
 - tapOn:
     id: back
+- tapOn:
+    id: close-scanner
 - tapOn:
     id: open-profile
 - extendedWaitUntil:
     visible:
       id: scan-log-probe
-      text: "scan log 1 scans 1 products.*"
+      text: "scan log 1 scans 1 products .* 1 stack"
     timeout: 5000
 
 - tapOn:
     id: delete-data
-- assertVisible: "Your avoid list, settings and scan history go.*"
+- assertVisible: "Your stack, scan history, avoid list and settings go.*"
 - tapOn:
     id: confirm-delete
-- tapOn:
-    id: open-profile
-    optional: true
 - extendedWaitUntil:
     visible:
       id: scan-log-probe
-      text: "scan log 0 scans 0 products 0 events 0 swaps"
+      text: "scan log 0 scans 0 products 0 events 0 swaps 0 stack"
     timeout: 5000
+
+# Home has nothing left to show.
+- tapOn:
+    id: back
+- extendedWaitUntil:
+    visible: "No stack yet."
+    timeout: 5000
+- assertVisible:
+    id: open-progress
+    text: "This week: no scans yet\\..*"

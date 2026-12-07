@@ -2,6 +2,7 @@
 import * as SQLite from 'expo-sqlite';
 
 import { makeScanLog, migrate, type LogDb, type ScanLog } from './scanLog';
+import { replaySeed, type SeedEvent } from './seed';
 
 const FILE = 'stack.db';
 
@@ -26,6 +27,15 @@ export async function deleteScanLogFile(): Promise<void> {
 }
 
 let opening: Promise<ScanLog | null> | null = null;
+let openDb: LogDb | null = null;
+
+const listeners = new Set<() => void>();
+
+/** Calls `listener` after every write to the log; returns the call that stops it. */
+export function onLogChange(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
 
 /** The log, or null if this phone cannot open it: the app works without it. */
 export function scanLog(): Promise<ScanLog | null> {
@@ -33,11 +43,25 @@ export function scanLog(): Promise<ScanLog | null> {
     try {
       const db = adapter(await SQLite.openDatabaseAsync(FILE));
       await migrate(db);
-      return makeScanLog(db);
+      openDb = db;
+      return makeScanLog(db, { onChange: () => listeners.forEach((listener) => listener()) });
     } catch (e) {
       console.warn('scan log unavailable', e);
       return null;
     }
   })();
   return opening;
+}
+
+/**
+ * Development builds only: empties the log, then writes a seed plan (seed.ts) with each event at
+ * its own time and UTC offset. Resolves false when the log cannot be opened.
+ */
+export async function writeSeed(events: readonly SeedEvent[]): Promise<boolean> {
+  const live = await scanLog();
+  if (!live || !openDb) return false;
+  await live.deleteAll();
+  await replaySeed(openDb, events);
+  listeners.forEach((listener) => listener());
+  return true;
 }

@@ -260,7 +260,15 @@ export type Rules = {
   safety: SafetyRules;
 };
 
-export type RuleChange = { version: string; date: string; summary: string };
+/** A score the rules make, for a change to say which ones it moved. */
+export const SCORE_KINDS = ['clean', 'gains'] as const;
+export type ScoreKind = (typeof SCORE_KINDS)[number];
+
+/**
+ * One entry in the change log. `scores` names the scores whose numbers the change can move, so
+ * Progress draws a method tick only on the chart that changed; empty for a change to neither.
+ */
+export type RuleChange = { version: string; date: string; summary: string; scores: ScoreKind[] };
 
 export type ParseResult = { ok: true; rules: Rules } | { ok: false; errors: string[] };
 
@@ -622,7 +630,10 @@ export function parseRules(value: unknown): ParseResult {
     const d = c.str(o.date, `changes[${i}].date`);
     if (d !== null && !DATE.test(d)) c.fail(`changes[${i}].date`, 'expected YYYY-MM-DD');
     c.str(o.summary, `changes[${i}].summary`);
+    // Rules saved on a phone before milestone 5 have no list; they changed no past week there.
+    if (o.scores !== undefined) c.arr(o.scores, `changes[${i}].scores`)?.forEach((k, j) => c.oneOf(k, SCORE_KINDS, `changes[${i}].scores[${j}]`));
   });
+
   const latest = (changes?.[0] as Obj | undefined)?.version;
   if (version !== null && latest !== undefined && latest !== version) c.fail('changes', `the newest entry must be this version, ${version}`);
 
@@ -641,7 +652,9 @@ export function parseRules(value: unknown): ParseResult {
 
   checkSafety(c, root.safety);
 
-  return c.errors.length === 0 ? { ok: true, rules: value as Rules } : { ok: false, errors: c.errors };
+  if (c.errors.length > 0) return { ok: false, errors: c.errors };
+  const rules = value as Rules;
+  return { ok: true, rules: { ...rules, changes: rules.changes.map((change) => ({ ...change, scores: change.scores ?? [] })) } };
 }
 
 /** The method version people see: "1.0" for rules 1.0.3. */

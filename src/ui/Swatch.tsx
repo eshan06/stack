@@ -1,7 +1,8 @@
 /**
- * An abstract wrapper for a product, in the handoff's style: a small two-tone bar with one
- * stripe, never a logo or real artwork. The colours come from the brand's name, so one brand
- * always looks the same and two brands rarely look alike.
+ * An abstract package for a product, in the handoff's style, never a logo or real artwork: a
+ * two-tone wrapper with one stripe for a bar, a tub with a lid and a band for a powder or a
+ * supplement, a can for a shake. The colours come from the brand's name, so one brand always
+ * looks the same and two brands rarely look alike.
  */
 import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet, View } from 'react-native';
@@ -29,39 +30,70 @@ export function swatchColors(seed: string): readonly [string, string, string] {
 const SIZES = {
   /** List rows: a 48 px tile holding a 34 by 14 wrapper. */
   row: { box: 48, radius: 12, w: 34, h: 14 },
+  /** Home, the stack, Swaps and Scan history (milestone 5): a 40 px tile. */
+  small: { box: 40, radius: 12, w: 34, h: 14 },
   /** The swap card: a 64 px tall tile holding a 76 by 28 wrapper. */
   card: { box: 64, radius: 14, w: 76, h: 28 },
 } as const;
 
-export function Swatch({ seed, size = 'row', fill }: { seed: string; size?: keyof typeof SIZES; fill?: boolean }) {
+export type SwatchForm = 'wrapper' | 'tub' | 'can';
+
+export function Swatch({
+  seed,
+  size = 'row',
+  fill,
+  form = 'wrapper',
+}: {
+  seed: string;
+  size?: keyof typeof SIZES;
+  fill?: boolean;
+  form?: SwatchForm;
+}) {
   const s = SIZES[size];
   const [a, b, c] = swatchColors(seed);
+  const across = { start: { x: 0, y: 0.5 }, end: { x: 1, y: 0.5 } } as const;
   return (
     <View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       style={[styles.tile, { height: s.box, borderRadius: s.radius }, fill ? styles.fill : { width: s.box }]}
     >
-      <LinearGradient
-        colors={[a, b, a]}
-        locations={[0, 0.5, 1]}
-        start={{ x: 0, y: 0.41 }}
-        end={{ x: 1, y: 0.59 }}
-        style={[styles.wrapper, { width: s.w, height: s.h }]}
-      >
-        <View
-          style={[
-            styles.stripe,
-            {
-              left: Math.round(s.w * 0.12),
-              top: Math.round(s.h * 0.29),
-              width: Math.round(s.w * 0.38),
-              height: Math.round(s.h * 0.36),
-              backgroundColor: c,
-            },
-          ]}
-        />
-      </LinearGradient>
+      {form === 'tub' ? (
+        <View style={styles.center}>
+          <View style={[styles.tubLid, { backgroundColor: c }]} />
+          <LinearGradient colors={[a, b, a]} locations={[0, 0.5, 1]} {...across} style={styles.tubBody}>
+            <View style={[styles.band, styles.tubBand, { backgroundColor: c }]} />
+          </LinearGradient>
+        </View>
+      ) : form === 'can' ? (
+        <View style={styles.center}>
+          <View style={styles.canTop} />
+          <LinearGradient colors={[a, b, a]} locations={[0, 0.5, 1]} {...across} style={styles.canBody}>
+            <View style={[styles.band, styles.canBand, { backgroundColor: c }]} />
+          </LinearGradient>
+        </View>
+      ) : (
+        <LinearGradient
+          colors={[a, b, a]}
+          locations={[0, 0.5, 1]}
+          start={{ x: 0, y: 0.41 }}
+          end={{ x: 1, y: 0.59 }}
+          style={[styles.wrapper, { width: s.w, height: s.h }]}
+        >
+          <View
+            style={[
+              styles.stripe,
+              {
+                left: Math.round(s.w * 0.12),
+                top: Math.round(s.h * 0.29),
+                width: Math.round(s.w * 0.38),
+                height: Math.round(s.h * 0.36),
+                backgroundColor: c,
+              },
+            ]}
+          />
+        </LinearGradient>
+      )}
     </View>
   );
 }
@@ -71,4 +103,13 @@ const styles = StyleSheet.create({
   fill: { alignSelf: 'stretch' },
   wrapper: { borderRadius: 3, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' },
   stripe: { position: 'absolute', borderRadius: 1 },
+  // The tub and the can, as the milestone 5 boards draw supplements, powders and shakes.
+  center: { alignItems: 'center' },
+  tubLid: { width: 22, height: 5, borderTopLeftRadius: 2, borderTopRightRadius: 2, borderBottomLeftRadius: 1, borderBottomRightRadius: 1 },
+  tubBody: { width: 20, height: 22, borderTopLeftRadius: 1, borderTopRightRadius: 1, borderBottomLeftRadius: 5, borderBottomRightRadius: 5, justifyContent: 'center', overflow: 'hidden' },
+  canTop: { width: 14, height: 3, borderTopLeftRadius: 2, borderTopRightRadius: 2, backgroundColor: '#B9BBC0' },
+  canBody: { width: 16, height: 26, borderRadius: 3, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', justifyContent: 'center', overflow: 'hidden' },
+  band: { width: '100%' },
+  tubBand: { height: 8 },
+  canBand: { height: 7 },
 });

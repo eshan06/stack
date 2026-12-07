@@ -33,6 +33,13 @@ describe('rules/rules.json', () => {
     }
   });
 
+  it('says which scores each change moved, so Progress ticks only the chart that changed', () => {
+    for (const change of rulesJson.changes) expect(Array.isArray(change.scores)).toBe(true);
+    const byVersion = Object.fromEntries(RULES.changes.map((c) => [c.version, c.scores]));
+    expect(byVersion['1.2.0']).toEqual(['gains']);
+    expect(byVersion['1.1.0']).toEqual([]);
+  });
+
   it('uses the FDA proposed package-front cut-offs for C1 to C3', () => {
     const byId = Object.fromEntries(RULES.clean.rules.map((r) => [r.id, r])) as Record<string, CleanRule>;
     expect(byId.C1).toMatchObject({ nutrient: 'addedSugarG', lowMax: 2.5, highMin: 10, points: { medium: 10, high: 25 } });
@@ -108,6 +115,19 @@ describe('wording', () => {
 describe('parseRules refuses what the app cannot use', () => {
   it.each([['not an object'], [null], [[]], [{}]])('refuses %p', (value: unknown) => {
     expect(parseRules(value).ok).toBe(false);
+  });
+
+  it('reads a change log saved before changes named their scores as changing no score', () => {
+    const old = clone(rulesJson) as { changes: { scores?: string[] }[] };
+    for (const change of old.changes) delete change.scores;
+    const parsed = parseRules(old);
+    expect(parsed.ok && parsed.rules.changes.every((c) => c.scores.length === 0)).toBe(true);
+  });
+
+  it('refuses a change that names a score the rules do not make', () => {
+    const broken = clone(rulesJson) as { changes: { scores: string[] }[] };
+    broken.changes[0].scores = ['health'];
+    expect(parseRules(broken).ok).toBe(false);
   });
 
   it('refuses another schema', () => {

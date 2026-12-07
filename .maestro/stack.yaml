@@ -1,0 +1,126 @@
+# Saving and removing: from the Stack tab (swipe, Remove, Undo), from the picker, and from a
+# result screen's round button. Every change moves the stack score and writes a stack event.
+# Starts from the seeded 3-weeks log: three products saved, Clean 88.
+# Development builds only (the seed link), and no API needed: seeds use the bundled catalog.
+appId: app.stackscan.stack
+name: Save to and remove from the stack
+---
+- launchApp:
+    clearState: true
+    permissions:
+      camera: allow
+- runFlow:
+    file: subflows/seed.yaml
+    env:
+      LINK: stack://seed/3-weeks
+- assertVisible:
+    id: stack-score
+    text: "88"
+
+- tapOn:
+    id: tab-stack
+- assertVisible:
+    id: stack-score
+    text: "88"
+- assertVisible: "Average of 3 products"
+
+# Remove the lowest, then undo it.
+- swipe:
+    from:
+      id: stack-row-0
+    direction: LEFT
+- waitForAnimationToEnd
+- tapOn:
+    id: remove-0
+- extendedWaitUntil:
+    visible: "Removed from your stack"
+    timeout: 3000
+- assertVisible: "Stack score 88 → \\d+"
+- assertVisible: "Average of 2 products"
+- tapOn:
+    id: toast-action
+- extendedWaitUntil:
+    visible: "Average of 3 products"
+    timeout: 3000
+- assertVisible:
+    id: stack-score
+    text: "88"
+
+# Remove it for real.
+- swipe:
+    from:
+      id: stack-row-0
+    direction: LEFT
+- waitForAnimationToEnd
+- tapOn:
+    id: remove-0
+- extendedWaitUntil:
+    visible: "Average of 2 products"
+    timeout: 3000
+
+# Save one back from the picker.
+- tapOn:
+    id: add-product
+- extendedWaitUntil:
+    visible:
+      id: pick
+    timeout: 5000
+- assertVisible:
+    id: pick-0
+    text: ".*\\. Add to stack"
+- tapOn:
+    id: pick-0
+- assertVisible:
+    id: pick-0
+    text: ".*\\. In your stack\\. Remove it"
+- extendedWaitUntil:
+    visible: "Saved to your stack"
+    timeout: 3000
+- assertVisible: "Stack score \\d+ · 3 products"
+- tapOn:
+    id: back
+- extendedWaitUntil:
+    visible: "Average of 3 products"
+    timeout: 3000
+
+# From a result: the round button top right shows it saved; a tap removes it, another saves it.
+- tapOn:
+    id: stack-row-0
+- extendedWaitUntil:
+    visible:
+      id: in-stack
+    timeout: 8000
+- tapOn:
+    id: in-stack
+- extendedWaitUntil:
+    visible: "Removed from your stack"
+    timeout: 3000
+- extendedWaitUntil:
+    visible:
+      id: add-to-stack
+    timeout: 3000
+- tapOn:
+    id: add-to-stack
+- extendedWaitUntil:
+    visible: "Saved to your stack"
+    timeout: 3000
+- extendedWaitUntil:
+    visible:
+      id: in-stack
+    timeout: 3000
+- tapOn:
+    id: back
+- extendedWaitUntil:
+    visible: "Average of 3 products"
+    timeout: 3000
+
+# The log has every change but the undone one: 3 seeded, then remove, add, remove, add.
+- tapOn:
+    id: tab-home
+- tapOn:
+    id: open-profile
+- extendedWaitUntil:
+    visible:
+      id: scan-log-probe
+      text: "scan log .* 7 stack"
+    timeout: 5000

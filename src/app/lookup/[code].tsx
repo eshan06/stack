@@ -9,5 +9,5 @@ import { useState } from 'react';
 export default function LookupLink() {
   const { code, mode } = useLocalSearchParams<{ code: string; mode?: string }>();
   const [at] = useState(() => String(Date.now()));
-  return <Redirect href={{ pathname: '/', params: mode === 'supplement' ? { code, mode, at } : { code, at } }} />;
+  return <Redirect href={{ pathname: '/scan', params: mode === 'supplement' ? { code, mode, at } : { code, at } }} />;
 }

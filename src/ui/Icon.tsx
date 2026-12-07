@@ -57,6 +57,16 @@ const PATHS = {
   filter: ['M4 6h16M7 12h10M10 18h4'],
   search: ['M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0z', 'm20 20-3.5-3.5'],
   clock: ['M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z', 'M12 7v5l3 2'],
+  // Your stack (milestone 5): the tab bar, the scan button, stack changes, sharing and weeks.
+  home: ['M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z'],
+  stack: ['m12 3 9 5-9 5-9-5 9-5z', 'm3 13 9 5 9-5'],
+  swaps: ['M7 4 3 8l4 4', 'M3 8h14', 'm17 20 4-4-4-4', 'M21 16H7'],
+  scanBars: ['M4 6v12M7.5 6v12M11 6v12M14.5 6v12M17 6v12M20 6v12'],
+  plus: ['M12 5v14M5 12h14'],
+  share: ['M12 3v12', 'm7 8 5-5 5 5', 'M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6'],
+  up: ['M12 19V5', 'm5 12 7-7 7 7'],
+  down: ['M12 5v14', 'm19 12-7 7-7-7'],
+  history: ['M3 12a9 9 0 1 0 3-6.7L3 8', 'M3 3v5h5', 'M12 7v5l3 2'],
 } as const;
 
 export type IconName = keyof typeof PATHS;

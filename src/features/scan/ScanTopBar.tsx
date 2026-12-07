@@ -1,28 +1,33 @@
+import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { IconButton } from '../../ui/components';
 import { layout, type } from '../../ui/theme';
 
-/**
- * Wordmark between two 44 px buttons: Profile on the left (until Home arrives in milestone 5)
- * and the flash on the right.
- */
+/** Back to where the scanner was opened from, or Home when it was opened by a link. */
+export function closeScanner() {
+  if (router.canGoBack()) router.back();
+  else router.replace('/');
+}
+
+/** Wordmark between two 44 px buttons: Close scanner on the left and the flash on the right. */
 export function ScanTopBar({
   top,
   torchOn,
   onToggleTorch,
   torchDisabled,
-  onProfile,
+  onClose,
 }: {
   top: number;
   torchOn?: boolean;
   onToggleTorch?: () => void;
   torchDisabled?: boolean;
-  onProfile?: () => void;
+  /** Left out while a lookup is running, so the button shows disabled. */
+  onClose?: () => void;
 }) {
   return (
     <View style={[styles.bar, { top }]}>
-      <IconButton icon="user" label="Profile and settings" onPress={onProfile} disabled={!onProfile} testID="open-profile" />
+      <IconButton icon="close" label="Close scanner" strokeWidth={2.2} onPress={onClose} disabled={!onClose} testID="close-scanner" />
       <Text style={type.wordmark} accessibilityRole="header">
         stack
       </Text>

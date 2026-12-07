@@ -46,6 +46,8 @@ export type Methodology = {
   safety: { label: string; aside: string; intro: string; checks: MethodCheck[] };
   /** How to read a score's colour. */
   bands: { range: string; meaning: string }[];
+  /** The stack score, the weekly score and the Progress chart. */
+  weeks: { label: string; items: { title: string; body: string }[] };
   data: { title: string; body: string; url: string }[];
   changes: { version: string; date: string; summary: string }[];
 };
@@ -182,6 +184,31 @@ export function buildMethodology(rules: Rules): Methodology {
         'Supplements also get five checks, each passed or not on what the label says. They never change the Clean or Gains score.',
       checks: safetyChecks(rules.safety),
     },
+    weeks: {
+      label: 'Your stack and your weeks',
+      items: [
+        {
+          title: 'Stack score',
+          body: 'The average Clean score of the products in your stack, each once. The Gains average takes only the products that have a Gains score.',
+        },
+        {
+          title: 'This week',
+          body: 'The average Clean score of every product you scanned this week, Sunday to Saturday, each counted once. A product you swapped away from that week counts as the swap.',
+        },
+        {
+          title: 'The chart',
+          body: 'One point a week. A week with fewer than 3 products, and this week so far, is drawn hollow, and the change from last week shows only when both weeks have at least 3. A week with no scans is a gap, not a zero. The dashed line is your stack score at the end of each week.',
+        },
+        {
+          title: 'When the rules change',
+          body: 'Every past week is worked out again under the rules and avoid list in use now, so weeks compare fairly. A tick marks the day this phone first used a change that moved that score.',
+        },
+        {
+          title: 'Not a health score',
+          body: 'These numbers rate labels, not you. Averages round half up.',
+        },
+      ],
+    },
     bands: [
       { range: '80 to 100', meaning: 'Good. Keep it.' },
       { range: '50 to 79', meaning: 'Fine, now and then.' },
@@ -251,6 +278,8 @@ export function methodologyMarkdown(m: Methodology): string {
     for (const s of c.sources) lines.push(`- [${s.title}](${s.url}), ${s.detail}`);
     lines.push('');
   }
+  lines.push(`## ${m.weeks.label}`, '');
+  for (const w of m.weeks.items) lines.push(`### ${w.title}`, '', sentences(w.body), '');
   lines.push('## Where the data comes from', '');
   const item = (head: string, text: string) => `- ${head}: ${sentences(text).replace(/\n/g, '\n  ')}`;
   for (const d of m.data) lines.push(item(`**[${d.title}](${d.url})**`, d.body));

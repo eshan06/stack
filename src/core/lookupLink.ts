@@ -1,7 +1,7 @@
 /**
  * The test and share link: stack://lookup/<barcode> looks the code up as if it had been scanned,
  * and stack://lookup/<barcode>?mode=supplement looks it up as a supplement. Both land on the
- * scanner with ?code= (and ?mode=supplement), where the lookup starts.
+ * scanner, /scan?code= (and &mode=supplement), where the lookup starts.
  */
 
 /**
@@ -14,5 +14,5 @@ export function lookupLinkPath(url: string, at: number = Date.now()): string | n
   const code = decodeURIComponent(match[1]);
   if (!/^\d{6,14}$/.test(code)) return null;
   const supplement = new URLSearchParams(match[2] ?? '').get('mode') === 'supplement';
-  return supplement ? `/?code=${code}&mode=supplement&at=${at}` : `/?code=${code}&at=${at}`;
+  return supplement ? `/scan?code=${code}&mode=supplement&at=${at}` : `/scan?code=${code}&at=${at}`;
 }

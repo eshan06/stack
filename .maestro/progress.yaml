@@ -1,0 +1,158 @@
+# Progress with seeded logs of 1 week, 3 weeks and 20 weeks, and one with a rules change: the
+# header numbers, the change from last week, the chart's points (as VoiceOver reads them) and
+# the method note. Dates move with today, so the flow matches them loosely; the scores do not.
+# The expected numbers are pinned in src/data/__tests__/seed.test.ts too.
+# Development builds only (the seed link), and no API needed: seeds use the bundled catalog.
+appId: app.stackscan.stack
+name: Progress shows the right points, header and note
+---
+- launchApp:
+    clearState: true
+    permissions:
+      camera: allow
+
+# One week in: no line yet, and no change from last week.
+- runFlow:
+    file: subflows/seed.yaml
+    env:
+      LINK: stack://seed/1-week
+- assertVisible:
+    id: open-progress
+    text: "This week: 4 products averaged Clean 84. Opens Progress"
+- tapOn:
+    id: open-progress
+- extendedWaitUntil:
+    visible:
+      id: progress-chart
+    timeout: 8000
+- assertVisible:
+    id: head-week
+    text: "This week: Clean 84, 4 products scanned"
+- assertVisible:
+    id: head-stack
+    text: "Stack: Clean 94, 2 products in your stack"
+- assertVisible:
+    id: progress-chart
+    text: "Clean by week: \\w+ \\d+ 84 so far\\. Stack 94\\. One week in\\. I draw the line after week two\\."
+- assertNotVisible:
+    id: week-change
+- assertNotVisible:
+    id: method-note
+- tapOn:
+    id: back
+
+# Three weeks: the first is thin and drawn hollow.
+- runFlow:
+    file: subflows/seed.yaml
+    env:
+      LINK: stack://seed/3-weeks
+- tapOn:
+    id: open-progress
+- extendedWaitUntil:
+    visible:
+      id: progress-chart
+    timeout: 8000
+- assertVisible:
+    id: head-week
+    text: "This week: Clean 91, 6 products scanned"
+- assertVisible:
+    id: head-stack
+    text: "Stack: Clean 88, 3 products in your stack"
+- assertVisible:
+    id: week-change
+    text: "Up 2 from last week."
+- assertVisible:
+    id: progress-chart
+    text: "Clean by week: \\w+ \\d+ 94 under 3 products, \\w+ \\d+ 89, \\w+ \\d+ 91 so far\\. Stack 88\\."
+- tapOn:
+    id: score-kind-gains
+- assertVisible:
+    id: head-week
+    text: "This week: Gains 77, 5 products with Gains"
+- assertVisible:
+    id: week-change
+    text: "Down 6 from last week."
+- tapOn:
+    id: back
+
+# Twenty weeks: 12 on the chart, a gap, then All of them.
+- runFlow:
+    file: subflows/seed.yaml
+    env:
+      LINK: stack://seed/20-weeks
+- tapOn:
+    id: open-progress
+- extendedWaitUntil:
+    visible:
+      id: progress-chart
+    timeout: 8000
+- assertVisible:
+    id: head-week
+    text: "This week: Clean 90, 7 products scanned"
+- assertVisible:
+    id: head-stack
+    text: "Stack: Clean 89, 4 products in your stack"
+- assertVisible:
+    id: week-change
+    text: "Up 6 from last week."
+- assertVisible:
+    id: progress-chart
+    text: "Clean by week: \\w+ \\d+ 87, \\w+ \\d+ none, \\w+ \\d+ 88, \\w+ \\d+ 83, \\w+ \\d+ 83, \\w+ \\d+ 85, \\w+ \\d+ 86, \\w+ \\d+ 88, \\w+ \\d+ 85, \\w+ \\d+ 83, \\w+ \\d+ 84, \\w+ \\d+ 90 so far\\. Stack 89\\."
+- tapOn:
+    id: range-all
+- assertVisible:
+    id: progress-chart
+    text: "Clean by week: (\\w+ \\d+ (\\d+|none)[a-z0-9 ]*, ){19}\\w+ \\d+ 90 so far\\. Stack 89\\."
+- tapOn:
+    id: score-kind-gains
+- assertVisible:
+    id: week-change
+    text: "Level with last week."
+- assertNotVisible:
+    id: method-note
+# A week opens the products it averaged.
+- scrollUntilVisible:
+    element:
+      id: week-1
+    direction: DOWN
+- tapOn:
+    id: week-1
+- extendedWaitUntil:
+    visible:
+      id: week-card
+    timeout: 5000
+- tapOn:
+    id: back
+- tapOn:
+    id: back
+
+# A rules change five days ago that moved Gains only: a tick and a note on Gains, none on Clean.
+- runFlow:
+    file: subflows/seed.yaml
+    env:
+      LINK: stack://seed/method-change
+- tapOn:
+    id: open-progress
+- extendedWaitUntil:
+    visible:
+      id: progress-chart
+    timeout: 8000
+- assertNotVisible:
+    id: method-note
+- assertVisible:
+    id: progress-chart
+    text: "Clean by week: .* 89 so far\\. Stack 89\\."
+- tapOn:
+    id: score-kind-gains
+- assertVisible:
+    id: head-week
+    text: "This week: Gains 61, 8 products with Gains"
+- assertVisible:
+    id: head-stack
+    text: "Stack: Gains 76, 4 products with Gains"
+- assertVisible:
+    id: progress-chart
+    text: "Gains by week: .* 61 so far\\. Stack 76\\. Rules v1\\.2 from \\w+ \\d+\\."
+- assertVisible:
+    id: method-note
+    text: "Weeks before \\w+ \\d+ were redone under v1\\.2\\."

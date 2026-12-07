@@ -13,6 +13,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { isPreworkout } from '../../core/catalog';
 import { bandFor } from '../../core/gains';
 import { supplementTitle } from '../../core/supplement';
+import { useLeaveResult } from '../../features/result/leave';
+import { AddToStackButton } from '../../features/stack/AddToStack';
 import { StatusIcon } from '../../features/supplement/SafetyParts';
 import { useSupplement } from '../../features/supplement/useSupplement';
 import { findLabel } from '../../features/swaps/swapCopy';
@@ -23,6 +25,7 @@ import { Icon } from '../../ui/Icon';
 import { Mascot } from '../../ui/Mascot';
 import { Chevron, PressRow } from '../../ui/parts';
 import { bandColor, colors, fonts, layout, tint, type } from '../../ui/theme';
+import { Toast, useToast } from '../../ui/Toast';
 import { TopScrim } from '../../ui/TopScrim';
 
 export default function SupplementResult() {
@@ -34,6 +37,8 @@ export default function SupplementResult() {
   const { key } = useLocalSearchParams<{ key: string }>();
   const result = useSupplement(key);
   const { catalog } = useAppState();
+  const leave = useLeaveResult();
+  const [toast, showToast] = useToast();
   if (!result) return <Redirect href="/" />;
 
   const { entry, clean, card, verdict, personal } = result;
@@ -145,7 +150,14 @@ export default function SupplementResult() {
       <TopScrim scrollY={scrollY} height={insets.top + 6 + layout.iconButton + 20} />
 
       <View style={[styles.topBar, { top: insets.top + 6 }]}>
-        <IconButton icon="back" label="Back to scanner" strokeWidth={2.2} onPress={() => router.dismissTo('/')} testID="back" />
+        <IconButton icon="back" label="Back" strokeWidth={2.2} onPress={leave.back} testID="back" />
+      </View>
+      <View style={[styles.topRight, { top: insets.top + 6 }]}>
+        <AddToStackButton
+          product={{ code: entry.label.code ?? '', mode: 'supplement' }}
+          scores={{ clean: clean?.yourScore ?? null, gains: null }}
+          onToast={showToast}
+        />
       </View>
 
       <LinearGradient
@@ -161,9 +173,10 @@ export default function SupplementResult() {
             testID="find-swap"
           />
         ) : (
-          <PillButton label="Scan another" onPress={() => router.dismissTo('/')} testID="scan-another" />
+          <PillButton label="Scan another" onPress={leave.scanAnother} testID="scan-another" />
         )}
       </LinearGradient>
+      <Toast message={toast} bottom={bottomPad + layout.pillHeight + 12} />
     </View>
   );
 }
@@ -172,6 +185,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   wash: { position: 'absolute', left: 0, right: 0, top: -200, height: 620 },
   topBar: { position: 'absolute', left: layout.side },
+  topRight: { position: 'absolute', right: layout.side },
   hero: { alignItems: 'center', paddingHorizontal: layout.side },
   mascot: { marginTop: 14, marginBottom: 12 },
   score: { marginTop: 4 },

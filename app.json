@@ -10,7 +10,10 @@
     "backgroundColor": "#1C1D20",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "app.stackscan.stack"
+      "bundleIdentifier": "app.stackscan.stack",
+      "infoPlist": {
+        "LSApplicationQueriesSchemes": ["instagram-stories"]
+      }
     },
     "android": {
       "package": "app.stackscan.stack",
