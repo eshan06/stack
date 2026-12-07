@@ -4,7 +4,7 @@
  */
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Linking, Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { dropRows, type Swaps } from '../../core/swaps';
@@ -194,6 +194,15 @@ function RowPill({ label, filled, onPress, testID }: { label: string; filled: bo
   );
 }
 
+/** The short disclosure that goes with every paid button. */
+export function PaidLinkLabel({ testID, style }: { testID?: string; style?: StyleProp<TextStyle> }) {
+  return (
+    <Text style={[styles.paidLabel, style]} testID={testID}>
+      Paid link
+    </Text>
+  );
+}
+
 /** One pick in a list: priced (price and Buy) or not (source, scores and Search). */
 export function PickRow({
   pick,
@@ -242,6 +251,7 @@ export function PickRow({
         <View style={styles.pickRight}>
           <Text style={styles.pickPrice}>${priced.perServing.toFixed(2)}</Text>
           <RowPill label="Buy" filled onPress={onStore} testID={`${idPrefix}buy-${pick.key}`} />
+          {priced.link.paid ? <PaidLinkLabel testID={`${idPrefix}paid-${pick.key}`} /> : null}
         </View>
       ) : (
         <RowPill label="Search" filled={false} onPress={onStore} testID={`${idPrefix}search-${pick.key}`} />
@@ -421,6 +431,7 @@ const styles = StyleSheet.create({
   pickScoresText: { fontFamily: fonts.manrope700, fontSize: 12, lineHeight: 16, color: colors.text, fontVariant: ['tabular-nums'] },
   pickRight: { alignItems: 'flex-end', gap: 6 },
   pickPrice: { fontFamily: fonts.manrope800, fontSize: 15, lineHeight: 20, color: colors.text, fontVariant: ['tabular-nums'] },
+  paidLabel: { fontFamily: fonts.manrope800, fontSize: 11, color: colors.muted },
   rowPill: { height: 30, paddingHorizontal: 14, borderRadius: 999, justifyContent: 'center' },
   rowPillFilled: { backgroundColor: colors.text },
   rowPillOutline: { borderWidth: 1.5, borderColor: colors.line, paddingHorizontal: 12.5 },

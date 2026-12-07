@@ -13,7 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { searchLink } from '../../../core/candidates';
 import { storeDomain } from '../../../core/catalog';
-import { CompareCard, DropList, InfoRow, makeSwap, SwapTopBar, swapStyles, useBarBottom, SCRIM } from '../../../features/swaps/SwapParts';
+import { CompareCard, DropList, InfoRow, makeSwap, PaidLinkLabel, SwapTopBar, swapStyles, useBarBottom, SCRIM } from '../../../features/swaps/SwapParts';
 import { labelSourceTitle, longDate, money, servingsText, shownNoPrice, shownPriced, type ShownPick } from '../../../features/swaps/swapCopy';
 import { useSwaps, type SwapSubject } from '../../../features/swaps/useSwaps';
 import { Card, PillButton } from '../../../ui/components';
@@ -154,6 +154,7 @@ export default function SwapPick() {
         locations={[0, 0.36]}
         style={[styles.footer, { paddingBottom: bottomPad }]}
       >
+        {priced?.link.paid ? <PaidLinkLabel testID="paid-link" style={styles.paidLabel} /> : null}
         {priced ? (
           <PillButton
             label={`Buy at ${priced.entry.store.name}`}
@@ -181,6 +182,7 @@ const WASH_ABOVE = 400;
 const WASH_STOPS = [0, WASH_ABOVE / (WASH_ABOVE + 320), (WASH_ABOVE + 0.55 * 320) / (WASH_ABOVE + 320), 1] as const;
 
 const styles = StyleSheet.create({
+  paidLabel: { textAlign: 'center', marginBottom: 8 },
   center: { alignItems: 'center', justifyContent: 'center' },
   // The board's 320 pt glow (0.16 at the top, 0.05 at 55%, gone at 320) starts at the screen's
   // top edge; the 400 pt above it keep the colour when the page is pulled down.
