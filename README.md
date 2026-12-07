@@ -160,7 +160,7 @@ Deploying is a separate step, taken by the project owner; nothing in this reposi
 4. Create the database: `npx wrangler d1 create stack`, and put the `database_id` it prints into `wrangler.jsonc` in place of the zeros.
 5. Create its tables: `npx wrangler d1 migrations apply stack --remote`.
 6. Store the keys as secrets, never in a file: `npx wrangler secret put USDA_API_KEY`, then `npx wrangler secret put OPENAI_API_KEY` for label photos.
-7. In `wrangler.jsonc`, add a contact address to `OFF_USER_AGENT`, as Open Food Facts asks: `stack/0.2.0 (you@example.com)`.
+7. In `wrangler.jsonc`, add a contact address to `OFF_USER_AGENT`, as Open Food Facts asks: `stack/0.3.0 (you@example.com)`.
 8. Check the three rate limits in `wrangler.jsonc`: `REPORT_LIMITER` allows 5 reports or shared labels a minute, `LOOKUP_LIMITER` allows 30 product or supplement lookups a minute, and `LABEL_LIMITER` allows 6 label reads a minute, each from one connection.
    All are declared there, so deploying creates them; give each a `namespace_id` that no other Worker on your account uses.
    Never set `LABEL_READER` in production: it is for local testing only.

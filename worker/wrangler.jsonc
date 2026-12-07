@@ -44,7 +44,7 @@
     "OFF_READS_PER_MINUTE": "15",
     // Open Food Facts asks apps to name themselves; add a contact address at deploy time:
     // "stack/0.2.0 (you@example.com)".
-    "OFF_USER_AGENT": "stack/0.2.0 (https://github.com/eshan06/stack)",
+    "OFF_USER_AGENT": "stack/0.3.0 (https://github.com/eshan06/stack)",
     "OPENAI_MODEL": "gpt-6-luna"
   }
   // Secret, never in this file: USDA_API_KEY (`wrangler secret put USDA_API_KEY`).
