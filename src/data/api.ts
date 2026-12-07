@@ -17,6 +17,8 @@ export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:878
 export const APP_VERSION = Constants.expoConfig?.version ?? '0.0.0';
 
 const TIMEOUT_MS = 12_000;
+/** Reading a label waits for a language model: the API gives it 30 seconds, so the app waits 35. */
+export const LABEL_READ_TIMEOUT_MS = 35_000;
 
 export type ErrorReason = 'offline' | 'down' | 'busy';
 
@@ -34,9 +36,9 @@ async function phoneIsOnline(): Promise<boolean> {
   return state.isConnected !== false && state.isInternetReachable !== false;
 }
 
-async function request(path: string, init: RequestInit, { fetchImpl = fetch }: Options): Promise<Response> {
+async function request(path: string, init: RequestInit, { fetchImpl = fetch }: Options, timeoutMs = TIMEOUT_MS): Promise<Response> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     return await fetchImpl(`${API_URL}${path}`, { ...init, signal: controller.signal });
   } finally {
@@ -169,6 +171,7 @@ export async function readLabelText(text: LabelTextBody, options: Options = {}):
       '/v1/label-text',
       { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(text) },
       options,
+      LABEL_READ_TIMEOUT_MS,
     );
   } catch {
     return failure(options);

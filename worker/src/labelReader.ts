@@ -36,8 +36,14 @@ function isNotALabel(draft: LabelDraft): boolean {
   return draft.rows.length === 0 && draft.unsure.some((u) => u.field === 'label');
 }
 
+/**
+ * How long a read may take. Most take 2 to 5 seconds; now and then one hangs for minutes, and
+ * the person should hear that it failed rather than wait. The app waits a little longer.
+ */
+export const READ_TIMEOUT_MS = 30_000;
+
 /** OpenAI's Responses API with a strict JSON Schema. Model and key come from the Worker's config. */
-export function openAiReader(opts: { apiKey: string; model: string; fetch: Fetch }): LabelReader {
+export function openAiReader(opts: { apiKey: string; model: string; fetch: Fetch; timeoutMs?: number }): LabelReader {
   return {
     async read({ panel, ingredients }) {
       let res: Response;
@@ -45,6 +51,7 @@ export function openAiReader(opts: { apiKey: string; model: string; fetch: Fetch
         res = await opts.fetch('https://api.openai.com/v1/responses', {
           method: 'POST',
           headers: { authorization: `Bearer ${opts.apiKey}`, 'content-type': 'application/json' },
+          signal: AbortSignal.timeout(opts.timeoutMs ?? READ_TIMEOUT_MS),
           body: JSON.stringify({
             model: opts.model,
             // Copying fields needs no reasoning; none is also the cheapest.
@@ -56,8 +63,8 @@ export function openAiReader(opts: { apiKey: string; model: string; fetch: Fetch
             text: { format: { type: 'json_schema', name: 'supplement_label', strict: true, schema: DRAFT_JSON_SCHEMA } },
           }),
         });
-      } catch {
-        return { kind: 'error', reason: 'network' };
+      } catch (e) {
+        return { kind: 'error', reason: e instanceof Error && e.name === 'TimeoutError' ? 'timeout' : 'network' };
       }
       if (!res.ok) return { kind: 'error', reason: `status ${res.status}` };
       const body = (await res.json().catch(() => null)) as OpenAiResponse | null;

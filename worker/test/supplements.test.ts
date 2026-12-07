@@ -257,6 +257,13 @@ describe('the OpenAI reader', () => {
     }
   });
 
+  it('gives up on a read that hangs, as a timeout', async () => {
+    const hang: typeof fetch = (_url, init) =>
+      new Promise((_resolve, reject) => init?.signal?.addEventListener('abort', () => reject(init.signal?.reason)));
+    const out = await openAiReader({ apiKey: 'k', model: 'm', fetch: hang, timeoutMs: 20 }).read({ panel: 'p', ingredients: 'i' });
+    expect(out).toEqual({ kind: 'error', reason: 'timeout' });
+  });
+
   it('says unreadable when the model finds no facts panel', async () => {
     const empty = { name: null, brand: null, servingLabel: null, servingG: null, rows: [], otherIngredients: null, statements: [], unsure: [{ field: 'label', note: 'Not a facts panel' }] };
     const a = ok({ status: 'completed', output: [{ type: 'message', content: [{ type: 'output_text', text: JSON.stringify(empty) }] }], usage: {} });
