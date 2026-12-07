@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Brackets, Card, PillButton, Row, RowText, TintIcon } from '../../ui/components';
 import type { IconName } from '../../ui/Icon';
 import { Mascot } from '../../ui/Mascot';
-import { colors, fonts, layout, type } from '../../ui/theme';
+import { colors, fonts, layout, type, unbounded } from '../../ui/theme';
 
 const PROMISES: { icon: IconName; title: string; detail: string }[] = [
   { icon: 'barcode', title: 'Reads barcodes and labels', detail: 'Only the number or the label text goes out.' },
@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
   art: { marginTop: 22, alignSelf: 'center', width: 184, height: 196 },
   mascot: { position: 'absolute', top: 18, left: 0, right: 0, alignItems: 'center' },
   copy: { marginTop: 20, paddingHorizontal: 8 },
-  title: { fontFamily: fonts.unbounded600, fontSize: 28, lineHeight: 32, letterSpacing: -0.56, color: colors.text },
+  title: { ...unbounded(28, 32, -0.56), color: colors.text },
   lede: { marginTop: 14 },
   card: { marginTop: 14 },
   spacer: { flexGrow: 1, minHeight: 24 },

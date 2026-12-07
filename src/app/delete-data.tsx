@@ -6,7 +6,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAppState } from '../data/AppState';
 import { PillButton, TintIcon } from '../ui/components';
 import { Sheet } from '../ui/Sheet';
-import { colors, fonts, type } from '../ui/theme';
+import { colors, fonts, type, unbounded } from '../ui/theme';
 
 export default function DeleteData() {
   const { deleteAll } = useAppState();
@@ -47,10 +47,7 @@ const styles = StyleSheet.create({
   body: { marginTop: 22, alignItems: 'center' },
   title: {
     marginTop: 16,
-    fontFamily: fonts.unbounded600,
-    fontSize: 20,
-    lineHeight: 25,
-    letterSpacing: -0.2,
+    ...unbounded(20, 25, -0.2),
     color: colors.text,
     textAlign: 'center',
   },

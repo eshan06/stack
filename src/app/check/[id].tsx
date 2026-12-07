@@ -17,7 +17,7 @@ import { Card, IconButton, PillButton } from '../../ui/components';
 import { Icon } from '../../ui/Icon';
 import { Dot, PressRow } from '../../ui/parts';
 import { Sheet, sheetType } from '../../ui/Sheet';
-import { colors, fonts, type } from '../../ui/theme';
+import { colors, fonts, type, unbounded } from '../../ui/theme';
 
 const TONE = { pass: colors.good, caution: colors.caution, fail: colors.bad } as const;
 
@@ -289,7 +289,7 @@ const styles = StyleSheet.create({
   reportLink: { color: colors.text, fontFamily: fonts.manrope800 },
   meter: { marginTop: 16 },
   meterHead: { flexDirection: 'row', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' },
-  meterMg: { fontFamily: fonts.unbounded600, fontSize: 34, lineHeight: 40, letterSpacing: -1, fontVariant: ['tabular-nums'] },
+  meterMg: { ...unbounded(34, 40, -1), fontVariant: ['tabular-nums'] },
   meterSub: { flexShrink: 1 },
   track: { marginTop: 12, height: 8, borderRadius: 999, backgroundColor: colors.line },
   fill: { position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: 999 },

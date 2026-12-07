@@ -25,7 +25,7 @@ import {
 import { Icon } from '../../ui/Icon';
 import { Badge, Bar, Chevron, LabelRow, LevelMeter, Points, PressRow } from '../../ui/parts';
 import { Sheet, SheetHead } from '../../ui/Sheet';
-import { bandColor, colors, fonts, type } from '../../ui/theme';
+import { bandColor, colors, fonts, type, unbounded } from '../../ui/theme';
 
 type Tab = 'clean' | 'gains';
 
@@ -354,7 +354,7 @@ const styles = StyleSheet.create({
   divider: { borderTopWidth: 1, borderTopColor: colors.line },
   totalRow: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
   scaleRow: { minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
-  total: { fontFamily: fonts.unbounded600, fontSize: 22, fontVariant: ['tabular-nums'] },
+  total: { ...unbounded(22), fontVariant: ['tabular-nums'] },
   note: { marginTop: 10, lineHeight: 19 },
   part: { paddingTop: 12, paddingBottom: 14 },
   partHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },

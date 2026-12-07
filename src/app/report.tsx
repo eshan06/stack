@@ -17,7 +17,7 @@ import { productTitle } from '../ui/copy';
 import { Icon } from '../ui/Icon';
 import { PressRow } from '../ui/parts';
 import { Sheet, SheetHead } from '../ui/Sheet';
-import { colors, fonts, type } from '../ui/theme';
+import { colors, fonts, type, unbounded } from '../ui/theme';
 
 const REASON_TEXT: Record<ReportReason, string> = {
   'wrong-product': 'Wrong product',
@@ -213,10 +213,7 @@ const styles = StyleSheet.create({
   sent: { marginTop: 22, alignItems: 'center' },
   sentTitle: {
     marginTop: 16,
-    fontFamily: fonts.unbounded600,
-    fontSize: 20,
-    lineHeight: 25,
-    letterSpacing: -0.2,
+    ...unbounded(20, 25, -0.2),
     color: colors.text,
     textAlign: 'center',
   },
