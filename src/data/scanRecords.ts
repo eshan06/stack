@@ -10,7 +10,7 @@ import { computeGains, isUnscorable } from '../core/gains';
 import type { Product } from '../core/product';
 import type { Rules } from '../core/rules';
 import type { SafetyCard } from '../core/safety';
-import { cleanInputFromSupplement, supplementTitle, type SupplementLabel } from '../core/supplement';
+import { cleanInputFromSupplement, labelKey, supplementTitle, type SupplementLabel } from '../core/supplement';
 import type { SupplementSource } from './api';
 import type { ProductEntry, ScanEntry, ScanLog } from './scanLog';
 
@@ -36,7 +36,7 @@ export function foodRecord(product: Product, source: SourceInfo, rules: Rules, a
 /** A supplement from DSLD, a shared label, or this person's own checked photos. */
 export function supplementRecord(label: SupplementLabel, source: SupplementSource, card: SafetyCard, rules: Rules, avoid: AvoidList): ScanRecord {
   const clean = computeClean(cleanInputFromSupplement(label), rules.clean, avoid);
-  const code = label.code ?? '';
+  const code = labelKey(label) ?? '';
   return {
     scan: {
       code,

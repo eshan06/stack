@@ -8,7 +8,7 @@ import { catalogProduct, catalogSupplement, type Catalog, type CatalogEntry } fr
 import type { AvoidList } from '../core/clean';
 import { scoreLogged, type LoggedScores } from '../core/logged';
 import { displayName, type Product } from '../core/product';
-import { buildProgress, countWeek, methodChanges, type LoggedSwap, type Progress } from '../core/progress';
+import { buildProgress, countWeekByDay, methodChanges, type LoggedSwap, type Progress } from '../core/progress';
 import type { Rules } from '../core/rules';
 import { averageOf, productKey, stackAt, swapGain, type Average, type Mode, type ProductRef, type Scores } from '../core/stack';
 import { findFoodSwaps, findPreworkoutSwaps, type SwapPick } from '../core/swaps';
@@ -128,10 +128,11 @@ export function buildLogView(history: LogHistory, ctx: ViewContext): LogView {
   });
 
   const today = localDay(ctx.now, ctx.nowOffset);
-  const days = daysOfWeek(weekAt(ctx.now, ctx.nowOffset)).map((day) => {
-    const on = <T extends { at: number; offset: number }>(rows: readonly T[]) => rows.filter((r) => localDay(r.at, r.offset) === day);
-    const counted = countWeek(on(history.scans), on(swaps), scoreOf);
-    const average = averageOf(counted.map((c) => c.scores));
+  const thisWeek = weekAt(ctx.now, ctx.nowOffset);
+  const inWeek = <T extends { at: number; offset: number }>(rows: readonly T[]) => rows.filter((r) => weekAt(r.at, r.offset) === thisWeek);
+  const countedByDay = countWeekByDay(inWeek(history.scans), inWeek(swaps), scoreOf);
+  const days = daysOfWeek(thisWeek).map((day) => {
+    const average = averageOf((countedByDay.get(day) ?? []).map((c) => c.scores));
     return { day, average: average.n > 0 ? average : null };
   });
 

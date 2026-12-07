@@ -101,6 +101,27 @@ describe('scan records', () => {
     expect(JSON.parse(row.data_json).rows[0]).toMatchObject({ name: 'Protein', amount: 23, unit: 'g' });
   });
 
+  it('two labels from photos without a barcode stay two products with their own names', async () => {
+    const { db, log } = await freshLog();
+    const draft = (name: string): LabelDraft => ({
+      name,
+      brand: null,
+      servingLabel: '1 scoop (32 g)',
+      servingG: 32,
+      rows: [{ name: 'Protein', amount: 23, unit: 'g', blend: false, members: [] }],
+      otherIngredients: null,
+      statements: [],
+      unsure: [],
+    });
+    for (const [name, id] of [['First Whey', 'photo-aaa'], ['Second Whey', 'photo-bbb']] as const) {
+      const label = { ...draftToLabel(null, draft(name), '2026-12-06'), localId: id };
+      await recordScan(log, supplementRecord(label, PHOTOS, computeSafety(label, RULES.safety)!, RULES, EMPTY_AVOID_LIST));
+    }
+    const products = await db.all<{ code: string; name: string }>('SELECT code, name FROM products ORDER BY code');
+    expect(products).toEqual([{ code: 'photo-aaa', name: 'First Whey' }, { code: 'photo-bbb', name: 'Second Whey' }]);
+    expect((await db.all<{ code: string }>('SELECT code FROM scans ORDER BY id')).map((r) => r.code)).toEqual(['photo-aaa', 'photo-bbb']);
+  });
+
   it('never throws when the log is missing or fails', async () => {
     await expect(recordScan(null, foodRecord(BAR, USDA, RULES, EMPTY_AVOID_LIST))).resolves.toBeUndefined();
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});

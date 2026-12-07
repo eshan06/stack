@@ -12,7 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { isPreworkout } from '../../core/catalog';
 import { bandFor } from '../../core/gains';
-import { supplementTitle } from '../../core/supplement';
+import { labelKey, supplementTitle } from '../../core/supplement';
 import { useLeaveResult } from '../../features/result/leave';
 import { AddToStackButton } from '../../features/stack/AddToStack';
 import { StatusIcon } from '../../features/supplement/SafetyParts';
@@ -154,7 +154,7 @@ export default function SupplementResult() {
       </View>
       <View style={[styles.topRight, { top: insets.top + 6 }]}>
         <AddToStackButton
-          product={{ code: entry.label.code ?? '', mode: 'supplement' }}
+          product={{ code: labelKey(entry.label) ?? '', mode: 'supplement' }}
           scores={{ clean: clean?.yourScore ?? null, gains: null }}
           onToast={showToast}
         />

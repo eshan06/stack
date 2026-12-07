@@ -108,6 +108,21 @@ export function countWeek(
   return [...counted.values()];
 }
 
+/** One week's counted products by the day each was scanned; a swapped-away product's swap lands on the day of the original scan. */
+export function countWeekByDay(scans: readonly LoggedScan[], swaps: readonly LoggedSwap[], scoreOf: ScoreOf): Map<Day, CountedProduct[]> {
+  const firstDay = new Map<string, Day>();
+  for (const scan of [...scans].sort((a, b) => a.at - b.at || a.id - b.id)) {
+    const key = productKey(scan);
+    if (!firstDay.has(key)) firstDay.set(key, localDay(scan.at, scan.offset));
+  }
+  const byDay = new Map<Day, CountedProduct[]>();
+  for (const product of countWeek(scans, swaps, scoreOf)) {
+    const day = firstDay.get(productKey(product.swappedFrom ?? product));
+    if (day !== undefined) byDay.set(day, [...(byDay.get(day) ?? []), product]);
+  }
+  return byDay;
+}
+
 export function buildProgress(input: ProgressInput): Progress {
   const { scans, swaps, stackEvents, scoreOf, now, nowOffset } = input;
   const current = weekAt(now, nowOffset);

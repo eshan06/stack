@@ -7,6 +7,7 @@ import {
   buildProgress,
   chartWeeks,
   countWeek,
+  countWeekByDay,
   isFull,
   methodChanges,
   ticksFor,
@@ -329,5 +330,33 @@ describe('recalculated under the rules and avoid list in use now', () => {
     expect(after.clean!).toBeLessThan(before.clean!);
     // Gains does not read the avoid list.
     expect(after.gains).toBe(before.gains);
+  });
+});
+
+describe('labels read from photos without a barcode', () => {
+  const table = fixed({ 'photo-x1': { clean: 40 }, 'photo-x2': { clean: 80 } });
+  it('each counts once under its own id, and a swap away from one replaces only it', () => {
+    const scans = [scan('photo-x1', '2026-12-07', 'supplement'), scan('photo-x2', '2026-12-08', 'supplement')];
+    expect(countWeek(scans, [], table).map((x) => x.code)).toEqual(['photo-x1', 'photo-x2']);
+    const swapped = countWeek(scans, [swap('photo-x1', 'swapTo', '2026-12-09')], SCORES2(table));
+    expect(swapped.map((x) => x.code)).toEqual(['photo-x2', 'swapTo']);
+  });
+});
+
+function SCORES2(table: ScoreOf): ScoreOf {
+  return (ref) => table(ref) ?? SCORES(ref);
+}
+
+describe('the week by day', () => {
+  it('puts a swap on the day of the product it replaced, so the days agree with the week', () => {
+    const scans = [scan('c', '2026-12-07'), scan('a', '2026-12-09')];
+    const swaps = [swap('c', 'swapTo', '2026-12-08')];
+    const byDay = countWeekByDay(scans, swaps, SCORES);
+    expect([...byDay.entries()].sort(([x], [y]) => (x < y ? -1 : 1)).map(([day, ps]) => [day, ps.map((x) => x.code)])).toEqual([
+      ['2026-12-07', ['swapTo']],
+      ['2026-12-09', ['a']],
+    ]);
+    const week = progress(scans, { swaps }).weeks[0];
+    expect([...byDay.values()].flat().map((x) => x.code).sort()).toEqual(week.products.map((x) => x.code).sort());
   });
 });
