@@ -23,7 +23,8 @@ export const READER_INSTRUCTIONS = `You turn text read from two photos of a diet
 The first text is the Supplement Facts or Nutrition Facts panel; the second is the ingredient list.
 Copy what is printed; never guess, add, or correct an ingredient or amount.
 - rows: every line of the facts panel in order, with its amount per serving and unit as printed (mg, g, mcg, IU, kcal). Use null for an amount the label does not give.
-- A proprietary blend, matrix or complex is one row with blend true, its total as the amount (or null), and its listed parts as members, each with an amount or null.
+- A proprietary blend, matrix or complex is one row with blend true, its total as the amount (or null), and its listed parts as members, one ingredient each, with an amount or null.
+- Skip footnotes and lines that name no ingredient, such as "Percent Daily Values are based on a 2,000 calorie diet" or "Daily Value not established".
 - servingLabel: the serving size as printed, such as "1 scoop (32 g)"; servingG: its weight in grams, or null.
 - otherIngredients: the "Other ingredients" or "Ingredients" list as printed, or null.
 - statements: printed lines about testing, certification, seals, or warnings, word for word.

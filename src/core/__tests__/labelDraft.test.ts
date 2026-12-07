@@ -63,3 +63,36 @@ describe('draftToLabel', () => {
     expect(card.checks[0].lines[0].detail).toBe(RULES.safety.certification.text.claimDetail);
   });
 });
+
+describe('parseDraft with a blend printed as one paragraph', () => {
+  // From the Pre-Kaged label photo: the model returned the SPECTRA blend's parts as one name.
+  const paragraph = `Coffee fruit extract (Coffea arabica) (whole fruit), green tea extract (leaf), broccoli sprout concentrate (sprout), onion extract (bulb), apple extract (fruit), acerola extract (fruit), camu camu concentrate (fruit), quercetin (Sophora japonica) (flower), tomato concentrate (fruit), DMHA, garlic`;
+  const draft = {
+    ...DRAFT,
+    rows: [DRAFT.rows[0], { name: 'SPECTRA Total ORAC Blend', amount: 100, unit: 'mg', blend: true, members: [{ name: paragraph, amount: null, unit: null }] }],
+    unsure: [],
+  };
+
+  it('keeps every part, one per item, and asks the person to check the row', () => {
+    const r = parseDraft(draft);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const names = r.draft.rows[1].members.map((m) => m.name);
+    expect(names).toHaveLength(11);
+    expect(names[0]).toBe('Coffee fruit extract (Coffea arabica) (whole fruit)');
+    expect(names).toContain('DMHA');
+    expect(r.draft.unsure).toEqual([{ field: 'rows.1.amount', note: 'A long list of parts. Check it against the label.' }]);
+  });
+
+  it('still finds a banned stimulant hidden in the paragraph', () => {
+    const r = parseDraft(draft);
+    if (!r.ok) throw new Error(r.error);
+    const card = computeSafety(draftToLabel('0841234500665', r.draft, '2026-12-06'), RULES.safety);
+    expect(card?.checks.find((c) => c.id === 'stimulants')?.status).toBe('fail');
+  });
+
+  it('refuses a long name that has an amount, which is not a list', () => {
+    const one = { ...draft, rows: [{ ...draft.rows[1], members: [{ name: paragraph, amount: 5, unit: 'mg' }] }] };
+    expect(parseDraft(one)).toEqual({ ok: false, error: 'rows' });
+  });
+});

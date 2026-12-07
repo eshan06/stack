@@ -75,6 +75,21 @@ function member(v: unknown): DraftMember | null {
   return { name, amount: a, unit: a === null ? null : unit };
 }
 
+/**
+ * A blend's parts printed as one paragraph ("Coffee fruit extract, green tea extract, ...") can
+ * come back as a single part with no amount, longer than a name may be. It becomes one part
+ * per item, so every word stays for the banned-stimulant check.
+ */
+function partsOf(v: unknown): unknown[] {
+  if (!isObj(v) || v.amount !== null || typeof v.name !== 'string') return [v];
+  if (v.name.replace(/\s+/g, ' ').trim().length <= DRAFT_LIMITS.shortText) return [v];
+  return v.name
+    .split(/[,;]/)
+    .map((name) => name.replace(/\s+/g, ' ').trim())
+    .filter((name) => /[a-z]/i.test(name))
+    .map((name) => ({ name, amount: null, unit: null }));
+}
+
 /** Checks a label draft, from the model or from the app, and returns it tidied. */
 export function parseDraft(value: unknown): DraftResult {
   if (!isObj(value)) return { ok: false, error: 'draft' };
@@ -91,13 +106,15 @@ export function parseDraft(value: unknown): DraftResult {
 
   if (!Array.isArray(value.rows) || value.rows.length > DRAFT_LIMITS.rows) return { ok: false, error: 'rows' };
   const rows: DraftRow[] = [];
-  for (const r of value.rows) {
+  const split: Unsure[] = [];
+  for (const [index, r] of value.rows.entries()) {
     const m = member(r);
-    if (!m || !isObj(r) || typeof r.blend !== 'boolean' || !Array.isArray(r.members) || r.members.length > DRAFT_LIMITS.members) {
-      return { ok: false, error: 'rows' };
-    }
-    const members = r.members.map(member);
+    if (!m || !isObj(r) || typeof r.blend !== 'boolean' || !Array.isArray(r.members)) return { ok: false, error: 'rows' };
+    const parts = r.members.flatMap(partsOf);
+    if (parts.length > DRAFT_LIMITS.members) return { ok: false, error: 'rows' };
+    const members = parts.map(member);
     if (members.some((x) => x === null)) return { ok: false, error: 'rows' };
+    if (parts.length > r.members.length) split.push({ field: `rows.${index}.amount`, note: 'A long list of parts. Check it against the label.' });
     rows.push({ ...m, blend: r.blend, members: members as DraftMember[] });
   }
 
@@ -114,6 +131,7 @@ export function parseDraft(value: unknown): DraftResult {
     if (!field || !note) return { ok: false, error: 'unsure' };
     unsure.push({ field, note });
   }
+  unsure.push(...split.slice(0, Math.max(0, DRAFT_LIMITS.unsure - unsure.length)));
 
   return {
     ok: true,
