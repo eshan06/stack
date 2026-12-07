@@ -78,6 +78,19 @@ export function openAiReader(opts: { apiKey: string; model: string; fetch: Fetch
   };
 }
 
+/**
+ * Local development and the Maestro flows only (LABEL_READER=fixture, never set in production):
+ * answers every facts panel with the fictional Northfield Daily Whey label, without a model.
+ */
+export function fixtureReader(draft: LabelDraft): LabelReader {
+  return {
+    async read({ panel }) {
+      const usage = { inputTokens: 0, outputTokens: 0 };
+      return /\bfacts\b/i.test(panel) ? { kind: 'read', draft, usage } : { kind: 'unreadable', usage };
+    },
+  };
+}
+
 type OpenAiResponse = {
   status?: string;
   output?: { type: string; content?: { type: string; text?: string }[] }[];

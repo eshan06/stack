@@ -8,8 +8,8 @@ import { Mascot } from '../../ui/Mascot';
 import { colors, fonts, layout, type } from '../../ui/theme';
 
 const PROMISES: { icon: IconName; title: string; detail: string }[] = [
-  { icon: 'barcode', title: 'Reads barcodes, nothing else', detail: 'Only the number gets looked up.' },
-  { icon: 'cameraOff', title: 'No photos, no video', detail: 'Nothing from the camera is kept.' },
+  { icon: 'barcode', title: 'Reads barcodes and labels', detail: 'Only the number or the label text goes out.' },
+  { icon: 'cameraOff', title: 'No photos kept, no video', detail: 'Label photos are read here, then deleted.' },
   { icon: 'toggle', title: 'Yours to switch off', detail: "Any time, in your phone's Settings." },
 ];
 

@@ -1,10 +1,11 @@
 /**
- * Approved design 3, Not found yet (no label-photo option; it arrives in M3). The same layout
- * explains the rarer outcomes: a record without protein and calories, and numbers that cannot
- * both be right. Failed lookups (offline, down, busy) stay on Scan instead.
+ * Not found yet (approved designs M2 3 and M3 2). The same layout explains the rarer outcomes:
+ * a record without protein and calories, and numbers that cannot both be right. In Supplement
+ * mode it offers to read the label from two photos instead of the tips. Failed lookups
+ * (offline, down, busy) stay on Scan instead.
  */
 import { router, useLocalSearchParams } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatBarcode, normalizeBarcode } from '../../core/barcode';
@@ -20,7 +21,26 @@ const TIPS: { icon: IconName; title: string; detail: string }[] = [
   { icon: 'digits', title: 'Check the number', detail: "If it doesn't match the pack, scan again." },
 ];
 
-function messageFor(why: MissReason, source: string | undefined): { title: string; body: string; tips: boolean } {
+const PHOTO_STEPS = [
+  { title: 'The facts panel', detail: 'Supplement Facts or Nutrition Facts' },
+  { title: 'The ingredient list', detail: 'Usually right beside the panel' },
+  { title: 'You check what I read', detail: "Then it's saved for the next person" },
+];
+
+function messageFor(why: MissReason, source: string | undefined, supplement: boolean): { title: string; body: string; tips: boolean } {
+  if (supplement) {
+    return why === 'incomplete'
+      ? {
+          title: "Can't check this one yet.",
+          body: `${source ?? 'The database'} has this barcode, but not its facts panel. Show me the label and I'll read it.`,
+          tips: false,
+        }
+      : {
+          title: 'Never seen this one.',
+          body: "It isn't in NIH's label database yet. Show me the label and I'll read it.",
+          tips: false,
+        };
+  }
   switch (why) {
     case 'incomplete':
       return {
@@ -45,9 +65,10 @@ function messageFor(why: MissReason, source: string | undefined): { title: strin
 
 export default function NotFoundScreen() {
   const insets = useSafeAreaInsets();
-  const { code, why, source } = useLocalSearchParams<{ code: string; why?: MissReason; source?: string }>();
+  const { code, why, source, mode } = useLocalSearchParams<{ code: string; why?: MissReason; source?: string; mode?: string }>();
   const barcode = normalizeBarcode(code);
-  const message = messageFor(why ?? 'not-found', source);
+  const supplement = mode === 'supplement';
+  const message = messageFor(why ?? 'not-found', source, supplement);
 
   return (
     <View style={styles.screen} testID="not-found">
@@ -99,8 +120,38 @@ export default function NotFoundScreen() {
           </>
         ) : null}
 
+        {supplement ? (
+          <>
+            <SectionLabel style={styles.tipsLabel}>Two photos, one check</SectionLabel>
+            <Card style={styles.tips}>
+              {PHOTO_STEPS.map((step, i) => (
+                <Row key={step.title} first={i === 0} height={58}>
+                  <View style={styles.stepNum}>
+                    <Text style={styles.stepNumText}>{i + 1}</Text>
+                  </View>
+                  <RowText title={step.title} detail={step.detail} />
+                </Row>
+              ))}
+            </Card>
+          </>
+        ) : null}
+
         <View style={styles.spacer} />
-        <PillButton label="Scan something else" onPress={() => router.back()} testID="scan-something-else" />
+        {supplement ? (
+          <>
+            <PillButton
+              label="Snap the label"
+              icon="camera"
+              onPress={() => router.push({ pathname: '/label/capture', params: barcode ? { code: barcode.code } : {} })}
+              testID="snap-the-label"
+            />
+            <Pressable accessibilityRole="button" onPress={() => router.back()} style={styles.textButton} testID="scan-something-else">
+              <Text style={styles.textButtonText}>Scan something else</Text>
+            </Pressable>
+          </>
+        ) : (
+          <PillButton label="Scan something else" onPress={() => router.back()} testID="scan-something-else" />
+        )}
       </ScrollView>
     </View>
   );
@@ -128,4 +179,8 @@ const styles = StyleSheet.create({
   tipsLabel: { marginTop: 28 },
   tips: { marginTop: 8 },
   spacer: { flexGrow: 1, minHeight: 24 },
+  stepNum: { width: 28, height: 28, borderRadius: 999, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' },
+  stepNumText: { fontFamily: fonts.manrope800, fontSize: 13, color: colors.text, fontVariant: ['tabular-nums'] },
+  textButton: { marginTop: 8, alignSelf: 'center', paddingHorizontal: 16, paddingVertical: 8 },
+  textButtonText: { fontFamily: fonts.manrope700, fontSize: 15, lineHeight: 24, color: colors.text },
 });

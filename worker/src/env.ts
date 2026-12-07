@@ -15,6 +15,8 @@ export interface Env {
   LABEL_LIMITER?: RateLimit;
   /** OpenAI key for sorting label text into fields. A secret; without it label reads answer "reader-unavailable". */
   OPENAI_API_KEY?: string;
+  /** "fixture" answers label reads with a recorded label, for local development and Maestro. Never set in production. */
+  LABEL_READER?: string;
   /** The OpenAI model that sorts label text. */
   OPENAI_MODEL: string;
 }

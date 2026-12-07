@@ -36,7 +36,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "stack reads barcodes with the camera to look up and score products. No photos or video are kept.",
+          "cameraPermission": "stack reads barcodes and label photos with the camera to look up and check products. Photos stay on this phone.",
           "microphonePermission": false,
           "recordAudioAndroid": false,
           "barcodeScannerEnabled": true
@@ -49,7 +49,15 @@
           "android": { "minSdkVersion": 26 }
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Pick a photo of a label to read it. The photo stays on this phone.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
     ]
   }
 }

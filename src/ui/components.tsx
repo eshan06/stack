@@ -77,19 +77,27 @@ export function PillButton({
   onPress,
   color = colors.text,
   disabled,
+  icon,
+  iconAfter,
+  role = 'button',
   style,
   testID,
 }: {
   label: string;
   onPress: () => void;
   color?: string;
+  /** An icon before the label (Snap the label's camera). */
+  icon?: IconName;
+  /** An icon after the label (a link's external mark). */
+  iconAfter?: IconName;
+  role?: 'button' | 'link';
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }) {
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole={role}
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       onPress={onPress}
@@ -101,7 +109,9 @@ export function PillButton({
         style,
       ]}
     >
+      {icon ? <Icon name={icon} size={20} color={colors.ink} strokeWidth={2.2} /> : null}
       <Text style={[type.button, disabled && { color: colors.muted }, styles.tabular]}>{label}</Text>
+      {iconAfter ? <Icon name={iconAfter} size={16} color={colors.ink} strokeWidth={2.4} /> : null}
     </Pressable>
   );
 }
@@ -180,8 +190,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     borderRadius: 999,
     backgroundColor: colors.text,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 8,
   },
   tintIcon: { borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
   card: { backgroundColor: colors.surface, borderRadius: layout.cardRadius, paddingHorizontal: 14, paddingVertical: 4 },

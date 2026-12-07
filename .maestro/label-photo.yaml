@@ -1,0 +1,85 @@
+# A supplement no database has: Not found yet offers the label photo, the two sample photos
+# are read on the phone, the API sorts the text into fields, the person fixes the one number
+# the reader was unsure of, and the label gets its safety checks.
+# Needs the API running with the recorded label reader, which calls no model:
+#   cd worker && npx wrangler dev --var LABEL_READER:fixture
+# The simulator has no camera, so the flow picks the photos from the library.
+appId: app.stackscan.stack
+name: Label photo reads a label and checks it
+---
+- launchApp:
+    clearState: true
+    permissions:
+      camera: allow
+      photos: allow
+- addMedia:
+    - media/northfield-facts-panel.jpg
+    - media/northfield-ingredients.jpg
+
+# Northfield Daily Whey is fictional: no database has its barcode.
+- openLink: stack://lookup/0841234500665?mode=supplement
+- tapOn:
+    text: "Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: snap-the-label
+    timeout: 20000
+- assertVisible: "Never seen this one."
+- tapOn:
+    id: snap-the-label
+
+# Photo 1: the facts panel. The library shows the newest photo first.
+- extendedWaitUntil:
+    visible:
+      id: label-capture
+    timeout: 5000
+- assertVisible: "Photo 1 of 2"
+- tapOn:
+    id: choose-photo
+- extendedWaitUntil:
+    visible:
+      text: "Photos"
+    timeout: 10000
+- tapOn:
+    point: "50%,30%"
+    label: The second newest photo, the facts panel
+    optional: true
+- extendedWaitUntil:
+    visible:
+      text: "Photo 2 of 2"
+    timeout: 10000
+
+# Photo 2: the ingredient list.
+- tapOn:
+    id: choose-photo
+- extendedWaitUntil:
+    visible:
+      text: "Photos"
+    timeout: 10000
+- tapOn:
+    point: "17%,30%"
+    label: The newest photo, the ingredient list
+- extendedWaitUntil:
+    visible:
+      id: check-what-i-read
+    timeout: 30000
+
+# The reader was unsure of the protein; fix it to 23 g.
+- assertVisible: "Northfield Daily Whey, Chocolate"
+- assertVisible: "Hard to read. 25 or 23?"
+- tapOn:
+    id: field-row-1
+- inputText: "23 g"
+- pressKey: Enter
+- assertNotVisible: "Hard to read. 25 or 23?"
+- tapOn:
+    id: save-label
+- extendedWaitUntil:
+    visible:
+      id: safety-passed
+    timeout: 10000
+- assertVisible:
+    id: check-blend
+    text: "Proprietary blend. .*"
+- assertVisible: "Label data: the photos you just took, as you checked them."

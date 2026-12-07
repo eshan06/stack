@@ -9,6 +9,7 @@ import { methodVersion } from '../core/rules';
 import { APP_VERSION } from '../data/api';
 import { useAppState } from '../data/AppState';
 import { formatDate } from '../core/methodology';
+import { ScanLogProbe } from '../features/profile/ScanLogProbe';
 import { Card } from '../ui/components';
 import { Mascot } from '../ui/Mascot';
 import { Page } from '../ui/Page';
@@ -31,6 +32,7 @@ export default function Profile() {
 
   return (
     <Page title="Profile" back="Back to scanner" testID="profile">
+      <ScanLogProbe />
       <Card style={styles.intro}>
         <View style={styles.introRow}>
           <Mascot width={52} />

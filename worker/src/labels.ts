@@ -8,13 +8,18 @@ import type { ContributeBody, LabelTextBody, LabelTextResponse } from '../../src
 import { normalizeBarcode } from '../../src/core/barcode';
 import { DRAFT_LIMITS, parseDraft, type LabelDraft } from '../../src/core/labelDraft';
 import type { Deps } from './env';
-import { openAiReader, type LabelReader } from './labelReader';
+import { fixtureReader, openAiReader, type LabelReader } from './labelReader';
+import northfield from './fixtures/northfield-label.json';
 import { redact } from './reports';
 
 const VERSION = /^\d+\.\d+\.\d+$/;
 
 export function readerFor(deps: Deps): LabelReader | null {
   if (deps.reader) return deps.reader;
+  if (deps.env.LABEL_READER === 'fixture') {
+    const draft = parseDraft(northfield);
+    return draft.ok ? fixtureReader(draft.draft) : null;
+  }
   const key = deps.env.OPENAI_API_KEY;
   if (!key) return null;
   return openAiReader({ apiKey: key, model: deps.env.OPENAI_MODEL, fetch: deps.fetch });

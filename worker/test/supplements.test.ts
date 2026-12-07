@@ -151,6 +151,15 @@ describe('POST /v1/label-text', () => {
     expect([err.res.status, err.body]).toEqual([502, { status: 'upstream-error' }]);
   });
 
+  it('answers with the recorded label when the local Worker runs with LABEL_READER=fixture', async () => {
+    const d = deps([], {}, { OPENAI_API_KEY: undefined, LABEL_READER: 'fixture' }).deps;
+    const { res, body } = await post('/v1/label-text', TEXT, d);
+    expect(res.status).toBe(200);
+    expect(body?.draft.name).toBe('Northfield Daily Whey, Chocolate');
+    const un = await post('/v1/label-text', { panel: 'a shopping list', ingredients: '' }, d);
+    expect(un.res.status).toBe(422);
+  });
+
   it('says the reader is unavailable when no key is set', async () => {
     const { res, body } = await post('/v1/label-text', TEXT, deps([], {}, { OPENAI_API_KEY: undefined }).deps);
     expect([res.status, body]).toEqual([503, { status: 'reader-unavailable' }]);

@@ -51,7 +51,7 @@ export default function RootLayout() {
   );
 }
 
-const SHEETS = ['how/[code]', 'rule/[id]', 'report', 'delete-data'];
+const SHEETS = ['how/[code]', 'rule/[id]', 'check/[id]', 'report', 'delete-data'];
 
 /** Keeps the splash screen up until the fonts and the phone's saved rules and settings are loaded. */
 function WhenReady({ fontsReady, children }: { fontsReady: boolean; children: ReactNode }) {

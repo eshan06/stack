@@ -6,7 +6,9 @@
 import NetInfo from '@react-native-community/netinfo';
 import Constants from 'expo-constants';
 
-import type { LookupResponse, ReportBody, SourceInfo } from '../core/api';
+import type { ContributeBody, LabelTextBody, LabelTextResponse, LookupResponse, ReportBody, SourceInfo, SupplementLookupResponse } from '../core/api';
+import type { LabelDraft } from '../core/labelDraft';
+import type { SupplementLabel } from '../core/supplement';
 import type { Product } from '../core/product';
 import { parseRules, type Rules } from '../core/rules';
 
@@ -112,6 +114,95 @@ export async function sendReport(report: ReportBody, options: Options = {}): Pro
     return (await failure(options)).reason;
   }
   if (response.status === 201) return 'sent';
+  if (response.status === 429) return 'busy';
+  return response.status === 400 ? 'refused' : 'down';
+}
+
+export type SupplementSource = Extract<SupplementLookupResponse, { status: 'found' }>['source'];
+
+export type SupplementOutcome =
+  | { kind: 'found'; label: SupplementLabel; source: SupplementSource }
+  | { kind: 'not-found'; code: string }
+  | { kind: 'error'; reason: ErrorReason; retryAfter?: number; visitor?: true };
+
+function busyError(body: { retryAfter: number; reason?: 'visitor' }): { kind: 'error'; reason: 'busy'; retryAfter: number; visitor?: true } {
+  const retryAfter = Math.max(1, Math.round(body.retryAfter));
+  return body.reason === 'visitor' ? { kind: 'error', reason: 'busy', retryAfter, visitor: true } : { kind: 'error', reason: 'busy', retryAfter };
+}
+
+/** Supplement mode: the label from NIH DSLD, or one someone photographed and checked. */
+export async function lookupSupplement(code: string, options: Options = {}): Promise<SupplementOutcome> {
+  let response: Response;
+  try {
+    response = await request(`/v1/supplements/${encodeURIComponent(code)}`, { headers: { accept: 'application/json' } }, options);
+  } catch {
+    return failure(options);
+  }
+  let body: SupplementLookupResponse;
+  try {
+    body = (await response.json()) as SupplementLookupResponse;
+  } catch {
+    return { kind: 'error', reason: 'down' };
+  }
+  switch (body.status) {
+    case 'found':
+      return { kind: 'found', label: body.label, source: body.source };
+    case 'not-found':
+      return { kind: 'not-found', code: body.code };
+    case 'busy':
+      return busyError(body);
+    default:
+      return { kind: 'error', reason: 'down' };
+  }
+}
+
+export type LabelTextOutcome =
+  | { kind: 'read'; draft: LabelDraft }
+  | { kind: 'unreadable' }
+  | { kind: 'error'; reason: ErrorReason; retryAfter?: number; visitor?: true };
+
+/** Sends the text read from two label photos, never the photos, and gets it back sorted into fields. */
+export async function readLabelText(text: LabelTextBody, options: Options = {}): Promise<LabelTextOutcome> {
+  let response: Response;
+  try {
+    response = await request(
+      '/v1/label-text',
+      { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(text) },
+      options,
+    );
+  } catch {
+    return failure(options);
+  }
+  let body: LabelTextResponse;
+  try {
+    body = (await response.json()) as LabelTextResponse;
+  } catch {
+    return { kind: 'error', reason: 'down' };
+  }
+  switch (body.status) {
+    case 'read':
+      return { kind: 'read', draft: body.draft };
+    case 'unreadable':
+      return { kind: 'unreadable' };
+    case 'busy':
+      return busyError(body);
+    default:
+      return { kind: 'error', reason: 'down' };
+  }
+}
+
+export type ContributeOutcome = 'saved' | 'exists' | 'refused' | 'busy' | ErrorReason;
+
+/** Shares a checked label for the next person who scans this barcode. */
+export async function contributeLabel(body: ContributeBody, options: Options = {}): Promise<ContributeOutcome> {
+  let response: Response;
+  try {
+    response = await request('/v1/labels', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }, options);
+  } catch {
+    return (await failure(options)).reason;
+  }
+  if (response.status === 201) return 'saved';
+  if (response.status === 200) return 'exists';
   if (response.status === 429) return 'busy';
   return response.status === 400 ? 'refused' : 'down';
 }
