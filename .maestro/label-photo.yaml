@@ -3,6 +3,8 @@
 # the reader was unsure of, and the label gets its safety checks.
 # Needs the API running with the recorded label reader, which calls no model:
 #   cd worker && npx wrangler dev --var LABEL_READER:fixture
+# Saving shares the label with the local API, so the next run finds it. Before a second run:
+#   cd worker && npx wrangler d1 execute stack --local --command "DELETE FROM contributed_labels WHERE gtin = '0841234500665'"
 # The simulator has no camera, so the flow picks the photos from the library.
 appId: app.stackscan.stack
 name: Label photo reads a label and checks it
@@ -12,9 +14,6 @@ name: Label photo reads a label and checks it
     permissions:
       camera: allow
       photos: allow
-- addMedia:
-    - media/northfield-facts-panel.jpg
-    - media/northfield-ingredients.jpg
 
 # Northfield Daily Whey is fictional: no database has its barcode.
 - openLink: stack://lookup/0841234500665?mode=supplement
@@ -29,34 +28,57 @@ name: Label photo reads a label and checks it
 - tapOn:
     id: snap-the-label
 
-# Photo 1: the facts panel. The library shows the newest photo first.
+# Photo 1: the facts panel. Each sample photo goes into the library just before it is chosen,
+# and the picker is sorted by Recently Added, so that photo is top left whatever earlier runs
+# left behind.
 - extendedWaitUntil:
     visible:
       id: label-capture
     timeout: 5000
 - assertVisible: "Photo 1 of 2"
+- addMedia:
+    - media/northfield-facts-panel.jpg
 - tapOn:
     id: choose-photo
 - extendedWaitUntil:
     visible:
       text: "Photos"
     timeout: 10000
+- waitForAnimationToEnd
 - tapOn:
-    point: "50%,30%"
-    label: The second newest photo, the facts panel
-    optional: true
+    point: "12%,94%"
+    label: The picker's sort and filter menu
+- extendedWaitUntil:
+    visible: "Sort by Recently Added"
+    timeout: 5000
+- tapOn: "Sort by Recently Added"
+- waitForAnimationToEnd
+- tapOn:
+    point: "17%,30%"
+    label: The newest photo, the facts panel
 - extendedWaitUntil:
     visible:
       text: "Photo 2 of 2"
     timeout: 10000
 
 # Photo 2: the ingredient list.
+- addMedia:
+    - media/northfield-ingredients.jpg
 - tapOn:
     id: choose-photo
 - extendedWaitUntil:
     visible:
       text: "Photos"
     timeout: 10000
+- waitForAnimationToEnd
+- tapOn:
+    point: "12%,94%"
+    label: The picker's sort and filter menu
+- extendedWaitUntil:
+    visible: "Sort by Recently Added"
+    timeout: 5000
+- tapOn: "Sort by Recently Added"
+- waitForAnimationToEnd
 - tapOn:
     point: "17%,30%"
     label: The newest photo, the ingredient list
@@ -65,14 +87,25 @@ name: Label photo reads a label and checks it
       id: check-what-i-read
     timeout: 30000
 
-# The reader was unsure of the protein; fix it to 23 g.
-- assertVisible: "Northfield Daily Whey, Chocolate"
-- assertVisible: "Hard to read. 25 or 23?"
+# The reader was unsure of the protein. Text that isn't an amount keeps the field open; fix it to 23 g.
+- assertVisible: "Product name, Northfield Daily Whey, Chocolate. Edit."
+- assertVisible:
+    id: field-row-1
+    text: "Protein, 25 g. Hard to read. 25 or 23.*"
 - tapOn:
     id: field-row-1
+- inputText: "lots"
+- pressKey: Enter
+- assertVisible:
+    id: field-row-1
+    text: "Protein, 25 g. Write a number and a unit, like 23 g. Edit."
+- tapOn:
+    id: field-row-1-input
 - inputText: "23 g"
 - pressKey: Enter
-- assertNotVisible: "Hard to read. 25 or 23?"
+- assertVisible:
+    id: field-row-1
+    text: "Protein, 23 g. Edit."
 - tapOn:
     id: save-label
 - extendedWaitUntil:

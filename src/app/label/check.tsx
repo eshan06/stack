@@ -6,7 +6,7 @@
  */
 import { router } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatBarcode, normalizeBarcode } from '../../core/barcode';
@@ -43,11 +43,51 @@ function Section({ label, right }: { label: string; right?: ReactNode }) {
   );
 }
 
-/** One field: label on the left, value on the right, a pencil to edit it in place. */
+/** What an amount field says when it can't read what was typed. */
+const AMOUNT_HELP = 'Write a number and a unit, like 23 g.';
+
+/**
+ * Opens with its text selected, so typing replaces it. `selectTextOnFocus` doesn't select on iOS
+ * when the field focuses itself as it appears, so the selection is set once it has focus.
+ */
+function EditField({
+  initial,
+  label,
+  style,
+  onDone,
+  testID,
+}: {
+  initial: string;
+  label: string;
+  style: object;
+  onDone: (text: string) => void;
+  testID: string;
+}) {
+  const input = useRef<TextInputInstance>(null);
+  return (
+    <TextInput
+      ref={input}
+      autoFocus
+      defaultValue={initial}
+      onFocus={() => requestAnimationFrame(() => input.current?.setSelection(0, initial.length))}
+      onEndEditing={(e) => onDone(e.nativeEvent.text)}
+      accessibilityLabel={label}
+      returnKeyType="done"
+      style={style}
+      testID={testID}
+    />
+  );
+}
+
+/**
+ * One field: label on the left, value on the right, a pencil to edit it in place.
+ * `onDone` returns false when it can't use the text; the field then stays open with `error`.
+ */
 function FieldRow({
   title,
   value,
   note,
+  error,
   first,
   editing,
   onEdit,
@@ -57,32 +97,34 @@ function FieldRow({
   title: string;
   value: string;
   note?: string | null;
+  error?: string | null;
   first: boolean;
   editing: boolean;
   onEdit: () => void;
   onDone: (text: string) => void;
   testID: string;
 }) {
-  const unsure = !!note;
+  const shown = error ?? note;
+  const unsure = !!shown;
   return (
     <Pressable
+      // While it is open the row stops being one button, so a screen reader reaches the text box.
+      accessible={!editing}
       accessibilityRole="button"
-      accessibilityLabel={`${title}, ${value}${note ? `. ${note}` : ''}. Edit`}
+      accessibilityLabel={sentences(`${title}, ${value}`, shown, 'Edit')}
       onPress={editing ? undefined : onEdit}
       style={[styles.row, !first && styles.divider]}
       testID={testID}
     >
       <View style={styles.text}>
         <Text style={unsure ? type.rowTitle : styles.fieldName}>{title}</Text>
-        {note ? <Text style={[type.secondary, { color: colors.caution }]}>{note}</Text> : null}
+        {shown ? <Text style={[type.secondary, { color: colors.caution }]}>{shown}</Text> : null}
       </View>
       {editing ? (
-        <TextInput
-          autoFocus
-          defaultValue={value === 'None listed' || value === 'Not read' ? '' : value}
-          onEndEditing={(e) => onDone(e.nativeEvent.text)}
-          returnKeyType="done"
-          selectTextOnFocus
+        <EditField
+          initial={value === 'None listed' || value === 'Not read' ? '' : value}
+          label={title}
+          onDone={onDone}
           style={[styles.input, styles.valueInput]}
           testID={`${testID}-input`}
         />
@@ -104,6 +146,8 @@ export default function CheckWhatIRead() {
   const [photo, setPhoto] = useState<'panel' | 'ingredients' | null>(null);
   const [saving, setSaving] = useState(false);
   const [refused, setRefused] = useState<string | null>(null);
+  // An amount that couldn't be read keeps its field open, saying so.
+  const [amountError, setAmountError] = useState<string | null>(null);
   const saved = useRef(false);
   const photos = pendingLabel?.photos;
 
@@ -151,10 +195,15 @@ export default function CheckWhatIRead() {
 
   if (!pendingLabel || !draft) return null;
 
+  const edit = (field: Field) => {
+    setAmountError(null);
+    setEditing(field);
+  };
   const amountDone = (index: number) => (text: string) => {
-    const row = draft.rows[index];
-    const parsed = parseAmount(text, row.unit);
-    if (parsed) setDraft(setRowAmount(draft, index, parsed));
+    const parsed = parseAmount(text, draft.rows[index].unit);
+    if (!parsed) return setAmountError(AMOUNT_HELP);
+    setAmountError(null);
+    setDraft(setRowAmount(draft, index, parsed));
     setEditing(null);
   };
   const noCaffeine = listsNoCaffeine(draft);
@@ -191,22 +240,22 @@ export default function CheckWhatIRead() {
         <Section label="PRODUCT" />
         <Card style={styles.card}>
           <Pressable
+            accessible={editing !== 'name'}
             accessibilityRole="button"
-            accessibilityLabel={`Product name, ${draft.name ?? 'not read'}. Edit`}
-            onPress={() => setEditing('name')}
+            accessibilityLabel={sentences(`Product name, ${draft.name ?? 'not read'}`, 'Edit')}
+            onPress={() => edit('name')}
             style={styles.row}
             testID="field-name"
           >
             <View style={styles.text}>
               {editing === 'name' ? (
-                <TextInput
-                  autoFocus
-                  defaultValue={supplementTitle(draft)}
-                  onEndEditing={(e) => {
-                    setDraft(setText(draft, 'name', e.nativeEvent.text));
+                <EditField
+                  initial={draft.name ? supplementTitle(draft) : ''}
+                  label="Product name"
+                  onDone={(text) => {
+                    setDraft(setText(draft, 'name', text));
                     setEditing(null);
                   }}
-                  returnKeyType="done"
                   style={[styles.input, type.rowTitle]}
                   testID="field-name-input"
                 />
@@ -228,7 +277,7 @@ export default function CheckWhatIRead() {
             value={draft.servingLabel ?? 'Not read'}
             note={unsureNote(draft, 'servingLabel')}
             editing={editing === 'serving'}
-            onEdit={() => setEditing('serving')}
+            onEdit={() => edit('serving')}
             onDone={(t) => {
               setDraft(setServing(draft, t));
               setEditing(null);
@@ -242,8 +291,9 @@ export default function CheckWhatIRead() {
               title={row.blend ? `${row.name} (${row.members.length} inside)` : row.name}
               value={amountText(row)}
               note={unsureNote(draft, `rows.${i}.amount`) ?? unsureNote(draft, `rows.${i}`)}
+              error={editing === `row-${i}` ? amountError : null}
               editing={editing === `row-${i}`}
-              onEdit={() => setEditing(`row-${i}`)}
+              onEdit={() => edit(`row-${i}`)}
               onDone={amountDone(i)}
               testID={`field-row-${i}`}
             />
@@ -253,11 +303,14 @@ export default function CheckWhatIRead() {
               first={false}
               title="Caffeine"
               value="None listed"
+              error={editing === 'caffeine' ? amountError : null}
               editing={editing === 'caffeine'}
-              onEdit={() => setEditing('caffeine')}
+              onEdit={() => edit('caffeine')}
               onDone={(t) => {
                 const parsed = parseAmount(t, 'mg');
-                if (parsed) setDraft(addCaffeine(draft, parsed));
+                if (!parsed) return setAmountError(AMOUNT_HELP);
+                setAmountError(null);
+                setDraft(addCaffeine(draft, parsed));
                 setEditing(null);
               }}
               testID="field-caffeine"
@@ -274,9 +327,10 @@ export default function CheckWhatIRead() {
         ) : null}
         <Card style={styles.card}>
           <Pressable
+            accessible={editing !== 'ingredients'}
             accessibilityRole="button"
-            accessibilityLabel={`Ingredients, ${draft.otherIngredients ?? 'not read'}. Edit`}
-            onPress={() => setEditing('ingredients')}
+            accessibilityLabel={sentences(`Ingredients, ${draft.otherIngredients ?? 'not read'}`, 'Edit')}
+            onPress={() => edit('ingredients')}
             style={[styles.row, styles.ingredients]}
             testID="field-ingredients"
           >
@@ -284,6 +338,7 @@ export default function CheckWhatIRead() {
               <TextInput
                 autoFocus
                 multiline
+                accessibilityLabel="Ingredients"
                 defaultValue={draft.otherIngredients ?? ''}
                 onEndEditing={(e) => {
                   setDraft(setText(draft, 'otherIngredients', e.nativeEvent.text));
@@ -311,6 +366,14 @@ export default function CheckWhatIRead() {
       </View>
     </KeyboardAvoidingView>
   );
+}
+
+/** Joins parts into sentences for a screen reader, adding a full stop only where one is missing. */
+function sentences(...parts: (string | null | undefined)[]): string {
+  return parts
+    .filter((p): p is string => !!p && p.trim() !== '')
+    .map((p) => p.trim().replace(/[.!?]*$/, (end) => end || '.'))
+    .join(' ');
 }
 
 const styles = StyleSheet.create({
