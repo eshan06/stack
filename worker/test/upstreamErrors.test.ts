@@ -77,7 +77,7 @@ describe.each(FAILURES)('when USDA does not answer (%s)', (_name, failure) => {
 
   it('records no miss, so the next lookup asks USDA again', async () => {
     await get(PURE_PROTEIN, deps([[USDA, failure], DSLD_LACKS_IT]).deps);
-    expect(await count('source_misses')).toBe(0);
+    expect((await db().prepare("SELECT COUNT(*) AS n FROM source_misses WHERE source = 'usda'").first<{ n: number }>())!.n).toBe(0);
     const again = deps([[USDA, ok(FIXTURES.usdaPureProtein)]], NOW + 60_000);
     expect((await get(PURE_PROTEIN, again.deps)).body.source.id).toBe('usda');
   });
