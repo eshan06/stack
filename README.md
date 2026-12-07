@@ -7,8 +7,8 @@ Point your phone at a protein bar or a tub of protein and get two scores from it
 
 "stack" is a working name.
 
-This is milestone 2: scores you can defend.
-Every rule is data with an evidence grade and a source, the method is public and versioned, and 100 real products pin both scores.
+This is milestone 3: supplement mode, safety checks and label photos.
+Every rule is data with an evidence grade and a source, the method is public and versioned, and 100 real products pin both scores, plus 50 supplement labels pin the safety checks.
 The app is one Expo app for iPhone and Android; a small API (a Cloudflare Worker, in `worker/`) looks products up and serves the rules.
 There is no paywall and no account.
 
@@ -180,7 +180,7 @@ To turn Open Food Facts off in an emergency, set `OFF_READS_PER_MINUTE` to `0` a
 ## Test
 
 ```sh
-npm test               # Jest: the engine, every rule, the golden set of 100, the app's data layer
+npm test               # Jest: the engine, every rule, the golden sets (100 products, 50 supplements), the app's data layer
 npm run typecheck
 npm run lint
 npm run docs:methodology   # regenerates docs/methodology.md from rules/rules.json
