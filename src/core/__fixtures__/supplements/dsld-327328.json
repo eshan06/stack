@@ -1,0 +1,382 @@
+{
+ "id": 327328,
+ "fullName": "Whey Protein Cinnabon",
+ "brandName": "GHOST",
+ "upcSku": "8 10085 81944 8",
+ "entryDate": "2025-05-21",
+ "servingSizes": [
+  {
+   "order": 1,
+   "minQuantity": 34,
+   "unit": "Gram(s)",
+   "notes": "1 rounded scoop"
+  }
+ ],
+ "ingredientRows": [
+  {
+   "name": "Calories",
+   "category": "other",
+   "ingredientGroup": "Calories",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 130,
+     "unit": "Calorie(s)",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Total Fat",
+   "category": "fat",
+   "ingredientGroup": "Fat (unspecified)",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1,
+     "unit": "Gram(s)",
+     "operator": "="
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "Saturated Fat",
+     "category": "fat",
+     "ingredientGroup": "Saturated fat",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "Gram(s)",
+       "operator": "="
+      }
+     ]
+    },
+    {
+     "name": "Trans Fat",
+     "category": "fat",
+     "ingredientGroup": "Trans fat",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "Gram(s)",
+       "operator": "="
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Cholesterol",
+   "category": "fat",
+   "ingredientGroup": "Cholesterol",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 35,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Sodium",
+   "category": "mineral",
+   "ingredientGroup": "Sodium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 190,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Total Carbohydrates",
+   "category": "sugar",
+   "ingredientGroup": "Carbohydrate",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 4,
+     "unit": "Gram(s)",
+     "operator": "="
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "Dietary Fiber",
+     "category": "fiber",
+     "ingredientGroup": "Fiber (unspecified)",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "Gram(s)",
+       "operator": "="
+      }
+     ]
+    },
+    {
+     "name": "Total Sugars",
+     "category": "sugar",
+     "ingredientGroup": "Sugar",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 1,
+       "unit": "Gram(s)",
+       "operator": "="
+      }
+     ],
+     "nestedRows": [
+      {
+       "name": "Added Sugars",
+       "category": "sugar",
+       "ingredientGroup": "Sugar",
+       "quantity": [
+        {
+         "servingSizeOrder": 1,
+         "quantity": 0,
+         "unit": "Gram(s)",
+         "operator": "="
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Protein",
+   "category": "protein",
+   "ingredientGroup": "Protein",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 25,
+     "unit": "Gram(s)",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Vitamin D",
+   "category": "vitamin",
+   "ingredientGroup": "Vitamin D",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0,
+     "unit": "mcg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Calcium",
+   "category": "mineral",
+   "ingredientGroup": "Calcium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 148,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Iron",
+   "category": "mineral",
+   "ingredientGroup": "Iron",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Potassium",
+   "category": "mineral",
+   "ingredientGroup": "Potassium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 170,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  }
+ ],
+ "otheringredients": {
+  "text": null,
+  "ingredients": [
+   {
+    "order": 1,
+    "name": "Whey Protein Isolate",
+    "forms": [
+     {
+      "order": 1,
+      "name": "Sunflower Lecithin"
+     }
+    ]
+   },
+   {
+    "order": 2,
+    "name": "Whey Protein Concentrate",
+    "forms": [
+     {
+      "order": 1,
+      "name": "Sunflower Lecithin"
+     }
+    ]
+   },
+   {
+    "order": 3,
+    "name": "Whey Protein Isolate, Hydrolyzed",
+    "forms": []
+   },
+   {
+    "order": 4,
+    "name": "Natural & Artificial Flavors",
+    "forms": []
+   },
+   {
+    "order": 5,
+    "name": "Salt",
+    "forms": []
+   },
+   {
+    "order": 6,
+    "name": "Cinnabon Makara",
+    "forms": [
+     {
+      "order": 1,
+      "name": "Cinnamon, Powder"
+     }
+    ]
+   },
+   {
+    "order": 7,
+    "name": "Proteases",
+    "forms": []
+   },
+   {
+    "order": 8,
+    "name": "Bromelain",
+    "forms": []
+   },
+   {
+    "order": 9,
+    "name": "Lactase",
+    "forms": []
+   },
+   {
+    "order": 10,
+    "name": "Xanthan Gum",
+    "forms": []
+   },
+   {
+    "order": 11,
+    "name": "Cellulose Gum",
+    "forms": []
+   },
+   {
+    "order": 12,
+    "name": "Sucralose",
+    "forms": []
+   }
+  ]
+ },
+ "statements": [
+  {
+   "type": "Suggested/Recommended/Usage/Directions",
+   "notes": "Directions: Mix each scoop (serving) of GHOST Whey x Cinnabon with 5-6 oz of water or beverage of choice. Vary amount of liquid to taste.\r\nGHOST Whey was conceived to feed savagery around the clock\r\nMorning\r\nPost workout\r\nThroughout the day\r\nBefore bed\r\nLegends don't always use a shaker\r\nGHOST Whey is versatile AF. Use it in smoothies, protein ice cream, oats, pancakes and baked goods."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Get inspired at ghostlifestyle.com"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Full disclosure protein\r\nWhey protein isolate 90% 14.53 g delivering 12.5 g protein\r\nWhey protein concentrate 80% 13.16 g delivering 10 g protein\r\nHydrolyzed whey protein isolate 2.98 g delivering 2.5 g protein"
+  },
+  {
+   "type": "Formulation re: Does NOT Contain",
+   "notes": "No amino spiking\r\nSoy free\r\nGluten free"
+  },
+  {
+   "type": "Precautions re: Children",
+   "notes": "Warning: This product is only intended for healthy adults."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Immediately discontinue use and consult a licensed, qualified healthcare professional if you experience any adverse reaction to this product.\r\nCA Prop 65 Warning: This product may expose you to chemicals including lead known to the State of California to cause cancer and birth defects or other reproductive harm. For more information, go to www.P65Warnings.ca.gov."
+  },
+  {
+   "type": "Storage",
+   "notes": "Our scoop's always on top\r\nThe patented GHOST nested scoop ensures you never go digging for your scoop again.\r\nAt time of fill\r\nAfter settling\r\nStore in a cool, dry place.\r\nContents sold by weight not volume. Some settling may occur."
+  },
+  {
+   "type": "Precautions re: Children",
+   "notes": "Keep out of reach of children."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Do not use if safety seal is broken or missing."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Follow us @ghostlifestyle\r\nTwitter\r\nFacebook\r\nInstagram\r\nYouTube\r\nTikTok\r\nwww.ghostlifestyle.com"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Cinnabon\r\nBakery Inspired\r\nNaturally and artificially flavored\r\n130 calories\r\n25 g protein"
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Notice: Use this product as a food supplement only. Do not use for weight reduction."
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "GHOST\r\nBe Seen"
+  },
+  {
+   "type": "Precautions re: Allergies",
+   "notes": "Contains: milk"
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "Manufactured in the U.S.A. in a GMP Compliant Facility\r\nContains ingredients of International and Domestic Origin"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "This product is made with real Cinnabon Makara Cinnamon Powder... but sorry legend, no actual Cinnabon Cinnamon rolls."
+  },
+  {
+   "type": "Precautions re: Allergies",
+   "notes": "Contains bioengineered food ingredients"
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "Cinnabon and the Cinnabon Logo are registered trademarks of Cinnabon Franchisor SPV LLC.\r\nCopyright 2022 Cinnabon Franchisor SPV LLC."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Calories per gram: \r\nFat 9\r\nCarbohydrate 4\r\nProtein 4"
+  }
+ ],
+ "events": [
+  {
+   "type": "Date entered into DSLD",
+   "date": "2025-05-21"
+  }
+ ]
+}

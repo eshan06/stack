@@ -1,0 +1,1563 @@
+[
+ {
+  "dsld": 335107,
+  "name": "Cellucor C4 Original Watermelon",
+  "checks": {
+   "certification": {
+    "status": "fail",
+    "summary": "No testing program on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "pass",
+    "summary": "Every dose listed"
+   },
+   "caffeine": {
+    "status": "pass",
+    "summary": "200 mg a scoop"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 0,
+  "caffeineMg": 200,
+  "caffeineUnknown": 0,
+  "stimulants": [],
+  "passed": 3
+ },
+ {
+  "dsld": 335103,
+  "name": "Cellucor C4 Original Bubble Yum Original",
+  "checks": {
+   "certification": {
+    "status": "fail",
+    "summary": "No testing program on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "pass",
+    "summary": "Every dose listed"
+   },
+   "caffeine": {
+    "status": "pass",
+    "summary": "200 mg a scoop"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 0,
+  "caffeineMg": 200,
+  "caffeineUnknown": 0,
+  "stimulants": [],
+  "passed": 3
+ },
+ {
+  "dsld": 335104,
+  "name": "Cellucor C4 Original Cherry",
+  "checks": {
+   "certification": {
+    "status": "fail",
+    "summary": "No testing program on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "pass",
+    "summary": "Every dose listed"
+   },
+   "caffeine": {
+    "status": "pass",
+    "summary": "200 mg a scoop"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 0,
+  "caffeineMg": 200,
+  "caffeineUnknown": 0,
+  "stimulants": [],
+  "passed": 3
+ },
+ {
+  "dsld": 335116,
+  "name": "Cellucor C4 Ultimate Icy Blue Razz",
+  "checks": {
+   "certification": {
+    "status": "fail",
+    "summary": "No testing program on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "pass",
+    "summary": "Every dose listed"
+   },
+   "caffeine": {
+    "status": "caution",
+    "summary": "300 mg a scoop"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 0,
+  "caffeineMg": 300,
+  "caffeineUnknown": 0,
+  "stimulants": [],
+  "passed": 2
+ },
+ {
+  "dsld": 335127,
+  "name": "Cellucor C4 Ultimate Strength Watermelon",
+  "checks": {
+   "certification": {
+    "status": "fail",
+    "summary": "No testing program on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "caution",
+    "summary": "2 doses hidden in 150 mg"
+   },
+   "caffeine": {
+    "status": "caution",
+    "summary": "300 mg a scoop"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 2,
+  "caffeineMg": 300,
+  "caffeineUnknown": 0,
+  "stimulants": [],
+  "passed": 1
+ },
+ {
+  "dsld": 295486,
+  "name": "Cellucor C4 Original Orange Burst",
+  "checks": {
+   "certification": {
+    "status": "fail",
+    "summary": "No testing program on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "caution",
+    "summary": "3 doses hidden in 425 mg"
+   },
+   "caffeine": {
+    "status": "pass",
+    "summary": "150 mg a scoop"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 3,
+  "caffeineMg": 150,
+  "caffeineUnknown": 0,
+  "stimulants": [],
+  "passed": 2
+ },
+ {
+  "dsld": 334784,
+  "name": "GHOST Legend Blue Raspberry",
+  "checks": {
+   "certification": {
+    "status": "fail",
+    "summary": "No testing program on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "caution",
+    "summary": "6 doses hidden in 3 blends"
+   },
+   "caffeine": {
+    "status": "caution",
+    "summary": "300 mg, plus 1 with no amount"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 6,
+  "caffeineMg": 300,
+  "caffeineUnknown": 1,
+  "stimulants": [],
+  "passed": 1
+ },
+ {
+  "dsld": 334787,
+  "name": "GHOST Legend Welch's Grape",
+  "checks": {
+   "certification": {
+    "status": "fail",
+    "summary": "No testing program on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "caution",
+    "summary": "6 doses hidden in 3 blends"
+   },
+   "caffeine": {
+    "status": "caution",
+    "summary": "300 mg, plus 1 with no amount"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 6,
+  "caffeineMg": 300,
+  "caffeineUnknown": 1,
+  "stimulants": [],
+  "passed": 1
+ },
+ {
+  "dsld": 327319,
+  "name": "GHOST Legend Lemon Crush",
+  "checks": {
+   "certification": {
+    "status": "fail",
+    "summary": "No testing program on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "caution",
+    "summary": "2 doses hidden in 50 mg"
+   },
+   "caffeine": {
+    "status": "caution",
+    "summary": "250 mg, plus 1 with no amount"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 2,
+  "caffeineMg": 250,
+  "caffeineUnknown": 1,
+  "stimulants": [],
+  "passed": 1
+ },
+ {
+  "dsld": 229010,
+  "name": "DAS Labs Bucked Up Pre-Workout Blue Raz",
+  "checks": {
+   "certification": {
+    "status": "fail",
+    "summary": "No testing program on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "caution",
+    "summary": "4 doses hidden in 2 blends"
+   },
+   "caffeine": {
+    "status": "pass",
+    "summary": "200 mg a scoop"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 4,
+  "caffeineMg": 200,
+  "caffeineUnknown": 0,
+  "stimulants": [],
+  "passed": 2
+ },
+ {
+  "dsld": 329410,
+  "name": "Bucked Up Bucked Up Pre-Workout Iced Tea Lemonade",
+  "checks": {
+   "certification": {
+    "status": "fail",
+    "summary": "No testing program on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "caution",
+    "summary": "4 doses hidden in 2 blends"
+   },
+   "caffeine": {
+    "status": "pass",
+    "summary": "200 mg a scoop"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 4,
+  "caffeineMg": 200,
+  "caffeineUnknown": 0,
+  "stimulants": [],
+  "passed": 2
+ },
+ {
+  "dsld": 328426,
+  "name": "Bucked Up Bucked Up Pre-Workout Gold",
+  "checks": {
+   "certification": {
+    "status": "fail",
+    "summary": "No testing program on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "caution",
+    "summary": "4 doses hidden in 2 blends"
+   },
+   "caffeine": {
+    "status": "pass",
+    "summary": "200 mg a scoop"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 4,
+  "caffeineMg": 200,
+  "caffeineUnknown": 0,
+  "stimulants": [],
+  "passed": 2
+ },
+ {
+  "dsld": 333988,
+  "name": "DAS Labs Bucked Up Pre-Workout KO Kiwi",
+  "checks": {
+   "certification": {
+    "status": "fail",
+    "summary": "No testing program on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "caution",
+    "summary": "4 doses hidden in 2 blends"
+   },
+   "caffeine": {
+    "status": "pass",
+    "summary": "200 mg a scoop"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 4,
+  "caffeineMg": 200,
+  "caffeineUnknown": 0,
+  "stimulants": [],
+  "passed": 2
+ },
+ {
+  "dsld": 232851,
+  "name": "Gorilla Mind Gorilla Mode Mango Peach",
+  "checks": {
+   "certification": {
+    "status": "fail",
+    "summary": "No testing program on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "pass",
+    "summary": "No blends on the label"
+   },
+   "caffeine": {
+    "status": "caution",
+    "summary": "350 mg a scoop"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 0,
+  "caffeineMg": 350,
+  "caffeineUnknown": 0,
+  "stimulants": [],
+  "passed": 2
+ },
+ {
+  "dsld": 301124,
+  "name": "Gorilla Mind Gorilla Mode Gorilla Krush",
+  "checks": {
+   "certification": {
+    "status": "fail",
+    "summary": "No testing program on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "pass",
+    "summary": "No blends on the label"
+   },
+   "caffeine": {
+    "status": "pass",
+    "summary": "175 mg a serving"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 0,
+  "caffeineMg": 175,
+  "caffeineUnknown": 0,
+  "stimulants": [],
+  "passed": 3
+ },
+ {
+  "dsld": 298797,
+  "name": "Kaged Pre-Kaged Grape",
+  "checks": {
+   "certification": {
+    "status": "pass",
+    "summary": "Informed Sport, on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "caution",
+    "summary": "29 doses hidden in 100 mg"
+   },
+   "caffeine": {
+    "status": "caution",
+    "summary": "274 mg, plus 2 with no amount"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 29,
+  "caffeineMg": 274,
+  "caffeineUnknown": 2,
+  "stimulants": [],
+  "passed": 2
+ },
+ {
+  "dsld": 323462,
+  "name": "Kaged Pre-Kaged Cherry Bomb",
+  "checks": {
+   "certification": {
+    "status": "pass",
+    "summary": "Informed Sport, on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "caution",
+    "summary": "29 doses hidden in 100 mg"
+   },
+   "caffeine": {
+    "status": "caution",
+    "summary": "274 mg, plus 2 with no amount"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 29,
+  "caffeineMg": 274,
+  "caffeineUnknown": 2,
+  "stimulants": [],
+  "passed": 2
+ },
+ {
+  "dsld": 323463,
+  "name": "Kaged Pre-Kaged Elite Fruit Punch",
+  "checks": {
+   "certification": {
+    "status": "pass",
+    "summary": "Informed Sport, on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "caution",
+    "summary": "2 doses hidden in 150 mg"
+   },
+   "caffeine": {
+    "status": "caution",
+    "summary": "388 mg, plus 1 with no amount"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 2,
+  "caffeineMg": 388,
+  "caffeineUnknown": 1,
+  "stimulants": [],
+  "passed": 2
+ },
+ {
+  "dsld": 277643,
+  "name": "Alani Nu Pre-Workout Mimosa",
+  "checks": {
+   "certification": {
+    "status": "fail",
+    "summary": "No testing program on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "pass",
+    "summary": "No blends on the label"
+   },
+   "caffeine": {
+    "status": "pass",
+    "summary": "200 mg a scoop"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 0,
+  "caffeineMg": 200,
+  "caffeineUnknown": 0,
+  "stimulants": [],
+  "passed": 3
+ },
+ {
+  "dsld": 336633,
+  "name": "Alani Nu Pre-Workout+ Rocket Pop",
+  "checks": {
+   "certification": {
+    "status": "fail",
+    "summary": "No testing program on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "pass",
+    "summary": "No blends on the label"
+   },
+   "caffeine": {
+    "status": "caution",
+    "summary": "300 mg a scoop"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 0,
+  "caffeineMg": 300,
+  "caffeineUnknown": 0,
+  "stimulants": [],
+  "passed": 2
+ },
+ {
+  "dsld": 299229,
+  "name": "Ryse Pre-Workout Baja Burst",
+  "checks": {
+   "certification": {
+    "status": "fail",
+    "summary": "No testing program on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "pass",
+    "summary": "No blends on the label"
+   },
+   "caffeine": {
+    "status": "fail",
+    "summary": "416 mg a scoop"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 0,
+  "caffeineMg": 416,
+  "caffeineUnknown": 0,
+  "stimulants": [],
+  "passed": 2
+ },
+ {
+  "dsld": 264526,
+  "name": "Ryse SunnyD Pre-Workout Tangy Original",
+  "checks": {
+   "certification": {
+    "status": "fail",
+    "summary": "No testing program on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "pass",
+    "summary": "No blends on the label"
+   },
+   "caffeine": {
+    "status": "fail",
+    "summary": "400 mg a scoop"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 0,
+  "caffeineMg": 400,
+  "caffeineUnknown": 0,
+  "stimulants": [],
+  "passed": 2
+ },
+ {
+  "dsld": 269517,
+  "name": "Redcon1 Total War Blue Raspberry",
+  "checks": {
+   "certification": {
+    "status": "fail",
+    "summary": "No testing program on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "pass",
+    "summary": "No blends on the label"
+   },
+   "caffeine": {
+    "status": "caution",
+    "summary": "350 mg, plus 1 with no amount"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 0,
+  "caffeineMg": 350,
+  "caffeineUnknown": 1,
+  "stimulants": [],
+  "passed": 2
+ },
+ {
+  "dsld": 248748,
+  "name": "Legion Pulse Fruit Punch",
+  "checks": {
+   "certification": {
+    "status": "fail",
+    "summary": "Says tested, names no program"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "pass",
+    "summary": "No blends on the label"
+   },
+   "caffeine": {
+    "status": "caution",
+    "summary": "350 mg a scoop"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 0,
+  "caffeineMg": 350,
+  "caffeineUnknown": 0,
+  "stimulants": [],
+  "passed": 2
+ },
+ {
+  "dsld": 248750,
+  "name": "Legion Pulse Stim-Free Fruit Punch",
+  "checks": {
+   "certification": {
+    "status": "fail",
+    "summary": "Says tested, names no program"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "pass",
+    "summary": "No blends on the label"
+   },
+   "caffeine": {
+    "status": "pass",
+    "summary": "None on the label"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 0,
+  "caffeineMg": 0,
+  "caffeineUnknown": 0,
+  "stimulants": [],
+  "passed": 3
+ },
+ {
+  "dsld": 42244,
+  "name": "ON Optimum Nutrition Gold Standard Pre-Workout Blueberry Lemonade",
+  "checks": {
+   "certification": {
+    "status": "pass",
+    "summary": "Informed Choice, on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "caution",
+    "summary": "2 doses hidden in 25 mg"
+   },
+   "caffeine": {
+    "status": "pass",
+    "summary": "175 mg a scoop"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 2,
+  "caffeineMg": 175,
+  "caffeineUnknown": 0,
+  "stimulants": [],
+  "passed": 3
+ },
+ {
+  "dsld": 313189,
+  "name": "RAW Thuper Thavage Pre-Workout White Cherry",
+  "checks": {
+   "certification": {
+    "status": "fail",
+    "summary": "Says tested, names no program"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "caution",
+    "summary": "6 doses hidden in 1,000 mg"
+   },
+   "caffeine": {
+    "status": "fail",
+    "summary": "400 mg a scoop"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 6,
+  "caffeineMg": 400,
+  "caffeineUnknown": 0,
+  "stimulants": [],
+  "passed": 1
+ },
+ {
+  "dsld": 180041,
+  "name": "Metabolic Nutrition E.S.P. Pre-Workout Blue Raspberry",
+  "checks": {
+   "certification": {
+    "status": "fail",
+    "summary": "No testing program on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "caution",
+    "summary": "9 doses hidden in one blend"
+   },
+   "caffeine": {
+    "status": "caution",
+    "summary": "1 source with no amount"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 9,
+  "caffeineMg": 0,
+  "caffeineUnknown": 1,
+  "stimulants": [],
+  "passed": 1
+ },
+ {
+  "dsld": 307031,
+  "name": "Anabolic Warfare Project Bulk",
+  "checks": {
+   "certification": {
+    "status": "fail",
+    "summary": "No testing program on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "pass",
+    "summary": "No blends on the label"
+   },
+   "caffeine": {
+    "status": "pass",
+    "summary": "None on the label"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 0,
+  "caffeineMg": 0,
+  "caffeineUnknown": 0,
+  "stimulants": [],
+  "passed": 3
+ },
+ {
+  "dsld": 31742,
+  "name": "Rivalus Pulse",
+  "checks": {
+   "certification": {
+    "status": "fail",
+    "summary": "No testing program on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "caution",
+    "summary": "6 doses hidden in 2,400 mg"
+   },
+   "caffeine": {
+    "status": "pass",
+    "summary": "None on the label"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 6,
+  "caffeineMg": 0,
+  "caffeineUnknown": 0,
+  "stimulants": [],
+  "passed": 2
+ },
+ {
+  "dsld": 3416,
+  "name": "USPlabs Jack3d Green Apple",
+  "checks": {
+   "certification": {
+    "status": "fail",
+    "summary": "No testing program on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "caution",
+    "summary": "6 doses hidden in 4,145 mg"
+   },
+   "caffeine": {
+    "status": "caution",
+    "summary": "1 source with no amount"
+   },
+   "stimulants": {
+    "status": "fail",
+    "summary": "DMAA on the label"
+   }
+  },
+  "hiddenDoses": 6,
+  "caffeineMg": 0,
+  "caffeineUnknown": 1,
+  "stimulants": [
+   "DMAA"
+  ],
+  "passed": 0
+ },
+ {
+  "dsld": 21704,
+  "name": "Kempo Nutrition Tiger Claw DMAA",
+  "checks": {
+   "certification": {
+    "status": "fail",
+    "summary": "No testing program on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "caution",
+    "summary": "8 doses hidden in 3 blends"
+   },
+   "caffeine": {
+    "status": "caution",
+    "summary": "2 sources with no amount"
+   },
+   "stimulants": {
+    "status": "fail",
+    "summary": "2 on the label"
+   }
+  },
+  "hiddenDoses": 8,
+  "caffeineMg": 0,
+  "caffeineUnknown": 2,
+  "stimulants": [
+   "DMAA",
+   "BMPEA"
+  ],
+  "passed": 0
+ },
+ {
+  "dsld": 210046,
+  "name": "Medfit RX Dycardrol DMHA Pre-Workout Pump'd Grape Flavored",
+  "checks": {
+   "certification": {
+    "status": "fail",
+    "summary": "No testing program on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "pass",
+    "summary": "No blends on the label"
+   },
+   "caffeine": {
+    "status": "pass",
+    "summary": "200 mg a serving"
+   },
+   "stimulants": {
+    "status": "fail",
+    "summary": "DMHA on the label"
+   }
+  },
+  "hiddenDoses": 0,
+  "caffeineMg": 200,
+  "caffeineUnknown": 0,
+  "stimulants": [
+   "DMHA"
+  ],
+  "passed": 2
+ },
+ {
+  "dsld": 204923,
+  "name": "Blackstone Labs Dust X Pineapple Mango",
+  "checks": {
+   "certification": {
+    "status": "fail",
+    "summary": "No testing program on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "pass",
+    "summary": "No blends on the label"
+   },
+   "caffeine": {
+    "status": "caution",
+    "summary": "350 mg a scoop"
+   },
+   "stimulants": {
+    "status": "fail",
+    "summary": "DMHA on the label"
+   }
+  },
+  "hiddenDoses": 0,
+  "caffeineMg": 350,
+  "caffeineUnknown": 0,
+  "stimulants": [
+   "DMHA"
+  ],
+  "passed": 1
+ },
+ {
+  "dsld": 266785,
+  "name": "Pharma War Alpha Mood",
+  "checks": {
+   "certification": {
+    "status": "fail",
+    "summary": "No testing program on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "caution",
+    "summary": "3 doses hidden in 1,188 mg"
+   },
+   "caffeine": {
+    "status": "caution",
+    "summary": "1 source with no amount"
+   },
+   "stimulants": {
+    "status": "fail",
+    "summary": "DMBA on the label"
+   }
+  },
+  "hiddenDoses": 3,
+  "caffeineMg": 0,
+  "caffeineUnknown": 1,
+  "stimulants": [
+   "DMBA"
+  ],
+  "passed": 0
+ },
+ {
+  "dsld": 308417,
+  "name": "Optimum Nutrition Gold Standard 100% Whey Vanilla",
+  "checks": {
+   "certification": {
+    "status": "pass",
+    "summary": "Informed Choice, on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "pass",
+    "summary": "No blends on the label"
+   },
+   "caffeine": {
+    "status": "pass",
+    "summary": "None on the label"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 0,
+  "caffeineMg": 0,
+  "caffeineUnknown": 0,
+  "stimulants": [],
+  "passed": 4
+ },
+ {
+  "dsld": 308404,
+  "name": "ON OPtimum Nutrition Gold Standard 100% Whey Cookies & Cream",
+  "checks": {
+   "certification": {
+    "status": "pass",
+    "summary": "Informed Choice, on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "pass",
+    "summary": "No blends on the label"
+   },
+   "caffeine": {
+    "status": "pass",
+    "summary": "None on the label"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 0,
+  "caffeineMg": 0,
+  "caffeineUnknown": 0,
+  "stimulants": [],
+  "passed": 4
+ },
+ {
+  "dsld": 302405,
+  "name": "Dymatize ISO100 Hydrolyzed Gourmet Chocolate",
+  "checks": {
+   "certification": {
+    "status": "pass",
+    "summary": "Informed Choice, on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "pass",
+    "summary": "No blends on the label"
+   },
+   "caffeine": {
+    "status": "pass",
+    "summary": "None on the label"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 0,
+  "caffeineMg": 0,
+  "caffeineUnknown": 0,
+  "stimulants": [],
+  "passed": 4
+ },
+ {
+  "dsld": 210625,
+  "name": "Dymatize ISO100 Clear Grape",
+  "checks": {
+   "certification": {
+    "status": "pass",
+    "summary": "Informed Choice, on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "pass",
+    "summary": "No blends on the label"
+   },
+   "caffeine": {
+    "status": "pass",
+    "summary": "None on the label"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 0,
+  "caffeineMg": 0,
+  "caffeineUnknown": 0,
+  "stimulants": [],
+  "passed": 4
+ },
+ {
+  "dsld": 305677,
+  "name": "The Isopure Company Isopure Zero Carb Mint Chocolate Chip",
+  "checks": {
+   "certification": {
+    "status": "fail",
+    "summary": "No testing program on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "pass",
+    "summary": "No blends on the label"
+   },
+   "caffeine": {
+    "status": "pass",
+    "summary": "None on the label"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 0,
+  "caffeineMg": 0,
+  "caffeineUnknown": 0,
+  "stimulants": [],
+  "passed": 3
+ },
+ {
+  "dsld": 63630,
+  "name": "MuscleTech Performance Series Nitro Tech Strawberry",
+  "checks": {
+   "certification": {
+    "status": "fail",
+    "summary": "No testing program on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "pass",
+    "summary": "Every dose listed"
+   },
+   "caffeine": {
+    "status": "pass",
+    "summary": "None on the label"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 0,
+  "caffeineMg": 0,
+  "caffeineUnknown": 0,
+  "stimulants": [],
+  "passed": 3
+ },
+ {
+  "dsld": 327328,
+  "name": "GHOST Whey Protein Cinnabon",
+  "checks": {
+   "certification": {
+    "status": "fail",
+    "summary": "No testing program on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "pass",
+    "summary": "No blends on the label"
+   },
+   "caffeine": {
+    "status": "pass",
+    "summary": "None on the label"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 0,
+  "caffeineMg": 0,
+  "caffeineUnknown": 0,
+  "stimulants": [],
+  "passed": 3
+ },
+ {
+  "dsld": 274376,
+  "name": "Legion Whey+ Dutch Chocolate",
+  "checks": {
+   "certification": {
+    "status": "fail",
+    "summary": "No testing program on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "pass",
+    "summary": "No blends on the label"
+   },
+   "caffeine": {
+    "status": "pass",
+    "summary": "None on the label"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 0,
+  "caffeineMg": 0,
+  "caffeineUnknown": 0,
+  "stimulants": [],
+  "passed": 3
+ },
+ {
+  "dsld": 323024,
+  "name": "Momentous Essential Protein Vanilla",
+  "checks": {
+   "certification": {
+    "status": "pass",
+    "summary": "NSF Certified for Sport and Informed Sport, on the label"
+   },
+   "heavyMetals": {
+    "status": "published",
+    "summary": "Momentous publishes results"
+   },
+   "blend": {
+    "status": "pass",
+    "summary": "Every dose listed"
+   },
+   "caffeine": {
+    "status": "pass",
+    "summary": "None on the label"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 0,
+  "caffeineMg": 0,
+  "caffeineUnknown": 0,
+  "stimulants": [],
+  "passed": 4
+ },
+ {
+  "dsld": 232880,
+  "name": "Klean Athlete Klean Isolate",
+  "checks": {
+   "certification": {
+    "status": "pass",
+    "summary": "NSF Certified for Sport, on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "pass",
+    "summary": "No blends on the label"
+   },
+   "caffeine": {
+    "status": "pass",
+    "summary": "None on the label"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 0,
+  "caffeineMg": 0,
+  "caffeineUnknown": 0,
+  "stimulants": [],
+  "passed": 4
+ },
+ {
+  "dsld": 309674,
+  "name": "Cellucor Whey Sport Vanilla",
+  "checks": {
+   "certification": {
+    "status": "pass",
+    "summary": "NSF Certified for Sport, on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "pass",
+    "summary": "No blends on the label"
+   },
+   "caffeine": {
+    "status": "pass",
+    "summary": "None on the label"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 0,
+  "caffeineMg": 0,
+  "caffeineUnknown": 0,
+  "stimulants": [],
+  "passed": 4
+ },
+ {
+  "dsld": 320087,
+  "name": "RAW BUM Itholate Protein Birthday Cake",
+  "checks": {
+   "certification": {
+    "status": "fail",
+    "summary": "No testing program on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "pass",
+    "summary": "No blends on the label"
+   },
+   "caffeine": {
+    "status": "pass",
+    "summary": "None on the label"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 0,
+  "caffeineMg": 0,
+  "caffeineUnknown": 0,
+  "stimulants": [],
+  "passed": 3
+ },
+ {
+  "dsld": 312227,
+  "name": "Transparent Labs Creatine HMB Strawberry Lemonade",
+  "checks": {
+   "certification": {
+    "status": "pass",
+    "summary": "Informed Choice, on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "pass",
+    "summary": "No blends on the label"
+   },
+   "caffeine": {
+    "status": "pass",
+    "summary": "None on the label"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 0,
+  "caffeineMg": 0,
+  "caffeineUnknown": 0,
+  "stimulants": [],
+  "passed": 4
+ },
+ {
+  "dsld": 295773,
+  "name": "Transparent Labs Bulk Strawberry Kiwi",
+  "checks": {
+   "certification": {
+    "status": "fail",
+    "summary": "No testing program on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "caution",
+    "summary": "2 doses hidden in 50 mg"
+   },
+   "caffeine": {
+    "status": "pass",
+    "summary": "200 mg a scoop"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 2,
+  "caffeineMg": 200,
+  "caffeineUnknown": 0,
+  "stimulants": [],
+  "passed": 2
+ },
+ {
+  "dsld": 235619,
+  "name": "Garden of Life Sport Organic Plant-Based Energy + Focus Blackberry Flavor",
+  "checks": {
+   "certification": {
+    "status": "pass",
+    "summary": "NSF Certified for Sport and Informed Choice, on the label"
+   },
+   "heavyMetals": {
+    "status": "none",
+    "summary": "No public lab results"
+   },
+   "blend": {
+    "status": "caution",
+    "summary": "7 doses hidden in 2 blends"
+   },
+   "caffeine": {
+    "status": "caution",
+    "summary": "1 source with no amount"
+   },
+   "stimulants": {
+    "status": "pass",
+    "summary": "None on the label"
+   }
+  },
+  "hiddenDoses": 7,
+  "caffeineMg": 0,
+  "caffeineUnknown": 1,
+  "stimulants": [],
+  "passed": 2
+ }
+]

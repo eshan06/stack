@@ -22,7 +22,12 @@ export type DsldRow = {
   ingredientGroup?: string;
   quantity?: DsldQuantity[];
   nestedRows?: DsldRow[];
+  /** Forms and sources printed with the row; a blend with no nested rows lists its parts here. */
+  forms?: { order?: number; name?: string }[];
 };
+
+/** A printed statement: seals, claims, warnings, directions. */
+export type DsldStatement = { type?: string; notes?: string };
 
 export type DsldLabel = {
   id: number;
@@ -35,6 +40,9 @@ export type DsldLabel = {
   servingSizes?: { order?: number; minQuantity?: number; unit?: string; notes?: string }[];
   ingredientRows?: DsldRow[];
   otheringredients?: { text?: string | null; ingredients?: DsldOtherIngredient[] } | null;
+  statements?: DsldStatement[];
+  /** Label history; "Date entered into DSLD" is when NIH added it. */
+  events?: { type?: string; date?: string }[];
 };
 
 export type DsldOtherIngredient = { order?: number; name?: string; forms?: { order?: number; name?: string }[] };
@@ -93,7 +101,7 @@ const grouped = (...groups: string[]) => (row: DsldRow) => groups.includes((row.
 const byOrder = <T extends { order?: number }>(list: T[] | undefined): T[] => [...(list ?? [])].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
 /** "Other ingredients" as a label prints them, a blend with its parts in brackets. */
-function ingredientList(label: DsldLabel): string | null {
+export function ingredientList(label: DsldLabel): string | null {
   const other = label.otheringredients;
   if (other?.text?.trim()) return other.text.trim();
   const items = byOrder(other?.ingredients)

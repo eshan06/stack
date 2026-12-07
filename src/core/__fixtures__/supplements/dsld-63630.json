@@ -1,0 +1,655 @@
+{
+ "id": 63630,
+ "fullName": "Nitro Tech Strawberry",
+ "brandName": "MuscleTech Performance Series",
+ "upcSku": "6 31656 70326 9",
+ "entryDate": "2016-08-24",
+ "servingSizes": [
+  {
+   "order": 1,
+   "minQuantity": 44,
+   "unit": "Gram(s)",
+   "notes": "1-2 scoops"
+  }
+ ],
+ "ingredientRows": [
+  {
+   "name": "Calories",
+   "category": "other",
+   "ingredientGroup": "Calories",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 160,
+     "unit": "Calorie(s)",
+     "operator": "="
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "Calories from Fat",
+     "category": "other",
+     "ingredientGroup": "Calories",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 20,
+       "unit": "Calorie(s)",
+       "operator": "="
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Total Fat",
+   "category": "fat",
+   "ingredientGroup": "Fat (unspecified)",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 2.5,
+     "unit": "Gram(s)",
+     "operator": "="
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "Saturated Fat",
+     "category": "fat",
+     "ingredientGroup": "Saturated fat",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 1.5,
+       "unit": "Gram(s)",
+       "operator": "="
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Cholesterol",
+   "category": "fat",
+   "ingredientGroup": "Cholesterol",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 70,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Total Carbohydrates",
+   "category": "sugar",
+   "ingredientGroup": "Carbohydrate",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 4,
+     "unit": "Gram(s)",
+     "operator": "="
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "Sugar",
+     "category": "sugar",
+     "ingredientGroup": "Sugar",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 1,
+       "unit": "Gram(s)",
+       "operator": "="
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Protein",
+   "category": "protein",
+   "ingredientGroup": "Protein (unspecified)",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 30,
+     "unit": "Gram(s)",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Calcium",
+   "category": "mineral",
+   "ingredientGroup": "Calcium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 240,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Sodium",
+   "category": "mineral",
+   "ingredientGroup": "Sodium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 180,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Nitro-Amino Matrix",
+   "category": "blend",
+   "ingredientGroup": "Blend (Amino Acid/Protein)",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "operator": "="
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "L-Leucine",
+     "category": "amino acid",
+     "ingredientGroup": "Leucine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 3.2,
+       "unit": "Gram(s)",
+       "operator": "="
+      }
+     ],
+     "forms": [
+      {
+       "order": 1,
+       "name": "L-Leucine"
+      },
+      {
+       "order": 2,
+       "name": "Whey Peptides"
+      },
+      {
+       "order": 3,
+       "name": "Whey Protein Concentrate"
+      },
+      {
+       "order": 4,
+       "name": "Whey Protein Isolate"
+      }
+     ]
+    },
+    {
+     "name": "L-Isoleucine",
+     "category": "amino acid",
+     "ingredientGroup": "Isoleucine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 1.9,
+       "unit": "Gram(s)",
+       "operator": "="
+      }
+     ],
+     "forms": [
+      {
+       "order": 1,
+       "name": "L-Isoleucine"
+      },
+      {
+       "order": 2,
+       "name": "Whey Peptides"
+      },
+      {
+       "order": 3,
+       "name": "Whey Protein Concentrate"
+      },
+      {
+       "order": 4,
+       "name": "Whey Protein Isolate"
+      }
+     ]
+    },
+    {
+     "name": "L-Valine",
+     "category": "amino acid",
+     "ingredientGroup": "Valine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 1.8,
+       "unit": "Gram(s)",
+       "operator": "="
+      }
+     ],
+     "forms": [
+      {
+       "order": 1,
+       "name": "L-Valine"
+      },
+      {
+       "order": 2,
+       "name": "Whey Peptides"
+      },
+      {
+       "order": 3,
+       "name": "Whey Protein Concentrate"
+      },
+      {
+       "order": 4,
+       "name": "Whey Protein Isolate"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Scientifically Studied Musclebuilder",
+   "category": "blend",
+   "ingredientGroup": "Blend",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "operator": "="
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "Creatine Monohydrate",
+     "category": "non-nutrient/non-botanical",
+     "ingredientGroup": "Creatine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 3,
+       "unit": "Gram(s)",
+       "operator": "="
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "otheringredients": {
+  "text": null,
+  "ingredients": [
+   {
+    "order": 1,
+    "name": "Isolate Protein & Peptide Blend",
+    "forms": [
+     {
+      "order": 1,
+      "name": "Whey Protein Isolate"
+     },
+     {
+      "order": 2,
+      "name": "Whey Protein isolate"
+     },
+     {
+      "order": 3,
+      "name": "Whey Protein peptides"
+     }
+    ]
+   },
+   {
+    "order": 2,
+    "name": "Whey Protein concentrate",
+    "forms": []
+   },
+   {
+    "order": 3,
+    "name": "Natural and Artificial flavors",
+    "forms": []
+   },
+   {
+    "order": 4,
+    "name": "Gum Blend",
+    "forms": [
+     {
+      "order": 1,
+      "name": "Carrageenan"
+     },
+     {
+      "order": 2,
+      "name": "Cellulose"
+     },
+     {
+      "order": 3,
+      "name": "Xanthan Gum"
+     }
+    ]
+   },
+   {
+    "order": 5,
+    "name": "Calcium Carbonate",
+    "forms": []
+   },
+   {
+    "order": 6,
+    "name": "Beet",
+    "forms": []
+   },
+   {
+    "order": 7,
+    "name": "Salt",
+    "forms": []
+   },
+   {
+    "order": 8,
+    "name": "Enzyplex",
+    "forms": [
+     {
+      "order": 1,
+      "name": "Amylase"
+     },
+     {
+      "order": 2,
+      "name": "Papain"
+     }
+    ]
+   },
+   {
+    "order": 9,
+    "name": "Sucralose",
+    "forms": []
+   },
+   {
+    "order": 10,
+    "name": "Citric Acid",
+    "forms": []
+   },
+   {
+    "order": 11,
+    "name": "Malic Acid",
+    "forms": []
+   },
+   {
+    "order": 12,
+    "name": "Acesulfame-Potassium",
+    "forms": []
+   },
+   {
+    "order": 13,
+    "name": "Soy Lecithin",
+    "forms": []
+   },
+   {
+    "order": 14,
+    "name": "Sunflower Lecithin",
+    "forms": []
+   }
+  ]
+ },
+ "statements": [
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "America's #1 selling bodybuilding supplement brand"
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "Made in the USA from domestic & international ingredients"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "#1 Most award winning sports nutrition brand \n"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "#1 Most clinical studies in science \n"
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "American Masters of Taste Gold Medal superior taste"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "20 years of excellence  \n"
+  },
+  {
+   "type": "Formulation re: Does NOT Contain",
+   "notes": "Guaranteed Banned substance free\n"
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "cGMP manufactured \n"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Manufactured according to cGMP standards, as is required for all dietary supplements.\n"
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "If you’re serious about performance and results, you need the ALL NEW MuscleTech Performance Series!"
+  },
+  {
+   "type": "Formulation re: Does NOT Contain",
+   "notes": "~ NO Proprietary Blends ~ NO Underdosed Key Ingredients ~ NO Banned Substances ~ NO Fillers"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "~ NO Hype ~ NO Exceptions\nJust the Most Powerful Formulas Available"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "The Most Powerful Protein Formula Ever Developed\nNITRO-TECH is a scientifically engineered whey isolate+ lean musclebuilder formula  designed for all athletes who are looking for more muscle, more strength and better performance."
+  },
+  {
+   "type": "Formula re: Type",
+   "notes": "NITRO-TECH is a scientifically engineered whey isolate+ lean musclebuilder formula  designed for all athletes who are looking for more muscle, more strength and better performance."
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "NITRO-TECH contains protein sourced primarily from whey protein isolate and whey peptides – two of the cleanest and purest protein sources available to athletes."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Other whey protein supplements might have only a few grams of these highly bioavailable and easily digested proteins.\n"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "NITRO-TECH is also enhanced with the most studied form of creatine for even better gains in muscle and strength."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "70% Better Than Regular Whey Protein for Gains in Lean Muscle"
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "1In a six-week, double-blind study involving 36 test subjects with at least three years of weight-training experience divided into three groups, subjects combining the core ingredients in NITRO-TECH with a weight-training program gained 70% more lean muscle than subjects using regular whey protein (8.8 vs. 5.1 lbs.) and increased their bench press more than subjects using regular whey protein (34 vs. 14 lbs.). These same subjects even gained 4 times the lean muscle as subjects using a placebo (8.8 vs. 2.0 lbs.)."
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "This formula provides 30g of protein from ultra-pure protein. Plus, it delivers a clinically proven dose of creatine."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Build More Strength Than Regular Whey Protein"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Each scoop of NITRO-TECH contains a research-proven dose (3 grams) of creatine monohydrate. Combined in NITRO-TECH, whey protein and creatine build more strength than regular whey protein."
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "In one study, subjects using the whey/creatine combination in NITRO-TECH increased their one-rep max bench press by 34 lbs., compared to only 14 lbs. for subjects using regular whey protein."
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Ultra-Clean Protein Formula\nA single scoop of NITRO-TECH contains 30 grams of protein, primarily from whey protein isolate and whey peptides, with only 4 grams of carbs and 2.5 grams of fat!"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Most protein powders deliver significantly less protein per scoop while some protein formulas are loaded with fat and carbs."
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "The whey protein in NITRO-TECH has been filtered using Multi-Phase Filtration Technology for less fat, lactose and impurities than cheaper protein sources."
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "Best-In-Class Taste\nEvery flavor of NITRO-TECH won in head-to-head third-party taste tests against leading competitors."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Get More for Your Money\nUnlike the competition, Performance Series products contain superior key ingredients in clinically dosed amounts that are fully disclosed so you know exactly what you are paying for."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "70% BETTER THAN WHEY\nNITRO-TECNITRO-TECH 8.8 lbs. of Lean Muscle\nWhey\nPlacebo"
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "Research conducted and published in a scientific journal shows that subjects using the core formula in NITRO-TECH gained 8.8 lbs. of lean muscle in six weeks compared to subjects who used regular whey protein and gained 5.1 lbs. These results are based on testing at St. Francis Xavier University."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "REFERENCES\n1. Burke et al., 2001. International Journal of Sport Nutrition and Exercise Metabolism. 11(3):349-64."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "New & Improved"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Research & Development"
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "70% better than regular whey\nBased on research from St. Francis Xavier University"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "WHEY ISOLATE+ LEAN MUSCLEBUILDER"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "WHEY ISOLATE & PEPTIDES PRIMARY SOURCE"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "BUILDS 70% MORE LEAN MUSCLE THAN REGULAR WHEY,1\nAMPLIFIES RECOVERY, PERFORMANCE & STRENGTH"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "30g Protein\n1g Sugar\n3g Creatine\n6.9g BCAAs\n5.3g Glutamine & Precursor\n3.2g Leucine"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "RESULTS BASED ON CORE INGREDIENT TESTING.\nSEE BACK FOR STUDY DETAILS."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "NATURAL AND ARTIFICIAL FLAVORS"
+  },
+  {
+   "type": "FDA Statement of Identity",
+   "notes": "DIETARY SUPPLEMENT"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Contains milk and soy ingredients."
+  },
+  {
+   "type": "Precautions re: Allergies",
+   "notes": "Contains milk and soy ingredients. Processed in a facility that also processes egg, wheat, tree nut, fish, shellfish and peanut ingredients."
+  },
+  {
+   "type": "FDA Disclaimer Statement",
+   "notes": "These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease."
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "This product contains 3g of creatine per serving which is in addition to the 30g of protein per serving shown in the Supplement Facts."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Creatine, in combination with whey protein, has been clinically shown in a published study in the International Journal of Sport Nutrition and Exercise Metabolism to be more effective for building muscle than just whey protein alone."
+  },
+  {
+   "type": "Formulation re: Does NOT Contain",
+   "notes": "There are no added amino acids contained within this formula that are counted towards the total amount of protein listed on the label."
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "MuscleTech is America’s #1 Selling Bodybuilding Supplement Brand based on cumulative wholesale dollar sales 2001 to present."
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "The NITRO-TECH Advantage\nIngredient NITRO-TECH Main Competitor\nProtein 30g 24g\nBCAAs 6.9g 5.5g\nLeucine 3.2g 2.5g\nCreatine 3g 0g\nGlutamine & Precursor 5.3g 4.1g\nScientifically Better Than Whey"
+  },
+  {
+   "type": "Suggested/Recommended/Usage/Directions",
+   "notes": "Directions: Mix 1 serving (1 scoop) in 6 oz. or 2 servings (2 scoops) in 12 oz. of cold water or skim milk in a glass or shaker cup. Use between major meals and after exercise. Drink 8 to 10 glasses of water daily. For maximum results, consume 4 scoops of NITRO-TECH daily for a minimum of six weeks."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Note: This product is sold by weight. Some settling may occur."
+  },
+  {
+   "type": "Suggested/Recommended/Usage/Directions",
+   "notes": "Shake container before use."
+  },
+  {
+   "type": "Storage",
+   "notes": "Store in a cool, dry place (60(0)F to 80(0)F)."
+  },
+  {
+   "type": "Precautions re: Children",
+   "notes": "WARNING: Not intended for use by persons under 18."
+  },
+  {
+   "type": "Precautions re: Pregnant or Nursing or Prescription Medications",
+   "notes": "Do not use if pregnant or nursing."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Consult a medical doctor before starting any diet or exercise program or if you have a medical condition. Do not use if packaging has been tampered with."
+  },
+  {
+   "type": "Precautions re: Children",
+   "notes": "KEEP OUT OF REACH OF CHILDREN."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "NOTICE: USE THIS PRODUCT AS A FOOD SUPPLEMENT ONLY. DO NOT USE FOR WEIGHT REDUCTION."
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "Protected by U.S. patent #6,326,513."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Made in the U.S.A. from domestic and international ingredients."
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "2015.\n"
+  },
+  {
+   "type": "General: Product/Version Code",
+   "notes": "10326US 0315"
+  }
+ ],
+ "events": [
+  {
+   "type": "Date entered into DSLD",
+   "date": "2016-08-24"
+  }
+ ]
+}

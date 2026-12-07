@@ -1,0 +1,378 @@
+{
+ "id": 299229,
+ "fullName": "Pre-Workout Baja Burst",
+ "brandName": "Ryse",
+ "upcSku": "8 54050 00835 2",
+ "entryDate": "2023-08-23",
+ "servingSizes": [
+  {
+   "order": 1,
+   "minQuantity": 12.4,
+   "unit": "Gram(s)",
+   "notes": "1 Scoop"
+  }
+ ],
+ "ingredientRows": [
+  {
+   "name": "Calories",
+   "category": "other",
+   "ingredientGroup": "Calories",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 10,
+     "unit": "Calorie(s)",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Total Carbohydrates",
+   "category": "sugar",
+   "ingredientGroup": "Carbohydrate",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 2,
+     "unit": "Gram(s)",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Choline",
+   "category": "vitamin",
+   "ingredientGroup": "Choline",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 610,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Calcium",
+   "category": "mineral",
+   "ingredientGroup": "Calcium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 90,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Phosphorus",
+   "category": "mineral",
+   "ingredientGroup": "Phosphorus",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 50,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Sodium",
+   "category": "mineral",
+   "ingredientGroup": "Sodium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 310,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Potassium",
+   "category": "mineral",
+   "ingredientGroup": "Potassium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 80,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Beta-Alanine",
+   "category": "amino acid",
+   "ingredientGroup": "Beta-Alanine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 3200,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Vitacholine",
+   "category": "vitamin",
+   "ingredientGroup": "Choline",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1500,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Choline Bitartrate"
+    }
+   ]
+  },
+  {
+   "name": "Betaine Anhydrous",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Betaine Anhydrous",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1500,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "NO3-T",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Betaine Nitrate",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1000,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Betaine Nitrate"
+    }
+   ]
+  },
+  {
+   "name": "NO3-T",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Sodium nitrate",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 500,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Sodium Nitrate"
+    }
+   ]
+  },
+  {
+   "name": "Calci-K",
+   "category": "mineral",
+   "ingredientGroup": "Calcium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 500,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Calcium Potassium Phosphate Citrate"
+    }
+   ]
+  },
+  {
+   "name": "Caffeine Anhydrous",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Caffeine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 370,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Theobromine",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Theobromine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 200,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "VitaShure",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Caffeine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 46,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "sustained release Caffeine"
+    }
+   ]
+  },
+  {
+   "name": "Club Moss Extract",
+   "category": "botanical",
+   "ingredientGroup": "Club Moss",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 10,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Huperzine A"
+    }
+   ]
+  }
+ ],
+ "otheringredients": {
+  "text": null,
+  "ingredients": [
+   {
+    "order": 1,
+    "name": "Malic Acid",
+    "forms": []
+   },
+   {
+    "order": 2,
+    "name": "Natural and Artificial flavors",
+    "forms": []
+   },
+   {
+    "order": 3,
+    "name": "Sodium Bicarbonate",
+    "forms": []
+   },
+   {
+    "order": 4,
+    "name": "Silica",
+    "forms": []
+   },
+   {
+    "order": 5,
+    "name": "Sodium Gluconate",
+    "forms": []
+   },
+   {
+    "order": 6,
+    "name": "Sucralose",
+    "forms": []
+   },
+   {
+    "order": 7,
+    "name": "Acesulfame Potassium",
+    "forms": []
+   }
+  ]
+ },
+ "statements": [
+  {
+   "type": "Formulation re: Other",
+   "notes": "1 Pump\r\n2 Energy\r\n3 Strength\r\nAdvanced Benefits of Ryse Up Pre-Workout"
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "NO3-T is a registered trademark of thermolife international, LLC. For patent information, please visit www.NO3-T.com/Patents"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Facebook Tiktok Instagram @Ryse_Supps\r\nwww.Rysesupps.com"
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Clinically dosed | Intense | Compliant\r\nHigh Stim Full Transparency Label"
+  },
+  {
+   "type": "FDA Statement of Identity",
+   "notes": "Dietary Supplement"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Project: Blackout"
+  },
+  {
+   "type": "Suggested/Recommended/Usage/Directions",
+   "notes": "Ryse Up Energy Guide\r\n1.5G Vitacholine Per Scoop\r\n3.2G Beta-Alanine Per Scoop\r\n1.5G NO3-T Nitrates Per Scoop\r\nSuggested Use: Mix 1 scoop with 10-12 oz of water & consume 15-30 min prior to exercise vary amount of liquid to taste. Do not exceed one serving per day.\r\nBeginners: Take 1/2 scoop to assess tolerance."
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "VitaCholine is a registered trademark of Balchem Corporation.\r\nCalci-K is a registered trademark of Albion Laboratories Inc."
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "Made in the USA with Components of Domestic and International Origin"
+  },
+  {
+   "type": "Precautions re: Children",
+   "notes": "Wawrning: Ryse Up Products are Intended Only for Healthy Adults over the age of 18."
+  },
+  {
+   "type": "Precautions re: Pregnant or Nursing or Prescription Medications",
+   "notes": "Do not use if you are currently pregnant or nursing, could be pregnant, or are attempting to become pregnant."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Consult a licensed healthcare practitioner before using this product. Discontinue use and contact a doctor immediately if you experience an irregular or rapid heart beat, chest pain, shortness of breath, dizziness, lightheadedness, fainting or presyncope, tremors, headache, nausea, or other similar symptoms. If you are a performance athlete, please check with your sanctioning body prior to use to ensure compliance."
+  },
+  {
+   "type": "FDA Disclaimer Statement",
+   "notes": "These statements have not been evaluated by the food and drug administration. This product is not intended to diagnose, treat, cure or prevent any disease."
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Baja burst\r\nNatural and artificial flavor"
+  }
+ ],
+ "events": [
+  {
+   "type": "Date entered into DSLD",
+   "date": "2023-08-23"
+  }
+ ]
+}

@@ -1,0 +1,214 @@
+{
+ "id": 31742,
+ "fullName": "Pulse",
+ "brandName": "Rivalus",
+ "upcSku": "8 07156 00111 6",
+ "entryDate": "2014-03-25",
+ "servingSizes": [
+  {
+   "order": 1,
+   "minQuantity": 4,
+   "unit": "Capsule(s)"
+  }
+ ],
+ "ingredientRows": [
+  {
+   "name": "PULSE(TM) Formula",
+   "category": "blend",
+   "ingredientGroup": "Proprietary Blend (Combination)",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 2400,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "Zinc",
+     "category": "mineral",
+     "ingredientGroup": "Zinc",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "="
+      }
+     ]
+    },
+    {
+     "name": "Milk Thistle",
+     "category": "botanical",
+     "ingredientGroup": "Milk Thistle",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "="
+      }
+     ]
+    },
+    {
+     "name": "Long Jack",
+     "category": "botanical",
+     "ingredientGroup": "Eurycoma Longifolia",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "="
+      }
+     ]
+    },
+    {
+     "name": "Valerian",
+     "category": "botanical",
+     "ingredientGroup": "Valerian",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "="
+      }
+     ]
+    },
+    {
+     "name": "Tribulus",
+     "category": "botanical",
+     "ingredientGroup": "Tribulus",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "="
+      }
+     ]
+    },
+    {
+     "name": "Forskolin",
+     "category": "non-nutrient/non-botanical",
+     "ingredientGroup": "Forskolin",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "="
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "otheringredients": {
+  "text": null,
+  "ingredients": [
+   {
+    "order": 1,
+    "name": "Gelatin",
+    "forms": []
+   },
+   {
+    "order": 2,
+    "name": "Magnesium Sterate",
+    "forms": []
+   },
+   {
+    "order": 3,
+    "name": "Silica",
+    "forms": []
+   },
+   {
+    "order": 4,
+    "name": "Titanium Dioxide",
+    "forms": []
+   }
+  ]
+ },
+ "statements": [
+  {
+   "type": "Suggested/Recommended/Usage/Directions",
+   "notes": "Recommended Use: Dr. Darren Burke (PhD) recommends 4 capsules with water late in the evening every day. For best results use PULSE every day and combine with diet and exercise."
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "PULSE(TM)"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "In an 8 week clinical trial subjects consuming ALERT and PULSE and following a structured weight training program increased growth factor markers, free testosterone and increased muscle mass and strength significantly more than placebo group subjects."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "THIS PRODUCT WILL NOT CAUSE AN ADVERSE ANALYTICAL FINDING AS DEFINED BY THE INTERNATIONAL OLYMPIC COMMITTEE (IOC) OR WORLD ANTI-DOPING AGENCY (WADA)"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "In an 8 week clinical trial subjects consuming ALERT and PULSE and following a structured weight training program increased growth factor markers, free testosterone and increased muscle mass and strength significantly more than placebo group subjects."
+  },
+  {
+   "type": "FDA Disclaimer Statement",
+   "notes": "These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure or prevent any disease."
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "(C)2010 RIVALUS Inc."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "NEW"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "OWN YOUR PERFORMANCE"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "POWERFUL HORMONE SUPPORT"
+  },
+  {
+   "type": "FDA Statement of Identity",
+   "notes": "DIETARY SUPPLEMENT"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "The AP KIT Study Reports Rapid Increase in Muscle Mass & Strength In a randomized, double-blind, placebo controlled study thirty male athletes consuming the THE AP KIT for 8 weeks and exercising regularly increased muscle mass by up to 31% and 1 RM bench press strength by up to 38% compared to changes of 6% and 15% respectively for placebo group subjects. {Chart}"
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "DR. BURKE'S OATH - PASS ALL TESTS - QUALITY PRODUCT GUARANTEE"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "TWO AGGRESSIVE PRODUCTS IN ONE with DAY TIME AND NIGHT TIME FORMULATIONS FOR 24 HOUR RELEASE"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "CLINICAL STRENGTH INCREASE HORMONES"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "THE AP KIT was clinically tested on athletes to confirm that it maintains normal physiological function (Safe) while improving performance (Effective)."
+  },
+  {
+   "type": "Formulation re: Does NOT Contain",
+   "notes": "THE AP KIT contains no substance banned by national college sports associations, International Olympic Committee or World Anti-Doping Agency (WADA)."
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "Made in USA"
+  }
+ ],
+ "events": [
+  {
+   "type": "Date entered into DSLD",
+   "date": "2014-03-25"
+  }
+ ]
+}

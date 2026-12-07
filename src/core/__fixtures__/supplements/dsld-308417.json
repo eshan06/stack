@@ -1,0 +1,343 @@
+{
+ "id": 308417,
+ "fullName": "Gold Standard 100% Whey Vanilla",
+ "brandName": "Optimum Nutrition",
+ "upcSku": "7 48927 05267 1",
+ "entryDate": "2024-06-20",
+ "servingSizes": [
+  {
+   "order": 1,
+   "minQuantity": 32,
+   "unit": "Gram(s)",
+   "notes": "1 rounded scoop"
+  }
+ ],
+ "ingredientRows": [
+  {
+   "name": "Calories",
+   "category": "other",
+   "ingredientGroup": "Calories",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 130,
+     "unit": "Calorie(s)",
+     "operator": "="
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "Calories from Fat",
+     "category": "other",
+     "ingredientGroup": "Calories",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 10,
+       "unit": "Calorie(s)",
+       "operator": "="
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Total Fat",
+   "category": "fat",
+   "ingredientGroup": "Fat (unspecified)",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1,
+     "unit": "Gram(s)",
+     "operator": "="
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "Saturated Fat",
+     "category": "fat",
+     "ingredientGroup": "Saturated fat",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0.5,
+       "unit": "Gram(s)",
+       "operator": "="
+      }
+     ]
+    },
+    {
+     "name": "Trans Fat",
+     "category": "fat",
+     "ingredientGroup": "Trans fat",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "Gram(s)",
+       "operator": "="
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Cholesterol",
+   "category": "fat",
+   "ingredientGroup": "Cholesterol",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 35,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Sodium",
+   "category": "mineral",
+   "ingredientGroup": "Sodium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 60,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Total Carbohydrates",
+   "category": "sugar",
+   "ingredientGroup": "Carbohydrate",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 5,
+     "unit": "Gram(s)",
+     "operator": "="
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "Sugar",
+     "category": "sugar",
+     "ingredientGroup": "Sugar",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 4,
+       "unit": "Gram(s)",
+       "operator": "="
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Protein",
+   "category": "protein",
+   "ingredientGroup": "Protein",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 24,
+     "unit": "Gram(s)",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Vitamin A",
+   "category": "vitamin",
+   "ingredientGroup": "Vitamin A",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Vitamin C",
+   "category": "vitamin",
+   "ingredientGroup": "Vitamin C",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Calcium",
+   "category": "mineral",
+   "ingredientGroup": "Calcium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Iron",
+   "category": "mineral",
+   "ingredientGroup": "Iron",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "operator": "="
+    }
+   ]
+  }
+ ],
+ "otheringredients": {
+  "text": null,
+  "ingredients": [
+   {
+    "order": 1,
+    "name": "Whey Protein Isolate",
+    "forms": []
+   },
+   {
+    "order": 2,
+    "name": "Whey Protein Concentrate",
+    "forms": []
+   },
+   {
+    "order": 3,
+    "name": "Whey Peptides",
+    "forms": []
+   },
+   {
+    "order": 4,
+    "name": "Sugar",
+    "forms": []
+   },
+   {
+    "order": 5,
+    "name": "Natural Flavors",
+    "forms": []
+   },
+   {
+    "order": 6,
+    "name": "Lecithin",
+    "forms": []
+   },
+   {
+    "order": 7,
+    "name": "Xanthan Gum",
+    "forms": []
+   },
+   {
+    "order": 8,
+    "name": "Rebaudioside A",
+    "forms": []
+   },
+   {
+    "order": 9,
+    "name": "Lactase",
+    "forms": []
+   }
+  ]
+ },
+ "statements": [
+  {
+   "type": "Formula re: Contains",
+   "notes": "The true strength of Whey\r\nWhey Protein Isolates (WPIs) are the purest form of whey protein that currently exists. WPIs are costly to use, but rate among the best proteins that money can buy. That's why they're the first ingredient you read on the Gold Standard 100% Whey label. By using WPI as the primary ingredient along with premium ultra-filtered whey protein concentrate (WPC), we're able to pack 24 grams of protein into every serving to support your muscle building needs after training. ON's attention to detail also extends to mixability. This superior quality powder has been instantized to mix easily using a shaker cup or just a glass and spoon. Because it's formulated with no artificial flavors or sweeteners, there's no doubt that this is the standard by which all other whey proteins are measured."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Naturally Occurring Amino Acid Profile\r\nEssential Amino Acids (EAAs)\r\nTryptophan\r\nValine\r\nThreonine\r\nIsoleucine\r\nLeucine\r\nLysine\r\nPhenylalanine\r\nMethionine\r\nTypical amounts per serving\r\n11G\r\nConditionally Essential Amino Acids (CAAs)\r\nArginine\r\nCystine\r\nTyrosine\r\nHistidine\r\nProline\r\nGlutamine & Glutamic Acid\r\n7.7 G\r\nNonessential Amino Acids (NAAs)\r\nAspartic Acid\r\nSerine\r\nGlycine\r\nAlanine\r\n5.3G\r\nTotal BCAAs 5.5 grams"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Beyond the Basics"
+  },
+  {
+   "type": "Formulation re: Does NOT Contain",
+   "notes": "Free of artificial flavors and sweeteners.\r\nNo synthetic colors."
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "75% Protein by weight (24g of protein per 32g serving size).\r\nWhey Protein Isolates (WPI) main ingredient.\r\nWhey Protein Microfractions from Whey Protein Isolate and ultra-filtered Whey Protein concentrate.\r\nOver 4 grams of naturally occurring glutamine & glutamic acid in each serving.\r\nMore than 5 grams of naturally occurring BCAAs (Leucine, Isoleucine, and Valine) in each serving."
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "The \"Gold Standard\" for protein quality\r\nTrue Strength"
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "Authentic Optimum Nutrition Product\r\nTo ensure the Authenticity of this product, make sure the ON hologram stripe is present on the neckband. Further info at: www.optimumnutrition.com/authentic"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Truestrength.com\r\nScan this QR code with your smartphone for further info and promotions"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Serving scoop included, but may settle to the bottom during shipping"
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "Manufactured in the USA\r\nThis product contains ingredients of international and domestic origin"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Vanilla\r\nNaturally flavored\r\n24 G protein\r\n5.5 G BCAAs\r\n4 G glutamine & glutamic acid\r\n100% of the protein from whey\r\nProtein powder drink mix"
+  },
+  {
+   "type": "Formulation re: Does NOT Contain",
+   "notes": "No artificial flavors or sweeteners\r\nGluten free\r\nBanned Substance Free"
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Notice: Use this product as a food supplement only.\r\nDo not use for weight reduction"
+  },
+  {
+   "type": "Precautions re: Allergies",
+   "notes": "Allergen information: Contains milk and soy (lecithin) ingredients."
+  },
+  {
+   "type": "Suggested/Recommended/Usage/Directions",
+   "notes": "Directions:\r\nSpoon stirred: Gold Standard 100% Whey is instantized. That means if you forgot your shaker cup or don't have time to get out the blender, just add one rounded scoop of Gold Standard 100% Whey to a glass filled with 6-8 oz of water or your favorite beverage. Then mix it up with a spoon. Stir for about 30 seconds or until powder is completely dissolved. Tip: Adjust the taste of your Gold Standard 100% Whey by varying the amount of liquid that you use to prepare it. For a bolder flavor and slightly more body and sweetness, mix each scoop with 4-6 oz of water, milk, or your favorite beverage. For a milder tasting, less sweet shake, use 8-10 oz of liquid per scoop.\r\nShaker cup: Bringing a shaker cup with you to the gym is the best way to get a dose of protein immediately after your workout. Just pour in 6-8 oz of your preferred beverage and then add one rounded scoop of Gold Standard 100% Whey to your shaker cup. Cover and shake for 25-30 seconds. Don't have a shaker cup? Visit your local health food store, gym, or optiumumnutrition.com to order a custom ON shaker.\r\nBlender: Add one rounded scoop of Gold standard 100% Whey to a blender filled with 6-8 oz of water or your favorite beverage. Blend for 20-30 seconds. Then add 1 or 2 ice cubes and blend for an additional 30 seconds. Shake up your shake: By adding fresh or frozen fruits, peanut butter, flaxseed oil, coconut and other ingredients, you can make an even more delicious shake. Stack your shake: You can make Gold Standard 100% Whey an even better post workout product by adding supplements like creatine, glutamine, BCAA, and concentrated carbohydrate powders.\r\nThink outside the glass: Gold Standard 100% Whey can be used for more than just protein shakes. Try mixing a scoop into oatmeal, yogurt, or the milk that you pour over your morning breakfast cereal. Better yet, increase the protein content of muffins, cookies, brownies, etc. by adding a scoop or two to your baked goods recipes.\r\nSuggested use: For healthy adults, consume enough protein to meet your daily protein requirements with a combination of high protein foods and protein supplements throughout the day as part of a balanced diet and exercise program."
+  },
+  {
+   "type": "Storage",
+   "notes": "Store in a cool, dry place.\r\nContents sold by weight not volume."
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "Informed-Choice.org Trusted by sport"
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Informed-choice is a quality assurance program for sports nutrition products. The program certifies that nutritional supplements that bear the Informed-Choice logo have been tested for banned substances by the world class sports anti-doping lab, HFL Sport Science."
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Not a significant source of dietary fiber."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Percent daily values are based on a 2,000 calorie diet. Your daily values may be higher or lower depending on your calorie needs:\r\nCalories: 2,000, 2,500\r\nTotal fat less than 65g, 80g\r\nSat. fat less than 20g, 25g\r\nCholesterol less than 300mg, 300mg\r\nSodium less than 2,400mg, 2,400mg\r\nTotal carbohydrate 300g, 375g\r\nDietary fiber 25g, 30g\r\nProtein 50g, 65g\r\nCalories per gram:\r\nFat 9\r\nCarbohydrate 4\r\nProtein 4"
+  }
+ ],
+ "events": [
+  {
+   "type": "Date entered into DSLD",
+   "date": "2024-06-20"
+  }
+ ]
+}

@@ -5,7 +5,7 @@
  *
  * Pure TypeScript with no React Native imports.
  */
-import type { CleanRule, EvidenceGrade, GainsRuleText, Rules, Source } from './rules';
+import type { CleanRule, EvidenceGrade, GainsRuleText, Rules, SafetyCheckId, SafetyRules, Source } from './rules';
 import { methodVersion } from './rules';
 
 export const MINUS = '−';
@@ -34,12 +34,16 @@ export type MethodSection = {
   rules: MethodRule[];
 };
 
+/** One supplement safety check: what passes, why, and where the rule comes from. */
+export type MethodCheck = { id: SafetyCheckId; title: string; sub: string; body: string; sources: Source[] };
+
 export type Methodology = {
   version: string;
   rulesVersion: string;
   updated: string;
   intro: string;
   sections: MethodSection[];
+  safety: { label: string; aside: string; intro: string; checks: MethodCheck[] };
   /** How to read a score's colour. */
   bands: { range: string; meaning: string }[];
   data: { title: string; body: string; url: string }[];
@@ -87,6 +91,46 @@ function cleanRule(rule: CleanRule): MethodRule {
   };
 }
 
+function list(names: string[]): string {
+  return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
+function safetyChecks(s: SafetyRules): MethodCheck[] {
+  const c = s.caffeine;
+  const byId: Record<SafetyCheckId, MethodCheck> = {
+    certification: {
+      id: 'certification',
+      title: s.certification.title,
+      sub: 'A named testing program passes',
+      body: `${s.certification.why} Programs we look for: ${list(s.certification.programs.map((p) => p.name))}. ${s.certification.text.passNote}`,
+      sources: s.certification.sources,
+    },
+    heavyMetals: {
+      id: 'heavyMetals',
+      title: s.heavyMetals.title,
+      sub: 'Links to published results only',
+      body: s.heavyMetals.why,
+      sources: [...s.heavyMetals.sources, ...s.heavyMetals.published.map((p) => p.source)],
+    },
+    blend: { id: 'blend', title: s.blend.title, sub: 'Flags doses a blend hides', body: s.blend.why, sources: s.blend.sources },
+    caffeine: {
+      id: 'caffeine',
+      title: c.title,
+      sub: `Under ${c.passBelowMg} mg passes, ${c.failAtMg} mg or more does not`,
+      body: [c.why.pass, c.why.caution, c.why.fail].join(' '),
+      sources: c.sources,
+    },
+    stimulants: {
+      id: 'stimulants',
+      title: s.stimulants.title,
+      sub: `${s.stimulants.list.length} ingredients FDA has acted on`,
+      body: `${s.stimulants.why} The list: ${list(s.stimulants.list.map((e) => e.name))}.`,
+      sources: [...s.stimulants.list.map((e) => e.source), ...s.stimulants.sources],
+    },
+  };
+  return s.order.map((id) => byId[id]);
+}
+
 export function buildMethodology(rules: Rules): Methodology {
   const g = rules.gains;
   const byId = Object.fromEntries(g.rules.map((r) => [r.id, r]));
@@ -131,6 +175,13 @@ export function buildMethodology(rules: Rules): Methodology {
         rules: adjustments,
       },
     ],
+    safety: {
+      label: 'Supplement safety checks',
+      aside: 'A list, not a score',
+      intro:
+        'Supplements also get five checks, each passed or not on what the label says. They never change the Clean or Gains score.',
+      checks: safetyChecks(rules.safety),
+    },
     bands: [
       { range: '80 to 100', meaning: 'Good. Keep it.' },
       { range: '50 to 79', meaning: 'Fine, now and then.' },
@@ -146,6 +197,11 @@ export function buildMethodology(rules: Rules): Methodology {
         title: 'NIH Dietary Supplement Label Database',
         body: 'Supplement Facts labels. Public domain; no NIH endorsement is implied.',
         url: 'https://dsld.od.nih.gov',
+      },
+      {
+        title: 'Labels people photograph',
+        body: 'When no database has a product, the text read from a label photo and checked by the person who took it. Kept with the date, and no name.',
+        url: 'https://github.com/eshan06/stack/blob/main/docs/methodology.md#where-the-data-comes-from',
       },
       {
         title: 'Open Food Facts',
@@ -188,6 +244,12 @@ export function methodologyMarkdown(m: Methodology): string {
       for (const s of r.sources) lines.push(`- [${s.title}](${s.url}), ${s.detail}`);
       lines.push('');
     }
+  }
+  lines.push(`## ${m.safety.label}`, '', sentences(m.safety.intro), '');
+  for (const c of m.safety.checks) {
+    lines.push(`### ${c.title}: ${c.sub}`, '', sentences(c.body), '', 'Sources:', '');
+    for (const s of c.sources) lines.push(`- [${s.title}](${s.url}), ${s.detail}`);
+    lines.push('');
   }
   lines.push('## Where the data comes from', '');
   const item = (head: string, text: string) => `- ${head}: ${sentences(text).replace(/\n/g, '\n  ')}`;

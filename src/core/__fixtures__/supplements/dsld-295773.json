@@ -1,0 +1,420 @@
+{
+ "id": 295773,
+ "fullName": "Bulk Strawberry Kiwi",
+ "brandName": "Transparent Labs",
+ "upcSku": "",
+ "entryDate": "2023-05-24",
+ "servingSizes": [
+  {
+   "order": 1,
+   "minQuantity": 20.5,
+   "unit": "Gram(s)",
+   "notes": "1 Scoop"
+  }
+ ],
+ "ingredientRows": [
+  {
+   "name": "Calories",
+   "category": "other",
+   "ingredientGroup": "Calories",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 5,
+     "unit": "Calorie(s)",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Total Carbohydrates",
+   "category": "sugar",
+   "ingredientGroup": "Carbohydrate",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1,
+     "unit": "Gram(s)",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Vitamin B6",
+   "category": "vitamin",
+   "ingredientGroup": "Vitamin B6 (pyridoxal 5-phosphate)",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 5,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Pyridoxal 5-Phosphate"
+    }
+   ]
+  },
+  {
+   "name": "Vitamin B12",
+   "category": "vitamin",
+   "ingredientGroup": "Vitamin B12 (unspecified)",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 100,
+     "unit": "mcg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Methylcobalamin"
+    }
+   ]
+  },
+  {
+   "name": "Zinc",
+   "category": "mineral",
+   "ingredientGroup": "Zinc",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 10,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Zinc Chelate"
+    }
+   ]
+  },
+  {
+   "name": "Sodium",
+   "category": "mineral",
+   "ingredientGroup": "Sodium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 180,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Himalayan Rock Salt"
+    }
+   ]
+  },
+  {
+   "name": "Potassium",
+   "category": "mineral",
+   "ingredientGroup": "Potassium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 125,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Potassium Chloride"
+    }
+   ]
+  },
+  {
+   "name": "Citrulline Malate",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Citrulline malate",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 8000,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Beta-Alanine",
+   "category": "amino acid",
+   "ingredientGroup": "Beta-Alanine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 4000,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "BetaPure",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Betaine Anhydrous",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 2500,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Betaine Anhydrous"
+    }
+   ]
+  },
+  {
+   "name": "Taurine",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Taurine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1300,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "L-Tyrosine",
+   "category": "amino acid",
+   "ingredientGroup": "Tyrosine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1000,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "AlphaSize",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Alpha-GPC",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 300,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Alpha-Glycerylphosphorylcholine"
+    }
+   ]
+  },
+  {
+   "name": "PurCaf",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Caffeine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 200,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Caffeine"
+    }
+   ]
+  },
+  {
+   "name": "L-Theanine",
+   "category": "amino acid",
+   "ingredientGroup": "Theanine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 200,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Theobromine",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Theobromine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 50,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Seneactiv",
+   "category": "blend",
+   "ingredientGroup": "Blend",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 50,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Panax notoginseng"
+    },
+    {
+     "order": 2,
+     "name": "Rosa roxburghii"
+    }
+   ]
+  },
+  {
+   "name": "Bioperine",
+   "category": "botanical",
+   "ingredientGroup": "Black Pepper",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 5,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Black Pepper Fruit Extract"
+    }
+   ]
+  },
+  {
+   "name": "Boron",
+   "category": "mineral",
+   "ingredientGroup": "Boron",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 3000,
+     "unit": "mcg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Boron Citrate"
+    }
+   ]
+  },
+  {
+   "name": "Stevia extract",
+   "category": "botanical",
+   "ingredientGroup": "Stevia",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 450,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Calcium Silicate",
+   "category": "mineral",
+   "ingredientGroup": "Calcium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 400,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Silicon Dioxide",
+   "category": "mineral",
+   "ingredientGroup": "Silicon",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 400,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Beet, Powder",
+   "category": "botanical",
+   "ingredientGroup": "Beet",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 70,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  }
+ ],
+ "otheringredients": {
+  "text": null,
+  "ingredients": [
+   {
+    "order": 1,
+    "name": "Natural Flavors",
+    "forms": []
+   }
+  ]
+ },
+ "statements": [
+  {
+   "type": "Formulation re: Other",
+   "notes": "Pre workout supplement"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "8 G citrulline malate\r\n4 G beta-alanine\r\n2.5 G betaine anhydrous"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Preseries"
+  },
+  {
+   "type": "FDA Statement of Identity",
+   "notes": "Dietary Supplement"
+  }
+ ],
+ "events": [
+  {
+   "type": "Date entered into DSLD",
+   "date": "2023-05-24"
+  }
+ ]
+}

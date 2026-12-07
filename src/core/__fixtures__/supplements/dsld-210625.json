@@ -1,0 +1,236 @@
+{
+ "id": 210625,
+ "fullName": "ISO100 Clear Grape",
+ "brandName": "Dymatize",
+ "upcSku": "7 05016 38253 8",
+ "entryDate": "2019-12-22",
+ "servingSizes": [
+  {
+   "order": 1,
+   "minQuantity": 16,
+   "unit": "fl. Oz.",
+   "notes": "473 mL"
+  }
+ ],
+ "ingredientRows": [
+  {
+   "name": "Total Fat",
+   "category": "fat",
+   "ingredientGroup": "Fat (unspecified)",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0,
+     "unit": "Gram(s)",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Sodium",
+   "category": "mineral",
+   "ingredientGroup": "Sodium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 70,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Total Carbohydrates",
+   "category": "sugar",
+   "ingredientGroup": "Carbohydrate",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 2,
+     "unit": "Gram(s)",
+     "operator": "="
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "Total Sugars",
+     "category": "sugar",
+     "ingredientGroup": "Sugar",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "Gram(s)",
+       "operator": "="
+      }
+     ],
+     "nestedRows": [
+      {
+       "name": "Added Sugars",
+       "category": "sugar",
+       "ingredientGroup": "Sugar",
+       "quantity": [
+        {
+         "servingSizeOrder": 1,
+         "quantity": 0,
+         "unit": "Gram(s)",
+         "operator": "="
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Protein",
+   "category": "protein",
+   "ingredientGroup": "Protein (unspecified)",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 25,
+     "unit": "Gram(s)",
+     "operator": "="
+    }
+   ]
+  }
+ ],
+ "otheringredients": {
+  "text": null,
+  "ingredients": [
+   {
+    "order": 1,
+    "name": "Water",
+    "forms": []
+   },
+   {
+    "order": 2,
+    "name": "Whey Protein Isolate",
+    "forms": []
+   },
+   {
+    "order": 3,
+    "name": "Less than 1% of",
+    "forms": [
+     {
+      "order": 1,
+      "name": "Natural flavor"
+     },
+     {
+      "order": 2,
+      "name": "Phosphoric Acid"
+     },
+     {
+      "order": 3,
+      "name": "Salt"
+     },
+     {
+      "order": 4,
+      "name": "Steviol Glycosides"
+     },
+     {
+      "order": 5,
+      "name": "Sucralose"
+     }
+    ]
+   }
+  ]
+ },
+ "statements": [
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "16 Fl oz (473 mL)\n12 Pack\nNet Contents 1.5 Gallons (5.7 L)"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Protein 25 g\nCalories 110\nCarbs 2 g\nFat 0 g\nSugar 0 g"
+  },
+  {
+   "type": "Formulation re: Does NOT Contain",
+   "notes": "No Dyes - Hormone free - rBST free"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Protein drink\n100% Whey protein isolate"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Grape\nNaturally flavored with other natural flavors\n100%of the protein from Whey Protein Isolate."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Notice: Use this product as a food supplement only. Do not use for weight reduction."
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "Informed-choice.org\nTrusted by sport"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Informed-Choice is a quality assurance program that certifies that all nutritional supplements and/or ingredients that bear the Informed-Choice logo have been tested for banned substances by the world class sports anti-doping lab, LGC."
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Not a low calorie food."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "The FDA has said no significant difference has been shown, and no test can now distinguish milk from rBST-treated and untreated cows."
+  },
+  {
+   "type": "Formulation re: Does NOT Contain",
+   "notes": "No fats. No sugar. 2 grams of carbs."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Let nothing slow you down."
+  },
+  {
+   "type": "Suggested/Recommended/Usage/Directions",
+   "notes": "Best served chilled."
+  },
+  {
+   "type": "Storage",
+   "notes": "Refrigerate after opening."
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "The power of whey protein isolate is clear.\nIf your goal is to build muscle size and strength, then enjoying a refreshing ISO100 Clear protein drink can help. It contains 25g of protein from easy-digesting, fast-absorbing whey protein isolate, along with 6.3g BCAAs and 3g of Leucine."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Experience the clean, smooth flavors of ISO100 Clear anytime."
+  },
+  {
+   "type": "Formulation re: Does NOT Contain",
+   "notes": "Gluten free.\nNo dyes.\nHormone/rBST free."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Get Dymatized"
+  },
+  {
+   "type": "Formulation re: Does NOT Contain",
+   "notes": "Contains no fruit juice."
+  },
+  {
+   "type": "Precautions re: Allergies",
+   "notes": "Contains: milk"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Perfecting athletic nutrition"
+  },
+  {
+   "type": "FDA Statement of Identity",
+   "notes": "Use this product as a food supplement only."
+  }
+ ],
+ "events": [
+  {
+   "type": "Date entered into DSLD",
+   "date": "2019-12-22"
+  }
+ ]
+}

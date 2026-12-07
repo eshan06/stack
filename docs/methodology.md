@@ -1,6 +1,6 @@
 # How stack scores
 
-Method v1.0 (rules 1.0.0), updated Dec 6, 2026.
+Method v1.1 (rules 1.1.0), updated Dec 6, 2026.
 
 <!-- Generated from rules/rules.json by src/core/methodology.ts. Edit those, then run: npm run docs:methodology -->
 
@@ -266,16 +266,88 @@ Sources:
 - [FDA: 21 CFR 101.9, how protein is measured](https://www.ecfr.gov/current/title-21/section-101.9), eCFR, current to Dec 3, 2026
 - [Eashoo v. Iovate settlement](https://truthinadvertising.org/wp-content/uploads/2015/11/Eashoo-v-Iovate-Health-final-approval-of-settlement.pdf), C.D. Cal., approved Apr 5, 2016
 
+## Supplement safety checks
+
+Supplements also get five checks, each passed or not on what the label says.
+They never change the Clean or Gains score.
+
+### Third-party tested: A named testing program passes
+
+We pass a label that names an independent banned-substance testing program.
+USADA says certification “significantly reduces, but does not necessarily eliminate” the risk.
+Programs we look for: NSF Certified for Sport, Informed Sport, Informed Choice and BSCG Certified Drug Free.
+A seal on the label passes this check.
+It's the brand's claim until your batch matches the program's list.
+
+Sources:
+
+- [USADA: reduce your risk](https://www.usada.org/substances/supplement-connect/reduce-risk-testing-positive-experiencing-adverse-health-effects/), Supplement Connect · usada.org
+- [Informed Sport: why the batch number matters](https://sport.wetestyoutrust.com/news/whats-your-supplement-why-batch-number-matters), Dec 3, 2026 · wetestyoutrust.com
+
+### Heavy metals: Links to published results only
+
+We only link to results a lab or the brand published for a named batch.
+We don't copy their numbers, and we never guess from the kind of product.
+
+Sources:
+
+- [Consumer Reports protein tests](https://www.consumerreports.org/lead/protein-powders-and-shakes-contain-high-levels-of-lead-a4206364640/), Oct 2025 and Jan 2026
+- [KOS: certificates of analysis](https://kos.com/pages/quality-and-safety), Look up by batch · kos.com
+- [Momentous: heavy metal results](https://www.livemomentous.com/blogs/all/lead-free-protein-powder), Per batch · livemomentous.com
+
+### Proprietary blend: Flags doses a blend hides
+
+Federal rules let a blend show one total instead of each dose (21 CFR 101.36(c)).
+That's legal.
+We flag it because you can't tell how much of each you get.
+
+Sources:
+
+- [21 CFR 101.36: Supplement Facts](https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-101/subpart-C/section-101.36), Blends, paragraph (c) · ecfr.gov
+
+### Caffeine: Under 300 mg passes, 400 mg or more does not
+
+Under 300 mg a serving passes when every source has an amount.
+FDA says 400 mg a day isn't generally linked to negative effects in healthy adults.
+From 300 to 399 mg in one serving is worth a look: it's most of FDA's 400 mg a day for healthy adults, before any coffee.
+We don't pass 400 mg or more in one serving.
+That's FDA's figure for a whole day for healthy adults, in one scoop.
+
+Sources:
+
+- [FDA: how much caffeine is too much](https://www.fda.gov/consumers/consumer-updates/spilling-beans-how-much-caffeine-too-much), Current as of Aug 28, 2024 · fda.gov
+- [FDA: pure and concentrated caffeine](https://www.fda.gov/food/information-select-dietary-supplement-ingredients-and-other-substances/pure-and-highly-concentrated-caffeine), Current as of Mar 6, 2023 · fda.gov
+
+### Banned stimulants: 6 ingredients FDA has acted on
+
+Any ingredient on our list fails this check, at any dose.
+The list comes from FDA's statements on ingredients like DMAA and DMHA, and is checked against the Defense Department's prohibited list every month.
+The list: DMAA, DMHA, DMBA, BMPEA, Methylsynephrine and Ephedra.
+
+Sources:
+
+- [FDA: DMAA in dietary supplements](https://www.fda.gov/food/information-select-dietary-supplement-ingredients-and-other-substances/dmaa-products-marketed-dietary-supplements), Current as of Feb 22, 2023 · fda.gov
+- [FDA: DMHA in dietary supplements](https://www.fda.gov/food/information-select-dietary-supplement-ingredients-and-other-substances/dmha-dietary-supplements), Current as of Mar 6, 2023 · fda.gov
+- [FDA: DMBA in dietary supplements](https://www.fda.gov/food/information-select-dietary-supplement-ingredients-and-other-substances/dmba-dietary-supplements), Current as of Feb 22, 2023 · fda.gov
+- [FDA: BMPEA in dietary supplements](https://www.fda.gov/food/information-select-dietary-supplement-ingredients-and-other-substances/bmpea-dietary-supplements), Current as of Feb 22, 2023 · fda.gov
+- [FDA: methylsynephrine in dietary supplements](https://www.fda.gov/food/information-select-dietary-supplement-ingredients-and-other-substances/methylsynephrine-dietary-supplements), Current as of Feb 22, 2023 · fda.gov
+- [FDA: dietary supplement ingredients](https://www.fda.gov/food/dietary-supplements/information-select-dietary-supplement-ingredients-and-other-substances), Ephedrine alkaloids · current as of May 1, 2026
+- [DoD: prohibited ingredients](https://www.opss.org/dod-prohibited-dietary-supplement-ingredients), Updated Nov 12, 2026 · opss.org
+
 ## Where the data comes from
 
 - **[USDA FoodData Central](https://fdc.nal.usda.gov)**: Packaged foods, from labels brands send in.
   Public domain.
 - **[NIH Dietary Supplement Label Database](https://dsld.od.nih.gov)**: Supplement Facts labels.
   Public domain; no NIH endorsement is implied.
+- **[Labels people photograph](https://github.com/eshan06/stack/blob/main/docs/methodology.md#where-the-data-comes-from)**: When no database has a product, the text read from a label photo and checked by the person who took it.
+  Kept with the date, and no name.
 - **[Open Food Facts](https://world.openfoodfacts.org)**: Used only when neither has the product.
   © Open Food Facts contributors, under the Open Database License.
   Kept as fetched, never merged with the others.
 
 ## Changes
 
+- **1.1.0**, Dec 6, 2026: Supplement safety checks: testing seal, heavy metals, proprietary blend, caffeine and banned stimulants.
+  Checks are a list, not a score: the Clean and Gains scores do not change.
 - **1.0.0**, Dec 6, 2026: First published method: the Gains score from milestone 1, now read from these rules, and Clean score v1 with its avoid list.

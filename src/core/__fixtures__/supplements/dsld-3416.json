@@ -1,0 +1,265 @@
+{
+ "id": 3416,
+ "fullName": "Jack3d Green Apple",
+ "brandName": "USPlabs",
+ "upcSku": "0 94922 34214 0",
+ "entryDate": "2011-12-23",
+ "servingSizes": [
+  {
+   "order": 1,
+   "minQuantity": 5.55,
+   "unit": "Gram(s)",
+   "notes": "1-3 scoops"
+  }
+ ],
+ "ingredientRows": [
+  {
+   "name": "Proprietary Blend",
+   "category": "blend",
+   "ingredientGroup": "Proprietary Blend (Combination)",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 4145,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "Arginine Alpha-Ketoglutarate",
+     "category": "non-nutrient/non-botanical",
+     "ingredientGroup": "Arginine Alpha Ketoglutarate",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "="
+      }
+     ]
+    },
+    {
+     "name": "Creatine Monohydrate",
+     "category": "non-nutrient/non-botanical",
+     "ingredientGroup": "Creatine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "="
+      }
+     ]
+    },
+    {
+     "name": "CarnoSyn",
+     "category": "amino acid",
+     "ingredientGroup": "Beta-Alanine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "="
+      }
+     ],
+     "forms": [
+      {
+       "order": 1,
+       "name": "Beta-Alanine"
+      }
+     ]
+    },
+    {
+     "name": "Caffeine",
+     "category": "non-nutrient/non-botanical",
+     "ingredientGroup": "Caffeine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "="
+      }
+     ]
+    },
+    {
+     "name": "1,3-Dimethylamylamine HCl",
+     "category": "non-nutrient/non-botanical",
+     "ingredientGroup": "1,3-DMAA",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "="
+      }
+     ]
+    },
+    {
+     "name": "Schisandra chinensis (berry) extract",
+     "category": "botanical",
+     "ingredientGroup": "Schisandra",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "="
+      }
+     ],
+     "forms": [
+      {
+       "order": 1,
+       "name": "Schizandrol A"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "otheringredients": {
+  "text": null,
+  "ingredients": [
+   {
+    "order": 1,
+    "name": "Citric Acid",
+    "forms": []
+   },
+   {
+    "order": 2,
+    "name": "Natural Flavors",
+    "forms": []
+   },
+   {
+    "order": 3,
+    "name": "Silicon Dioxide",
+    "forms": []
+   },
+   {
+    "order": 4,
+    "name": "Acesulfame Potassium",
+    "forms": []
+   },
+   {
+    "order": 5,
+    "name": "Sucralose",
+    "forms": []
+   },
+   {
+    "order": 6,
+    "name": "Vegetable Stearate",
+    "forms": []
+   }
+  ]
+ },
+ "statements": [
+  {
+   "type": "Precautions re: Children",
+   "notes": "KEEP OUT OF REACH OF CHILDREN."
+  },
+  {
+   "type": "FDA Disclaimer Statement",
+   "notes": "†These statements have not been evaluated by the Food and Drug administration. This product is not intended to treat, diagnose, cure or prevent any disease."
+  },
+  {
+   "type": "Storage",
+   "notes": "Store in a cool, dry, place. Discard after expiration."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "(9-5 EST Mon-Fri)"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "(Pre-Exercise CNS-Carnosine-ATP Augmentor)†"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "45 ULTRA CONCENTRATED SCOOPS"
+  },
+  {
+   "type": "FDA Statement of Identity",
+   "notes": "DIETARY SUPPLEMENT"
+  },
+  {
+   "type": "Suggested/Recommended/Usage/Directions",
+   "notes": "Directions: As a dietary supplement, mix 1 Ultra-Concentrated scoop (5.5 grams) with 4-8 ounces of cold water and consume 30-45 minutes before beginning activity. This is to be done the first three (3) times using the product. Under no circumtances should the initial dose be exceeded or the warnings on this bottle be ignored. Beginning with the 4th time using the product, dose may be increased by, but not more than, 1/2 of a scoop (2.75 grams). The ideal individual dose for workout domination may vary between 1-3 scoops."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Contents may settle after shipping. Shake container prior to each use to resditribute ingredients. Moisture and humidity can cause clumping and discoloration."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "FLAVOR: Green Apple"
+  },
+  {
+   "type": "General: Product/Version Code",
+   "notes": "L-041-01"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "OFFICIAL MISSION ALLY OF WOUNDED WARRIOR PROJECT"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "PRODUCT ID # 22909"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "UNIVERSITY STUDIED"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "USPlabs proudly donates a portion of every sale of Jack3d to aid our wounded heroes."
+  },
+  {
+   "type": "Precautions re: Pregnant or Nursing or Prescription Medications",
+   "notes": "Do not use if you are, or may become, pregnant."
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "Natural Alternatives International (NAI) is the owner of patents 5,965,596, 6,172,098, 6,426,361, 6,680,294 and registered trademark CarnoSyn(R)."
+  },
+  {
+   "type": "Precautions re: Allergies",
+   "notes": "This product is produced in a facility that processes milk and soy ingredients."
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "CarnoSyn(R) Carnosine Synthesizer"
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "USPlabs(TM) Ultra-Premium Supplements"
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "WOUNDED WARRIOR PROJECT"
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "DO NOT EXCEED 3 SCOOPS IN ANY 24 HOUR PERIOD. DO NOT USE MORE THAN 5 DAYS OUT OF ANY 7 DAY PERIOD. Exceeding the recommended amounts or not following directions may lead to unwanted effects. Consume at least 125 fl. Oz. of liquid per day for men and 91 fl. oz. of liquid per day for women while taking this product."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "This product may produce an intense sensation of focus, energy & awareness. In addition, is key ingredients may allow for workout domination in conjunction with proper training and diet. Use with caution under strict dosing protocols."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Warning This product is only intended to be consumed by healthy adults 18 years of age or older. Before using this product consult with your physician if you are using any prescription or over the counter medication or if you have any pre-existing medical condition including but not limited to: high or low blood pressure, cardiac arrhythmia, stroke, heart, liver, kidney or thyroid disease, seizure disorder, psychiatric disease, diabetes, difficulty urinating due to prostate enlargement or if you are taking a MAOI (Monoamine Oxidase Inhibitor) or any other medication. This product contains caffeine and should not be taken by individuals wishing to eliminate this ingredient from their diet. Discontinue use 2 weeks prior to surgery. Do not use in combination with caffeine or any stimulants from other sources whatsoever, including but not limited to, coffee, tea, soda and other dietary supplements or medications. Do not combine with alcohol. Discontinue use and consult your healthcare professional if you experience any adverse reaction to this product. Do not exceed recommended serving. Do not use if safety seal is broken or missing. Do not use for more than 5 out of 7 consecutive days."
+  }
+ ],
+ "events": [
+  {
+   "type": "Off Market",
+   "date": "2019-12-19"
+  },
+  {
+   "type": "Date entered into DSLD",
+   "date": "2011-12-23"
+  }
+ ]
+}

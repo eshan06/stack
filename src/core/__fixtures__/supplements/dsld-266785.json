@@ -1,0 +1,197 @@
+{
+ "id": 266785,
+ "fullName": "Alpha Mood",
+ "brandName": "Pharma War",
+ "upcSku": "",
+ "entryDate": "2022-06-16",
+ "servingSizes": [
+  {
+   "order": 1,
+   "minQuantity": 2,
+   "unit": "Capsules(s) Per Day",
+   "notes": ""
+  }
+ ],
+ "ingredientRows": [
+  {
+   "name": "Alpha Mood Proprietary Blend",
+   "category": "blend",
+   "ingredientGroup": "Proprietary Blend",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1188,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "Choline Citrate",
+     "category": "vitamin",
+     "ingredientGroup": "Choline",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "="
+      }
+     ]
+    },
+    {
+     "name": "Caffeine Anhydrous",
+     "category": "non-nutrient/non-botanical",
+     "ingredientGroup": "Caffeine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "="
+      }
+     ]
+    },
+    {
+     "name": "Dimethylbutylamine",
+     "category": "non-nutrient/non-botanical",
+     "ingredientGroup": "1,3-DMBA",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "="
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "1,3,7,9-Tetramethyluric Acid",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "TBD",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Tianeptine Sodium",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "TBD",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Nefiracetam",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "TBD",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "L-Theanine",
+   "category": "amino acid",
+   "ingredientGroup": "Theanine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "1-Benzoyl-4-propanoylpiperazine",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "TBD",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Rauwolscine HCl",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Rauwolscine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "operator": "="
+    }
+   ]
+  }
+ ],
+ "otheringredients": {
+  "text": null,
+  "ingredients": [
+   {
+    "order": 1,
+    "name": "Gelatin",
+    "forms": []
+   },
+   {
+    "order": 2,
+    "name": "Silica Magnesium Sterate",
+    "forms": []
+   },
+   {
+    "order": 3,
+    "name": "Stearic Acid",
+    "forms": []
+   }
+  ]
+ },
+ "statements": [
+  {
+   "type": "FDA Statement of Identity",
+   "notes": "Dietary Supplement"
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Extreme Euphoria\nIntense Focus/Energy\nIncrease Cognition"
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "GMP Good Manufacturing Practice Product"
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "(Made in USA)"
+  }
+ ],
+ "events": [
+  {
+   "type": "Off Market",
+   "date": "2023-10-16"
+  },
+  {
+   "type": "Date entered into DSLD",
+   "date": "2022-06-16"
+  }
+ ]
+}

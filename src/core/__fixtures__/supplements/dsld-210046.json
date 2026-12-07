@@ -1,0 +1,284 @@
+{
+ "id": 210046,
+ "fullName": "Dycardrol DMHA Pre-Workout Pump'd Grape Flavored",
+ "brandName": "Medfit RX",
+ "upcSku": "",
+ "entryDate": "2019-12-22",
+ "servingSizes": [
+  {
+   "order": 1,
+   "minQuantity": 9,
+   "unit": "Gram(s)",
+   "notes": ""
+  }
+ ],
+ "ingredientRows": [
+  {
+   "name": "L-Citrulline",
+   "category": "amino acid",
+   "ingredientGroup": "Citrulline",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 3000,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Glycerol Monostearate",
+   "category": "other",
+   "ingredientGroup": "Glycerol Monostearate",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 2000,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Flavoring",
+   "category": "other",
+   "ingredientGroup": "Flavor",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1500,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "L-Arginine L-Pyroglutamate",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Arginine pyroglutamate",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 900,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Inositol Nicotinate",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Inositol nicotinate",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 625,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Rhodiola rosea",
+   "category": "botanical",
+   "ingredientGroup": "Rhodiola ",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 400,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Caffeine",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Caffeine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 200,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "DMHA",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Octodrine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 150,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Octodrine"
+    }
+   ]
+  },
+  {
+   "name": "Abeita-8,11,13-Trien-18-Oic Acid",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Dehydroabietic acid",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 100,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "N-Phenethyl Dimethylamine",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Dimethyl phenethylamine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 75,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "DMZ",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "TBD",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 25,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Dymethazine"
+    }
+   ]
+  },
+  {
+   "name": "GW-501516",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Cardarine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 20,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "LGD-4033",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Ligandrol",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 10,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Ligandrol"
+    }
+   ]
+  }
+ ],
+ "otheringredients": {
+  "text": null,
+  "ingredients": [
+   {
+    "order": 1,
+    "name": "Maltodextrin",
+    "forms": []
+   },
+   {
+    "order": 2,
+    "name": "Natural & Artificial flavor",
+    "forms": []
+   },
+   {
+    "order": 3,
+    "name": "Citric Acid",
+    "forms": []
+   },
+   {
+    "order": 4,
+    "name": "Malic Acid",
+    "forms": []
+   },
+   {
+    "order": 5,
+    "name": "Silica",
+    "forms": []
+   },
+   {
+    "order": 6,
+    "name": "FD&C Red #40 Lake",
+    "forms": []
+   },
+   {
+    "order": 7,
+    "name": "FD&C Blue Lake #1",
+    "forms": []
+   }
+  ]
+ },
+ "statements": [
+  {
+   "type": "FDA Statement of Identity",
+   "notes": "Sports/Athletic Supplement"
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Prohormone sarmaceuticals"
+  },
+  {
+   "type": "Precautions re: Children",
+   "notes": "Under 18"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Dymethazine, Cardarine, Ligandrol"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "1 prohormone\n2 SARMs\n3 metabolic boosters\n4 stimulants"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Naturally & artificially flavored"
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Pre-workout"
+  }
+ ],
+ "events": [
+  {
+   "type": "Off Market",
+   "date": "2023-10-16"
+  },
+  {
+   "type": "Date entered into DSLD",
+   "date": "2019-12-22"
+  }
+ ]
+}

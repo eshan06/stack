@@ -1,0 +1,309 @@
+{
+ "id": 333988,
+ "fullName": "Bucked Up Pre-Workout KO Kiwi",
+ "brandName": "DAS Labs",
+ "upcSku": "8 10131 95157 3",
+ "entryDate": "2025-07-24",
+ "servingSizes": [
+  {
+   "order": 1,
+   "minQuantity": 10.3,
+   "unit": "Gram(s)",
+   "notes": "1 Scoop"
+  }
+ ],
+ "ingredientRows": [
+  {
+   "name": "Calories",
+   "category": "other",
+   "ingredientGroup": "Calories",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 5,
+     "unit": "Calorie(s)",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Vitamin B12",
+   "category": "vitamin",
+   "ingredientGroup": "Vitamin B12",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 100,
+     "unit": "mcg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Methylcobalamin"
+    }
+   ]
+  },
+  {
+   "name": "Sodium",
+   "category": "mineral",
+   "ingredientGroup": "Sodium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 45,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Citrulline Malate",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Citrulline malate",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 6000,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Beta-Alanine",
+   "category": "amino acid",
+   "ingredientGroup": "Beta-Alanine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 2000,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Caffeine Anhydrous",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Caffeine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 200,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "AlphaSize",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Alpha-GPC",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 200,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Alpha-Glycerylphosphorylcholine"
+    }
+   ]
+  },
+  {
+   "name": "Taurine",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Taurine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 100,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Himalayan Rock Salt",
+   "category": "mineral",
+   "ingredientGroup": "Salt (Himalayan)",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 100,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Trace Minerals"
+    }
+   ]
+  },
+  {
+   "name": "Deer Antler Velvet Extract",
+   "category": "animal part or source",
+   "ingredientGroup": "Deer Velvet",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 50,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "AstraGin",
+   "category": "blend",
+   "ingredientGroup": "Proprietary Blend",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 25,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Astragalus membranaceous"
+    },
+    {
+     "order": 2,
+     "name": "Panax notoginseng"
+    }
+   ]
+  },
+  {
+   "name": "SenActiv",
+   "category": "blend",
+   "ingredientGroup": "Proprietary Blend",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 25,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Panax notoginseng Root Extract"
+    },
+    {
+     "order": 2,
+     "name": "Rosa roxburghii Fruit Extract"
+    }
+   ]
+  }
+ ],
+ "otheringredients": {
+  "text": null,
+  "ingredients": [
+   {
+    "order": 1,
+    "name": "Natural Flavors",
+    "forms": []
+   },
+   {
+    "order": 2,
+    "name": "Calcium Silicate",
+    "forms": []
+   },
+   {
+    "order": 3,
+    "name": "Silicon Dioxide",
+    "forms": []
+   },
+   {
+    "order": 4,
+    "name": "Sucralose",
+    "forms": []
+   },
+   {
+    "order": 5,
+    "name": "Beet, Powder",
+    "forms": []
+   }
+  ]
+ },
+ "statements": [
+  {
+   "type": "Formulation re: Other",
+   "notes": "Recover\r\nGainz\r\nFocus\r\nPump\r\nStrength\r\nGrowth"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Deer antler velvet\r\n6g citrulline malate 2:1\r\n200 mg alphasize\r\nKO Kiwi\r\nKiwi + Guava Flavor\r\nNatural & artificial flavors"
+  },
+  {
+   "type": "FDA Statement of Identity",
+   "notes": "Dietary Supplement"
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Game-Changing Formula\r\nDAS Labs presents Bucked Up, a game-changing formula set to revolutionize pre-workout. "
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "This scientifically tested, non-proprietary blend with no fillers, is loaded with the most essential ingredients, including deer antler velvet, to help enhance your workout.\r\nPrime ingredients\r\nCitrulline malate 2:1 - 6 to maximize blood flow (nitric oxide booster)\r\nSenactiv - Increase VO2 MAX & boost athletic performance\r\nDeer Antler Velvet - Supports accelerated recovery\r\nAlphasize - Clinically shown to sharpen mental focus\r\nAstragin - Clinically shown to increase citrulline absorption by up to 66.7%\r\nBeta-Alanine - promotes strength, endurance, & muscle growth"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "#getbuckedup"
+  },
+  {
+   "type": "FDA Disclaimer Statement",
+   "notes": "These statements have not been evaluated by the Food and Drug Administration. This product is not intended to: diagnose, treat, cure or prevent any disease."
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "Manufactured in the USA with domestic & imported ingredients\r\nGMP good manufacturing practice consistent quality"
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "Senactiv\r\nAstraGin\r\nAlphasize\r\nAlpha-Glyceryl Phosphoryl Choline\r\nSenactiv & AstraGin are registered trademarks of NuLiv Science, USA Inc. \r\nAlphaSize is a registered trademarks of Chemi Nutra"
+  },
+  {
+   "type": "Suggested/Recommended/Usage/Directions",
+   "notes": "Suggested use: Mix 1 well-rounded scoop into 6-8 oz of water 15-30 minutes prior to physical activity."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Do not exceed 2 servings in a 24-hour period. Do not consume caffeine from other sources while taking this product.\r\nCaution: Do not use if seal is broken or missing. Use only as directed.\r\nDiscontinue use if you experience any adverse reaction."
+  },
+  {
+   "type": "Precautions re: Children",
+   "notes": "This product is intended for healthy adults, 18 and more.\r\nKeep out of reach of children."
+  },
+  {
+   "type": "Precautions re: Pregnant or Nursing or Prescription Medications",
+   "notes": "Consult your physician prior to use if you are pregnant or nursing, taking medication, or at risk of or being treated for any medical condition."
+  },
+  {
+   "type": "Storage",
+   "notes": "Store in a cool, dry place."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Each serving contains 200 mg pf caffeine."
+  }
+ ],
+ "events": [
+  {
+   "type": "Date entered into DSLD",
+   "date": "2025-07-24"
+  }
+ ]
+}

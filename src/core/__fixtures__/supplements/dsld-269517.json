@@ -1,0 +1,301 @@
+{
+ "id": 269517,
+ "fullName": "Total War Blue Raspberry",
+ "brandName": "Redcon1",
+ "upcSku": "8 50004 75926 4",
+ "entryDate": "2022-06-16",
+ "servingSizes": [
+  {
+   "order": 1,
+   "minQuantity": 14.7,
+   "unit": "Gram(s)",
+   "notes": "1 Scoop"
+  }
+ ],
+ "ingredientRows": [
+  {
+   "name": "Citrulline Malate",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Citrulline malate",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 6,
+     "unit": "Gram(s)",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "L-Citrulline"
+    },
+    {
+     "order": 2,
+     "name": "Malic Acid"
+    }
+   ]
+  },
+  {
+   "name": "Beta-Alanine",
+   "category": "amino acid",
+   "ingredientGroup": "Beta-Alanine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 3.2,
+     "unit": "Gram(s)",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Agmatine Sulfate",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Agmatine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1,
+     "unit": "Gram(s)",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Taurine",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Taurine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1,
+     "unit": "Gram(s)",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Caffeine Anhydrous",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Caffeine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 250,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Juniper extract",
+   "category": "botanical",
+   "ingredientGroup": "Juniper",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 150,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Di-Caffeine Malate",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Caffeine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 100,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Green Tea extract",
+   "category": "botanical",
+   "ingredientGroup": "Green Tea",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 45,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Polyphenols"
+    }
+   ]
+  },
+  {
+   "name": "Naringin",
+   "category": "botanical",
+   "ingredientGroup": "Grapefruit",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 25,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Naringin"
+    }
+   ]
+  },
+  {
+   "name": "BioPerine",
+   "category": "botanical",
+   "ingredientGroup": "Black Pepper",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 10,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Theobroma cocoa (seed) extract",
+   "category": "botanical",
+   "ingredientGroup": "cocoa",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 5,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Theobromine"
+    }
+   ]
+  }
+ ],
+ "otheringredients": {
+  "text": null,
+  "ingredients": [
+   {
+    "order": 1,
+    "name": "Natural and Artificial flavors",
+    "forms": []
+   },
+   {
+    "order": 2,
+    "name": "Disodium Phosphate",
+    "forms": []
+   },
+   {
+    "order": 3,
+    "name": "Silica",
+    "forms": []
+   },
+   {
+    "order": 4,
+    "name": "Calcium Silicate",
+    "forms": []
+   },
+   {
+    "order": 5,
+    "name": "Sucralose",
+    "forms": []
+   },
+   {
+    "order": 6,
+    "name": "Citric Acid",
+    "forms": []
+   },
+   {
+    "order": 7,
+    "name": "Maltodextrin",
+    "forms": []
+   },
+   {
+    "order": 8,
+    "name": "Acesulfame-Potassium",
+    "forms": []
+   }
+  ]
+ },
+ "statements": [
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "The objective: \nWhen it’s time to go to battle, you go hard with Total War. Experience a workout with intensity you didn’t think was possible. New found strength and energy are just minutes away. Lock-in and get ready to bring the noise!"
+  },
+  {
+   "type": "Suggested/Recommended/Usage/Directions",
+   "notes": "Total War Suggested Use: When it comes time to bring the noise for a workout, assess your tolerance by taking (1/2) scoop prior to training. Once your tolerance is assessed mix (1) scoop with 4-6 ounces of water 30 minutes prior to training. Do not exceed (1) scoop in a 24-hour period."
+  },
+  {
+   "type": "FDA Disclaimer Statement",
+   "notes": "These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease."
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "Supplement Safety Solutions Nutravigilance Verified"
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Preworkout"
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "Redcon1\nWhen you're ready to bring the noise"
+  },
+  {
+   "type": "FDA Statement of Identity",
+   "notes": "Dietary Supplement"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Blue Raspberry\nNaturally and artificially flavored"
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Laser focus\nExtreme energy\nUnstoppable power"
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Warning: This product is intended to be consumed by healthy adults 18 years of age or older. This product contains 350 mg of caffeine per serving."
+  },
+  {
+   "type": "Precautions re: Pregnant or Nursing or Prescription Medications",
+   "notes": "Do not use if you are pregnant, nursing, sensitive to caffeine or other stimulants, taking any prescription or over-the-counter medications or supplements, or if you have or suspect you may have a medical condition, including but not limited to: high or low blood pressure, cardiac arrhythmia, stroke, heart, liver or kidney disease, seizure disorder, thyroid disease, psychiatric disease, diabetes, prostate enlargement or if you are taking a MAO inhibitor."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Do not use if you are prone to dehydration or exposed to excessive heat. As with any dietary supplement, consult a healthcare professional before using this product. Discontinue use 2 weeks prior to surgery. Immediately discontinue use and consult a healthcare professional if you experience any adverse reactions."
+  },
+  {
+   "type": "Precautions re: Children",
+   "notes": "Keep out of reach of children."
+  },
+  {
+   "type": "Storage",
+   "notes": "Store at 59 - 86 degrees F (15 - 30 degrees C). Protect from light and moisture."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Product does not completely fill container. Settling occurs in shipping."
+  }
+ ],
+ "events": [
+  {
+   "type": "Date entered into DSLD",
+   "date": "2022-06-16"
+  }
+ ]
+}

@@ -1,0 +1,352 @@
+{
+ "id": 302405,
+ "fullName": "ISO100 Hydrolyzed Gourmet Chocolate",
+ "brandName": "Dymatize",
+ "upcSku": "7 05016 11116 9",
+ "entryDate": "2024-01-24",
+ "servingSizes": [
+  {
+   "order": 1,
+   "minQuantity": 1,
+   "unit": "Packet(s)",
+   "notes": ""
+  }
+ ],
+ "ingredientRows": [
+  {
+   "name": "Calories",
+   "category": "other",
+   "ingredientGroup": "Calories",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 120,
+     "unit": "Calorie(s)",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Total Fat",
+   "category": "fat",
+   "ingredientGroup": "Fat (unspecified)",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1,
+     "unit": "Gram(s)",
+     "operator": "="
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "Saturated Fat",
+     "category": "fat",
+     "ingredientGroup": "Saturated fat",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "Gram(s)",
+       "operator": "="
+      }
+     ]
+    },
+    {
+     "name": "Trans Fat",
+     "category": "fat",
+     "ingredientGroup": "Trans fat",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "Gram(s)",
+       "operator": "="
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Cholesterol",
+   "category": "fat",
+   "ingredientGroup": "Cholesterol",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 10,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Sodium",
+   "category": "mineral",
+   "ingredientGroup": "Sodium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 180,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Total Carbohydrates",
+   "category": "sugar",
+   "ingredientGroup": "Carbohydrate",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 2,
+     "unit": "Gram(s)",
+     "operator": "="
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "Dietary Fiber",
+     "category": "fiber",
+     "ingredientGroup": "Fiber (unspecified)",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 1,
+       "unit": "Gram(s)",
+       "operator": "<"
+      }
+     ]
+    },
+    {
+     "name": "Total Sugars",
+     "category": "sugar",
+     "ingredientGroup": "Sugar",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 1,
+       "unit": "Gram(s)",
+       "operator": "="
+      }
+     ],
+     "nestedRows": [
+      {
+       "name": "Added Sugars",
+       "category": "sugar",
+       "ingredientGroup": "Sugar",
+       "quantity": [
+        {
+         "servingSizeOrder": 1,
+         "quantity": 0,
+         "unit": "Gram(s)",
+         "operator": "="
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Protein",
+   "category": "protein",
+   "ingredientGroup": "Protein",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 25,
+     "unit": "Gram(s)",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Vitamin D",
+   "category": "vitamin",
+   "ingredientGroup": "Vitamin D",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0,
+     "unit": "mcg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Calcium",
+   "category": "mineral",
+   "ingredientGroup": "Calcium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 120,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Iron",
+   "category": "mineral",
+   "ingredientGroup": "Iron",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0.8,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Potassium",
+   "category": "mineral",
+   "ingredientGroup": "Potassium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 230,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  }
+ ],
+ "otheringredients": {
+  "text": null,
+  "ingredients": [
+   {
+    "order": 1,
+    "name": "Whey Protein Isolate, Hydrolyzed",
+    "forms": []
+   },
+   {
+    "order": 2,
+    "name": "Whey Protein Isolate",
+    "forms": []
+   },
+   {
+    "order": 3,
+    "name": "Cocoa, Powder",
+    "forms": []
+   },
+   {
+    "order": 4,
+    "name": "Salt",
+    "forms": []
+   },
+   {
+    "order": 5,
+    "name": "Soy Lecithin",
+    "forms": []
+   },
+   {
+    "order": 6,
+    "name": "Natural & Artificial Flavors",
+    "forms": []
+   },
+   {
+    "order": 7,
+    "name": "Potassium Chloride",
+    "forms": []
+   },
+   {
+    "order": 8,
+    "name": "Steviol Glycosides",
+    "forms": [
+     {
+      "order": 1,
+      "name": "Stevia"
+     }
+    ]
+   }
+  ]
+ },
+ "statements": [
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Notice: Use this product as a Food Supplement only. Do not use for weight reduction."
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Protein 25 g\r\nBCAAs 5.5 g\r\nLeucine 2.6 g"
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "Informed Choice\r\nWe Test You Trust"
+  },
+  {
+   "type": "Formulation re: Does NOT Contain",
+   "notes": "Banned substance tested"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Protein powder 100% whey protein isolate\r\n100% of the protein from whey protein isolate.\r\nGourmet Chocolate naturally and artificially flavored"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Tear here"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Ultra-fast absorbing performance protein"
+  },
+  {
+   "type": "Precautions re: Allergies",
+   "notes": "Contains: Milk and soy.\r\nContains a bioengineered food ingredient."
+  },
+  {
+   "type": "Storage",
+   "notes": "Store in a cool, dry place."
+  },
+  {
+   "type": "Precautions re: Children",
+   "notes": "Keep out of reach of children."
+  },
+  {
+   "type": "Formulation re: Does NOT Contain",
+   "notes": "Gluten free."
+  },
+  {
+   "type": "Suggested/Recommended/Usage/Directions",
+   "notes": "Directions: Formulated for easy mixing. Add one serving to 5-6 fl. oz. (150-180 mL) of water, milk or your favorite beverage and mix thoroughly. Enjoy prior to workouts, within 30 minutes after workouts or anytime you desire a high-quality, high-protein drink."
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Engineered to crush goals:\r\nBuilding muscle\r\nMuscle recovery\r\nMuscle maintenance\r\nWith fitness or bodybuilding regimen"
+  },
+  {
+   "type": "Suggested/Recommended/Usage/Directions",
+   "notes": "Best times to use:\r\n0-30 mins. Before training\r\n0-30 mins. After training"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "The science behind the powder"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Multi-step purification\r\nISO100's proteins are filtered to remove excess carbs, cholesterol, fat, sugar, and lactose.\r\nHydrolyzed ultra-fast absorbing\r\nISO100's hydrolyzed whey protein isolate is broken down into smaller protein molecules (peptides)."
+  },
+  {
+   "type": "Suggested/Recommended/Usage/Directions",
+   "notes": "Super easy mixing\r\nMixes completely, even if you use a cup and spoon!"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Dymatize.com\r\nInstagram\r\nFacebook\r\nTikTok\r\nInspiration\r\nRecipes\r\nTraining tips"
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "Dymatize\r\nBorn in the USA"
+  }
+ ],
+ "events": [
+  {
+   "type": "Date entered into DSLD",
+   "date": "2024-01-24"
+  }
+ ]
+}

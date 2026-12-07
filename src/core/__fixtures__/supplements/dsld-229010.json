@@ -1,0 +1,305 @@
+{
+ "id": 229010,
+ "fullName": "Bucked Up Pre-Workout Blue Raz",
+ "brandName": "DAS Labs",
+ "upcSku": "8 51005 00701 9",
+ "entryDate": "2020-06-24",
+ "servingSizes": [
+  {
+   "order": 1,
+   "minQuantity": 10.49,
+   "unit": "Gram(s)",
+   "notes": "1 Scoop"
+  }
+ ],
+ "ingredientRows": [
+  {
+   "name": "Vitamin B12",
+   "category": "vitamin",
+   "ingredientGroup": "Vitamin B12",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 100,
+     "unit": "mcg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Methylcobalamin"
+    }
+   ]
+  },
+  {
+   "name": "Citrulline Malate",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Citrulline malate",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 6000,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "CarnoSyn",
+   "category": "amino acid",
+   "ingredientGroup": "Beta-Alanine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 2000,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Beta-Alanine"
+    }
+   ]
+  },
+  {
+   "name": "Caffeine Anhydrous",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Caffeine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 200,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "AlphaSize Alpha GPC",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Alpha-GPC",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 200,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Taurine",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Taurine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 100,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Himalayan Rock Salt",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Salt (Himalayan)",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 100,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Trace Minerals"
+    }
+   ]
+  },
+  {
+   "name": "Deer Antler Velvet Extract",
+   "category": "animal part or source",
+   "ingredientGroup": "Deer Velvet",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 50,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "AstraGin",
+   "category": "blend",
+   "ingredientGroup": "Proprietary Blend (Herb/Botanical)",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 25,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Astragalus"
+    },
+    {
+     "order": 2,
+     "name": "Panax notoginseng"
+    }
+   ]
+  },
+  {
+   "name": "ActiGin",
+   "category": "blend",
+   "ingredientGroup": "Proprietary Blend (Herb/Botanical)",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 25,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Panax notoginseng"
+    },
+    {
+     "order": 2,
+     "name": "Rosa roxburghii"
+    }
+   ]
+  }
+ ],
+ "otheringredients": {
+  "text": null,
+  "ingredients": [
+   {
+    "order": 1,
+    "name": "Natural & Artificial flavors",
+    "forms": []
+   },
+   {
+    "order": 2,
+    "name": "Malic Acid",
+    "forms": []
+   },
+   {
+    "order": 3,
+    "name": "Citric Acid",
+    "forms": []
+   },
+   {
+    "order": 4,
+    "name": "Silicon Dioxide",
+    "forms": []
+   },
+   {
+    "order": 5,
+    "name": "Calcium Silicate",
+    "forms": []
+   },
+   {
+    "order": 6,
+    "name": "Sucralose",
+    "forms": []
+   },
+   {
+    "order": 7,
+    "name": "Blue 1 Lake",
+    "forms": []
+   }
+  ]
+ },
+ "statements": [
+  {
+   "type": "Formula re: Contains",
+   "notes": "IGF-1\nDeer antler velvet\n6 g Citrulline pump\n200 mg Alphasize"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Gainz"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Blue Raz Natural & artificial flavors"
+  },
+  {
+   "type": "FDA Statement of Identity",
+   "notes": "Dietary Supplement"
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Focus\nPump\nStrength\nGrowth"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Game changing formula\nDAS Labs present Bucked Up Black, a game-changing formula set to revolutionize pre-workout."
+  },
+  {
+   "type": "Formulation re: Does NOT Contain",
+   "notes": "This scientifically based, non-proprietary blend with no fillers, is loaded with the most essential ingredients, including IGF-1 Deer Antler Velvet, to help enhance your workout."
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "This scientifically tested, non-proprietary blend with no fillers, is loaded with the most essential ingredients, including IGF-1 Deer Antler Velvet, to help enhance your workout.\nPrime Ingredients\nCitrulline - 6 g to maximize blood flow (nitric oxide booster)\nActiGin - Increse V02 MAX & boost athletic performance\nDeer Antler Velvet - Supports accelerated recovery\nAlphaSize - Clinically shown to sharpen mental focus\nAstraGin - Clinically shown to increase citrulline absorption by up to 66.7%\nCarnoSyn Beta-Alanine - Promotes strength, endurance, & muscle growth"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "#getbuckedup"
+  },
+  {
+   "type": "FDA Disclaimer Statement",
+   "notes": "These statements have not been evaluated by the Food and Drug Administration. This product is not intended to: diagnose, treat, cure or prevent any disease."
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "Manufactured in USA\nGMP Good Manufacturing Practice Consistent Quality"
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "ACTIGIN\nAstraGin\nAlphaSize Alpha-GlycerylPhosphoryl Choline\nRegistered trademarks of NuLiv Science USA Inc. and CHEMI Nutra.\nCarnoSyn Carnosin Synthesizer Natural Alternatives International (NAI) is the owner of patents as listen on www.carnosyn.com and registered trademark CarnoSyn."
+  },
+  {
+   "type": "Suggested/Recommended/Usage/Directions",
+   "notes": "Recommended Dosage & Directions:\nMix 1 well rounded scoop of Bucked Up into 6-8 oz of water 15-30 minutes prior to physical activity. Due to its potency, we recommend taking no more than 1 scoop. Do not exceed 2 scoops in a 24 hour period."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Bucked Up is intended to be used by adults 18+ keep out of reach of children."
+  },
+  {
+   "type": "Precautions re: Children",
+   "notes": "Bucked Up is intended to be used by adults 18+ keep out of reach of children."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Each serving contains approximately 200 mg of caffeine."
+  },
+  {
+   "type": "Precautions re: Pregnant or Nursing or Prescription Medications",
+   "notes": "Manufacturer's Disclaimer:\nConsult your physician before using this product if you are taking any prescription, over the counter medications, or supplements. Do not use this product if you are: pregnant or are nursing."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Do not use this product if you are at risk or are being treated for any medical condition. Discontinue use and consult your healthcare professional if you experience any adverse reaction to this product."
+  }
+ ],
+ "events": [
+  {
+   "type": "Date entered into DSLD",
+   "date": "2020-06-24"
+  }
+ ]
+}

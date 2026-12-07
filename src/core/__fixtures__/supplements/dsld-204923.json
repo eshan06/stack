@@ -1,0 +1,250 @@
+{
+ "id": 204923,
+ "fullName": "Dust X Pineapple Mango",
+ "brandName": "Blackstone Labs",
+ "upcSku": "6 50348 78198 9",
+ "entryDate": "2019-07-24",
+ "servingSizes": [
+  {
+   "order": 1,
+   "minQuantity": 5.25,
+   "unit": "Gram(s)",
+   "notes": "1/2-1 scoop"
+  }
+ ],
+ "ingredientRows": [
+  {
+   "name": "Citrulline Malate",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Citrulline malate",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 4,
+     "unit": "Gram(s)",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Beta-Alanine",
+   "category": "amino acid",
+   "ingredientGroup": "Beta-Alanine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 2.5,
+     "unit": "Gram(s)",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Agmatine Sulfate",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Agmatine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1,
+     "unit": "Gram(s)",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "L-Tyrosine",
+   "category": "amino acid",
+   "ingredientGroup": "Tyrosine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1,
+     "unit": "Gram(s)",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Dimethylaminoethanol",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Deanol",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 750,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Phenylethylamine",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Phenylethylamine (PEA)",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 500,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Caffeine Anhydrous",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Caffeine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 350,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "2-Aminoisoheptane",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Dimethylhexylamine (DMHA)",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 150,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Nelumbo nucifera",
+   "category": "botanical",
+   "ingredientGroup": "Lotus",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 75,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Higenamine"
+    }
+   ]
+  },
+  {
+   "name": "Huperzine A",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Huperzine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 300,
+     "unit": "mcg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Huperzia serrata"
+    }
+   ]
+  }
+ ],
+ "otheringredients": {
+  "text": null,
+  "ingredients": [
+   {
+    "order": 1,
+    "name": "Maltodextrin",
+    "forms": []
+   },
+   {
+    "order": 2,
+    "name": "Citric Acid",
+    "forms": []
+   },
+   {
+    "order": 3,
+    "name": "Erythritol",
+    "forms": []
+   },
+   {
+    "order": 4,
+    "name": "Natural & Artificial flavors",
+    "forms": []
+   },
+   {
+    "order": 5,
+    "name": "Sucralose",
+    "forms": []
+   },
+   {
+    "order": 6,
+    "name": "Silicon Dioxide",
+    "forms": []
+   }
+  ]
+ },
+ "statements": [
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "The most intense stimulant formula!\nLaser-like nootropic formula\nSkin stretching pumps"
+  },
+  {
+   "type": "Suggested/Recommended/Usage/Directions",
+   "notes": "Directions\nAs a dietary supplement, mix 1 scoop of Dust X in 8-10 oz of water 30 minutes prior to workout on training days, or first thing in the morning on non-training days. Due to extreme potency, new users may want to assess tolerance with 1/2 scoop. Do not exceed 1 scoop per day."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Due to extreme potency, new users may want to assess tolerance with 1/2 scoop. Do not exceed 1 scoop per day."
+  },
+  {
+   "type": "Precautions re: Children",
+   "notes": "Warning\nKeep out of reach of children. This product should not be taken by individuals under 18 years of age."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Consult a licensed health professional before taking this product. This product is not intended as a sole source of nutrition and should be consumed in conjunction with an appropriate physical training or exercise program."
+  },
+  {
+   "type": "Precautions re: Pregnant or Nursing or Prescription Medications",
+   "notes": "You should not take this product with other caffeinated products, stimulants, MAO Inhibitors, alcohol or other medications. Do not take this product if you have any current or pre-existing medical conditions, or if you are pregnant or nursing."
+  },
+  {
+   "type": "FDA Disclaimer Statement",
+   "notes": "These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "The perfect pre-workout\n25 servings\nNaturally & artificially flavored"
+  },
+  {
+   "type": "FDA Statement of Identity",
+   "notes": "Dietary Supplement"
+  },
+  {
+   "type": "Precautions re: Allergies",
+   "notes": "Allergen warning: Manufactured on shared equipment that also processes eggs, wheat, & Soy (Lecithin)."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Do not exceed recommended serving, as it will not improve results and could result in serious adverse health effects. In the care of an accidental overdose, contact a poison control center immediately. Contact a licensed healthcare professional immediately if you experience an unusually rapid heartbeat, dizziness, severe headache, or shortness of breath."
+  }
+ ],
+ "events": [
+  {
+   "type": "Off Market",
+   "date": "2019-12-19"
+  },
+  {
+   "type": "Date entered into DSLD",
+   "date": "2019-07-24"
+  }
+ ]
+}

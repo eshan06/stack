@@ -1,0 +1,416 @@
+{
+ "id": 313189,
+ "fullName": "Thuper Thavage Pre-Workout White Cherry",
+ "brandName": "RAW",
+ "upcSku": "8 50049 15031 6",
+ "entryDate": "2024-04-23",
+ "servingSizes": [
+  {
+   "order": 1,
+   "minQuantity": 15.45,
+   "unit": "Gram(s)",
+   "notes": "1/2-1 scoop"
+  }
+ ],
+ "ingredientRows": [
+  {
+   "name": "Calories",
+   "category": "other",
+   "ingredientGroup": "Calories",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 5,
+     "unit": "Calorie(s)",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Total Carbohydrates",
+   "category": "sugar",
+   "ingredientGroup": "Carbohydrate",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1,
+     "unit": "Gram(s)",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Sodium",
+   "category": "mineral",
+   "ingredientGroup": "Sodium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 190,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Himalayan Pink Sea Salt"
+    }
+   ]
+  },
+  {
+   "name": "Beta-Alanine",
+   "category": "amino acid",
+   "ingredientGroup": "Beta-Alanine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 6200,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "L-Citrulline",
+   "category": "amino acid",
+   "ingredientGroup": "Citrulline",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 6000,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Creatine Monohydrate",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Creatine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 5000,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "NO3-T",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Betaine Nitrate",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 2000,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Betaine Nitrate"
+    }
+   ]
+  },
+  {
+   "name": "Taurine",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Taurine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 2000,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "PeakO2",
+   "category": "blend",
+   "ingredientGroup": "Blend",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1000,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Cordyceps"
+    },
+    {
+     "order": 2,
+     "name": "King Trumpet"
+    },
+    {
+     "order": 3,
+     "name": "Lion's Mane"
+    },
+    {
+     "order": 4,
+     "name": "Reishi"
+    },
+    {
+     "order": 5,
+     "name": "Shiitake"
+    },
+    {
+     "order": 6,
+     "name": "Turkey Tail"
+    }
+   ]
+  },
+  {
+   "name": "Agmatine Sulfate",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Agmatine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1000,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Alpha-Glycerylphosphorylcholine",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Alpha-GPC",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 500,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Himalayan Pink Salt",
+   "category": "mineral",
+   "ingredientGroup": "Salt (Himalayan)",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 500,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Caffeine Anhydrous",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Caffeine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 400,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Juniper Berry Extract",
+   "category": "botanical",
+   "ingredientGroup": "Juniper",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 220,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Juniperus communis Berry Extract"
+    }
+   ]
+  },
+  {
+   "name": "L-Theanine",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Theanine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 200,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Theobromine",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Theobromine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 100,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Rauwolfia Root Extract",
+   "category": "botanical",
+   "ingredientGroup": "African Snakeroot",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 2.5,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Rauwolfia vomitoria Root Extract"
+    }
+   ]
+  }
+ ],
+ "otheringredients": {
+  "text": null,
+  "ingredients": [
+   {
+    "order": 1,
+    "name": "Citric Acid",
+    "forms": []
+   },
+   {
+    "order": 2,
+    "name": "Malic Acid",
+    "forms": []
+   },
+   {
+    "order": 3,
+    "name": "Natural Flavors",
+    "forms": []
+   },
+   {
+    "order": 4,
+    "name": "Sucralose",
+    "forms": []
+   },
+   {
+    "order": 5,
+    "name": "Silicon Dioxide",
+    "forms": []
+   },
+   {
+    "order": 6,
+    "name": "Calcium Silicate",
+    "forms": []
+   },
+   {
+    "order": 7,
+    "name": "Acesulfame Potassium",
+    "forms": []
+   }
+  ]
+ },
+ "statements": [
+  {
+   "type": "Precautions re: Children",
+   "notes": "Warning: For use by healthy adults only, not recommended for persons under the age of 18."
+  },
+  {
+   "type": "Precautions re: Pregnant or Nursing or Prescription Medications",
+   "notes": "Do not use if you are pregnant or nursing."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Individuals should not consume other caffeinated products in conjunction with this product. Seek advice from a healthcare professional before taking if you have any pre-existing medical condition to ensure it is safe to take this product. In case of accidental overdoes, contact a poison control center immediately."
+  },
+  {
+   "type": "Precautions re: Pregnant or Nursing or Prescription Medications",
+   "notes": "Avoid alcohol and prescription stimulants while taking this product.\r\nConsult your physician prior to using this product if you are taking medication."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Exceeding recommended serving will not improve results and may cause serious adverse health effects. Discontinue use and contact a licensed healthcare professional immediately if you experience an usually rapid heartbeat, dizziness, severe headache, or shortness of breath. Discontinue use two weeks prior to surgery.\r\nEach serving contains about as much caffeine as 4 cups of coffee. Do not take close to bedtime."
+  },
+  {
+   "type": "Storage",
+   "notes": "Storage instructions: Keep in a cool, dry place."
+  },
+  {
+   "type": "Precautions re: Children",
+   "notes": "Keep out of the reach of children."
+  },
+  {
+   "type": "Precautions re: Allergies",
+   "notes": "Manufactured on shared equipment which also processes egg, wheat, fish, shellfish, peanuts, tree nuts, soy, milk, and sesame."
+  },
+  {
+   "type": "FDA Disclaimer Statement",
+   "notes": "These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Warning: This product contains chemicals known to the State of California to cause cancer and birth defects or other reproductive harm. For more information go to: www.P65Warnings.ca.gov/food"
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Every batch tested for\r\nPotency\r\nPurity\r\nIntegrity"
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "Manufactured In The USA\r\nWith Ingredients Of International And Domestic Origin\r\nLab Tested Third Party Tested For Quality & Consistency\r\nGMP Good Manufacturing Practice"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Bum Thuper\r\nDon't be a bum. Train hard. Sleep harder. Add another plate. Love your mom. No regrets. Stay hungry. Drink your water. Fall in love. Saturdays are for the boys. Dream big. Never quit. Be honest. Take responsibility. Take risks. Dare to lead. Own your sh*t. Get huge. Get shredded. Lift more. Run further. Jump higher. Remember to live, laugh and all that bullsh*t.\r\nGet raw.\r\nBe a thavage."
+  },
+  {
+   "type": "FDA Statement of Identity",
+   "notes": "Dietary Supplement"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "White Cherry\r\nNaturally & artificially flavored"
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Energy\r\nFocus\r\nPump"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Champion mentality.\r\nFormulated, tested & trusted by Chris Bumstead\r\n4x Mr. Olympia"
+  },
+  {
+   "type": "Suggested/Recommended/Usage/Directions",
+   "notes": "Suggested use: As a dietary supplement, take one (1) scoop with 8-12 fl oz of water. New users may wish to assess tolerance with 1/2 scoop."
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "RedNite\r\n...Beet with right nitrate\r\nPeakO2\r\nFrom compound solutions"
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "PeakO2 is protected by patents pending owned by Disruptive Nutrition, LLC and under exclusive global distribution by Compound"
+  }
+ ],
+ "events": [
+  {
+   "type": "Date entered into DSLD",
+   "date": "2024-04-23"
+  }
+ ]
+}

@@ -35,16 +35,16 @@ describe('rules', () => {
   it('saves newer rules from the API and uses them on the next launch, with no app update', async () => {
     const newer = {
       ...RULES,
-      version: '1.0.1',
-      changes: [{ version: '1.0.1', date: '2026-12-07', summary: 'Sweeteners count 10.' }, ...RULES.changes],
+      version: '1.1.1',
+      changes: [{ version: '1.1.1', date: '2026-12-07', summary: 'Sweeteners count 10.' }, ...RULES.changes],
       clean: { ...RULES.clean, rules: RULES.clean.rules.map((r) => (r.id === 'C7' ? { ...r, points: 10 } : r)) },
     };
     const fetched = await refreshRules(await loadRules(), {
-      fetchImpl: jest.fn().mockResolvedValue(response(200, newer, '"rules-1.0.1"')),
+      fetchImpl: jest.fn().mockResolvedValue(response(200, newer, '"rules-1.1.1"')),
     });
-    expect(fetched?.rules.version).toBe('1.0.1');
+    expect(fetched?.rules.version).toBe('1.1.1');
     const next = await loadRules();
-    expect(next).toMatchObject({ etag: '"rules-1.0.1"', from: 'saved' });
+    expect(next).toMatchObject({ etag: '"rules-1.1.1"', from: 'saved' });
     expect(next.rules.clean.rules.find((r) => r.id === 'C7')).toMatchObject({ points: 10 });
   });
 

@@ -1,0 +1,435 @@
+{
+ "id": 295486,
+ "fullName": "C4 Original Orange Burst",
+ "brandName": "Cellucor",
+ "upcSku": "8 10390 02841 2",
+ "entryDate": "2023-05-24",
+ "servingSizes": [
+  {
+   "order": 1,
+   "minQuantity": 6.5,
+   "unit": "Gram(s)",
+   "notes": "1 level scoop"
+  }
+ ],
+ "ingredientRows": [
+  {
+   "name": "Calories",
+   "category": "other",
+   "ingredientGroup": "Calories",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0,
+     "unit": "Calorie(s)",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Total Carbohydrates",
+   "category": "sugar",
+   "ingredientGroup": "Carbohydrate",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1,
+     "unit": "Gram(s)",
+     "operator": "<"
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "Sugar",
+     "category": "sugar",
+     "ingredientGroup": "Sugar",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "Gram(s)",
+       "operator": "="
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Vitamin C",
+   "category": "vitamin",
+   "ingredientGroup": "Vitamin C",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 250,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Ascorbic Acid"
+    }
+   ]
+  },
+  {
+   "name": "Niacin",
+   "category": "vitamin",
+   "ingredientGroup": "Niacin",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 30,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Niacinamide"
+    }
+   ]
+  },
+  {
+   "name": "Vitamin B6",
+   "category": "vitamin",
+   "ingredientGroup": "Vitamin B6",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 500,
+     "unit": "mcg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Pyridoxal 5-Phosphate"
+    }
+   ]
+  },
+  {
+   "name": "Folic Acid",
+   "category": "vitamin",
+   "ingredientGroup": "Folate",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 250,
+     "unit": "mcg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Vitamin B12",
+   "category": "vitamin",
+   "ingredientGroup": "Vitamin B12",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 35,
+     "unit": "mcg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Methylcobalamin"
+    }
+   ]
+  },
+  {
+   "name": "Calcium",
+   "category": "mineral",
+   "ingredientGroup": "Calcium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 24,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Calcium Silicate"
+    }
+   ]
+  },
+  {
+   "name": "CarnoSyn",
+   "category": "amino acid",
+   "ingredientGroup": "Beta-Alanine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1.6,
+     "unit": "Gram(s)",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Beta-Alanine"
+    }
+   ]
+  },
+  {
+   "name": "Creatine Nitrate",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Creatine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1,
+     "unit": "Gram(s)",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Arginine Alpha Ketoglutarate",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Arginine Alpha Ketoglutarate",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1,
+     "unit": "Gram(s)",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Explosive Energy Blend",
+   "category": "blend",
+   "ingredientGroup": "Blend (Combination)",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 425,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "N-Acetyl-L-Tyrosine",
+     "category": "non-nutrient/non-botanical",
+     "ingredientGroup": "Acetyl L-Tyrosine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "="
+      }
+     ]
+    },
+    {
+     "name": "Caffeine Anhydrous",
+     "category": "non-nutrient/non-botanical",
+     "ingredientGroup": "Caffeine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 150,
+       "unit": "mg",
+       "operator": "="
+      }
+     ]
+    },
+    {
+     "name": "Velvet Bean Seed Extract",
+     "category": "botanical",
+     "ingredientGroup": "Cowhage",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "="
+      }
+     ],
+     "forms": [
+      {
+       "order": 1,
+       "name": "Mucuna pruriens Seed Extract"
+      }
+     ]
+    },
+    {
+     "name": "TeaCrine",
+     "category": "non-nutrient/non-botanical",
+     "ingredientGroup": "Theacrine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "="
+      }
+     ],
+     "forms": [
+      {
+       "order": 1,
+       "name": "Theacrine"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "otheringredients": {
+  "text": null,
+  "ingredients": [
+   {
+    "order": 1,
+    "name": "Citric Acid",
+    "forms": []
+   },
+   {
+    "order": 2,
+    "name": "Silicon Dioxide",
+    "forms": []
+   },
+   {
+    "order": 3,
+    "name": "Polydextrose",
+    "forms": []
+   },
+   {
+    "order": 4,
+    "name": "Calcium Silicate",
+    "forms": []
+   },
+   {
+    "order": 5,
+    "name": "Natural & Artificial Flavors",
+    "forms": []
+   },
+   {
+    "order": 6,
+    "name": "Sucralose",
+    "forms": []
+   },
+   {
+    "order": 7,
+    "name": "Beta-Carotene",
+    "forms": []
+   },
+   {
+    "order": 8,
+    "name": "Acesulfame Potassium",
+    "forms": []
+   }
+  ]
+ },
+ "statements": [
+  {
+   "type": "Suggested/Recommended/Usage/Directions",
+   "notes": "Suggested use: Take one serving (1 level scoop) of C4 Original, mixed with 6 fl. oz. of water, 20-30 minutes before training."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Some individuals may experience a harmless tingling sensation, which is attributable to beta-alanine. Use only as directed."
+  },
+  {
+   "type": "Precautions re: Children",
+   "notes": "Warning: This product is only intended for healthy adults, 18 years of age or older."
+  },
+  {
+   "type": "Precautions re: Pregnant or Nursing or Prescription Medications",
+   "notes": "Do not use if pregnant, nursing, currently taking PDE5 inhibitors or nitrates for chest pain. Before taking this product, consult a licensed, qualified, health care professional, especially if you are taking any other dietary supplement, prescription drug or over-the-counter medication; or if, you suspect you have been treated for, diagnosed with or have a family history of, any medical condition."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "This product contains caffeine and should not be used in combination with caffeine or stimulants from other sources. Discontinue use 2 weeks prior to surgery. Immediately discontinue use and contact medical doctor if you experience any adverse reaction to this product. Do not use this product continuously for more than 8 weeks."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Do not use if safety seal is broken or missing."
+  },
+  {
+   "type": "Storage",
+   "notes": "Store in a cool, dry place."
+  },
+  {
+   "type": "Precautions re: Children",
+   "notes": "Keep out of reach of children."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "This product is sold by weight, not volume.\r\nThis product contains the servings indicated when measured exactly by weight."
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Some settling of powder may occur during shipping and handling, which may affect density of powder."
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Made in the U.S.A. using strategically sourced domestic and imported ingredients and components."
+  },
+  {
+   "type": "FDA Disclaimer Statement",
+   "notes": "These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Customize Your C4 Experience\r\n"
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Energy\r\nFocus\r\nPumps\r\nEndurance"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Creatine Nitrate"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Moderate\r\nAdvanced\r\nExtreme"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "iD\r\nSeries"
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "The original explosive pre-workout"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Orange Burst\r\nNaturally and artificially flavored"
+  },
+  {
+   "type": "FDA Statement of Identity",
+   "notes": "Dietary Supplement"
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "Cellucor, C4 and the logo are trademarks of and distributed by: Nutrabolt\r\n"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Follow @cellucor\r\nFacebook\r\nTwitter\r\nInstagram\r\nFor giveaways and updates"
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "TEACRINE\r\nTeaCrine is a registered trademark and protected by Patents Pending, Serial No. 61/903,362; under exclusive global distribution by Compound Solutions, Inc.\r\nCarnoSyn\r\nCarnosine Synthesizer\r\nNatural Alternatives International (NAI) is the owner of patents as listed on www.carnosyn.com and registered trademark of CarnoSyn.\r\nN03T Nitrate Technology\r\nN03-T is a trademark of ThermoLife International, LLC.\r\nN03-T.com/Patents"
+  }
+ ],
+ "events": [
+  {
+   "type": "Date entered into DSLD",
+   "date": "2023-05-24"
+  }
+ ]
+}

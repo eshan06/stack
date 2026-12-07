@@ -1,0 +1,508 @@
+{
+ "id": 235619,
+ "fullName": "Organic Plant-Based Energy + Focus Blackberry Flavor",
+ "brandName": "Garden of Life Sport",
+ "upcSku": "6 58010 12065 4",
+ "entryDate": "2020-10-23",
+ "servingSizes": [
+  {
+   "order": 1,
+   "minQuantity": 14,
+   "unit": "Gram(s)",
+   "notes": "1 scoop"
+  }
+ ],
+ "ingredientRows": [
+  {
+   "name": "Calories",
+   "category": "other",
+   "ingredientGroup": "Calories",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 55,
+     "unit": "Calorie(s)",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Total Fat",
+   "category": "fat",
+   "ingredientGroup": "Fat (unspecified)",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0,
+     "unit": "Gram(s)",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Cholesterol",
+   "category": "fat",
+   "ingredientGroup": "Cholesterol",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Sodium",
+   "category": "mineral",
+   "ingredientGroup": "Sodium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 20,
+     "unit": "mg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Total Carbohydrates",
+   "category": "sugar",
+   "ingredientGroup": "Carbohydrate",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 13,
+     "unit": "Gram(s)",
+     "operator": "="
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "Dietary Fiber",
+     "category": "fiber",
+     "ingredientGroup": "Fiber (unspecified)",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 2,
+       "unit": "Gram(s)",
+       "operator": "="
+      }
+     ]
+    },
+    {
+     "name": "Total Sugars",
+     "category": "sugar",
+     "ingredientGroup": "Sugar",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 11,
+       "unit": "Gram(s)",
+       "operator": "="
+      }
+     ],
+     "nestedRows": [
+      {
+       "name": "Added Sugars",
+       "category": "sugar",
+       "ingredientGroup": "Sugar",
+       "quantity": [
+        {
+         "servingSizeOrder": 1,
+         "quantity": 10,
+         "unit": "Gram(s)",
+         "operator": "="
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Vitamin C",
+   "category": "vitamin",
+   "ingredientGroup": "Vitamin C (ascorbic acid) ",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 40,
+     "unit": "mg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "organic Amla"
+    }
+   ]
+  },
+  {
+   "name": "Vitamin K1",
+   "category": "vitamin",
+   "ingredientGroup": "Vitamin K (Phylloquinone)",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 10,
+     "unit": "mcg",
+     "operator": "="
+    }
+   ]
+  },
+  {
+   "name": "Vitamin B12",
+   "category": "vitamin",
+   "ingredientGroup": "Vitamin B12 (mixed)",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 220,
+     "unit": "mcg",
+     "operator": "="
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Methylcobalamin"
+    },
+    {
+     "order": 2,
+     "name": "Saccharomyces cerevisae"
+    }
+   ]
+  },
+  {
+   "name": "Organic Antioxidant Energy Blend",
+   "category": "blend",
+   "ingredientGroup": "Blend (Combination)",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 12,
+     "unit": "Gram(s)",
+     "operator": "="
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "Cane Sugar",
+     "category": "sugar",
+     "ingredientGroup": "Sucrose",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "="
+      }
+     ]
+    },
+    {
+     "name": "organic Baobab",
+     "category": "botanical",
+     "ingredientGroup": "Baobab",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "="
+      }
+     ]
+    },
+    {
+     "name": "organic Coffeeberry whole Coffee fruit extract",
+     "category": "botanical",
+     "ingredientGroup": "Coffee",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "="
+      }
+     ],
+     "forms": [
+      {
+       "order": 1,
+       "name": "Caffeine"
+      }
+     ]
+    },
+    {
+     "name": "organic Emblic (Amla, Phyllanthus emblica) (fruit) extract",
+     "category": "botanical",
+     "ingredientGroup": "Indian Gooseberry",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "="
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Organic Nitric Oxide Blend",
+   "category": "blend",
+   "ingredientGroup": "Blend (Herb/Botanical)",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1,
+     "unit": "Gram(s)",
+     "operator": "="
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "organic Spinach",
+     "category": "botanical",
+     "ingredientGroup": "Spinach",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "="
+      }
+     ]
+    },
+    {
+     "name": "organic Beet",
+     "category": "botanical",
+     "ingredientGroup": "Beet",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "="
+      }
+     ]
+    },
+    {
+     "name": "organic Kale",
+     "category": "botanical",
+     "ingredientGroup": "Kale",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "="
+      }
+     ],
+     "forms": [
+      {
+       "order": 1,
+       "name": "Nitrate"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "otheringredients": {
+  "text": null,
+  "ingredients": [
+   {
+    "order": 1,
+    "name": "organic Blackberry flavor",
+    "forms": []
+   },
+   {
+    "order": 2,
+    "name": "non-GMO Citric Acid",
+    "forms": []
+   }
+  ]
+ },
+ "statements": [
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Truly Clean Performance"
+  },
+  {
+   "type": "Suggested/Recommended/Usage/Directions",
+   "notes": "Before your workout use Organic Plant-Based Energy + Focus for an immediate boost of energy and mental clarity to power through intense activity."
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Fast acting energy boost\nImprove performance during intense exercise\nSharpen your focus\nTruly Clean Means"
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "USDA Organic\n"
+  },
+  {
+   "type": "Formulation re: Organic",
+   "notes": "USDA Organic"
+  },
+  {
+   "type": "Formulation re: Does NOT Contain",
+   "notes": "Farmed without the use of toxic pesticides and independently third party verified\nNon GMO"
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "Non GMO Project Verified\nNongmoproject.org"
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "Certified Vegan\nVegan.org"
+  },
+  {
+   "type": "Formulation re: Vegetarian/Vegan",
+   "notes": "Certified Vegan\nVegan.org"
+  },
+  {
+   "type": "Formulation re: Does NOT Contain",
+   "notes": "Plant-based and certified gluten-free by NSF"
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "NSF Certified Gluten-Free"
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "NSF Certified Sport\n"
+  },
+  {
+   "type": "Formulation re: Does NOT Contain",
+   "notes": "Tested and proven free from banned substances by world leading certifiers"
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "Informed-Choice.org\nTrusted by Sport"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Complete sport system by Garden of Life, the #1 brand in the natural products industry\t\n"
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Pre workout\nPost workout\nRefuel plant\nRefuel whey"
+  },
+  {
+   "type": "FDA Disclaimer Statement",
+   "notes": "These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure or prevent any disease."
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "85mg organic Caffeine\nOrganic N.O. booster\nVitamin B12"
+  },
+  {
+   "type": "Formulation re: Vegetarian/Vegan",
+   "notes": "Vegan"
+  },
+  {
+   "type": "Formulation re: Does NOT Contain",
+   "notes": "Gluten free\nDairy free"
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "OU (Kosher)"
+  },
+  {
+   "type": "Formula re: Kosher",
+   "notes": "OU (Kosher)"
+  },
+  {
+   "type": "FDA Statement of Identity",
+   "notes": "Whole Food Dietary Supplement"
+  },
+  {
+   "type": "Suggested/Recommended/Usage/Directions",
+   "notes": "Suggested Use: Mix 1 level scoop in 8 oz of water 20 minutes before workout (scoop included)."
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Contains 85 mg of naturally occurring caffeine per serving."
+  },
+  {
+   "type": "Formulation re: Does NOT Contain",
+   "notes": "Made without dairy or soy ingredients, tree nuts, filler ingredients, nor artificial colors, flavors, sweeteners or preservatives."
+  },
+  {
+   "type": "Precautions re: Allergies",
+   "notes": "Manufactured in a facility that also processes egg, soy and tree nuts. May contain traces of soy due to agricultural practices."
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "QCS"
+  },
+  {
+   "type": "Formulation re: Organic",
+   "notes": "Certified Organic by QCS"
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Made in the U.S.A. from foods grown in the U.S.A. and other countries."
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "2016 Garden of Life LLC"
+  },
+  {
+   "type": "Precautions re: Pregnant or Nursing or Prescription Medications",
+   "notes": "Caution: As with any dietary supplement, consult your healthcare practitioner before using this product, especially if you are giving product to children, anticipate surgery, take medication on a regular basis or are otherwise under medical supervision."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Do not use if sensitive to caffeine."
+  },
+  {
+   "type": "Precautions re: Pregnant or Nursing or Prescription Medications",
+   "notes": "Not recommended for use by pregnant or nursing women."
+  },
+  {
+   "type": "Precautions re: Children",
+   "notes": "Keep out of reach of children."
+  },
+  {
+   "type": "Storage",
+   "notes": "Store in a cool, dry place."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Do not use if safety seal is broken or missing."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "The density of the powdered ingredients in this product naturally vary from lot to lot and require space in the container at the time of packaging. Over time the powders settle, causing the container to appear less full than when it was first packaged. This product is sold by weight and not by volume."
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Coffeeberry energy\nOrganic Coffee fruit caffeine"
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "Coffeeberry is a registered trademark of VDF FutureCeuticals, Inc."
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "Certified B Corporation"
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "Certified Renewable Energy\nGreen-e.org\nWe buy 100% certified renewable energy"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Recyclable bottle"
+  }
+ ],
+ "events": [
+  {
+   "type": "Date entered into DSLD",
+   "date": "2020-10-23"
+  }
+ ]
+}
