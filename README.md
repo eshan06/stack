@@ -148,6 +148,8 @@ Open Food Facts data is never merged with the others and always travels with its
 Every app user reaches Open Food Facts through the API, so the API keeps to its limit of 15 product reads a minute for everyone together, and answers "busy, try again in N seconds" past it.
 Supplement labels from DSLD are kept in their own table, apart from food lookups.
 The label reader uses OpenAI's Responses API with a strict JSON Schema and `store: false`; the model is `OPENAI_MODEL` in `wrangler.jsonc`.
+A read takes 2 to 6 seconds; the API gives up after 30 and the app after 35.
+In a test on ten pre-workout labels, reading cost about $0.39 per 1,000 labels at the model's listed price; the API logs each read's token counts, never its text.
 Answers are cached in D1: USDA and DSLD records for a month, Open Food Facts records for a week; a barcode USDA or DSLD lacks is asked again after a week, and one Open Food Facts lacks after a day, so a scan rarely costs an upstream call.
 
 ### Deploying the API
