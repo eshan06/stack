@@ -6,9 +6,10 @@
  *    budget of 15 reads a minute.
  * Each answer uses exactly one source, says which, and carries that source's attribution.
  *
- * A source is skipped only when it answered that it lacks the product, never because it did not
- * answer. When USDA or DSLD does not answer and has no earlier answer stored (sources.ts), the
- * lookup says it failed, so a barcode's source, and its scores, never depend on an upstream's load.
+ * Open Food Facts is asked only when USDA and DSLD both answered that they lack the product,
+ * never because one did not answer. When USDA does not answer, DSLD is still asked and may answer
+ * with a product; otherwise, and when DSLD does not answer, the lookup says it failed, so a
+ * barcode's source, and its scores, never depend on an upstream's load.
  */
 import type { LookupResponse, SourceInfo } from '../../src/core/api';
 import { computeClean } from '../../src/core/clean';
@@ -78,7 +79,6 @@ export async function lookup(deps: Deps, code: string, rules: Rules): Promise<Lo
   let incomplete: Incomplete | null = null;
 
   const usda = await fromUsda(deps, code);
-  if (usda.kind === 'error') return { status: 'upstream-error' };
   if (usda.kind === 'hit') {
     const info = sourceInfo('usda', code, usda.id, usda.fetchedAt);
     if (usda.outcome.kind === 'product') return found(usda.outcome.product, info, rules);
@@ -92,6 +92,7 @@ export async function lookup(deps: Deps, code: string, rules: Rules): Promise<Lo
     if (dsld.outcome.kind === 'product') return found(dsld.outcome.product, info, rules);
     incomplete ??= { name: dsld.outcome.name, brand: dsld.outcome.brand, source: info };
   }
+  if (usda.kind === 'error') return { status: 'upstream-error' };
 
   const off = await fromOff(deps, code);
   if (off.kind === 'hit') {

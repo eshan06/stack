@@ -57,18 +57,26 @@ describe.each(FAILURES)('when USDA does not answer (%s)', (_name, failure) => {
   it.each([
     ['has the barcode', OFF_HAS_IT],
     ['lacks the barcode', OFF_LACKS_IT],
-  ])('says the lookup failed, and asks no one else, when Open Food Facts %s', async (_off, offRoute) => {
+  ])('says the lookup failed, without asking Open Food Facts, when DSLD lacks it and Open Food Facts %s', async (_off, offRoute) => {
     const { deps: d, calls } = deps([[USDA, failure], DSLD_LACKS_IT, offRoute]);
     const { res, body } = await get(PURE_PROTEIN, d);
     expect(res.status).toBe(502);
     expect(body).toEqual({ status: 'upstream-error' });
-    expect(hosts(calls)).toEqual(['api.nal.usda.gov']);
+    expect(hosts(calls)).toEqual(['api.nal.usda.gov', 'api.ods.od.nih.gov']);
     expect(await count('off_products')).toBe(0);
     expect(await count('upstream_reads')).toBe(0);
   });
 
+  it('serves DSLD’s product when DSLD has it', async () => {
+    const { deps: d, calls } = deps([[USDA, failure], ...DSLD_HAS_IT, OFF_HAS_IT]);
+    const { res, body } = await get(ON_WHEY, d);
+    expect(res.status).toBe(200);
+    expect(body).toMatchObject({ status: 'found', source: { id: 'dsld' } });
+    expect(hosts(calls)).not.toContain('world.openfoodfacts.org');
+  });
+
   it('records no miss, so the next lookup asks USDA again', async () => {
-    await get(PURE_PROTEIN, deps([[USDA, failure]]).deps);
+    await get(PURE_PROTEIN, deps([[USDA, failure], DSLD_LACKS_IT]).deps);
     expect(await count('source_misses')).toBe(0);
     const again = deps([[USDA, ok(FIXTURES.usdaPureProtein)]], NOW + 60_000);
     expect((await get(PURE_PROTEIN, again.deps)).body.source.id).toBe('usda');
@@ -136,7 +144,7 @@ describe.each(FAILURES)('when DSLD does not answer (%s)', (_name, failure) => {
 describe('a barcode’s source never changes because an upstream did not answer', () => {
   type Case = { name: string; code: string; source: string; answering: [string, Answer][]; failing: (f: Answer) => [string, Answer][] };
   const cases: Case[] = [
-    { name: 'USDA', code: PURE_PROTEIN, source: 'usda', answering: [[USDA, ok(FIXTURES.usdaPureProtein)]], failing: (f) => [[USDA, f]] },
+    { name: 'USDA', code: PURE_PROTEIN, source: 'usda', answering: [[USDA, ok(FIXTURES.usdaPureProtein)]], failing: (f) => [[USDA, f], DSLD_LACKS_IT] },
     {
       name: 'DSLD',
       code: ON_WHEY,
