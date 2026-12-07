@@ -1,6 +1,6 @@
 import search from '../__fixtures__/upstream/usda-search-749826579481.json';
 import empty from '../__fixtures__/upstream/usda-search-empty.json';
-import { fdcCategory, fdcQueryFor, fdcSearchUrl, parseFdcFood, pickFdcFood, tidyName, type FdcSearchResponse } from '../usda';
+import { fdcCategory, fdcQueryFor, fdcSearchUrl, parseFdcFood, pickFdcFood, type FdcSearchResponse } from '../usda';
 
 // A recorded FoodData Central /foods/search response, trimmed to two foods.
 const response = search as FdcSearchResponse;
@@ -103,13 +103,6 @@ describe('helpers', () => {
     expect(fdcSearchUrl('0749826579481', 'KEY')).toBe(
       'https://api.nal.usda.gov/fdc/v1/foods/search?query=749826579481&dataType=Branded&pageSize=10&api_key=KEY',
     );
-  });
-
-  it('title-cases names stored in capitals and leaves mixed case alone', () => {
-    expect(tidyName('PURE PROTEIN')).toBe('Pure Protein');
-    expect(tidyName('CHOCOLATE (DOUBLE RICH)')).toBe('Chocolate (Double Rich)');
-    expect(tidyName('Quest Nutrition')).toBe('Quest Nutrition');
-    expect(tidyName('  ')).toBeNull();
   });
 
   it('puts bars against bars and powders against powders', () => {

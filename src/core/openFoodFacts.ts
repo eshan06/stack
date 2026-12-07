@@ -8,6 +8,7 @@
  * Pure TypeScript with no React Native imports, so the server can share it.
  */
 
+import { tidyName } from './names';
 import { labelRound, type Product, type ProductCategory } from './product';
 
 export const OFF_BASE_URL = 'https://world.openfoodfacts.org';
@@ -148,8 +149,8 @@ export function parseOffResponse(code: string, response: OffResponse): ParseOutc
   const p = response.product;
   if (response.status !== 1 || !p) return { kind: 'not-found' };
 
-  const name = text(p.product_name_en) ?? text(p.product_name);
-  const brand = text(p.brands?.split(',')[0]);
+  const name = tidyName(p.product_name_en) ?? tidyName(p.product_name);
+  const brand = tidyName(p.brands?.split(',')[0]);
   const n = p.nutriments ?? {};
   const category = detectCategory(p, num(n.proteins_100g));
   const grams = servingGrams(p, category);

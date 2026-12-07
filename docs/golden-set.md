@@ -116,27 +116,27 @@ Q is the quality factor and Raw the score on one scale before bars are stretched
 | 3 | Pure Protein Bars, Chocolate Peanut Caramel | 749826348414 | bar | 20 | 190 | milk + whey | 1.000 | 51.1 | - | **85** |
 | 4 | Barebells Caramel-Cashew Protein Bar, Caramel-Cashew | 850000429093 | bar | 20 | 200 | casein + whey | 1.000 | 47.0 | - | **78** |
 | 5 | Built Coconut Puff Protein Bars, Coconut Puff | 840229302093 | bar | 17 | 140 | collagen + whey | 0.333 | 0.0 | - | **0** |
-| 6 | Rxbar 12 G. Protein Bar, Apple Cinnamon | 857777004171 | bar | 12 | 210 | egg | 1.000 | 6.7 | - | **11** |
+| 6 | RXBAR 12 g. Protein Bar, Apple Cinnamon | 857777004171 | bar | 12 | 210 | egg | 1.000 | 6.7 | - | **11** |
 | 7 | Kind Almond Butter Dark Chocolate Protein Bars, Almond Butter Dark Chocolate | 602652276927 | bar | 12 | 230 | soy + milk | 0.933 | 2.4 | - | **4** |
 | 8 | No Cow Blueberry Cobbler Flavored Protein Bar, Blueberry Cobbler | 852346005023 | bar | 22 | 190 | rice + pea | 0.800 | 39.7 | - | **66** |
 | 9 | Aloha Chocolate Chip Cookie Dough Organic Protein Bars, Chocolate Chip Cookie Dough | 842096106118 | bar | 14 | 240 | rice + seed | 0.500 | 0.3 | - | **0** |
-| 10 | Think! Brownie Crunch High Protein Bars, Brownie Crunch | 753656709529 | bar | 20 | 230 | soy + casein | 0.933 | 34.1 | - | **57** |
+| 10 | think! Brownie Crunch High Protein Bars, Brownie Crunch | 753656709529 | bar | 20 | 230 | soy + casein | 0.933 | 34.1 | - | **57** |
 | 11 | Atkins Chocolate Peanut Butter Flavored Protein Meal Bars, Chocolate Peanut Butter | 637480025027 | bar | 16 | 240 | soy + collagen | 0.600 | 1.2 | - | **2** |
 | 12 | Gatorade Cookies And Creme Protein Bars, Cookies And Creme | 052000053654 | bar | 20 | 350 | whey + milk | 1.000 | 38.2 | - | **64** |
 | 13 | Larabar Peanut Butter Chocolate Chip Bars, Peanut Butter Chocolate Chip | 021908122854 | bar | 5 | 220 | none listed | 0.800 | 0.0 | - | **0** |
 | 14 | Perfect Bar Almond Butter Protein Bars, Almond Butter | 855569210083 | bar | 13 | 320 | milk + egg | 1.000 | 7.7 | - | **13** |
-| 15 | Met-Rx Protein Plus Protein Bar, Chocolate Chocolate Chunk | 786560581974 | bar | 32 | 310 | whey + casein | 1.000 | 70.5 | yes | **70** |
-| 16 | Now Whey Protein Isolate 25 G Protein Powder, Unflavored, Unflavored | 733739021748 | powder | 25 | 110 | whey | 1.000 | 100.0 | - | **100** |
+| 15 | MET-Rx Protein Plus Protein Bar, Chocolate Chocolate Chunk | 786560581974 | bar | 32 | 310 | whey + casein | 1.000 | 70.5 | yes | **70** |
+| 16 | Now Whey Protein Isolate 25 g Protein Powder, Unflavored, Unflavored | 733739021748 | powder | 25 | 110 | whey | 1.000 | 100.0 | - | **100** |
 | 17 | Isopure Zero Carb Protein Powder, Unflavored, Unflavored | 089094022990 | powder | 25 | 100 | whey | 1.000 | 100.0 | - | **100** |
 | 18 | Pure Protein Protein Powder | 749826579481 | powder | 25 | 160 | whey | 1.000 | 90.9 | - | **91** |
 | 19 | Quest Protein Powder, Chocolate Milkshake | 888849002566 | powder | 23 | 110 | whey + casein + milk | 1.000 | 95.8 | - | **96** |
 | 20 | Muscle Milk Protein Powder, Chocolate | 660726593202 | powder | 20 | 160 | casein + milk | 1.000 | 56.6 | - | **57** |
-| 21 | Now Pea Protein 24 G Protein Powder, Pure Unflavored, Pure Unflavored | 733739021328 | powder | 24 | 120 | pea | 0.800 | 70.1 | - | **70** |
+| 21 | Now Pea Protein 24 g Protein Powder, Pure Unflavored, Pure Unflavored | 733739021328 | powder | 24 | 120 | pea | 0.800 | 70.1 | - | **70** |
 | 22 | Growing Naturals Brown Rice Protein Powder, Chocolate | 815211010003 | powder | 24 | 120 | rice | 0.500 | 33.3 | - | **33** |
 | 23 | Now Organic Hemp Protein Powder | 733739059611 | powder | 15 | 120 | hemp | 0.500 | 5.5 | - | **5** |
 | 24 | Bob'S Red Mill Gluten Free Soy Protein Powder | 039978002525 | powder | 16 | 70 | soy | 0.900 | 60.0 | - | **60** |
 | 25 | Orgain Plant Based Protein Powder, Chocolate | 851770003872 | powder | 20 | 150 | pea + rice | 0.800 | 39.4 | - | **39** |
-| 26 | Met-Rx Meal Replacement Protein Powder, Extreme Chocolate | 786560187060 | powder | 36 | 250 | milk + casein + whey + egg | 1.000 | 86.2 | yes | **70** |
+| 26 | MET-Rx Meal Replacement Protein Powder, Extreme Chocolate | 786560187060 | powder | 36 | 250 | milk + casein + whey + egg | 1.000 | 86.2 | yes | **70** |
 | 27 | Gatorade Chocolate Flavored Whey Protein Powder, Chocolate | 052000069617 | powder | 20 | 270 | whey + milk | 1.000 | 44.7 | - | **45** |
 | 28 | Bob'S Red Mill Almond Protein Powder, Almond | 039978006554 | powder | 20 | 180 | nut | 0.500 | 7.5 | - | **7** |
 | 29 | Muscle Milk High Protein Gainer Powder Drink Mix | 660726500422 | powder | 16 | 320 | milk + casein + whey | 1.000 | 17.2 | yes | **17** |
@@ -146,13 +146,13 @@ Q is the quality factor and Raw the score on one scale before bars are stretched
 | 33 | BSN Birthday Cake Remix Flavored Protein Crisp Packed Bars, Birthday Cake Remix | 834266909650 | bar | 20 | 230 | whey + milk | 1.000 | 49.7 | - | **83** |
 | 34 | GNC Confetti Cake Blondie Protein, Confetti Cake | 048107244569 | bar | 15 | 170 | soy + whey | 0.933 | 20.7 | - | **35** |
 | 35 | Alani Confetti Cake Fit Snacks Protein Bar, Confetti Cake | 810030510161 | bar | 16 | 170 | whey + soy | 0.967 | 36.4 | - | **61** |
-| 36 | Chef Robert Irvine's Fitcrunch Strawberry Strudel High Protein Baked Bars, Strawberry Strudel | 817719022151 | bar | 16 | 190 | whey + soy | 0.967 | 32.7 | - | **55** |
-| 37 | Fitcrunch Peanut Butter and Jelly High Protein Baked Bars, Peanut Butter and Jelly | 817719021147 | bar | 16 | 190 | whey + soy | 0.967 | 32.7 | - | **55** |
+| 36 | Chef Robert Irvine's FitCrunch Strawberry Strudel High Protein Baked Bars, Strawberry Strudel | 817719022151 | bar | 16 | 190 | whey + soy | 0.967 | 32.7 | - | **55** |
+| 37 | FitCrunch Peanut Butter and Jelly High Protein Baked Bars, Peanut Butter and Jelly | 817719021147 | bar | 16 | 190 | whey + soy | 0.967 | 32.7 | - | **55** |
 | 38 | Lindoranutrition Oatmeal Cinnamon Raisin Flavored Protein Bar, Oatmeal Cinnamon Raisin | 882178400116 | bar | 10 | 160 | casein + soy | 0.967 | 4.0 | - | **7** |
 | 39 | Finish First Pumpkin Pie Protein Powder Drink Mix, Pumpkin Pie | 834266008957 | powder | 22 | 200 | whey + casein | 1.000 | 65.4 | yes | **65** |
 | 40 | EAS Pure Whey Protein Powder, Strawberry | 791083647366 | powder | 30 | 170 | whey | 1.000 | 98.6 | - | **99** |
 | 41 | BSN Banana Flavored Syntha-6 Ultra Premium Protein Matrix Protein Powder Drink Mix, Banana | 834266007356 | powder | 22 | 200 | whey + casein | 1.000 | 65.4 | yes | **65** |
-| 42 | Fitcrunch Peanut Butter Blast Loaded Protein Cookie Bar, Peanut Butter Blast | 817719022045 | bar | 22 | 360 | soy + whey | 0.933 | 30.4 | - | **51** |
+| 42 | FitCrunch Peanut Butter Blast Loaded Protein Cookie Bar, Peanut Butter Blast | 817719022045 | bar | 22 | 360 | soy + whey | 0.933 | 30.4 | - | **51** |
 | 43 | Lindora Nutrition Chocolate Mint Protein Bar, Chocolate Mint | 882178400031 | bar | 10 | 150 | casein + milk | 1.000 | 6.4 | - | **11** |
 | 44 | Finish First Mint Mint Chocolate Chocolate Chip Flavored Protein Crisp Bars, Mint Mint Chocolate Chocolate Chip | 834266908929 | bar | 20 | 230 | whey + milk | 1.000 | 49.7 | - | **83** |
 | 45 | Gatorade Peanut Butter Chocolate Flavored Protein Bar, Peanut Butter Chocolate | 052000010121 | bar | 20 | 350 | whey + milk | 1.000 | 38.2 | - | **64** |
@@ -167,14 +167,14 @@ Q is the quality factor and Raw the score on one scale before bars are stretched
 | 54 | Kind Peanut Butter Banana Dark Chocolate Breakfast Protein Bars, Peanut Butter Banana Dark Chocolate | 602652204074 | bar | 8 | 220 | soy + nut | 0.800 | 0.0 | - | **0** |
 | 55 | ONE Vanilla Latte Coffee Shop Protein Bars, Vanilla Latte | 788434102711 | bar | 20 | 220 | milk + whey | 1.000 | 45.6 | - | **76** |
 | 56 | Jimmy! Caramel, Chocolate, Nut Protein Bar, Caramel, Chocolate, Nut | 856663007203 | bar | 25 | 260 | soy + whey | 0.933 | 51.3 | - | **85** |
-| 57 | Vital Proteins Stay Vital Collagen 8 G, Protein 13 G, Sugar 4 G, Fiber 11 g Bar, Brownie Sea Salt, Brownie Sea Salt | 850013279913 | bar | 13 | 190 | collagen + nut | 0.167 | 0.0 | - | **0** |
+| 57 | Vital Proteins Stay Vital Collagen 8 g, Protein 13 g, Sugar 4 g, Fiber 11 g Bar, Brownie Sea Salt, Brownie Sea Salt | 850013279913 | bar | 13 | 190 | collagen + nut | 0.167 | 0.0 | - | **0** |
 | 58 | Zoneperfect High Protein Bars, Banana Nut Crunch | 638102668783 | bar | 20 | 230 | soy | 0.900 | 31.7 | - | **53** |
 | 59 | Optimum Nutrition Chocolate Raspberry Creme Protein Wafers, Chocolate Raspberry Creme | 748927061079 | bar | 15 | 190 | casein + whey | 1.000 | 23.6 | - | **39** |
-| 60 | Think! S'mores Protein+ 150 Calorie Bar, S'mores | 753656713021 | bar | 10 | 150 | soy + whey | 0.933 | 4.7 | - | **8** |
-| 61 | Skinny Ji̇mmy! Chocolate Peanut Butter High Protein Bar, Chocolate Peanut Butter | 855065004957 | bar | 6 | 100 | soy + whey | 0.933 | 2.3 | - | **4** |
+| 60 | think! S'mores Protein+ 150 Calorie Bar, S'mores | 753656713021 | bar | 10 | 150 | soy + whey | 0.933 | 4.7 | - | **8** |
+| 61 | Skinny Jimmy! Chocolate Peanut Butter High Protein Bar, Chocolate Peanut Butter | 855065004957 | bar | 6 | 100 | soy + whey | 0.933 | 2.3 | - | **4** |
 | 62 | Annie's Peanut Butter Cookie Dough Protein Bar, Peanut Butter | 013562110483 | bar | 6 | 140 | whey + milk | 1.000 | 0.0 | - | **0** |
 | 63 | Bulletproof Peanut Butter Chocolate Chip Protein Crisp Bar, Peanut Butter Chocolate Chip | 815709020927 | bar | 11 | 160 | pea + nut | 0.800 | 1.9 | - | **3** |
-| 64 | Fitcrunch Caramel Peanut Whey Protein Baked Bars, Caramel Peanut | 839138002668 | bar | 30 | 380 | whey + milk | 1.000 | 61.1 | - | **100** |
+| 64 | FitCrunch Caramel Peanut Whey Protein Baked Bars, Caramel Peanut | 839138002668 | bar | 30 | 380 | whey + milk | 1.000 | 61.1 | - | **100** |
 | 65 | Sinister Labs Peanut Butter Crunch Flavor Double Layer High Protein Crunch Bars, Peanut Butter Crunch | 853698007338 | bar | 30 | 350 | whey + soy | 0.967 | 62.6 | - | **100** |
 | 66 | NOW Pea Protein 25 g Protein Powder, Vanilla Toffee, Vanilla Toffee | 733739021342 | powder | 25 | 140 | pea | 0.800 | 66.0 | - | **66** |
 | 67 | Premier Protein Protein 25g Plant-based Powder | 643843801429 | powder | 25 | 150 | pea + rice | 0.800 | 62.4 | - | **62** |
@@ -193,8 +193,8 @@ Q is the quality factor and Raw the score on one scale before bars are stretched
 | 80 | NO COW Key Lime Pie Dipped Protein Bars, Key Lime Pie | 810039121238 | bar | 20 | 200 | rice + pea | 0.800 | 29.7 | - | **49** |
 | 81 | Quest Birthday Cake Protein Bars, Birthday Cake | 888849006687 | bar | 20 | 180 | milk + whey | 1.000 | 53.4 | - | **89** |
 | 82 | Garden OF Life Organic Plant-based Performance Protein 20 g Bars, Chocolate Mint, Chocolate Mint | 658010119092 | bar | 20 | 260 | pea | 0.800 | 22.0 | - | **37** |
-| 83 | Think! Lemon Delight High Protein Bars, Lemon Delight | 753656712970 | bar | 20 | 230 | soy + whey | 0.933 | 34.1 | - | **57** |
-| 84 | Fitcrunch Milk & Cookies Whey Protein Baked Bars, Milk & Cookies | 817719021598 | bar | 30 | 390 | whey + soy | 0.967 | 59.4 | - | **99** |
+| 83 | think! Lemon Delight High Protein Bars, Lemon Delight | 753656712970 | bar | 20 | 230 | soy + whey | 0.933 | 34.1 | - | **57** |
+| 84 | FitCrunch Milk & Cookies Whey Protein Baked Bars, Milk & Cookies | 817719021598 | bar | 30 | 390 | whey + soy | 0.967 | 59.4 | - | **99** |
 | 85 | Thinkthin Cookies and Creme High Protein Bars, Cookies and Creme | 753656709222 | bar | 20 | 220 | whey + soy | 0.967 | 48.7 | - | **81** |
 | 86 | GNC Marvel, 100% Whey Protein 24g Powder, High-flying S'mores, High-flying S'mores | 048107244262 | powder | 24 | 150 | whey | 1.000 | 90.3 | - | **90** |
 | 87 | Fiber ONE Caramel Nut Protein Chewy Bars, Caramel Nut | 016000411494 | bar | 6 | 130 | soy + whey | 0.933 | 0.0 | - | **0** |
@@ -206,7 +206,7 @@ Q is the quality factor and Raw the score on one scale before bars are stretched
 | 93 | Optimum Nutrition Vanilla Creme Protein Wafers, Vanilla Creme | 748927961058 | bar | 15 | 200 | milk + whey | 1.000 | 23.7 | - | **39** |
 | 94 | Meijer Chocolate Chip Granola Protein-rich Bars, Chocolate Chip Granola | 719283232731 | bar | 17 | 190 | soy + whey | 0.933 | 26.7 | - | **45** |
 | 95 | Wella BAR Almond Sour Cherry Almond Butter & Honey Chilled Organic Protein Bar, Almond Sour Cherry; Almond Butter & Honey | 0759035902062 | bar | 8 | 200 | milk | 1.000 | 0.0 | - | **0** |
-| 96 | Rxbar 7g. Protein Bar, Peanut Butter Chocolate | 859162007477 | bar | 7 | 130 | egg | 1.000 | 1.5 | - | **2** |
+| 96 | RXBAR 7g. Protein Bar, Peanut Butter Chocolate | 859162007477 | bar | 7 | 130 | egg | 1.000 | 1.5 | - | **2** |
 | 97 | Finish First Chocolate Cake Batter Syntha-6 Protein Powder Drink Mix, Chocolate Cake Batter | 834266006427 | powder | 22 | 200 | whey + casein | 1.000 | 65.4 | yes | **65** |
 | 98 | BSN Chocolate Peanut Butter Flavored Syntha-6 Ultra Premium Protein Matrix Protein Powder Drink Mix, Chocolate Peanut Butter | 834266007455 | powder | 22 | 200 | whey + casein | 1.000 | 65.4 | yes | **65** |
 | 99 | Zego Organic Plant Protein | 850173005926 | powder | 17 | 110 | seed | 0.500 | 13.0 | - | **13** |
@@ -225,27 +225,27 @@ Avoid-list matches never change this score; they only change your own score when
 | 3 | Pure Protein Bars, Chocolate Peanut Caramel | not on record | 3.5 | 180 | C2 −5 (medium), C3 −3 (medium), C7 −5 (sucralose) | **87** | C11 carrageenan |
 | 4 | Barebells Caramel-Cashew Protein Bar, Caramel-Cashew | 0 | 4 | 50 | C2 −15 (high), C7 −5 (sucralose, acesulfame K) | **80** | C10 sunflower oil, peanut oil |
 | 5 | Built Coconut Puff Protein Bars, Coconut Puff | 6 | 1.5 | 90 | C1 −10 (medium), C2 −5 (medium) | **85** | none |
-| 6 | Rxbar 12 G. Protein Bar, Apple Cinnamon | 0 | 1 | 125 | C3 −3 (medium) | **97** | none |
+| 6 | RXBAR 12 g. Protein Bar, Apple Cinnamon | 0 | 1 | 125 | C3 −3 (medium) | **97** | none |
 | 7 | Kind Almond Butter Dark Chocolate Protein Bars, Almond Butter Dark Chocolate | 6 | 3.5 | 110 | C1 −10 (medium), C2 −5 (medium) | **85** | none |
 | 8 | No Cow Blueberry Cobbler Flavored Protein Bar, Blueberry Cobbler | 0 | 1 | 160 | C3 −3 (medium), C7 −5 (stevia, monk fruit) | **92** | C8 erythritol |
 | 9 | Aloha Chocolate Chip Cookie Dough Organic Protein Bars, Chocolate Chip Cookie Dough | 4 | 2.5 | 105 | C1 −10 (medium), C2 −5 (medium) | **85** | C10 sunflower oil |
-| 10 | Think! Brownie Crunch High Protein Bars, Brownie Crunch | 0 | 3 | 190 | C2 −5 (medium), C3 −3 (medium) | **92** | C10 sunflower oil |
+| 10 | think! Brownie Crunch High Protein Bars, Brownie Crunch | 0 | 3 | 190 | C2 −5 (medium), C3 −3 (medium) | **92** | C10 sunflower oil |
 | 11 | Atkins Chocolate Peanut Butter Flavored Protein Meal Bars, Chocolate Peanut Butter | 0 | 8 | 260 | C2 −15 (high), C3 −3 (medium), C7 −5 (sucralose) | **77** | C10 peanut oil |
 | 12 | Gatorade Cookies And Creme Protein Bars, Cookies And Creme | 29 | 10 | 200 | C1 −25 (high), C2 −15 (high), C3 −3 (medium) | **57** | C10 soybean oil |
 | 13 | Larabar Peanut Butter Chocolate Chip Bars, Peanut Butter Chocolate Chip | 4 | 3 | 70 | C1 −10 (medium), C2 −5 (medium) | **85** | none |
 | 14 | Perfect Bar Almond Butter Protein Bars, Almond Butter | 12 | 1.5 | 45 | C1 −25 (high), C2 −5 (medium) | **70** | none |
-| 15 | Met-Rx Protein Plus Protein Bar, Chocolate Chocolate Chunk | not on record | 7 | 95 | C2 −15 (high), C7 −5 (sucralose) | **80** | C10 canola oil, C11 carrageenan |
-| 16 | Now Whey Protein Isolate 25 G Protein Powder, Unflavored, Unflavored | 0 | 0 | 45 | none | **100** | none |
+| 15 | MET-Rx Protein Plus Protein Bar, Chocolate Chocolate Chunk | not on record | 7 | 95 | C2 −15 (high), C7 −5 (sucralose) | **80** | C10 canola oil, C11 carrageenan |
+| 16 | Now Whey Protein Isolate 25 g Protein Powder, Unflavored, Unflavored | 0 | 0 | 45 | none | **100** | none |
 | 17 | Isopure Zero Carb Protein Powder, Unflavored, Unflavored | 0 | not on record | 160 | C3 −3 (medium) | **97** | none |
 | 18 | Pure Protein Protein Powder | not on record | 1.5 | 100 | C2 −5 (medium), C7 −5 (sucralose, acesulfame K) | **90** | none |
 | 19 | Quest Protein Powder, Chocolate Milkshake | not on record | 0 | 170 | C3 −3 (medium), C7 −5 (sucralose, stevia) | **92** | none |
 | 20 | Muscle Milk Protein Powder, Chocolate | not on record | 2 | 105 | C2 −5 (medium), C7 −5 (sucralose, acesulfame K) | **90** | C10 sunflower oil, canola oil, C11 carrageenan |
-| 21 | Now Pea Protein 24 G Protein Powder, Pure Unflavored, Pure Unflavored | 0 | 0 | 320 | C3 −3 (medium) | **97** | none |
+| 21 | Now Pea Protein 24 g Protein Powder, Pure Unflavored, Pure Unflavored | 0 | 0 | 320 | C3 −3 (medium) | **97** | none |
 | 22 | Growing Naturals Brown Rice Protein Powder, Chocolate | not on record | 0 | 40 | C7 −5 (stevia) | **95** | C10 sunflower oil |
 | 23 | Now Organic Hemp Protein Powder | 0 | 0 | 0 | none | **100** | none |
 | 24 | Bob'S Red Mill Gluten Free Soy Protein Powder | 0 | 0 | 190 | C3 −3 (medium) | **97** | none |
 | 25 | Orgain Plant Based Protein Powder, Chocolate | not on record | 0 | 180 | C3 −3 (medium), C7 −5 (stevia) | **92** | C10 sunflower oil, C8 erythritol |
-| 26 | Met-Rx Meal Replacement Protein Powder, Extreme Chocolate | not on record | 1.5 | 420 | C2 −5 (medium), C3 −3 (medium), C7 −5 (sucralose, acesulfame K) | **87** | C10 sunflower oil, C11 carrageenan |
+| 26 | MET-Rx Meal Replacement Protein Powder, Extreme Chocolate | not on record | 1.5 | 420 | C2 −5 (medium), C3 −3 (medium), C7 −5 (sucralose, acesulfame K) | **87** | C10 sunflower oil, C11 carrageenan |
 | 27 | Gatorade Chocolate Flavored Whey Protein Powder, Chocolate | not on record | 1 | 320 | C3 −3 (medium), C7 −5 (sucralose) | **92** | C11 carrageenan |
 | 28 | Bob'S Red Mill Almond Protein Powder, Almond | 0 | 0 | 25 | none | **100** | none |
 | 29 | Muscle Milk High Protein Gainer Powder Drink Mix | not on record | 2 | 100 | C2 −5 (medium), C7 −5 (sucralose, acesulfame K) | **90** | C10 sunflower oil, canola oil |
@@ -255,13 +255,13 @@ Avoid-list matches never change this score; they only change your own score when
 | 33 | BSN Birthday Cake Remix Flavored Protein Crisp Packed Bars, Birthday Cake Remix | 2 | 4.5 | 160 | C2 −15 (high), C3 −3 (medium), C4 −10 (Red 40, Yellow 5, Yellow 6, Blue 1), C5 −20 (Red 3), C7 −5 (sucralose) | **47** | none |
 | 34 | GNC Confetti Cake Blondie Protein, Confetti Cake | 2 | 3 | 330 | C2 −5 (medium), C3 −3 (medium), C4 −10 (Red 40, Yellow 5, Yellow 6, Blue 1), C5 −20 (Red 3), C6 −10 (titanium dioxide), C7 −5 (sucralose) | **47** | C10 soybean oil |
 | 35 | Alani Confetti Cake Fit Snacks Protein Bar, Confetti Cake | 1 | 4 | 210 | C2 −15 (high), C3 −3 (medium), C6 −10 (titanium dioxide), C7 −5 (sucralose) | **67** | none |
-| 36 | Chef Robert Irvine's Fitcrunch Strawberry Strudel High Protein Baked Bars, Strawberry Strudel | 2 | 7 | 120 | C2 −15 (high), C3 −3 (medium), C6 −10 (titanium dioxide), C7 −5 (sucralose) | **67** | C10 sunflower oil, soybean oil, C9 12 g |
-| 37 | Fitcrunch Peanut Butter and Jelly High Protein Baked Bars, Peanut Butter and Jelly | 2 | 4 | 200 | C2 −15 (high), C3 −3 (medium), C6 −10 (titanium dioxide), C7 −5 (sucralose) | **67** | C10 soybean oil |
+| 36 | Chef Robert Irvine's FitCrunch Strawberry Strudel High Protein Baked Bars, Strawberry Strudel | 2 | 7 | 120 | C2 −15 (high), C3 −3 (medium), C6 −10 (titanium dioxide), C7 −5 (sucralose) | **67** | C10 sunflower oil, soybean oil, C9 12 g |
+| 37 | FitCrunch Peanut Butter and Jelly High Protein Baked Bars, Peanut Butter and Jelly | 2 | 4 | 200 | C2 −15 (high), C3 −3 (medium), C6 −10 (titanium dioxide), C7 −5 (sucralose) | **67** | C10 soybean oil |
 | 38 | Lindoranutrition Oatmeal Cinnamon Raisin Flavored Protein Bar, Oatmeal Cinnamon Raisin | 9 | 3.5 | 40 | C1 −10 (medium), C2 −5 (medium), C6 −10 (titanium dioxide) | **75** | C10 soybean oil, canola oil |
 | 39 | Finish First Pumpkin Pie Protein Powder Drink Mix, Pumpkin Pie | 1 | 1.5 | 160 | C2 −5 (medium), C3 −3 (medium), C4 −10 (Yellow 5), C7 −5 (sucralose, acesulfame K) | **77** | C10 sunflower oil |
 | 40 | EAS Pure Whey Protein Powder, Strawberry | 0 | 1.5 | 180 | C2 −5 (medium), C3 −3 (medium), C4 −10 (Red 40), C7 −5 (sucralose, acesulfame K) | **77** | none |
 | 41 | BSN Banana Flavored Syntha-6 Ultra Premium Protein Matrix Protein Powder Drink Mix, Banana | 1 | 2 | 180 | C2 −5 (medium), C3 −3 (medium), C4 −10 (Yellow 5), C7 −5 (sucralose, acesulfame K) | **77** | C10 sunflower oil |
-| 42 | Fitcrunch Peanut Butter Blast Loaded Protein Cookie Bar, Peanut Butter Blast | 8 | 9 | 350 | C1 −10 (medium), C2 −15 (high), C3 −3 (medium), C4 −10 (Red 40, Yellow 5, Yellow 6, Blue 1), C7 −5 (sucralose) | **57** | C10 soybean oil, C9 15 g |
+| 42 | FitCrunch Peanut Butter Blast Loaded Protein Cookie Bar, Peanut Butter Blast | 8 | 9 | 350 | C1 −10 (medium), C2 −15 (high), C3 −3 (medium), C4 −10 (Red 40, Yellow 5, Yellow 6, Blue 1), C7 −5 (sucralose) | **57** | C10 soybean oil, C9 15 g |
 | 43 | Lindora Nutrition Chocolate Mint Protein Bar, Chocolate Mint | 12 | 3.5 | 35 | C1 −25 (high), C2 −5 (medium), C4 −10 (Red 40, Yellow 5, Blue 1), C7 −5 (sucralose) | **55** | C10 soybean oil, C11 carrageenan |
 | 44 | Finish First Mint Mint Chocolate Chocolate Chip Flavored Protein Crisp Bars, Mint Mint Chocolate Chocolate Chip | 2 | 5 | 200 | C2 −15 (high), C3 −3 (medium), C4 −10 (Red 40, Yellow 5, Yellow 6, Blue 1), C7 −5 (sucralose) | **67** | none |
 | 45 | Gatorade Peanut Butter Chocolate Flavored Protein Bar, Peanut Butter Chocolate | 24 | 9 | 340 | C1 −25 (high), C2 −15 (high), C3 −3 (medium) | **57** | none |
@@ -276,14 +276,14 @@ Avoid-list matches never change this score; they only change your own score when
 | 54 | Kind Peanut Butter Banana Dark Chocolate Breakfast Protein Bars, Peanut Butter Banana Dark Chocolate | 7 | 2 | 125 | C1 −10 (medium), C2 −5 (medium), C3 −3 (medium) | **82** | C10 canola oil, peanut oil |
 | 55 | ONE Vanilla Latte Coffee Shop Protein Bars, Vanilla Latte | 0 | 5 | 220 | C2 −15 (high), C3 −3 (medium), C7 −5 (sucralose) | **77** | none |
 | 56 | Jimmy! Caramel, Chocolate, Nut Protein Bar, Caramel, Chocolate, Nut | 3 | 4 | 300 | C1 −10 (medium), C2 −15 (high), C3 −3 (medium) | **72** | C10 peanut oil |
-| 57 | Vital Proteins Stay Vital Collagen 8 G, Protein 13 G, Sugar 4 G, Fiber 11 g Bar, Brownie Sea Salt, Brownie Sea Salt | 2 | 4 | 100 | C2 −15 (high), C7 −5 (monk fruit) | **80** | none |
+| 57 | Vital Proteins Stay Vital Collagen 8 g, Protein 13 g, Sugar 4 g, Fiber 11 g Bar, Brownie Sea Salt, Brownie Sea Salt | 2 | 4 | 100 | C2 −15 (high), C7 −5 (monk fruit) | **80** | none |
 | 58 | Zoneperfect High Protein Bars, Banana Nut Crunch | 4 | 4 | 350 | C1 −10 (medium), C2 −15 (high), C3 −3 (medium), C7 −5 (stevia, monk fruit) | **67** | none |
 | 59 | Optimum Nutrition Chocolate Raspberry Creme Protein Wafers, Chocolate Raspberry Creme | 5 | 6 | 95 | C1 −10 (medium), C2 −15 (high), C7 −5 (sucralose) | **70** | C10 sunflower oil |
-| 60 | Think! S'mores Protein+ 150 Calorie Bar, S'mores | 4 | 2 | 170 | C1 −10 (medium), C2 −5 (medium), C3 −3 (medium) | **82** | C10 sunflower oil |
-| 61 | Skinny Ji̇mmy! Chocolate Peanut Butter High Protein Bar, Chocolate Peanut Butter | 2 | 2 | 80 | C2 −5 (medium) | **95** | C10 peanut oil |
+| 60 | think! S'mores Protein+ 150 Calorie Bar, S'mores | 4 | 2 | 170 | C1 −10 (medium), C2 −5 (medium), C3 −3 (medium) | **82** | C10 sunflower oil |
+| 61 | Skinny Jimmy! Chocolate Peanut Butter High Protein Bar, Chocolate Peanut Butter | 2 | 2 | 80 | C2 −5 (medium) | **95** | C10 peanut oil |
 | 62 | Annie's Peanut Butter Cookie Dough Protein Bar, Peanut Butter | 9 | 2.5 | 110 | C1 −10 (medium), C2 −5 (medium) | **85** | none |
 | 63 | Bulletproof Peanut Butter Chocolate Chip Protein Crisp Bar, Peanut Butter Chocolate Chip | 0 | 2.5 | 310 | C2 −5 (medium), C3 −3 (medium), C7 −5 (stevia, monk fruit) | **87** | C8 erythritol |
-| 64 | Fitcrunch Caramel Peanut Whey Protein Baked Bars, Caramel Peanut | 5 | 8 | 490 | C1 −10 (medium), C2 −15 (high), C3 −10 (high), C7 −5 (sucralose) | **60** | C9 16 g, C11 carrageenan |
+| 64 | FitCrunch Caramel Peanut Whey Protein Baked Bars, Caramel Peanut | 5 | 8 | 490 | C1 −10 (medium), C2 −15 (high), C3 −10 (high), C7 −5 (sucralose) | **60** | C9 16 g, C11 carrageenan |
 | 65 | Sinister Labs Peanut Butter Crunch Flavor Double Layer High Protein Crunch Bars, Peanut Butter Crunch | 7 | 8 | 490 | C1 −10 (medium), C2 −15 (high), C3 −10 (high), C7 −5 (sucralose) | **60** | C10 soybean oil, sunflower oil |
 | 66 | NOW Pea Protein 25 g Protein Powder, Vanilla Toffee, Vanilla Toffee | 0 | 0 | 540 | C3 −10 (high), C7 −5 (stevia) | **85** | none |
 | 67 | Premier Protein Protein 25g Plant-based Powder | 0 | 0 | 510 | C3 −10 (high), C7 −5 (sucralose) | **85** | none |
@@ -302,8 +302,8 @@ Avoid-list matches never change this score; they only change your own score when
 | 80 | NO COW Key Lime Pie Dipped Protein Bars, Key Lime Pie | 0 | 3.5 | 190 | C2 −5 (medium), C3 −3 (medium), C7 −5 (stevia, monk fruit) | **87** | C8 erythritol |
 | 81 | Quest Birthday Cake Protein Bars, Birthday Cake | 0 | 4 | 250 | C2 −15 (high), C3 −3 (medium), C7 −5 (sucralose) | **77** | C8 erythritol |
 | 82 | Garden OF Life Organic Plant-based Performance Protein 20 g Bars, Chocolate Mint, Chocolate Mint | 6 | 3 | 110 | C1 −10 (medium), C2 −5 (medium), C7 −5 (stevia) | **80** | C8 erythritol |
-| 83 | Think! Lemon Delight High Protein Bars, Lemon Delight | 0 | 3.5 | 230 | C2 −5 (medium), C3 −3 (medium) | **92** | C10 sunflower oil, C9 13 g |
-| 84 | Fitcrunch Milk & Cookies Whey Protein Baked Bars, Milk & Cookies | 5 | 14 | 270 | C1 −10 (medium), C2 −15 (high), C3 −3 (medium), C6 −10 (titanium dioxide), C7 −5 (sucralose) | **57** | C10 sunflower oil, soybean oil, C9 20 g |
+| 83 | think! Lemon Delight High Protein Bars, Lemon Delight | 0 | 3.5 | 230 | C2 −5 (medium), C3 −3 (medium) | **92** | C10 sunflower oil, C9 13 g |
+| 84 | FitCrunch Milk & Cookies Whey Protein Baked Bars, Milk & Cookies | 5 | 14 | 270 | C1 −10 (medium), C2 −15 (high), C3 −3 (medium), C6 −10 (titanium dioxide), C7 −5 (sucralose) | **57** | C10 sunflower oil, soybean oil, C9 20 g |
 | 85 | Thinkthin Cookies and Creme High Protein Bars, Cookies and Creme | 0 | 4 | 180 | C2 −15 (high), C3 −3 (medium) | **82** | C10 sunflower oil, C9 22 g |
 | 86 | GNC Marvel, 100% Whey Protein 24g Powder, High-flying S'mores, High-flying S'mores | 2 | 1.5 | 190 | C2 −5 (medium), C3 −3 (medium), C4 −10 (Blue 1), C7 −5 (sucralose, acesulfame K) | **77** | C11 carrageenan |
 | 87 | Fiber ONE Caramel Nut Protein Chewy Bars, Caramel Nut | 1 | 3.5 | 130 | C2 −5 (medium), C3 −3 (medium), C7 −5 (stevia) | **87** | C10 canola oil, C8 erythritol, C11 carrageenan |
@@ -315,7 +315,7 @@ Avoid-list matches never change this score; they only change your own score when
 | 93 | Optimum Nutrition Vanilla Creme Protein Wafers, Vanilla Creme | 2 | 6 | 105 | C2 −15 (high), C7 −5 (sucralose) | **80** | C10 sunflower oil |
 | 94 | Meijer Chocolate Chip Granola Protein-rich Bars, Chocolate Chip Granola | 0 | 3.5 | 210 | C2 −5 (medium), C3 −3 (medium), C7 −5 (sucralose) | **87** | C10 soybean oil |
 | 95 | Wella BAR Almond Sour Cherry Almond Butter & Honey Chilled Organic Protein Bar, Almond Sour Cherry; Almond Butter & Honey | 6 | 2.5 | 15 | C1 −10 (medium), C2 −5 (medium) | **85** | C10 sunflower oil |
-| 96 | Rxbar 7g. Protein Bar, Peanut Butter Chocolate | 0 | 1 | 65 | none | **100** | none |
+| 96 | RXBAR 7g. Protein Bar, Peanut Butter Chocolate | 0 | 1 | 65 | none | **100** | none |
 | 97 | Finish First Chocolate Cake Batter Syntha-6 Protein Powder Drink Mix, Chocolate Cake Batter | 1 | 2 | 270 | C2 −5 (medium), C3 −3 (medium), C7 −5 (sucralose, acesulfame K) | **87** | C10 sunflower oil |
 | 98 | BSN Chocolate Peanut Butter Flavored Syntha-6 Ultra Premium Protein Matrix Protein Powder Drink Mix, Chocolate Peanut Butter | 1 | 2 | 220 | C2 −5 (medium), C3 −3 (medium), C7 −5 (sucralose, acesulfame K) | **87** | C10 sunflower oil, canola oil |
 | 99 | Zego Organic Plant Protein | 0 | 0 | 0 | none | **100** | none |

@@ -9,6 +9,7 @@
  */
 
 import { normalizeBarcode } from './barcode';
+import { tidyName } from './names';
 import { labelRound, perServingFrom100g, type Product, type ProductCategory } from './product';
 
 export const FDC_API_URL = 'https://api.nal.usda.gov/fdc/v1';
@@ -85,14 +86,6 @@ function nutrient(food: FdcFood, id: number): number | null {
 function text(value: string | undefined): string | null {
   const t = value?.trim();
   return t ? t : null;
-}
-
-/** Title case for names FoodData Central stores in capitals. */
-export function tidyName(value: string | undefined): string | null {
-  const t = text(value);
-  if (!t) return null;
-  if (/[a-z]/.test(t)) return t;
-  return t.toLowerCase().replace(/(^|[\s(/-])([a-z])/g, (_m, pre: string, c: string) => pre + c.toUpperCase());
 }
 
 export type FdcParseOutcome =
