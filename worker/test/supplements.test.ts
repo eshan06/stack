@@ -8,7 +8,7 @@ import type { Deps, Env } from '../src/env';
 import { handle } from '../src/index';
 import { openAiReader, type LabelReader, type ReadOutcome } from '../src/labelReader';
 import openAiRead from './fixtures/openai-label-read.json';
-import { DSLD_LABEL, DSLD_SEARCH, FIXTURES, ok, upstream, type Answer } from './upstream';
+import { DSLD_LABEL, DSLD_SEARCH, FAILURES, FIXTURES, ok, upstream, type Answer } from './upstream';
 
 const NOW = Date.UTC(2026, 11, 6, 12, 0, 0);
 const C4 = '0842595133387';
@@ -108,6 +108,14 @@ describe('GET /v1/supplements/:barcode', () => {
     expect(body).toEqual({ status: 'upstream-error' });
   });
 
+  it.each(FAILURES)('serves the DSLD label it holds, however old, when DSLD does not answer (%s)', async (_name, failure) => {
+    await call(`/v1/supplements/${C4}`, deps([[DSLD_SEARCH, ok(dsldSearchC4)], [DSLD_LABEL, ok(dsldLabel335107)]]).deps);
+    const later = deps([[DSLD_SEARCH, failure]], { now: () => NOW + 90 * 24 * 3600 * 1000 });
+    const { body } = await call(`/v1/supplements/${C4}`, later.deps);
+    expect(body).toMatchObject({ status: 'found', source: { id: 'dsld', fetchedAt: new Date(NOW).toISOString() } });
+    expect(later.calls).toHaveLength(1);
+  });
+
   it('rejects a bad barcode', async () => {
     expect((await call('/v1/supplements/12345', deps([]).deps)).res.status).toBe(400);
   });
@@ -169,6 +177,17 @@ describe('POST /v1/labels and the lookup after it', () => {
     expect(found?.source).toMatchObject({ id: 'label-photo', url: null });
     expect(found?.label.source).toEqual({ kind: 'label-photo', date: '2026-12-06' });
     expect(found?.label.rows[1].members[0]).toMatchObject({ name: 'Octodrine', amount: 75, unit: 'mg' });
+  });
+
+  it.each(FAILURES)('never serves a label photo in place of DSLD when DSLD does not answer (%s)', async (_name, failure) => {
+    const d = deps([]).deps;
+    await post('/v1/labels', LABEL, d, '198.51.100.1');
+    await post('/v1/labels', LABEL, d, '198.51.100.2');
+    const { res, body } = await call(`/v1/supplements/${BARCODE}`, deps([[DSLD_SEARCH, failure]]).deps);
+    expect(res.status).toBe(502);
+    expect(body).toEqual({ status: 'upstream-error' });
+    // Once DSLD answers that it lacks the barcode, the label photo is served.
+    expect((await lookup())?.source.id).toBe('label-photo');
   });
 
   it('serves nothing when two submitters disagree on caffeine or on banned stimulants', async () => {

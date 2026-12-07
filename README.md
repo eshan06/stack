@@ -69,7 +69,8 @@ npm run db:migrate:local
 npm run dev                       # http://localhost:8787
 ```
 
-`DEMO_KEY` allows only a few USDA lookups an hour; past that, lookups fall through to the next source.
+Food lookups read USDA's bulk download from D1 first (see "USDA bulk data" below), so most need no USDA API call; without it loaded, every USDA lookup calls the API.
+`DEMO_KEY` allows only a few USDA lookups an hour; past that, a barcode the API has not answered for yet says the lookup is down, and never falls through to another source.
 For more, get a free key at [api.data.gov](https://api.data.gov/signup/) and put it in `.dev.vars`, which git ignores.
 Label photos need an OpenAI API key in `OPENAI_API_KEY` in `.dev.vars`; without one, reading a label says the reader is unavailable.
 To try label photos without a key, start the API with `npx wrangler dev --var LABEL_READER:fixture`: it answers every facts panel with one recorded label.
@@ -164,13 +165,28 @@ npm run candidates:load:local
 The build needs `python3`; its output (`worker/.candidates/`) is not committed.
 Run it again when either database publishes a release; a rules change needs no rebuild, because the API scores the stored rows again.
 
+### USDA bulk data
+
+Food lookups read USDA FoodData Central's Branded Foods from its bulk download, the same download the no-price picks read, loaded into D1:
+
+```sh
+cd worker
+npm run usda:build -- --usda <FoodData_Central_branded_food_csv_*.zip>
+npm run usda:load:local
+```
+
+It keeps the newest record for every barcode, in the shape the USDA API gives, so a barcode reads the same either way; the API is asked only for barcodes the download lacks.
+The build needs `python3` and takes a few minutes; its output (`worker/.usda/`) is not committed.
+Run it again, and load it, whenever USDA publishes a Branded Foods release on its [download page](https://fdc.nal.usda.gov/download-datasets): loading replaces the previous release's rows, and lookups keep being answered while it loads.
+The 2026-10-29 release has 428,603 barcodes, 397 MB in D1 (table and index); loading it writes about 860,000 rows.
+
 ## The API
 
 `worker/` is a Cloudflare Worker with a D1 database (Cloudflare's SQLite).
 
 | Route | What it does |
 |---|---|
-| `GET /v1/products/:barcode` | Looks a barcode up in USDA, then DSLD, then Open Food Facts, and says which source answered; at most 30 a minute from one connection |
+| `GET /v1/products/:barcode` | Looks a barcode up in USDA (its bulk download, then its API), then DSLD, then Open Food Facts, and says which source answered; at most 30 a minute from one connection |
 | `GET /v1/rules` | The current rules, with an ETag derived from their content; an unchanged copy is an empty 304 |
 | `GET /v1/catalog` | The swap catalog, with an ETag; an unchanged copy is an empty 304 |
 | `GET /v1/candidates/:category/:form?gains=N` | Cleaner no-price candidates of one kind, scored with the current rules, and how many clear each test; `/v1/candidates/preworkout?passed=N` for pre-workouts |
@@ -191,6 +207,10 @@ The label reader uses OpenAI's Responses API with a strict JSON Schema and `stor
 A read takes 2 to 6 seconds; the API gives up after 30 and the app after 35.
 In a test on ten pre-workout labels, reading cost about $0.39 per 1,000 labels at the model's listed price; the API logs each read's token counts, never its text.
 Answers are cached in D1: USDA and DSLD records for a month, Open Food Facts records for a week; a barcode USDA or DSLD lacks is asked again after a week, and one Open Food Facts lacks after a day, so a scan rarely costs an upstream call.
+A lower source answers only when the ones before it said they lack the barcode, never because one did not answer.
+When USDA or DSLD does not answer (over its rate limit, a server error, or no answer in 8 seconds), its last answer stands, however old: the record it gave, or that it lacked the barcode.
+With no last answer, the lookup says it failed (502), and the app shows "Lookup is down" with Try again; so the same barcode never gets another source's record, or another score, because an upstream was busy.
+Supplement mode does the same: a label photo someone checked never stands in for a DSLD label DSLD did not send.
 
 ### Deploying the API
 
@@ -200,7 +220,8 @@ Deploying is a separate step, taken by the project owner; nothing in this reposi
 2. Get a data.gov API key at [api.data.gov/signup](https://api.data.gov/signup/).
 3. In `worker/`, log in: `npx wrangler login`.
 4. Create the database: `npx wrangler d1 create stack`, and put the `database_id` it prints into `wrangler.jsonc` in place of the zeros.
-5. Create its tables: `npx wrangler d1 migrations apply stack --remote`, then load the no-price swap candidates (see "Swaps catalog") with `npm run candidates:load:remote`.
+5. Create its tables: `npx wrangler d1 migrations apply stack --remote`, then load the no-price swap candidates (see "Swaps catalog") with `npm run candidates:load:remote` and USDA's bulk data (see "USDA bulk data") with `npm run usda:load:remote`.
+   The bulk data fits the Workers Paid plan's included D1 storage (5 GB) and writes (50 million rows a month) with room to spare, so it adds nothing to the $5 a month.
 6. Store the keys as secrets, never in a file: `npx wrangler secret put USDA_API_KEY`, then `npx wrangler secret put OPENAI_API_KEY` for label photos, and `npx wrangler secret put SUBMITTER_SECRET` (any long random string) so shared labels can tell submitters apart; without it `POST /v1/labels` answers 503.
 7. In `wrangler.jsonc`, add a contact address to `OFF_USER_AGENT`, as Open Food Facts asks: `stack/0.3.0 (you@example.com)`.
 8. Check the three rate limits in `wrangler.jsonc`: `REPORT_LIMITER` allows 5 reports or shared labels a minute, `LOOKUP_LIMITER` allows 30 product or supplement lookups a minute, and `LABEL_LIMITER` allows 6 label reads a minute, each from one connection.
@@ -250,7 +271,7 @@ There is no Android SDK on the machine these were written on, so the flows have 
 | `modules/label-text/` | Reads text in a photo on the phone: Apple Vision on iOS, ML Kit on Android |
 | `src/ui/` | Buddy Dark tokens, the mascot, icons and shared components |
 | `assets/fonts/` | Manrope without its symbol ligatures, so "(c)" and "->" stay as written; `scripts/strip-symbol-ligatures.py` makes them (needs fontTools) |
-| `worker/` | The API: routes, upstream sources, the shared read budget, D1 migrations and tests; `worker/scripts/` builds the no-price candidates and lists stale prices |
+| `worker/` | The API: routes, upstream sources, the shared read budget, D1 migrations and tests; `worker/scripts/` builds the no-price candidates and USDA's bulk data, and lists stale prices |
 | `docs/` | The method, how swaps are picked, and the golden set |
 
 ## Data

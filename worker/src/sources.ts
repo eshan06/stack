@@ -2,7 +2,12 @@
  * The three product sources, each with its own D1 cache.
  *
  * - USDA FoodData Central and NIH DSLD are public domain: a record is read into the app's
- *   product shape once and stored that way.
+ *   product shape once and stored that way. USDA's bulk download is loaded into D1 as well
+ *   (usda_branded), so most barcodes need no USDA API call at all.
+ * - When USDA or DSLD does not answer (a rate limit, a server error, a timeout), its last answer
+ *   stands, however old: the cached record, or the barcode it said it did not have. With no last
+ *   answer the result is an error, never a miss, so a lower source never stands in for one that
+ *   might have the product.
  * - Open Food Facts is under the Open Database License: its records are stored exactly as
  *   fetched, in their own table, and read again on every lookup. Nothing read from them is
  *   stored, and they never touch the other tables.
@@ -16,7 +21,7 @@ import {
   type DsldSearchResponse,
 } from '../../src/core/dsld';
 import { offApiUrl, parseOffResponse, type OffResponse, type ParseOutcome } from '../../src/core/openFoodFacts';
-import { fdcSearchUrl, parseFdcFood, pickFdcFood, type FdcParseOutcome, type FdcSearchResponse } from '../../src/core/usda';
+import { fdcSearchUrl, parseFdcFood, pickFdcFood, type FdcFood, type FdcParseOutcome, type FdcSearchResponse } from '../../src/core/usda';
 import { takeRead } from './budget';
 import type { Deps } from './env';
 
@@ -57,11 +62,32 @@ export async function getJson<T>(deps: Deps, url: string, init: RequestInit = {}
   }
 }
 
-export async function recentMiss(deps: Deps, source: string, gtin: string): Promise<boolean> {
+/** When this source last said it did not have the barcode, or null if it never has. */
+export async function lastMiss(deps: Deps, source: string, gtin: string): Promise<number | null> {
   const row = await deps.env.DB.prepare('SELECT checked_at FROM source_misses WHERE source = ?1 AND gtin = ?2')
     .bind(source, gtin)
     .first<{ checked_at: number }>();
-  return !!row && deps.now() - row.checked_at < TTL.miss;
+  return row?.checked_at ?? null;
+}
+
+/** True when that miss is recent enough to answer from, without asking the source again. */
+export function isRecentMiss(deps: Deps, missedAt: number | null): boolean {
+  return missedAt !== null && deps.now() - missedAt < TTL.miss;
+}
+
+/**
+ * A source did not answer. Its last answer stands: the stored copy, or the miss, whichever is
+ * newer; with neither, the lookup cannot be answered.
+ */
+export function lastAnswer<T>(cached: (T & { fetchedAt: number }) | null, missedAt: number | null): T | { kind: 'miss' } | { kind: 'error' } {
+  if (cached && (missedAt === null || cached.fetchedAt >= missedAt)) return cached;
+  if (missedAt !== null) return { kind: 'miss' };
+  return { kind: 'error' };
+}
+
+/** Logs a source that did not answer, by status only: a request URL can carry a key. */
+export function logUpstreamError(source: string, status: number | undefined): void {
+  console.warn(`${source} did not answer: ${status === undefined ? 'no response' : `HTTP ${status}`}`);
 }
 
 export async function recordMiss(deps: Deps, source: string, gtin: string): Promise<void> {
@@ -74,19 +100,35 @@ export async function recordMiss(deps: Deps, source: string, gtin: string): Prom
 
 // ------------------------------------------------------------------ USDA
 
+type Hit<T> = { kind: 'hit'; outcome: T; id: number | null; fetchedAt: number };
+
 export async function fromUsda(deps: Deps, gtin: string): Promise<SourceResult<FdcParseOutcome>> {
   const db = deps.env.DB;
-  const cached = await db
+  // The bulk download first: read again on every lookup, never fetched.
+  const bulk = await db
+    .prepare('SELECT fdc_id, food_json, release FROM usda_branded WHERE gtin = ?1')
+    .bind(gtin)
+    .first<{ fdc_id: number; food_json: string; release: string }>();
+  if (bulk) {
+    return { kind: 'hit', outcome: parseFdcFood(gtin, JSON.parse(bulk.food_json) as FdcFood), id: bulk.fdc_id, fetchedAt: Date.parse(bulk.release) };
+  }
+
+  const row = await db
     .prepare('SELECT fdc_id, outcome_json, fetched_at FROM usda_products WHERE gtin = ?1')
     .bind(gtin)
     .first<{ fdc_id: number; outcome_json: string; fetched_at: number }>();
-  if (cached && deps.now() - cached.fetched_at < TTL.usda) {
-    return { kind: 'hit', outcome: JSON.parse(cached.outcome_json) as FdcParseOutcome, id: cached.fdc_id, fetchedAt: cached.fetched_at };
-  }
-  if (await recentMiss(deps, 'usda', gtin)) return { kind: 'miss' };
+  const cached: Hit<FdcParseOutcome> | null = row
+    ? { kind: 'hit', outcome: JSON.parse(row.outcome_json) as FdcParseOutcome, id: row.fdc_id, fetchedAt: row.fetched_at }
+    : null;
+  if (cached && deps.now() - cached.fetchedAt < TTL.usda) return cached;
+  const missedAt = await lastMiss(deps, 'usda', gtin);
+  if (isRecentMiss(deps, missedAt)) return { kind: 'miss' };
 
   const res = await getJson<FdcSearchResponse>(deps, fdcSearchUrl(gtin, deps.env.USDA_API_KEY));
-  if (!res || res.status !== 200 || !res.body) return { kind: 'error' };
+  if (!res || res.status !== 200 || !res.body) {
+    logUpstreamError('usda', res?.status);
+    return lastAnswer(cached, missedAt);
+  }
   const food = pickFdcFood(gtin, res.body);
   if (!food) {
     await recordMiss(deps, 'usda', gtin);
@@ -111,26 +153,35 @@ const DSLD_LABELS_PER_SEARCH = 3;
 /** DSLD's labels for a barcode search, or null when DSLD did not answer. */
 export async function searchDsld(deps: Deps, gtin: string): Promise<DsldLabel[] | null> {
   const search = await getJson<DsldSearchResponse>(deps, dsldSearchUrl(gtin));
-  if (!search || search.status !== 200 || !search.body) return null;
+  if (!search || search.status !== 200 || !search.body) {
+    logUpstreamError('dsld', search?.status);
+    return null;
+  }
   const ids = (search.body.hits ?? []).slice(0, DSLD_LABELS_PER_SEARCH).map((h) => h._id);
   const labels = await Promise.all(ids.map((id) => getJson<DsldLabel>(deps, dsldLabelUrl(id))));
-  if (labels.some((l) => !l || l.status !== 200 || !l.body)) return null;
+  const failed = labels.find((l) => !l || l.status !== 200 || !l.body);
+  if (failed !== undefined) {
+    logUpstreamError('dsld', failed?.status);
+    return null;
+  }
   return labels.map((l) => l!.body!);
 }
 
 export async function fromDsld(deps: Deps, gtin: string): Promise<SourceResult<DsldParseOutcome>> {
   const db = deps.env.DB;
-  const cached = await db
+  const row = await db
     .prepare('SELECT dsld_id, outcome_json, fetched_at FROM dsld_labels WHERE gtin = ?1')
     .bind(gtin)
     .first<{ dsld_id: number; outcome_json: string; fetched_at: number }>();
-  if (cached && deps.now() - cached.fetched_at < TTL.dsld) {
-    return { kind: 'hit', outcome: JSON.parse(cached.outcome_json) as DsldParseOutcome, id: cached.dsld_id, fetchedAt: cached.fetched_at };
-  }
-  if (await recentMiss(deps, 'dsld', gtin)) return { kind: 'miss' };
+  const cached: Hit<DsldParseOutcome> | null = row
+    ? { kind: 'hit', outcome: JSON.parse(row.outcome_json) as DsldParseOutcome, id: row.dsld_id, fetchedAt: row.fetched_at }
+    : null;
+  if (cached && deps.now() - cached.fetchedAt < TTL.dsld) return cached;
+  const missedAt = await lastMiss(deps, 'dsld', gtin);
+  if (isRecentMiss(deps, missedAt)) return { kind: 'miss' };
 
   const labels = await searchDsld(deps, gtin);
-  if (!labels) return { kind: 'error' };
+  if (!labels) return lastAnswer(cached, missedAt);
   const best = pickDsldLabel(gtin, labels);
   if (!best) {
     await recordMiss(deps, 'dsld', gtin);
