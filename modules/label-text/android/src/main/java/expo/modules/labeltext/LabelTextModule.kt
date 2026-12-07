@@ -27,8 +27,8 @@ class LabelTextModule : Module() {
       }
       val width = image.width.toFloat().coerceAtLeast(1f)
       val height = image.height.toFloat().coerceAtLeast(1f)
-      TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
-        .process(image)
+      val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+      recognizer.process(image)
         .addOnSuccessListener { text ->
           val lines = text.textBlocks.flatMap { it.lines }.mapNotNull { line ->
             val box = line.boundingBox ?: return@mapNotNull null
@@ -44,6 +44,7 @@ class LabelTextModule : Module() {
           promise.resolve(lines)
         }
         .addOnFailureListener { e -> promise.reject("E_MLKIT", e.message ?: "Text recognition failed", e) }
+        .addOnCompleteListener { recognizer.close() }
     }
   }
 }

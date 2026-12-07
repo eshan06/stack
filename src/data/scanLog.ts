@@ -146,6 +146,7 @@ export function makeScanLog(db: LogDb, now: () => number = Date.now) {
             scan.safety?.total ?? null,
             scan.rulesVersion,
           );
+          await db.run('INSERT INTO rules_seen (version, first_seen_at) VALUES (?, ?) ON CONFLICT (version) DO NOTHING', scan.rulesVersion, at);
           await db.run(
             `INSERT INTO products (code, mode, name, brand, source, data_json, saved_at) VALUES (?, ?, ?, ?, ?, ?, ?)
              ON CONFLICT (code, mode) DO UPDATE SET name = excluded.name, brand = excluded.brand, source = excluded.source,

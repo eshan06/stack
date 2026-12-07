@@ -92,6 +92,16 @@ describe('the log', () => {
     expect((await log.count()).meta).toBe(1);
   });
 
+  it('records the rules version of a scan made after "Delete my data" in the same session', async () => {
+    const db = nodeDb();
+    await migrate(db);
+    const log = makeScanLog(db, () => 5000);
+    await log.rulesSeen('1.1.0');
+    await log.deleteAll();
+    await log.logScan(SCAN, PRODUCT);
+    expect(await db.all('SELECT version, first_seen_at FROM rules_seen')).toEqual([{ version: '1.1.0', first_seen_at: 5000 }]);
+  });
+
   it('runs overlapping calls one at a time, so none lands inside another transaction', async () => {
     const db = nodeDb();
     await migrate(db);
