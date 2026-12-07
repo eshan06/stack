@@ -219,7 +219,11 @@ export function dropDetail(row: DropRow, yours: CleanResult, pick: CleanResult):
   }
   const mine = a.status === 'deducts' ? a.found : [];
   const theirs = b?.status === 'deducts' ? b.found : [];
-  if (mine.length && !theirs.length) return `${shortList(mine)} in yours`;
+  if (mine.length && !theirs.length) {
+    // A rule that names one ingredient (Red No. 3) needs no list; the approved copy says it plainly.
+    if (a.rule.kind === 'ingredient' && a.rule.match.names.length === 1) return "Yours lists it. This one doesn't.";
+    return `${shortList(mine)} in yours`;
+  }
   if (!mine.length && theirs.length) return `${shortList(theirs)} in this one`;
   return `${shortList(mine)} in yours, ${shortList(theirs)} in this one`;
 }

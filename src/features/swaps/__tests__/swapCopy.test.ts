@@ -244,6 +244,13 @@ describe('what you drop', () => {
     expect(dropDetail(row('Sweeteners'), yours, pick.clean)).toBe('Sucralose in yours');
   });
 
+  it('says a single-ingredient rule plainly: yours lists it, the pick does not', () => {
+    const red3 = { ...YOURS, ingredients: 'Whey protein isolate, cocoa, FD&C Red No. 3' };
+    const s = findFoodSwaps(red3, { ...CATALOG, products: [bar('1')] }, RULES, TODAY)!;
+    const r = dropRows(s.yours.clean!, s.picks[0].clean).find((x) => x.title === 'Red No. 3')!;
+    expect(dropDetail(r, s.yours.clean!, s.picks[0].clean)).toBe("Yours lists it. This one doesn't.");
+  });
+
   it('shows points as gained, or lost with a true minus sign', () => {
     expect(dropPoints(10)).toBe('+10');
     expect(dropPoints(-5)).toBe(`${MINUS}5`);
