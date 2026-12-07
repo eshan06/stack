@@ -1,0 +1,234 @@
+import { env } from 'cloudflare:test';
+import { beforeEach, describe, expect, it } from 'vitest';
+import dsldLabel335107 from '../../src/core/__fixtures__/upstream/dsld-label-335107.json';
+import dsldSearchC4 from '../../src/core/__fixtures__/upstream/dsld-search-842595133387.json';
+import type { LabelDraft } from '../../src/core/labelDraft';
+import { DRAFT_JSON_SCHEMA } from '../../src/core/labelDraft';
+import type { Deps, Env } from '../src/env';
+import { handle } from '../src/index';
+import { openAiReader, type LabelReader, type ReadOutcome } from '../src/labelReader';
+import openAiRead from './fixtures/openai-label-read.json';
+import { DSLD_LABEL, DSLD_SEARCH, FIXTURES, ok, upstream, type Answer } from './upstream';
+
+const NOW = Date.UTC(2026, 11, 6, 12, 0, 0);
+const C4 = '0842595133387';
+
+function deps(routes: [string, Answer][], extra: Partial<Deps> = {}, overrides: Partial<Env> = {}) {
+  const up = upstream(routes);
+  // Rate limits are tested on their own below; elsewhere they are off.
+  const base = { ...(env as unknown as Env), LABEL_LIMITER: undefined, REPORT_LIMITER: undefined, LOOKUP_LIMITER: undefined };
+  const d: Deps = { env: { ...base, ...overrides }, fetch: up.fetch, now: () => NOW, ...extra };
+  return { deps: d, calls: up.calls };
+}
+
+async function call(path: string, d: Deps, init: RequestInit = {}) {
+  const res = await handle(new Request(`https://api.test${path}`, init), d);
+  const text = await res.text();
+  return { res, body: text ? (JSON.parse(text) as Record<string, any>) : null };
+}
+
+const post = (path: string, body: unknown, d: Deps) =>
+  call(path, d, { method: 'POST', body: JSON.stringify(body), headers: { 'content-type': 'application/json' } });
+
+const db = () => (env as unknown as Env).DB;
+
+beforeEach(async () => {
+  const tables = ['dsld_supplements', 'contributed_labels', 'source_misses', 'dsld_labels'];
+  await db().batch(tables.map((t) => db().prepare(`DELETE FROM ${t}`)));
+});
+
+const DRAFT: LabelDraft = {
+  name: 'Ridgeline Pre Shift',
+  brand: 'Ridgeline',
+  servingLabel: '1 scoop (10 g)',
+  servingG: 10,
+  rows: [
+    { name: 'Caffeine Anhydrous', amount: 200, unit: 'mg', blend: false, members: [] },
+    { name: 'Focus Matrix', amount: 500, unit: 'mg', blend: true, members: [{ name: 'Octodrine', amount: 75, unit: 'mg' }] },
+  ],
+  otherIngredients: 'Citric acid, sucralose. Questions? write to someone@example.com',
+  statements: ['Third party tested'],
+  unsure: [{ field: 'rows.0.amount', note: 'Hard to read. 200 or 280?' }],
+};
+
+describe('GET /v1/supplements/:barcode', () => {
+  it('reads a DSLD label as Supplement Facts and caches it in its own table', async () => {
+    const { deps: d, calls } = deps([
+      [DSLD_SEARCH, ok(dsldSearchC4)],
+      [DSLD_LABEL, ok(dsldLabel335107)],
+    ]);
+    const { res, body } = await call(`/v1/supplements/${C4}`, d);
+    expect(res.status).toBe(200);
+    expect(body?.status).toBe('found');
+    expect(body?.source).toMatchObject({ id: 'dsld', url: 'https://dsld.od.nih.gov/label/335107', license: 'Public domain (CC0 1.0)' });
+    expect(body?.label).toMatchObject({ code: C4, brand: 'Cellucor', servingWord: 'scoop', source: { kind: 'dsld', id: 335107 } });
+    expect(body?.label.rows.length).toBeGreaterThan(0);
+    expect(calls).toHaveLength(2);
+
+    // The second lookup answers from D1, with no upstream call.
+    const again = deps([]);
+    expect((await call(`/v1/supplements/${C4}`, again.deps)).body?.status).toBe('found');
+    expect(again.calls).toHaveLength(0);
+    // Food mode's DSLD table is not touched.
+    expect((await db().prepare('SELECT COUNT(*) AS n FROM dsld_labels').first<{ n: number }>())!.n).toBe(0);
+  });
+
+  it('says not found when DSLD and contributed labels have nothing', async () => {
+    const { res, body } = await call(`/v1/supplements/${C4}`, deps([[DSLD_SEARCH, ok(FIXTURES.dsldEmpty)]]).deps);
+    expect(res.status).toBe(404);
+    expect(body).toEqual({ status: 'not-found', code: C4 });
+  });
+
+  it('says upstream error, not "not found", when DSLD does not answer', async () => {
+    const { res, body } = await call(`/v1/supplements/${C4}`, deps([[DSLD_SEARCH, 'network-error']]).deps);
+    expect(res.status).toBe(502);
+    expect(body).toEqual({ status: 'upstream-error' });
+  });
+
+  it('rejects a bad barcode', async () => {
+    expect((await call('/v1/supplements/12345', deps([]).deps)).res.status).toBe(400);
+  });
+});
+
+describe('POST /v1/labels and the lookup after it', () => {
+  it('saves a checked label, marked as contributed, with the date and no contact details', async () => {
+    const { res, body } = await post('/v1/labels', { barcode: '8 41234 50066 5', draft: DRAFT, appVersion: '0.3.0' }, deps([]).deps);
+    expect(res.status).toBe(201);
+    expect(body).toEqual({ status: 'saved' });
+    const row = await db().prepare('SELECT * FROM contributed_labels').first<Record<string, string>>();
+    expect(row).toMatchObject({ gtin: '0841234500665', confirmed_on: '2026-12-06', app_version: '0.3.0' });
+    expect(Object.keys(row!).sort()).toEqual(['app_version', 'confirmed_on', 'draft_json', 'gtin']);
+    const saved = JSON.parse(row!.draft_json) as LabelDraft;
+    expect(saved.otherIngredients).toBe('Citric acid, sucralose. Questions? write to [removed]');
+    expect(saved.unsure).toEqual([]);
+
+    // The next person who scans it gets the label, as a label photo.
+    const { body: found } = await call('/v1/supplements/0841234500665', deps([[DSLD_SEARCH, ok(FIXTURES.dsldEmpty)]]).deps);
+    expect(found?.status).toBe('found');
+    expect(found?.source).toMatchObject({ id: 'label-photo', url: null });
+    expect(found?.label.source).toEqual({ kind: 'label-photo', date: '2026-12-06' });
+    expect(found?.label.rows[1].members[0]).toMatchObject({ name: 'Octodrine', amount: 75, unit: 'mg' });
+  });
+
+  it('keeps the first label for a barcode', async () => {
+    const d = deps([]).deps;
+    await post('/v1/labels', { barcode: '0841234500665', draft: DRAFT, appVersion: '0.3.0' }, d);
+    const { res, body } = await post('/v1/labels', { barcode: '0841234500665', draft: { ...DRAFT, name: 'Other' }, appVersion: '0.3.0' }, d);
+    expect([res.status, body?.status]).toEqual([200, 'exists']);
+    const row = await db().prepare('SELECT draft_json FROM contributed_labels').first<{ draft_json: string }>();
+    expect(JSON.parse(row!.draft_json).name).toBe('Ridgeline Pre Shift');
+  });
+
+  it('refuses a malformed or empty label', async () => {
+    const d = deps([]).deps;
+    expect((await post('/v1/labels', { barcode: 'nope', draft: DRAFT, appVersion: '0.3.0' }, d)).body).toEqual({ status: 'bad-label', field: 'barcode' });
+    expect((await post('/v1/labels', { barcode: '0841234500665', draft: { ...DRAFT, rows: [] }, appVersion: '0.3.0' }, d)).res.status).toBe(400);
+    expect((await post('/v1/labels', { barcode: '0841234500665', draft: { ...DRAFT, rows: 'x' }, appVersion: '0.3.0' }, d)).res.status).toBe(400);
+    expect((await post('/v1/labels', { barcode: '0841234500665', draft: DRAFT, appVersion: 'x' }, d)).res.status).toBe(400);
+  });
+});
+
+function fakeReader(outcome: ReadOutcome): LabelReader & { seen: { panel: string; ingredients: string }[] } {
+  const seen: { panel: string; ingredients: string }[] = [];
+  return { seen, read: async (text) => (seen.push(text), outcome) };
+}
+
+describe('POST /v1/label-text', () => {
+  const TEXT = { panel: 'Supplement Facts Serving Size 1 Scoop (10 g) Caffeine 200 mg', ingredients: 'Other ingredients: citric acid' };
+
+  it('answers with the draft the reader made', async () => {
+    const reader = fakeReader({ kind: 'read', draft: DRAFT, usage: { inputTokens: 1, outputTokens: 1 } });
+    const { res, body } = await post('/v1/label-text', TEXT, deps([], { reader }).deps);
+    expect(res.status).toBe(200);
+    expect(body).toEqual({ status: 'read', draft: DRAFT });
+    expect(reader.seen).toEqual([TEXT]);
+  });
+
+  it('says unreadable for text that is not a label, and upstream error when the reader fails', async () => {
+    const un = await post('/v1/label-text', TEXT, deps([], { reader: fakeReader({ kind: 'unreadable', usage: { inputTokens: 1, outputTokens: 1 } }) }).deps);
+    expect([un.res.status, un.body]).toEqual([422, { status: 'unreadable' }]);
+    const err = await post('/v1/label-text', TEXT, deps([], { reader: fakeReader({ kind: 'error', reason: 'x' }) }).deps);
+    expect([err.res.status, err.body]).toEqual([502, { status: 'upstream-error' }]);
+  });
+
+  it('says the reader is unavailable when no key is set', async () => {
+    const { res, body } = await post('/v1/label-text', TEXT, deps([], {}, { OPENAI_API_KEY: undefined }).deps);
+    expect([res.status, body]).toEqual([503, { status: 'reader-unavailable' }]);
+  });
+
+  it('limits label reads per connection', async () => {
+    let allowed = 2;
+    const LABEL_LIMITER = { limit: async () => ({ success: allowed-- > 0 }) } as unknown as RateLimit;
+    const d = deps([], { reader: fakeReader({ kind: 'read', draft: DRAFT, usage: { inputTokens: 1, outputTokens: 1 } }) }, { LABEL_LIMITER }).deps;
+    const statuses = [];
+    for (let i = 0; i < 3; i++) statuses.push((await post('/v1/label-text', TEXT, d)).res.status);
+    expect(statuses).toEqual([200, 200, 429]);
+  });
+
+  it('refuses empty or oversized text', async () => {
+    const d = deps([], { reader: fakeReader({ kind: 'error', reason: 'x' }) }).deps;
+    expect((await post('/v1/label-text', { panel: ' ', ingredients: '' }, d)).res.status).toBe(400);
+    expect((await post('/v1/label-text', { panel: 'x'.repeat(6001), ingredients: '' }, d)).res.status).toBe(400);
+    expect((await post('/v1/label-text', { panel: 'x' }, d)).res.status).toBe(400);
+  });
+});
+
+describe('the OpenAI reader', () => {
+  const OPENAI = 'api.openai.com/v1/responses';
+
+  it('asks for the draft schema strictly, without storing, and reads the answer', async () => {
+    const up = upstream([[OPENAI, ok(openAiRead)]]);
+    const reader = openAiReader({ apiKey: 'sk-test', model: 'gpt-6-luna', fetch: up.fetch });
+    const out = await reader.read({ panel: 'Nutrition Facts ...', ingredients: 'Whey protein isolate ...' });
+    expect(out.kind).toBe('read');
+    if (out.kind !== 'read') return;
+    expect(out.draft.name).toBe('Northfield Daily Whey, Chocolate');
+    expect(out.draft.rows[2]).toMatchObject({ blend: true, members: [{ name: 'Protease', amount: null }, { name: 'Lactase', amount: null }] });
+    expect(out.draft.unsure).toEqual([{ field: 'rows.1.amount', note: 'Hard to read. 25 or 23?' }]);
+    expect(out.usage).toEqual({ inputTokens: 742, outputTokens: 251 });
+    expect(up.calls[0].headers.get('authorization')).toBe('Bearer sk-test');
+  });
+
+  it('sends only text, with a strict JSON Schema and no storage', async () => {
+    let sent: Record<string, any> = {};
+    const reader = openAiReader({
+      apiKey: 'sk-test',
+      model: 'gpt-6-luna',
+      fetch: async (_url, init) => {
+        sent = JSON.parse(String(init?.body));
+        return new Response(JSON.stringify(openAiRead), { status: 200 });
+      },
+    });
+    await reader.read({ panel: 'P', ingredients: 'I' });
+    expect(sent.model).toBe('gpt-6-luna');
+    expect(sent.store).toBe(false);
+    expect(sent.text.format).toEqual({ type: 'json_schema', name: 'supplement_label', strict: true, schema: JSON.parse(JSON.stringify(DRAFT_JSON_SCHEMA)) });
+    expect(sent.input).toBe('FACTS PANEL:\nP\n\nINGREDIENT LIST:\nI');
+  });
+
+  it('treats a non-JSON, off-schema, failed or refused answer as an error', async () => {
+    const answer = (text: string | null, extra: Record<string, unknown> = {}) => ({
+      status: 'completed',
+      output: [{ type: 'message', content: text === null ? [{ type: 'refusal', refusal: 'no' }] : [{ type: 'output_text', text }] }],
+      ...extra,
+    });
+    const cases: [Answer, string][] = [
+      [ok(answer('not json')), 'not-json'],
+      [ok(answer(JSON.stringify({ name: 1 }))), 'schema name'],
+      [ok(answer(null)), 'refusal'],
+      [ok(answer('{}', { status: 'incomplete' })), 'response incomplete'],
+      [{ status: 500, body: {} }, 'status 500'],
+    ];
+    for (const [a, reason] of cases) {
+      const out = await openAiReader({ apiKey: 'k', model: 'm', fetch: upstream([[OPENAI, a]]).fetch }).read({ panel: 'p', ingredients: 'i' });
+      expect(out).toEqual({ kind: 'error', reason });
+    }
+  });
+
+  it('says unreadable when the model finds no facts panel', async () => {
+    const empty = { name: null, brand: null, servingLabel: null, servingG: null, rows: [], otherIngredients: null, statements: [], unsure: [{ field: 'label', note: 'Not a facts panel' }] };
+    const a = ok({ status: 'completed', output: [{ type: 'message', content: [{ type: 'output_text', text: JSON.stringify(empty) }] }], usage: {} });
+    const out = await openAiReader({ apiKey: 'k', model: 'm', fetch: upstream([[OPENAI, a]]).fetch }).read({ panel: 'p', ingredients: 'i' });
+    expect(out.kind).toBe('unreadable');
+  });
+});

@@ -41,7 +41,7 @@ export type SourceResult<T> =
   | { kind: 'error' }
   | { kind: 'busy'; retryAfterSeconds: number };
 
-async function getJson<T>(deps: Deps, url: string, init: RequestInit = {}): Promise<{ status: number; body: T | null; text: string } | null> {
+export async function getJson<T>(deps: Deps, url: string, init: RequestInit = {}): Promise<{ status: number; body: T | null; text: string } | null> {
   try {
     const res = await deps.fetch(url, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) });
     const text = await res.text();
@@ -57,14 +57,14 @@ async function getJson<T>(deps: Deps, url: string, init: RequestInit = {}): Prom
   }
 }
 
-async function recentMiss(deps: Deps, source: string, gtin: string): Promise<boolean> {
+export async function recentMiss(deps: Deps, source: string, gtin: string): Promise<boolean> {
   const row = await deps.env.DB.prepare('SELECT checked_at FROM source_misses WHERE source = ?1 AND gtin = ?2')
     .bind(source, gtin)
     .first<{ checked_at: number }>();
   return !!row && deps.now() - row.checked_at < TTL.miss;
 }
 
-async function recordMiss(deps: Deps, source: string, gtin: string): Promise<void> {
+export async function recordMiss(deps: Deps, source: string, gtin: string): Promise<void> {
   await deps.env.DB.prepare(
     'INSERT INTO source_misses (source, gtin, checked_at) VALUES (?1, ?2, ?3) ON CONFLICT (source, gtin) DO UPDATE SET checked_at = ?3',
   )
@@ -108,6 +108,16 @@ export async function fromUsda(deps: Deps, gtin: string): Promise<SourceResult<F
 /** Labels to read per search: one product often has several label versions. */
 const DSLD_LABELS_PER_SEARCH = 3;
 
+/** DSLD's labels for a barcode search, or null when DSLD did not answer. */
+export async function searchDsld(deps: Deps, gtin: string): Promise<DsldLabel[] | null> {
+  const search = await getJson<DsldSearchResponse>(deps, dsldSearchUrl(gtin));
+  if (!search || search.status !== 200 || !search.body) return null;
+  const ids = (search.body.hits ?? []).slice(0, DSLD_LABELS_PER_SEARCH).map((h) => h._id);
+  const labels = await Promise.all(ids.map((id) => getJson<DsldLabel>(deps, dsldLabelUrl(id))));
+  if (labels.some((l) => !l || l.status !== 200 || !l.body)) return null;
+  return labels.map((l) => l!.body!);
+}
+
 export async function fromDsld(deps: Deps, gtin: string): Promise<SourceResult<DsldParseOutcome>> {
   const db = deps.env.DB;
   const cached = await db
@@ -119,15 +129,9 @@ export async function fromDsld(deps: Deps, gtin: string): Promise<SourceResult<D
   }
   if (await recentMiss(deps, 'dsld', gtin)) return { kind: 'miss' };
 
-  const search = await getJson<DsldSearchResponse>(deps, dsldSearchUrl(gtin));
-  if (!search || search.status !== 200 || !search.body) return { kind: 'error' };
-  const ids = (search.body.hits ?? []).slice(0, DSLD_LABELS_PER_SEARCH).map((h) => h._id);
-  const labels = await Promise.all(ids.map((id) => getJson<DsldLabel>(deps, dsldLabelUrl(id))));
-  if (labels.some((l) => !l || l.status !== 200 || !l.body)) return { kind: 'error' };
-  const best = pickDsldLabel(
-    gtin,
-    labels.map((l) => l!.body!),
-  );
+  const labels = await searchDsld(deps, gtin);
+  if (!labels) return { kind: 'error' };
+  const best = pickDsldLabel(gtin, labels);
   if (!best) {
     await recordMiss(deps, 'dsld', gtin);
     return { kind: 'miss' };

@@ -1,0 +1,22 @@
+{
+  "id": "resp_fixture",
+  "object": "response",
+  "status": "completed",
+  "model": "gpt-6-luna",
+  "output": [
+    {
+      "type": "message",
+      "id": "msg_fixture",
+      "status": "completed",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "output_text",
+          "annotations": [],
+          "text": "{\"name\":\"Northfield Daily Whey, Chocolate\",\"brand\":\"Northfield\",\"servingLabel\":\"1 scoop (32 g)\",\"servingG\":32,\"rows\":[{\"name\":\"Calories\",\"amount\":120,\"unit\":\"kcal\",\"blend\":false,\"members\":[]},{\"name\":\"Protein\",\"amount\":25,\"unit\":\"g\",\"blend\":false,\"members\":[]},{\"name\":\"Digestive Enzyme Blend\",\"amount\":50,\"unit\":\"mg\",\"blend\":true,\"members\":[{\"name\":\"Protease\",\"amount\":null,\"unit\":null},{\"name\":\"Lactase\",\"amount\":null,\"unit\":null}]}],\"otherIngredients\":\"Whey protein isolate, cocoa (processed with alkali), natural flavors, sunflower lecithin, sucralose, xanthan gum.\",\"statements\":[],\"unsure\":[{\"field\":\"rows.1.amount\",\"note\":\"Hard to read. 25 or 23?\"}]}"
+        }
+      ]
+    }
+  ],
+  "usage": { "input_tokens": 742, "output_tokens": 251, "total_tokens": 993 }
+}

@@ -11,9 +11,18 @@ export interface Env {
   OFF_USER_AGENT: string;
   /** data.gov key for USDA FoodData Central. A secret: never in code or config. */
   USDA_API_KEY: string;
+  /** Per-connection limit on label reads, which spend the AI key; absent where rate limiting is not set up. */
+  LABEL_LIMITER?: RateLimit;
+  /** OpenAI key for sorting label text into fields. A secret; without it label reads answer "reader-unavailable". */
+  OPENAI_API_KEY?: string;
+  /** The OpenAI model that sorts label text. */
+  OPENAI_MODEL: string;
 }
 
 /** Outbound HTTP, passed in so tests can answer from recorded fixtures. */
 export type Fetch = (input: string, init?: RequestInit) => Promise<Response>;
 
-export type Deps = { env: Env; fetch: Fetch; now: () => number };
+import type { LabelReader } from './labelReader';
+
+/** `reader` replaces the live label reader, for tests. */
+export type Deps = { env: Env; fetch: Fetch; now: () => number; reader?: LabelReader };
