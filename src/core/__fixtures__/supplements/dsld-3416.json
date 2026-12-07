@@ -9,7 +9,8 @@
    "order": 1,
    "minQuantity": 5.55,
    "unit": "Gram(s)",
-   "notes": "1-3 scoops"
+   "notes": "1-3 scoops",
+   "maxQuantity": 16.65
   }
  ],
  "ingredientRows": [
@@ -22,7 +23,9 @@
      "servingSizeOrder": 1,
      "quantity": 4145,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 5.55,
+     "servingSizeUnit": "Gram(s)"
     }
    ],
    "nestedRows": [
@@ -35,7 +38,9 @@
        "servingSizeOrder": 1,
        "quantity": 0,
        "unit": "NP",
-       "operator": "="
+       "operator": "=",
+       "servingSizeQuantity": 5.55,
+       "servingSizeUnit": "Gram(s)"
       }
      ]
     },
@@ -48,7 +53,9 @@
        "servingSizeOrder": 1,
        "quantity": 0,
        "unit": "NP",
-       "operator": "="
+       "operator": "=",
+       "servingSizeQuantity": 5.55,
+       "servingSizeUnit": "Gram(s)"
       }
      ]
     },
@@ -61,7 +68,9 @@
        "servingSizeOrder": 1,
        "quantity": 0,
        "unit": "NP",
-       "operator": "="
+       "operator": "=",
+       "servingSizeQuantity": 5.55,
+       "servingSizeUnit": "Gram(s)"
       }
      ],
      "forms": [
@@ -80,7 +89,9 @@
        "servingSizeOrder": 1,
        "quantity": 0,
        "unit": "NP",
-       "operator": "="
+       "operator": "=",
+       "servingSizeQuantity": 5.55,
+       "servingSizeUnit": "Gram(s)"
       }
      ]
     },
@@ -93,7 +104,9 @@
        "servingSizeOrder": 1,
        "quantity": 0,
        "unit": "NP",
-       "operator": "="
+       "operator": "=",
+       "servingSizeQuantity": 5.55,
+       "servingSizeUnit": "Gram(s)"
       }
      ]
     },
@@ -106,7 +119,9 @@
        "servingSizeOrder": 1,
        "quantity": 0,
        "unit": "NP",
-       "operator": "="
+       "operator": "=",
+       "servingSizeQuantity": 5.55,
+       "servingSizeUnit": "Gram(s)"
       }
      ],
      "forms": [

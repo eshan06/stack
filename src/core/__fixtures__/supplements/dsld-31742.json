@@ -8,7 +8,8 @@
   {
    "order": 1,
    "minQuantity": 4,
-   "unit": "Capsule(s)"
+   "unit": "Capsule(s)",
+   "maxQuantity": 4
   }
  ],
  "ingredientRows": [
@@ -21,7 +22,9 @@
      "servingSizeOrder": 1,
      "quantity": 2400,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 4,
+     "servingSizeUnit": "Capsule(s)"
     }
    ],
    "nestedRows": [
@@ -34,7 +37,9 @@
        "servingSizeOrder": 1,
        "quantity": 0,
        "unit": "NP",
-       "operator": "="
+       "operator": "=",
+       "servingSizeQuantity": 4,
+       "servingSizeUnit": "Capsule(s)"
       }
      ]
     },
@@ -47,7 +52,9 @@
        "servingSizeOrder": 1,
        "quantity": 0,
        "unit": "NP",
-       "operator": "="
+       "operator": "=",
+       "servingSizeQuantity": 4,
+       "servingSizeUnit": "Capsule(s)"
       }
      ]
     },
@@ -60,7 +67,9 @@
        "servingSizeOrder": 1,
        "quantity": 0,
        "unit": "NP",
-       "operator": "="
+       "operator": "=",
+       "servingSizeQuantity": 4,
+       "servingSizeUnit": "Capsule(s)"
       }
      ]
     },
@@ -73,7 +82,9 @@
        "servingSizeOrder": 1,
        "quantity": 0,
        "unit": "NP",
-       "operator": "="
+       "operator": "=",
+       "servingSizeQuantity": 4,
+       "servingSizeUnit": "Capsule(s)"
       }
      ]
     },
@@ -86,7 +97,9 @@
        "servingSizeOrder": 1,
        "quantity": 0,
        "unit": "NP",
-       "operator": "="
+       "operator": "=",
+       "servingSizeQuantity": 4,
+       "servingSizeUnit": "Capsule(s)"
       }
      ]
     },
@@ -99,7 +112,9 @@
        "servingSizeOrder": 1,
        "quantity": 0,
        "unit": "NP",
-       "operator": "="
+       "operator": "=",
+       "servingSizeQuantity": 4,
+       "servingSizeUnit": "Capsule(s)"
       }
      ]
     }

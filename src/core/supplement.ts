@@ -8,7 +8,7 @@
  * Pure TypeScript with no React Native imports, so the server can share it.
  */
 import type { CleanInput } from './clean';
-import { ingredientList, type DsldLabel, type DsldRow } from './dsld';
+import { dsldQuantity, dsldServing, ingredientList, type DsldLabel, type DsldRow } from './dsld';
 import { labelRound } from './product';
 import { tidyName } from './usda';
 
@@ -92,17 +92,17 @@ export function servingWordFor(text: string | null | undefined): string {
   return 'serving';
 }
 
-function quantityOf(row: DsldRow): { amount: number | null; unit: string | null } {
-  const q = row.quantity?.find((x) => (x.servingSizeOrder ?? 1) === 1) ?? row.quantity?.[0];
+function quantityOf(row: DsldRow, column: number | null): { amount: number | null; unit: string | null } {
+  const q = dsldQuantity(row, column);
   const unit = normalizeUnit(q?.unit);
   if (!q || unit === null || typeof q.quantity !== 'number' || !Number.isFinite(q.quantity)) return { amount: null, unit: null };
   return { amount: q.quantity, unit };
 }
 
-function factRow(row: DsldRow): FactRow {
+function factRow(row: DsldRow, column: number | null): FactRow {
   const blend = (row.category ?? '').toLowerCase() === 'blend';
   const forms = (row.forms ?? []).map((f) => f.name?.trim() ?? '').filter(Boolean);
-  const nested = (row.nestedRows ?? []).map(factRow);
+  const nested = (row.nestedRows ?? []).map((r) => factRow(r, column));
   // A blend that lists its parts only as forms gives none of their amounts.
   const members =
     blend && nested.length === 0
@@ -112,7 +112,7 @@ function factRow(row: DsldRow): FactRow {
     name: row.name?.trim() ?? '',
     group: row.ingredientGroup?.trim() || null,
     forms: blend && nested.length === 0 ? [] : forms,
-    ...quantityOf(row),
+    ...quantityOf(row, column),
     blend,
     members,
   };
@@ -124,7 +124,7 @@ const SKIPPED_STATEMENTS = new Set(['fda disclaimer statement']);
 /** A DSLD label as the safety checks read it. */
 export function parseDsldSupplement(code: string | null, label: DsldLabel): SupplementLabel {
   const serving = label.servingSizes?.find((s) => (s.order ?? 1) === 1);
-  const servingG = serving && (serving.unit ?? '').toLowerCase().startsWith('gram') && serving.minQuantity ? serving.minQuantity : null;
+  const printed = dsldServing(label);
   const statements = (label.statements ?? [])
     .filter((s) => !SKIPPED_STATEMENTS.has((s.type ?? '').trim().toLowerCase()))
     .flatMap((s) => {
@@ -139,12 +139,10 @@ export function parseDsldSupplement(code: string | null, label: DsldLabel): Supp
     code,
     name: tidyName(label.fullName),
     brand: tidyName(label.brandName),
-    servingLabel: serving
-      ? [serving.notes?.toLowerCase().trim(), servingG ? `(${servingG} g)` : null].filter(Boolean).join(' ') || null
-      : null,
-    servingG,
+    servingLabel: printed.label,
+    servingG: printed.grams,
     servingWord: servingWordFor(serving?.notes ?? serving?.unit),
-    rows: (label.ingredientRows ?? []).map(factRow),
+    rows: (label.ingredientRows ?? []).map((r) => factRow(r, printed.column)),
     otherIngredients: ingredientList(label),
     statements,
     source: { kind: 'dsld', id: label.id, entered: entryDate(label) },

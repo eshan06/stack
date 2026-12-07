@@ -9,7 +9,8 @@
    "order": 1,
    "minQuantity": 0.5,
    "unit": "Scoop(s)",
-   "notes": "7.71- 30.85 Grams"
+   "notes": "7.71- 30.85 Grams",
+   "maxQuantity": 2
   }
  ],
  "ingredientRows": [
@@ -22,13 +23,17 @@
      "servingSizeOrder": 1,
      "quantity": 4500,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 1,
+     "servingSizeUnit": "Scoop(s)"
     },
     {
      "servingSizeOrder": 1,
      "quantity": 9000,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 2,
+     "servingSizeUnit": "Scoop(s)"
     }
    ]
   },
@@ -41,13 +46,17 @@
      "servingSizeOrder": 1,
      "quantity": 2500,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 1,
+     "servingSizeUnit": "Scoop(s)"
     },
     {
      "servingSizeOrder": 1,
      "quantity": 5000,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 2,
+     "servingSizeUnit": "Scoop(s)"
     }
    ]
   },
@@ -60,13 +69,17 @@
      "servingSizeOrder": 1,
      "quantity": 1500,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 1,
+     "servingSizeUnit": "Scoop(s)"
     },
     {
      "servingSizeOrder": 1,
      "quantity": 3000,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 2,
+     "servingSizeUnit": "Scoop(s)"
     }
    ],
    "forms": [
@@ -85,13 +98,17 @@
      "servingSizeOrder": 1,
      "quantity": 1500,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 1,
+     "servingSizeUnit": "Scoop(s)"
     },
     {
      "servingSizeOrder": 1,
      "quantity": 3000,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 2,
+     "servingSizeUnit": "Scoop(s)"
     }
    ]
   },
@@ -104,13 +121,17 @@
      "servingSizeOrder": 1,
      "quantity": 1250,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 1,
+     "servingSizeUnit": "Scoop(s)"
     },
     {
      "servingSizeOrder": 1,
      "quantity": 2500,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 2,
+     "servingSizeUnit": "Scoop(s)"
     }
    ]
   },
@@ -123,13 +144,17 @@
      "servingSizeOrder": 1,
      "quantity": 750,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 1,
+     "servingSizeUnit": "Scoop(s)"
     },
     {
      "servingSizeOrder": 1,
      "quantity": 1500,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 2,
+     "servingSizeUnit": "Scoop(s)"
     }
    ]
   },
@@ -142,13 +167,17 @@
      "servingSizeOrder": 1,
      "quantity": 500,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 1,
+     "servingSizeUnit": "Scoop(s)"
     },
     {
      "servingSizeOrder": 1,
      "quantity": 1000,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 2,
+     "servingSizeUnit": "Scoop(s)"
     }
    ]
   },
@@ -161,13 +190,17 @@
      "servingSizeOrder": 1,
      "quantity": 250,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 1,
+     "servingSizeUnit": "Scoop(s)"
     },
     {
      "servingSizeOrder": 1,
      "quantity": 500,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 2,
+     "servingSizeUnit": "Scoop(s)"
     }
    ],
    "forms": [
@@ -186,13 +219,17 @@
      "servingSizeOrder": 1,
      "quantity": 175,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 1,
+     "servingSizeUnit": "Scoop(s)"
     },
     {
      "servingSizeOrder": 1,
      "quantity": 350,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 2,
+     "servingSizeUnit": "Scoop(s)"
     }
    ]
   },
@@ -205,13 +242,17 @@
      "servingSizeOrder": 1,
      "quantity": 175,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 1,
+     "servingSizeUnit": "Scoop(s)"
     },
     {
      "servingSizeOrder": 1,
      "quantity": 350,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 2,
+     "servingSizeUnit": "Scoop(s)"
     }
    ]
   },
@@ -224,13 +265,17 @@
      "servingSizeOrder": 1,
      "quantity": 5,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 1,
+     "servingSizeUnit": "Scoop(s)"
     },
     {
      "servingSizeOrder": 1,
      "quantity": 10,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 2,
+     "servingSizeUnit": "Scoop(s)"
     }
    ],
    "forms": [
@@ -249,13 +294,17 @@
      "servingSizeOrder": 1,
      "quantity": 200,
      "unit": "mcg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 1,
+     "servingSizeUnit": "Scoop(s)"
     },
     {
      "servingSizeOrder": 1,
      "quantity": 400,
      "unit": "mcg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 2,
+     "servingSizeUnit": "Scoop(s)"
     }
    ],
    "forms": [

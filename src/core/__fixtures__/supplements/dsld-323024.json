@@ -9,7 +9,8 @@
    "order": 1,
    "minQuantity": 26.5,
    "unit": "Gram(s)",
-   "notes": "1 Scoop"
+   "notes": "1 Scoop",
+   "maxQuantity": 26.5
   }
  ],
  "ingredientRows": [
@@ -22,7 +23,9 @@
      "servingSizeOrder": 1,
      "quantity": 100,
      "unit": "Calorie(s)",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 26.5,
+     "servingSizeUnit": "Gram(s)"
     }
    ]
   },
@@ -35,7 +38,9 @@
      "servingSizeOrder": 1,
      "quantity": 2,
      "unit": "mg",
-     "operator": "<"
+     "operator": "<",
+     "servingSizeQuantity": 26.5,
+     "servingSizeUnit": "Gram(s)"
     }
    ]
   },
@@ -48,7 +53,9 @@
      "servingSizeOrder": 1,
      "quantity": 3,
      "unit": "Gram(s)",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 26.5,
+     "servingSizeUnit": "Gram(s)"
     }
    ]
   },
@@ -61,7 +68,9 @@
      "servingSizeOrder": 1,
      "quantity": 20,
      "unit": "Gram(s)",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 26.5,
+     "servingSizeUnit": "Gram(s)"
     }
    ]
   },
@@ -74,7 +83,9 @@
      "servingSizeOrder": 1,
      "quantity": 90,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 26.5,
+     "servingSizeUnit": "Gram(s)"
     }
    ]
   },
@@ -87,7 +98,9 @@
      "servingSizeOrder": 1,
      "quantity": 140,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 26.5,
+     "servingSizeUnit": "Gram(s)"
     }
    ]
   },
@@ -100,7 +113,9 @@
      "servingSizeOrder": 1,
      "quantity": 115,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 26.5,
+     "servingSizeUnit": "Gram(s)"
     }
    ]
   },
@@ -113,7 +128,9 @@
      "servingSizeOrder": 1,
      "quantity": 23.27,
      "unit": "Gram(s)",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 26.5,
+     "servingSizeUnit": "Gram(s)"
     }
    ]
   },
@@ -126,7 +143,9 @@
      "servingSizeOrder": 1,
      "quantity": 200,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 26.5,
+     "servingSizeUnit": "Gram(s)"
     }
    ],
    "forms": [

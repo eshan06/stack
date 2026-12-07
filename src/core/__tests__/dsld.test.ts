@@ -1,6 +1,9 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import label289172 from '../__fixtures__/upstream/dsld-label-289172.json';
 import label41065 from '../__fixtures__/upstream/dsld-label-41065.json';
-import { dsldLabelUrl, dsldMatches, dsldSearchUrl, parseDsldLabel, pickDsldLabel, type DsldLabel } from '../dsld';
+import { dsldLabelUrl, dsldMatches, dsldQuantity, dsldSearchUrl, dsldServing, parseDsldLabel, pickDsldLabel, type DsldLabel } from '../dsld';
 
 // Two recorded DSLD labels for the same powder: a 2023 entry without a protein row and the
 // 2015 entry with one.
@@ -49,4 +52,29 @@ it('picks the label it can score over a newer one it cannot', () => {
 it('searches by the 12 UPC digits', () => {
   expect(dsldSearchUrl(CODE)).toBe('https://api.ods.od.nih.gov/dsld/v9/search-filter?q=748927028669&size=5&status=2');
   expect(dsldLabelUrl(41065)).toBe('https://api.ods.od.nih.gov/dsld/v9/label/41065');
+});
+
+describe('dsldServing', () => {
+  const fixture = (id: number) =>
+    JSON.parse(readFileSync(join(__dirname, '..', '__fixtures__', 'supplements', `dsld-${id}.json`), 'utf8')) as DsldLabel;
+
+  it('takes the first column when the panel prints two (1 scoop and 2 scoops)', () => {
+    // Gorilla Mode: directions allow 1/2 to 2 scoops; the panel prints 15.425 g and 30.85 g.
+    const label = fixture(232851);
+    expect(dsldServing(label)).toEqual({ label: '1/2-2 scoops, 1 scoop ss (15.425 g)', grams: 15.425, column: 15.425 });
+    const caffeine = label.ingredientRows?.find((r) => r.name === 'Caffeine Anhydrous');
+    expect(dsldQuantity(caffeine, 15.425)?.quantity).toBe(175);
+  });
+
+  it('takes the printed serving, not the half scoop the directions start with', () => {
+    // GHOST Legend: "1 Scoop (21.5 g)", with 10.75 g as the smallest serving allowed.
+    expect(dsldServing(fixture(334784))).toEqual({ label: '1 scoop (21.5 g)', grams: 21.5, column: 21.5 });
+    // Alani Nu: "1/2-1 scoop", amounts printed for 10.1 g.
+    expect(dsldServing(fixture(277643))).toEqual({ label: '1/2-1 scoop (10.1 g)', grams: 10.1, column: 10.1 });
+  });
+
+  it('falls back to the smallest serving allowed when rows give no column', () => {
+    const label: DsldLabel = { id: 1, servingSizes: [{ order: 1, minQuantity: 30.4, unit: 'Gram(s)', notes: '1 Rounded Scoop' }], ingredientRows: [] };
+    expect(dsldServing(label)).toEqual({ label: '1 rounded scoop (30.4 g)', grams: 30.4, column: null });
+  });
 });

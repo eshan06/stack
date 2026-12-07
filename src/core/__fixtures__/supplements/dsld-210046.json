@@ -9,7 +9,8 @@
    "order": 1,
    "minQuantity": 9,
    "unit": "Gram(s)",
-   "notes": ""
+   "notes": "",
+   "maxQuantity": 9
   }
  ],
  "ingredientRows": [
@@ -22,7 +23,9 @@
      "servingSizeOrder": 1,
      "quantity": 3000,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": null,
+     "servingSizeUnit": "Gram(s)"
     }
    ]
   },
@@ -35,7 +38,9 @@
      "servingSizeOrder": 1,
      "quantity": 2000,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": null,
+     "servingSizeUnit": "Gram(s)"
     }
    ]
   },
@@ -48,7 +53,9 @@
      "servingSizeOrder": 1,
      "quantity": 1500,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": null,
+     "servingSizeUnit": "Gram(s)"
     }
    ]
   },
@@ -61,7 +68,9 @@
      "servingSizeOrder": 1,
      "quantity": 900,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": null,
+     "servingSizeUnit": "Gram(s)"
     }
    ]
   },
@@ -74,7 +83,9 @@
      "servingSizeOrder": 1,
      "quantity": 625,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": null,
+     "servingSizeUnit": "Gram(s)"
     }
    ]
   },
@@ -87,7 +98,9 @@
      "servingSizeOrder": 1,
      "quantity": 400,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": null,
+     "servingSizeUnit": "Gram(s)"
     }
    ]
   },
@@ -100,7 +113,9 @@
      "servingSizeOrder": 1,
      "quantity": 200,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": null,
+     "servingSizeUnit": "Gram(s)"
     }
    ]
   },
@@ -113,7 +128,9 @@
      "servingSizeOrder": 1,
      "quantity": 150,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": null,
+     "servingSizeUnit": "Gram(s)"
     }
    ],
    "forms": [
@@ -132,7 +149,9 @@
      "servingSizeOrder": 1,
      "quantity": 100,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": null,
+     "servingSizeUnit": "Gram(s)"
     }
    ]
   },
@@ -145,7 +164,9 @@
      "servingSizeOrder": 1,
      "quantity": 75,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": null,
+     "servingSizeUnit": "Gram(s)"
     }
    ]
   },
@@ -158,7 +179,9 @@
      "servingSizeOrder": 1,
      "quantity": 25,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": null,
+     "servingSizeUnit": "Gram(s)"
     }
    ],
    "forms": [
@@ -177,7 +200,9 @@
      "servingSizeOrder": 1,
      "quantity": 20,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": null,
+     "servingSizeUnit": "Gram(s)"
     }
    ]
   },
@@ -190,7 +215,9 @@
      "servingSizeOrder": 1,
      "quantity": 10,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": null,
+     "servingSizeUnit": "Gram(s)"
     }
    ],
    "forms": [

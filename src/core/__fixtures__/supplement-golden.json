@@ -419,8 +419,8 @@
     "summary": "No blends on the label"
    },
    "caffeine": {
-    "status": "caution",
-    "summary": "350 mg a scoop"
+    "status": "pass",
+    "summary": "175 mg a scoop"
    },
    "stimulants": {
     "status": "pass",
@@ -428,10 +428,10 @@
    }
   },
   "hiddenDoses": 0,
-  "caffeineMg": 350,
+  "caffeineMg": 175,
   "caffeineUnknown": 0,
   "stimulants": [],
-  "passed": 2
+  "passed": 3
  },
  {
   "dsld": 301124,

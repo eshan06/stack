@@ -14,7 +14,15 @@ import { tidyName } from './usda';
 
 export const DSLD_API_URL = 'https://api.ods.od.nih.gov/dsld/v9';
 
-export type DsldQuantity = { servingSizeOrder?: number; quantity?: number | null; unit?: string; operator?: string };
+export type DsldQuantity = {
+  servingSizeOrder?: number;
+  /** The serving this amount is for, such as 15.425 (grams); a panel with two columns gives two. */
+  servingSizeQuantity?: number;
+  servingSizeUnit?: string;
+  quantity?: number | null;
+  unit?: string;
+  operator?: string;
+};
 
 export type DsldRow = {
   name?: string;
@@ -37,7 +45,7 @@ export type DsldLabel = {
   offMarket?: number;
   entryDate?: string;
   physicalState?: { langualCode?: string; langualCodeDescription?: string };
-  servingSizes?: { order?: number; minQuantity?: number; unit?: string; notes?: string }[];
+  servingSizes?: { order?: number; minQuantity?: number; maxQuantity?: number; unit?: string; notes?: string }[];
   ingredientRows?: DsldRow[];
   otheringredients?: { text?: string | null; ingredients?: DsldOtherIngredient[] } | null;
   statements?: DsldStatement[];
@@ -81,10 +89,42 @@ function rows(label: DsldLabel): DsldRow[] {
   return out;
 }
 
-/** The first serving's amount of a row, converted to `unit` ('g', 'mg' or 'kcal'). */
+const isGrams = (unit: string | undefined) => (unit ?? '').toLowerCase().startsWith('gram');
+
+/**
+ * One serving as the panel prints it. DSLD's serving size is the range the directions allow
+ * ("1/2-2 scoops" is 7.71 to 30.85 g), while each row has an amount for every column the
+ * panel prints ("1 Scoop (15.425g)" and "2 Scoops (30.85g)"). One serving is the smallest
+ * column printed; a label without columns falls back to the smallest serving allowed.
+ */
+export type DsldServing = { label: string | null; grams: number | null; column: number | null };
+
+export function dsldServing(label: DsldLabel): DsldServing {
+  const serving = label.servingSizes?.find((s) => (s.order ?? 1) === 1);
+  const columns = rows(label).flatMap((r) =>
+    (r.quantity ?? [])
+      .filter((q) => (q.servingSizeOrder ?? 1) === 1 && typeof q.servingSizeQuantity === 'number' && q.servingSizeQuantity > 0)
+      .map((q) => ({ size: q.servingSizeQuantity as number, grams: isGrams(q.servingSizeUnit) })),
+  );
+  const column = columns.length > 0 ? columns.reduce((a, b) => (b.size < a.size ? b : a)) : null;
+  const fallback = serving && isGrams(serving.unit) && serving.minQuantity ? serving.minQuantity : null;
+  const grams = column ? (column.grams ? column.size : null) : fallback;
+  const notes = serving?.notes?.toLowerCase().trim() || null;
+  // "1 scoop (21.5 g)" already says its weight.
+  const weight = grams !== null && !(notes ?? '').includes(String(grams)) ? `(${grams} g)` : null;
+  return { label: [notes, weight].filter(Boolean).join(' ') || null, grams, column: column?.size ?? null };
+}
+
+/** A row's amount for one serving: the serving's column, or the first one listed. */
+export function dsldQuantity(row: DsldRow | undefined, column: number | null): DsldQuantity | undefined {
+  const first = row?.quantity?.filter((x) => (x.servingSizeOrder ?? 1) === 1) ?? [];
+  return first.find((x) => column !== null && x.servingSizeQuantity === column) ?? first[0] ?? row?.quantity?.[0];
+}
+
+/** One serving's amount of a row, converted to `unit` ('g', 'mg' or 'kcal'). */
 function amount(label: DsldLabel, test: (row: DsldRow) => boolean, unit: 'g' | 'mg' | 'kcal'): number | null {
   const row = rows(label).find(test);
-  const q = row?.quantity?.find((x) => (x.servingSizeOrder ?? 1) === 1) ?? row?.quantity?.[0];
+  const q = dsldQuantity(row, dsldServing(label).column);
   if (!q || typeof q.quantity !== 'number' || !Number.isFinite(q.quantity)) return null;
   const u = (q.unit ?? '').toLowerCase().replace(/[{}]/g, '').trim(); // older labels write "{Calories}"
   if (unit === 'kcal') return u.startsWith('calorie') || u === 'kcal' ? q.quantity : null;
@@ -125,8 +165,7 @@ export function parseDsldLabel(code: string, label: DsldLabel): DsldParseOutcome
   const kcal = amount(label, named('calories', 'total calories'), 'kcal');
   if (protein === null || kcal === null) return { kind: 'incomplete', name, brand };
 
-  const serving = label.servingSizes?.find((s) => (s.order ?? 1) === 1);
-  const servingG = serving && (serving.unit ?? '').toLowerCase().startsWith('gram') ? serving.minQuantity : undefined;
+  const serving = dsldServing(label);
   const form = (label.physicalState?.langualCodeDescription ?? '').toLowerCase();
   const round = (v: number | null, f: (n: number) => number) => (v === null ? null : f(v));
 
@@ -137,7 +176,7 @@ export function parseDsldLabel(code: string, label: DsldLabel): DsldParseOutcome
       name,
       brand,
       category: form === 'bar' ? 'bar' : form === 'powder' ? 'powder' : 'other',
-      servingLabel: serving ? [serving.notes?.toLowerCase(), servingG ? `(${servingG} g)` : null].filter(Boolean).join(' ') || null : null,
+      servingLabel: serving.label,
       proteinG: labelRound.grams(protein),
       kcal: labelRound.kcal(kcal),
       addedSugarG: round(amount(label, named('added sugars', 'includes added sugars'), 'g'), labelRound.grams),

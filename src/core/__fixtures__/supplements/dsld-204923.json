@@ -9,7 +9,8 @@
    "order": 1,
    "minQuantity": 5.25,
    "unit": "Gram(s)",
-   "notes": "1/2-1 scoop"
+   "notes": "1/2-1 scoop",
+   "maxQuantity": 10.5
   }
  ],
  "ingredientRows": [
@@ -22,7 +23,9 @@
      "servingSizeOrder": 1,
      "quantity": 4,
      "unit": "Gram(s)",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 10.5,
+     "servingSizeUnit": "Gram(s)"
     }
    ]
   },
@@ -35,7 +38,9 @@
      "servingSizeOrder": 1,
      "quantity": 2.5,
      "unit": "Gram(s)",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 10.5,
+     "servingSizeUnit": "Gram(s)"
     }
    ]
   },
@@ -48,7 +53,9 @@
      "servingSizeOrder": 1,
      "quantity": 1,
      "unit": "Gram(s)",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 10.5,
+     "servingSizeUnit": "Gram(s)"
     }
    ]
   },
@@ -61,7 +68,9 @@
      "servingSizeOrder": 1,
      "quantity": 1,
      "unit": "Gram(s)",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 10.5,
+     "servingSizeUnit": "Gram(s)"
     }
    ]
   },
@@ -74,7 +83,9 @@
      "servingSizeOrder": 1,
      "quantity": 750,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 10.5,
+     "servingSizeUnit": "Gram(s)"
     }
    ]
   },
@@ -87,7 +98,9 @@
      "servingSizeOrder": 1,
      "quantity": 500,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 10.5,
+     "servingSizeUnit": "Gram(s)"
     }
    ]
   },
@@ -100,7 +113,9 @@
      "servingSizeOrder": 1,
      "quantity": 350,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 10.5,
+     "servingSizeUnit": "Gram(s)"
     }
    ]
   },
@@ -113,7 +128,9 @@
      "servingSizeOrder": 1,
      "quantity": 150,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 10.5,
+     "servingSizeUnit": "Gram(s)"
     }
    ]
   },
@@ -126,7 +143,9 @@
      "servingSizeOrder": 1,
      "quantity": 75,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 10.5,
+     "servingSizeUnit": "Gram(s)"
     }
    ],
    "forms": [
@@ -145,7 +164,9 @@
      "servingSizeOrder": 1,
      "quantity": 300,
      "unit": "mcg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 10.5,
+     "servingSizeUnit": "Gram(s)"
     }
    ],
    "forms": [

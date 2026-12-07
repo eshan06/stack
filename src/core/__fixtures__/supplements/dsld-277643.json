@@ -9,7 +9,8 @@
    "order": 1,
    "minQuantity": 5.05,
    "unit": "Gram(s)",
-   "notes": "1/2-1 scoop"
+   "notes": "1/2-1 scoop",
+   "maxQuantity": 10.1
   }
  ],
  "ingredientRows": [
@@ -22,7 +23,9 @@
      "servingSizeOrder": 1,
      "quantity": 6,
      "unit": "Gram(s)",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 10.1,
+     "servingSizeUnit": "Gram(s)"
     }
    ]
   },
@@ -35,7 +38,9 @@
      "servingSizeOrder": 1,
      "quantity": 1.6,
      "unit": "Gram(s)",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 10.1,
+     "servingSizeUnit": "Gram(s)"
     }
    ]
   },
@@ -48,7 +53,9 @@
      "servingSizeOrder": 1,
      "quantity": 500,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 10.1,
+     "servingSizeUnit": "Gram(s)"
     }
    ]
   },
@@ -61,7 +68,9 @@
      "servingSizeOrder": 1,
      "quantity": 200,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 10.1,
+     "servingSizeUnit": "Gram(s)"
     }
    ],
    "forms": [
@@ -80,7 +89,9 @@
      "servingSizeOrder": 1,
      "quantity": 200,
      "unit": "mg",
-     "operator": "="
+     "operator": "=",
+     "servingSizeQuantity": 10.1,
+     "servingSizeUnit": "Gram(s)"
     }
    ]
   }
