@@ -1,6 +1,6 @@
 # How stack scores
 
-Method v1.1 (rules 1.1.0), updated Dec 6, 2026.
+Method v1.2 (rules 1.2.0), updated Dec 7, 2026.
 
 <!-- Generated from rules/rules.json by src/core/methodology.ts. Edit those, then run: npm run docs:methodology -->
 
@@ -240,6 +240,7 @@ Bars are scored against bars, where 60 points on one scale shows as 100, and pow
 
 Protein grams count by their source's quality: whey, milk, casein and egg in full; soy and potato at 90 percent; pea and other legumes at 80; rice, hemp, oat, wheat, beef protein isolate, nuts and seeds alone at 50; collagen not at all, wherever it is listed.
 Gelatin counts only when it is the first protein source on the label; collagen always counts.
+Ultra-filtered milk, the base of shakes such as Slate and Fairlife, counts as milk protein.
 With two or more sources, the first two listed are weighted 2 to 1, and a legume or potato with a grain or seed counts at least 80 percent, because each supplies the amino acid the other runs short of.
 
 Evidence: **Moderate**.
@@ -348,6 +349,8 @@ Sources:
 
 ## Changes
 
+- **1.2.0**, Dec 7, 2026: Ultra-filtered milk, the base of shakes such as Slate and Fairlife, counts as milk protein.
+  A shake whose label lists it now gets a Gains score instead of none.
 - **1.1.0**, Dec 6, 2026: Supplement safety checks: testing seal, heavy metals, proprietary blend, caffeine and banned stimulants.
   Checks are a list, not a score: the Clean and Gains scores do not change.
 - **1.0.0**, Dec 6, 2026: First published method: the Gains score from milestone 1, now read from these rules, and Clean score v1 with its avoid list.

@@ -1,7 +1,7 @@
 /**
  * The app's only connection: the stack API (worker/). It looks products up in USDA
- * FoodData Central, NIH DSLD and Open Food Facts for the app, serves the scoring rules, and
- * takes "Report a problem". Its address comes from EXPO_PUBLIC_API_URL at build time.
+ * FoodData Central, NIH DSLD and Open Food Facts for the app, serves the scoring rules, the
+ * swap catalog and the no-price swap candidates, and takes "Report a problem". Its address comes from EXPO_PUBLIC_API_URL at build time.
  */
 import NetInfo from '@react-native-community/netinfo';
 import Constants from 'expo-constants';
@@ -10,6 +10,8 @@ import type { ContributeBody, LabelTextBody, LabelTextResponse, LookupResponse, 
 import type { LabelDraft } from '../core/labelDraft';
 import type { SupplementLabel } from '../core/supplement';
 import type { Product } from '../core/product';
+import { parseCandidatesResponse, type CandidatesResponse } from '../core/candidates';
+import { parseCatalog, type Catalog } from '../core/catalog';
 import { parseRules, type Rules } from '../core/rules';
 
 /** Simulators reach `wrangler dev` on the Mac at localhost; a phone needs the Mac's address. */
@@ -97,6 +99,35 @@ export async function fetchRules(etag: string | null, options: Options = {}): Pr
     if (!response.ok) return { kind: 'failed' };
     const parsed = parseRules(await response.json());
     return parsed.ok ? { kind: 'new', rules: parsed.rules, etag: response.headers.get('etag') } : { kind: 'failed' };
+  } catch {
+    return { kind: 'failed' };
+  }
+}
+
+export type CatalogFetch = { kind: 'new'; catalog: Catalog; etag: string | null } | { kind: 'same' } | { kind: 'failed' };
+
+/** The current swap catalog, unless `etag` says the app already has it. A copy that fails its checks is refused. */
+export async function fetchCatalog(etag: string | null, options: Options = {}): Promise<CatalogFetch> {
+  try {
+    const response = await request('/v1/catalog', { headers: etag ? { 'if-none-match': etag } : {} }, options);
+    if (response.status === 304) return { kind: 'same' };
+    if (!response.ok) return { kind: 'failed' };
+    const parsed = parseCatalog(await response.json());
+    return parsed.ok ? { kind: 'new', catalog: parsed.catalog, etag: response.headers.get('etag') } : { kind: 'failed' };
+  } catch {
+    return { kind: 'failed' };
+  }
+}
+
+export type CandidatesFetch = { kind: 'ok'; response: CandidatesResponse } | { kind: 'failed' };
+
+/** No-price swap candidates for one kind of product (path from candidatesPath). */
+export async function fetchCandidates(path: string, options: Options = {}): Promise<CandidatesFetch> {
+  try {
+    const response = await request(path, { headers: { accept: 'application/json' } }, options);
+    if (!response.ok) return { kind: 'failed' };
+    const parsed = parseCandidatesResponse(await response.json());
+    return parsed ? { kind: 'ok', response: parsed } : { kind: 'failed' };
   } catch {
     return { kind: 'failed' };
   }

@@ -60,6 +60,13 @@ describe('findProteinSources', () => {
     expect(ids('Egg albumen')).toEqual(['egg']);
   });
 
+  it('reads ultra-filtered milk as a milk protein, spelled with or without the hyphen', () => {
+    // Slate and Fairlife shakes: filtered milk is where the protein comes from.
+    expect(ids('Ultrafiltered skim milk blend (ultrafiltered milk, water), allulose, natural flavor')).toEqual(['milk']);
+    expect(ids('Ultra-filtered reduced fat milk, cocoa')).toEqual(['milk']);
+    expect(ids('Ultrafiltered whey protein concentrate')).toEqual(['whey']);
+  });
+
   it('does not take milk chocolate or plain whey for a protein source', () => {
     expect(ids('Milk chocolate (sugar, cocoa butter, milk, whey), soy protein isolate')).toEqual(['soy']);
   });

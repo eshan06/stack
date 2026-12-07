@@ -99,13 +99,27 @@ export type FdcParseOutcome =
   | { kind: 'product'; product: Product; fdcId: number }
   | { kind: 'incomplete'; name: string | null; brand: string | null; fdcId: number };
 
+/**
+ * "1 bar (60 g)": the household serving with the weight or volume after it, unless the household
+ * text already gives it ("1 bar (60g)").
+ */
+function servingText(household: string | null, amount: number | null, unit: 'g' | 'mL' | null): string | null {
+  if (!amount || !unit) return household;
+  if (!household) return `${amount} ${unit}`;
+  const lower = household.toLowerCase();
+  const says = new RegExp(`(^|[^\\d.])${String(amount).replace('.', '\\.')}\\s*${unit === 'g' ? '(g|grams?)' : 'ml'}\\b`).test(lower);
+  return says ? lower : `${lower} (${amount} ${unit})`;
+}
+
 /** One FoodData Central food as a Product, or incomplete when protein or kcal cannot be worked out. */
 export function parseFdcFood(code: string, food: FdcFood): FdcParseOutcome {
   const name = tidyName(food.description);
   const brand = tidyName(food.brandName) ?? tidyName(food.brandOwner);
+  // FoodData Central gives amounts per 100 g, or per 100 mL for a liquid labeled in mL.
   const unit = (food.servingSizeUnit ?? '').toLowerCase();
-  const servingG = unit === 'g' || unit === 'grm' ? (food.servingSize ?? null) : null;
-  const per = (id: number) => perServingFrom100g(nutrient(food, id), servingG);
+  const servingUnit = unit === 'g' || unit === 'grm' ? 'g' : unit === 'ml' || unit === 'mlt' ? 'mL' : null;
+  const serving = servingUnit && typeof food.servingSize === 'number' ? labelRound.serving(food.servingSize) : null;
+  const per = (id: number) => perServingFrom100g(nutrient(food, id), serving);
 
   const protein = per(FDC_NUTRIENT.protein);
   const kcal = per(FDC_NUTRIENT.kcal);
@@ -121,7 +135,7 @@ export function parseFdcFood(code: string, food: FdcFood): FdcParseOutcome {
       name,
       brand,
       category: fdcCategory(food),
-      servingLabel: household && servingG ? `${household.toLowerCase()} (${servingG} g)` : servingG ? `${servingG} g` : household,
+      servingLabel: servingText(household, serving, servingUnit),
       proteinG: labelRound.grams(protein),
       kcal: labelRound.kcal(kcal),
       addedSugarG: round(per(FDC_NUTRIENT.addedSugars), labelRound.grams),

@@ -266,9 +266,10 @@ export type ParseResult = { ok: true; rules: Rules } | { ok: false; errors: stri
 
 // ---------------------------------------------------------------- validation
 
-type Obj = Record<string, unknown>;
+export type Obj = Record<string, unknown>;
 
-class Checker {
+/** Collects every problem in a document, with the path to each. */
+export class Checker {
   readonly errors: string[] = [];
 
   fail(path: string, message: string): void {

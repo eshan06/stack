@@ -28,6 +28,11 @@ There is no paywall and no account.
 - **Avoid list:** seed oils, erythritol, sugar alcohols and carrageenan are off by default.
   Each one you pick takes 5 points off your own Clean score and is marked on the Result; the standard score never changes.
   Sweeteners can be switched off for your score too.
+- **Swaps:** a bar, powder, shake or pre-workout gets "Find me a better …": cleaner picks of the same kind and protein form that never score worse, ranked by price per gram of protein (price per serving for pre-workouts).
+  Priced picks come from a hand-checked catalog of 100 products ([catalog/catalog.json](catalog/catalog.json)), each with its store page, pack and the day its price was read.
+  Cleaner products with no checked price yet come from the label databases and open a web search.
+  Store links are plain links: no affiliate program is set up, and Amazon is never a store.
+  Tapping a store button records a "swap made" in the scan history on the phone, never a purchase.
 - **How we score:** the whole method in the app, rule by rule, with its version and change log.
 - **Report a problem:** sends the barcode, app and rules versions and your note; nothing about you.
 - **Your data:** the avoid list, settings and scan history stay on the phone, and "Delete my data" removes them.
@@ -35,6 +40,7 @@ There is no paywall and no account.
 
 The method, with every rule, number and source, is in [docs/methodology.md](docs/methodology.md).
 The 100 hand-scored products, with worked examples, are in [docs/golden-set.md](docs/golden-set.md).
+How swaps are picked is in [docs/swaps.md](docs/swaps.md).
 
 ## Rules are data
 
@@ -131,6 +137,33 @@ With a free Apple ID the app stops opening after 7 days; run step 5 again to ren
 2. Plug the phone in and accept the "Allow USB debugging" prompt.
 3. Run `EXPO_PUBLIC_API_URL=http://my-mac.local:8787 npx expo run:android --device` and pick your phone.
 
+## Swaps catalog
+
+[catalog/catalog.json](catalog/catalog.json) is data, like the rules: the app ships a copy, asks the API for the current one on every launch, and keeps the last good copy.
+`parseCatalog` (`src/core/catalog.ts`) refuses a catalog with an Amazon link, a link that is not `https`, a barcode that is not the canonical code a scan gives, a duplicate barcode, or a food label missing a line Clean deducts for.
+
+Prices are read by hand from each store's public product page; nothing scrapes a store or calls a retailer API.
+A price is shown as old after 30 days and leaves the swaps after 60.
+Re-check prices every week:
+
+```sh
+(cd worker && npm run prices:stale)              # entries checked more than 7 days ago, oldest first, with their store pages
+(cd worker && npm run prices:stale -- 2027-01-15)
+```
+
+Open each page, update `amount`, `inStock` and `checked` in the catalog, raise its `version`, and deploy the API.
+
+The no-price picks are built from the two label databases' public bulk downloads, scored with the same engine, and loaded into D1:
+
+```sh
+cd worker
+npm run candidates:build -- --usda <FoodData_Central_branded_food_csv_*.zip> --dsld <DSLD-full-database-JSON.zip>
+npm run candidates:load:local
+```
+
+The build needs `python3`; its output (`worker/.candidates/`) is not committed.
+Run it again when either database publishes a release; a rules change needs no rebuild, because the API scores the stored rows again.
+
 ## The API
 
 `worker/` is a Cloudflare Worker with a D1 database (Cloudflare's SQLite).
@@ -139,6 +172,8 @@ With a free Apple ID the app stops opening after 7 days; run step 5 again to ren
 |---|---|
 | `GET /v1/products/:barcode` | Looks a barcode up in USDA, then DSLD, then Open Food Facts, and says which source answered; at most 30 a minute from one connection |
 | `GET /v1/rules` | The current rules, with an ETag derived from their content; an unchanged copy is an empty 304 |
+| `GET /v1/catalog` | The swap catalog, with an ETag; an unchanged copy is an empty 304 |
+| `GET /v1/candidates/:category/:form?gains=N` | Cleaner no-price candidates of one kind, scored with the current rules, and how many clear each test; `/v1/candidates/preworkout?passed=N` for pre-workouts |
 | `POST /v1/reports` | Stores a "Report a problem": barcode, reason, note, app and rules versions; at most 5 a minute from one connection |
 | `GET /v1/supplements/:barcode` | Supplement mode: the label as Supplement Facts from DSLD, else one someone photographed and checked; at most 30 a minute from one connection |
 | `POST /v1/label-text` | Sorts the text read from two label photos into fields with a language model (OpenAI, behind a small reader interface); text only, never a photo; at most 6 a minute from one connection |
@@ -165,7 +200,7 @@ Deploying is a separate step, taken by the project owner; nothing in this reposi
 2. Get a data.gov API key at [api.data.gov/signup](https://api.data.gov/signup/).
 3. In `worker/`, log in: `npx wrangler login`.
 4. Create the database: `npx wrangler d1 create stack`, and put the `database_id` it prints into `wrangler.jsonc` in place of the zeros.
-5. Create its tables: `npx wrangler d1 migrations apply stack --remote`.
+5. Create its tables: `npx wrangler d1 migrations apply stack --remote`, then load the no-price swap candidates (see "Swaps catalog") with `npm run candidates:load:remote`.
 6. Store the keys as secrets, never in a file: `npx wrangler secret put USDA_API_KEY`, then `npx wrangler secret put OPENAI_API_KEY` for label photos, and `npx wrangler secret put SUBMITTER_SECRET` (any long random string) so shared labels can tell submitters apart; without it `POST /v1/labels` answers 503.
 7. In `wrangler.jsonc`, add a contact address to `OFF_USER_AGENT`, as Open Food Facts asks: `stack/0.3.0 (you@example.com)`.
 8. Check the three rate limits in `wrangler.jsonc`: `REPORT_LIMITER` allows 5 reports or shared labels a minute, `LOOKUP_LIMITER` allows 30 product or supplement lookups a minute, and `LABEL_LIMITER` allows 6 label reads a minute, each from one connection.
@@ -196,6 +231,9 @@ The Maestro flows in `.maestro/` need [Maestro](https://docs.maestro.dev) and a 
 - `supplement-checks.yaml` opens a pre-workout by test link in Supplement mode, checks its safety checks, and opens a check's sheet with its source links.
 - `label-photo.yaml` reaches Not found yet in Supplement mode, picks the two sample photos, reads them on the simulator, checks the label and gets its safety checks; start the API with `--var LABEL_READER:fixture` for it.
 - `delete-my-data.yaml` checks that Delete my data empties the scan history.
+- `swaps.yaml` opens a low-scoring bar's swaps, a priced pick and its store, then a pick with no price yet from See all and its web search, and checks that each writes one "swap made"; it needs the no-price candidates loaded (`npm run candidates:load:local` in `worker/`).
+
+Maestro needs Java 17 or later; with Homebrew, `brew install openjdk@21` and set `JAVA_HOME` to its `libexec/openjdk.jdk/Contents/Home`.
 
 There is no Android SDK on the machine these were written on, so the flows have run on iOS only, and the Android text reader (ML Kit) is untested.
 
@@ -205,14 +243,15 @@ There is no Android SDK on the machine these were written on, so the flows have 
 |---|---|
 | `rules/rules.json` | Every scoring rule, as data |
 | `src/core/` | Pure TypeScript shared with the API: barcodes, products, the rules and their checks, Gains, Clean, the method page, USDA, DSLD and Open Food Facts parsing |
-| `src/app/` | Screens, one file per route (Expo Router): Scan, Result, Supplement result, a safety check's detail, Label photo, Check what I read, How this score works, a rule's detail, Report, Profile, Avoid list, How we score, Delete my data |
-| `src/features/` | Parts of the Scan, Result and label-photo screens |
+| `src/app/` | Screens, one file per route (Expo Router): Scan, Result, Supplement result, a safety check's detail, Label photo, Check what I read, How this score works, a rule's detail, Swaps, a swap pick, See all, Report, Profile, Avoid list, How we score, Delete my data |
+| `catalog/catalog.json` | The swap catalog: 100 products with their labels and hand-checked store prices |
+| `src/features/` | Parts of the Scan, Result, label-photo and Swaps screens |
 | `src/data/` | The API client and what the phone keeps: rules, avoid list, recent lookups, the scan log |
 | `modules/label-text/` | Reads text in a photo on the phone: Apple Vision on iOS, ML Kit on Android |
 | `src/ui/` | Buddy Dark tokens, the mascot, icons and shared components |
 | `assets/fonts/` | Manrope without its symbol ligatures, so "(c)" and "->" stay as written; `scripts/strip-symbol-ligatures.py` makes them (needs fontTools) |
-| `worker/` | The API: routes, upstream sources, the shared read budget, D1 migrations and tests |
-| `docs/` | The method and the golden set |
+| `worker/` | The API: routes, upstream sources, the shared read budget, D1 migrations and tests; `worker/scripts/` builds the no-price candidates and lists stale prices |
+| `docs/` | The method, how swaps are picked, and the golden set |
 
 ## Data
 
@@ -225,6 +264,7 @@ There is no Android SDK on the machine these were written on, so the flows have 
 Labels people photograph and check are facts copied from a product's label, saved with the date and no name.
 
 The golden set's products come from USDA FoodData Central; the 50 supplement labels in it come from NIH DSLD.
+The swap catalog's labels and the no-price candidates come from the same two databases; its prices were read by hand from each store's public page.
 
 The fonts are Unbounded and Manrope, both under the [SIL Open Font License 1.1](assets/fonts/Manrope-OFL.txt).
 The app's Manrope files are modified copies with six symbol ligatures removed.

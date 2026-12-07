@@ -108,7 +108,8 @@ export function dsldServing(label: DsldLabel): DsldServing {
   );
   const column = columns.length > 0 ? columns.reduce((a, b) => (b.size < a.size ? b : a)) : null;
   const fallback = serving && isGrams(serving.unit) && serving.minQuantity ? serving.minQuantity : null;
-  const grams = column ? (column.grams ? column.size : null) : fallback;
+  const raw = column ? (column.grams ? column.size : null) : fallback;
+  const grams = raw === null ? null : labelRound.serving(raw);
   const notes = serving?.notes?.toLowerCase().trim() || null;
   // "1 scoop (21.5 g)" already says its weight.
   const weight = grams !== null && !(notes ?? '').includes(String(grams)) ? `(${grams} g)` : null;
@@ -154,6 +155,33 @@ export function ingredientList(label: DsldLabel): string | null {
   return items.length > 0 ? items.join(', ') : null;
 }
 
+/**
+ * The protein sources a supplement facts panel lists as its own rows ("Whey Protein Isolate"),
+ * which newer labels keep out of "other ingredients". Each with its printed forms, and without
+ * the "Protein" total row.
+ */
+function factsProteinSources(label: DsldLabel): string[] {
+  return rows(label)
+    .filter((r) => (r.category ?? '').toLowerCase() === 'protein' && !named('protein', 'total protein')(r) && r.name?.trim())
+    .map((r) => {
+      const forms = byOrder(r.forms).map((f) => f.name?.trim()).filter(Boolean);
+      return forms.length > 0 ? `${r.name!.trim()} (${forms.join(', ')})` : r.name!.trim();
+    });
+}
+
+/**
+ * A food's whole ingredient list from a supplement label: the protein sources the facts panel
+ * lists, then "other ingredients". Without the first part a whey powder whose panel lists
+ * "Whey Protein Isolate" would read as having no protein source at all.
+ */
+export function foodIngredients(label: DsldLabel): string | null {
+  const other = ingredientList(label);
+  const seen = (other ?? '').toLowerCase();
+  const sources = factsProteinSources(label).filter((s) => !seen.includes(s.toLowerCase()));
+  const all = [...sources, ...(other ? [other] : [])];
+  return all.length > 0 ? all.join(', ') : null;
+}
+
 export type DsldParseOutcome =
   | { kind: 'product'; product: Product }
   | { kind: 'incomplete'; name: string | null; brand: string | null };
@@ -183,7 +211,7 @@ export function parseDsldLabel(code: string, label: DsldLabel): DsldParseOutcome
       satFatG: round(amount(label, named('saturated fat'), 'g'), labelRound.fat),
       sodiumMg: round(amount(label, named('sodium'), 'mg'), labelRound.sodium),
       sugarAlcoholG: round(amount(label, named('sugar alcohol', 'sugar alcohols'), 'g'), labelRound.grams),
-      ingredients: ingredientList(label),
+      ingredients: foodIngredients(label),
       source: 'dsld',
     },
   };

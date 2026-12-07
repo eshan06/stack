@@ -7,6 +7,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 export const KEYS = {
   /** The last good rules from the API, with their ETag. Not personal. */
   rules: 'stack.rules.v1',
+  /** The last good swap catalog from the API, with its ETag. Not personal. */
+  catalog: 'stack.catalog.v1',
   /** The avoid list. */
   avoidList: 'stack.avoid-list.v1',
   /** Recent lookups, newest first. */

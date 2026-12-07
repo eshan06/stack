@@ -12,6 +12,7 @@ import {
   setAvoid,
   type RecentLookup,
 } from '../prefsStore';
+import { BUNDLED_CATALOG, loadCatalog, refreshCatalog } from '../catalogStore';
 import { BUNDLED_RULES, loadRules, refreshRules } from '../rulesStore';
 import { KEYS } from '../storage';
 
@@ -35,16 +36,16 @@ describe('rules', () => {
   it('saves newer rules from the API and uses them on the next launch, with no app update', async () => {
     const newer = {
       ...RULES,
-      version: '1.1.1',
-      changes: [{ version: '1.1.1', date: '2026-12-07', summary: 'Sweeteners count 10.' }, ...RULES.changes],
+      version: '1.2.1',
+      changes: [{ version: '1.2.1', date: '2026-12-07', summary: 'Sweeteners count 10.' }, ...RULES.changes],
       clean: { ...RULES.clean, rules: RULES.clean.rules.map((r) => (r.id === 'C7' ? { ...r, points: 10 } : r)) },
     };
     const fetched = await refreshRules(await loadRules(), {
-      fetchImpl: jest.fn().mockResolvedValue(response(200, newer, '"rules-1.1.1"')),
+      fetchImpl: jest.fn().mockResolvedValue(response(200, newer, '"rules-1.2.1"')),
     });
-    expect(fetched?.rules.version).toBe('1.1.1');
+    expect(fetched?.rules.version).toBe('1.2.1');
     const next = await loadRules();
-    expect(next).toMatchObject({ etag: '"rules-1.1.1"', from: 'saved' });
+    expect(next).toMatchObject({ etag: '"rules-1.2.1"', from: 'saved' });
     expect(next.rules.clean.rules.find((r) => r.id === 'C7')).toMatchObject({ points: 10 });
   });
 
@@ -110,5 +111,44 @@ describe('recent lookups', () => {
     expect(list).toHaveLength(MAX_RECENT);
     expect(list[0]).toMatchObject({ product: { code: '20' }, at: 99 });
     expect(list.filter((r) => r.product.code === '20')).toHaveLength(1);
+  });
+});
+
+describe('catalog', () => {
+  const newer = { ...BUNDLED_CATALOG, version: BUNDLED_CATALOG.version + 1, updated: '2026-12-14' };
+
+  it('starts from the catalog the app shipped with', async () => {
+    await expect(loadCatalog()).resolves.toEqual({ catalog: BUNDLED_CATALOG, etag: null, from: 'bundled' });
+  });
+
+  it('saves a newer catalog from the API and uses it on the next launch, with no app update', async () => {
+    const fetchImpl = jest.fn().mockResolvedValue(response(200, newer, '"catalog-2"'));
+    const current = await loadCatalog();
+    await expect(refreshCatalog(current, { fetchImpl })).resolves.toEqual({ catalog: newer, etag: '"catalog-2"', from: 'api' });
+    await expect(loadCatalog()).resolves.toEqual({ catalog: newer, etag: '"catalog-2"', from: 'saved' });
+  });
+
+  it('asks with the ETag it has and keeps its catalog on 304', async () => {
+    const fetchImpl = jest.fn().mockResolvedValue(response(304, null));
+    await expect(refreshCatalog({ catalog: newer, etag: '"catalog-2"', from: 'saved' }, { fetchImpl })).resolves.toBeNull();
+    expect(fetchImpl.mock.calls[0][1].headers).toEqual({ 'if-none-match': '"catalog-2"' });
+  });
+
+  it('never uses a catalog that fails its checks, or one older than the shipped one', async () => {
+    const amazon = { ...newer, products: newer.products.map((p, i) => (i === 0 ? { ...p, store: { ...p.store, url: 'https://www.amazon.com/dp/B0' } } : p)) };
+    const older = { ...BUNDLED_CATALOG, version: BUNDLED_CATALOG.version - 1 };
+    for (const body of [amazon, older]) {
+      const fetchImpl = jest.fn().mockResolvedValue(response(200, body, '"x"'));
+      await expect(refreshCatalog(await loadCatalog(), { fetchImpl })).resolves.toBeNull();
+    }
+    await AsyncStorage.setItem(KEYS.catalog, JSON.stringify({ etag: '"x"', catalog: amazon }));
+    await expect(loadCatalog()).resolves.toMatchObject({ from: 'bundled' });
+    await AsyncStorage.setItem(KEYS.catalog, JSON.stringify({ etag: '"x"', catalog: older }));
+    await expect(loadCatalog()).resolves.toMatchObject({ from: 'bundled' });
+  });
+
+  it('keeps its catalog when the API is down', async () => {
+    const fetchImpl = jest.fn().mockRejectedValue(new TypeError('Network request failed'));
+    await expect(refreshCatalog(await loadCatalog(), { fetchImpl })).resolves.toBeNull();
   });
 });

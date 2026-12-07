@@ -7,6 +7,9 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-11-01",
   "observability": { "enabled": true },
+  // Every minute: score the stored no-price swap candidates again after a rules change
+  // (src/candidates.ts). With nothing to do it reads one row.
+  "triggers": { "crons": ["* * * * *"] },
   "d1_databases": [
     {
       "binding": "DB",

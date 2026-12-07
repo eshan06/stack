@@ -56,8 +56,42 @@ describe('parseFdcFood', () => {
     });
   });
 
-  it('is incomplete without a gram serving size', () => {
-    const food = { ...response.foods![0], servingSizeUnit: 'ml' };
+  it('prints the serving weight as the label does, not as the 32-bit float USDA stores', () => {
+    // The live search returns 26.600000381469727 for a 26.6 g scoop (fdcId 1976876).
+    const food = { ...response.foods![0], servingSize: 26.600000381469727, householdServingFullText: '1 SCOOP' };
+    const out = parseFdcFood('0749826579481', food);
+    expect(out.kind === 'product' && out.product.servingLabel).toBe('1 scoop (26.6 g)');
+  });
+
+  it('reads a shake labeled in mL, whose amounts FoodData Central gives per 100 mL', () => {
+    // Orgain Grass-Fed Protein Shake, Creamy Chocolate (fdcId 2640579), as the live search returns it.
+    const food = {
+      fdcId: 2640579,
+      description: 'ORGANIC GRASS-FED PROTEIN 26G SHAKE, CREAMY CHOCOLATE, CREAMY CHOCOLATE',
+      gtinUpc: '851770006255',
+      brandName: 'ORGAIN',
+      ingredients: 'FILTERED WATER, ORGAIN ORGANIC PROTEIN BLEND (GRASS FED ORGANIC MILK PROTEIN CONCENTRATE, ORGANIC WHEY PROTEIN CONCENTRATE), ORGANIC ERYTHRITOL',
+      servingSize: 414.0,
+      servingSizeUnit: 'MLT',
+      householdServingFullText: '1 Bottle',
+      foodCategory: 'Energy, Protein & Muscle Recovery Drinks',
+      foodNutrients: [
+        { nutrientId: 1093, value: 60.0 },
+        { nutrientId: 1235, value: 0.0 },
+        { nutrientId: 1258, value: 0.24 },
+        { nutrientId: 1008, value: 39.0 },
+        { nutrientId: 1003, value: 6.28 },
+      ],
+    };
+    const out = parseFdcFood('0851770006255', food);
+    expect(out).toMatchObject({
+      kind: 'product',
+      product: { servingLabel: '1 bottle (414 mL)', proteinG: 26, kcal: 160, addedSugarG: 0, satFatG: 1, sodiumMg: 250 },
+    });
+  });
+
+  it('is incomplete without a serving size in grams or mL', () => {
+    const food = { ...response.foods![0], servingSizeUnit: 'oz' };
     expect(parseFdcFood('x', food)).toMatchObject({ kind: 'incomplete', name: 'Protein Powder', brand: 'Pure Protein' });
   });
 });

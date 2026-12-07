@@ -17,8 +17,9 @@ name: Delete my data empties the scan log
     visible:
       id: safety-passed
     timeout: 20000
+# A pre-workout's bottom pill finds a swap; its back button returns to the scanner.
 - tapOn:
-    id: scan-another
+    id: back
 - tapOn:
     id: open-profile
 - extendedWaitUntil:
@@ -38,5 +39,5 @@ name: Delete my data empties the scan log
 - extendedWaitUntil:
     visible:
       id: scan-log-probe
-      text: "scan log 0 scans 0 products 0 events"
+      text: "scan log 0 scans 0 products 0 events 0 swaps"
     timeout: 5000

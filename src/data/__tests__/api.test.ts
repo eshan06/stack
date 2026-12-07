@@ -1,5 +1,5 @@
 import { RULES } from '../../core/__fixtures__/rules';
-import { API_URL, fetchRules, LABEL_READ_TIMEOUT_MS, lookupProduct, readLabelText, sendReport } from '../api';
+import { API_URL, fetchCandidates, fetchRules, LABEL_READ_TIMEOUT_MS, lookupProduct, readLabelText, sendReport } from '../api';
 
 function response(status: number, body: unknown, headers: Record<string, string> = {}): Response {
   return {
@@ -161,5 +161,41 @@ describe('readLabelText', () => {
     const out = readLabelText({ panel: 'p', ingredients: 'i' }, { fetchImpl: slow(60_000), isOnline: async () => true });
     await jest.advanceTimersByTimeAsync(LABEL_READ_TIMEOUT_MS);
     await expect(out).resolves.toEqual({ kind: 'error', reason: 'down' });
+  });
+});
+
+describe('fetchCandidates', () => {
+  const candidate = {
+    code: '0749826000190',
+    brand: 'Pure Protein',
+    name: 'Pure Protein Chocolate Deluxe Bar',
+    serving: '1 bar (50 g)',
+    category: 'bar',
+    proteinForm: 'dairy',
+    source: { kind: 'usda', fdcId: 1 },
+    labelDate: '2023-09-01',
+    label: { proteinG: 20, kcal: 180, addedSugarG: 1, satFatG: 3, sodiumMg: 200, sugarAlcoholG: 4, ingredients: 'Milk protein isolate' },
+  };
+  const body = { rulesVersion: RULES.version, category: 'bar', form: 'dairy', total: 1, cleanCounts: Array(101).fill(0), passSecond: 1, candidates: [candidate] };
+
+  it('asks the path it is given and accepts a good answer', async () => {
+    const fetchImpl = jest.fn().mockResolvedValue(response(200, body));
+    await expect(fetchCandidates('/v1/candidates/bar/dairy?gains=60', { fetchImpl })).resolves.toEqual({ kind: 'ok', response: body });
+    expect(fetchImpl.mock.calls[0][0]).toBe(`${API_URL}/v1/candidates/bar/dairy?gains=60`);
+  });
+
+  it('drops a malformed candidate and keeps the rest', async () => {
+    const fetchImpl = jest.fn().mockResolvedValue(response(200, { ...body, candidates: [candidate, { code: 7 }] }));
+    await expect(fetchCandidates('/v1/candidates/bar/dairy', { fetchImpl })).resolves.toEqual({ kind: 'ok', response: body });
+  });
+
+  it('fails on an error status, a malformed answer or no connection, so the screen can offer a retry', async () => {
+    for (const fetchImpl of [
+      jest.fn().mockResolvedValue(response(500, null)),
+      jest.fn().mockResolvedValue(response(200, { ...body, cleanCounts: [1, 2] })),
+      jest.fn().mockRejectedValue(new TypeError('Network request failed')),
+    ]) {
+      await expect(fetchCandidates('/v1/candidates/bar/dairy', { fetchImpl })).resolves.toEqual({ kind: 'failed' });
+    }
   });
 });

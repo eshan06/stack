@@ -16,7 +16,8 @@ export const RULES: Rules = load();
 
 /** The rules document as served, and its ETag. */
 export const RULES_BODY = JSON.stringify(RULES);
-function fnv1a(text: string): string {
+/** A short content hash for ETags (FNV-1a, 32 bits). */
+export function fnv1a(text: string): string {
   let hash = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193) >>> 0;
   return hash.toString(16).padStart(8, '0');

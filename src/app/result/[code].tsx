@@ -11,7 +11,9 @@ import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { isPersonal, type CleanFinding } from '../../core/clean';
+import { proteinFormOf, swapCategoryFor } from '../../core/swaps';
 import { useScoredProduct } from '../../features/result/useProduct';
+import { findLabel } from '../../features/swaps/swapCopy';
 import { Card, IconButton, PillButton, TintIcon } from '../../ui/components';
 import {
   amount,
@@ -94,6 +96,8 @@ export default function ResultScreen() {
   const color = bandColor[clean.yourBand];
   const gainsColor = bandColor[gains.band];
   const bottomPad = Math.max(insets.bottom - 4, 16);
+  // Bars, powders and shakes with a protein source have swaps; the pill opens them.
+  const swapCategory = proteinFormOf(gains) ? swapCategoryFor(product) : null;
   const openHow = (tab: 'clean' | 'gains') =>
     router.push({ pathname: '/how/[code]', params: { code: product.code, tab } });
   const openFlag = (f: CleanFinding) =>
@@ -308,7 +312,7 @@ export default function ResultScreen() {
       <TopScrim scrollY={scrollY} height={insets.top + 6 + layout.iconButton + 20} />
 
       <View style={[styles.topBar, { top: insets.top + 6 }]}>
-        <IconButton icon="back" label="Back to scanner" strokeWidth={2.2} onPress={() => router.back()} />
+        <IconButton icon="back" label="Back to scanner" strokeWidth={2.2} onPress={() => router.back()} testID="back" />
       </View>
 
       <LinearGradient
@@ -317,7 +321,15 @@ export default function ResultScreen() {
         locations={[0, 0.42]}
         style={[styles.footer, { paddingBottom: bottomPad }]}
       >
-        <PillButton label="Scan another" onPress={() => router.back()} testID="scan-another" />
+        {swapCategory ? (
+          <PillButton
+            label={findLabel(swapCategory)}
+            onPress={() => router.push({ pathname: '/swaps/[key]', params: { key: product.code, kind: 'food' } })}
+            testID="find-swap"
+          />
+        ) : (
+          <PillButton label="Scan another" onPress={() => router.back()} testID="scan-another" />
+        )}
       </LinearGradient>
     </View>
   );
