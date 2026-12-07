@@ -45,15 +45,11 @@ export type SwapsView = {
 
 const cache = makeCandidateCache((path) => fetchCandidates(path));
 
-function useSubject(kind: SwapSubject, key: string | undefined): { product: Product } | { label: SupplementLabel } | null {
+function useSubject(kind: SwapSubject, key: string | undefined): Product | SupplementLabel | null {
   const { findRecent, findSupplement } = useAppState();
   if (!key) return null;
-  if (kind === 'food') {
-    const recent = findRecent(key);
-    return recent ? { product: recent.product } : null;
-  }
-  const entry = findSupplement(key);
-  return entry ? { label: entry.label } : null;
+  if (kind === 'food') return findRecent(key)?.product ?? null;
+  return findSupplement(key)?.label ?? null;
 }
 
 export function useSwaps(kind: SwapSubject, key: string | undefined): SwapsView | null {
@@ -65,13 +61,15 @@ export function useSwaps(kind: SwapSubject, key: string | undefined): SwapsView 
   const priced = useMemo(() => {
     if (!subject) return null;
     const today = new Date();
-    if ('product' in subject) {
-      const swaps = findFoodSwaps(subject.product, catalog, rules, today, avoidList);
-      return swaps ? { swaps, yourName: productTitle(subject.product), fromCode: subject.product.code } : null;
+    if (kind === 'food') {
+      const product = subject as Product;
+      const swaps = findFoodSwaps(product, catalog, rules, today, avoidList);
+      return swaps ? { swaps, yourName: productTitle(product), fromCode: product.code } : null;
     }
-    const swaps = findPreworkoutSwaps(subject.label, catalog, rules, today, avoidList);
-    return swaps ? { swaps, yourName: supplementTitle(subject.label), fromCode: subject.label.code } : null;
-  }, [subject, catalog, rules, avoidList]);
+    const label = subject as SupplementLabel;
+    const swaps = findPreworkoutSwaps(label, catalog, rules, today, avoidList);
+    return swaps ? { swaps, yourName: supplementTitle(label), fromCode: label.code } : null;
+  }, [kind, subject, catalog, rules, avoidList]);
 
   const path = priced ? candidatesPath(priced.swaps) : null;
   useEffect(() => {

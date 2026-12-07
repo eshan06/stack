@@ -113,11 +113,11 @@ export type CatalogParseResult = { ok: true; catalog: Catalog } | { ok: false; e
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 /** Amazon is never a store here: its terms forbid links behind a paywall. */
-const AMAZON = /(^|\.)(amazon\.[a-z.]+|amzn\.(to|com))$/i;
+const AMAZON = /(^|\.)(amazon\.[a-z.]+|amzn\.[a-z.]+|a\.co)$/i;
 
 function httpsHost(url: string): string | null {
   const m = /^https:\/\/([^/?#:]+)/i.exec(url);
-  return m ? m[1].toLowerCase() : null;
+  return m && !m[1].includes('@') ? m[1].toLowerCase() : null;
 }
 
 function checkFoodLabel(c: Checker, value: unknown, path: string): void {
@@ -258,7 +258,9 @@ export function parseCatalog(value: unknown): CatalogParseResult {
     if (typeof o.approved !== 'boolean') c.fail(`programs[${i}].approved`, 'expected true or false');
     if (o.template !== null) {
       const t = c.str(o.template, `programs[${i}].template`);
-      if (t !== null && (!t.includes('{url}') || httpsHost(t) === null)) c.fail(`programs[${i}].template`, 'expected an https link with {url} in it');
+      const tHost = t === null ? null : httpsHost(t);
+      if (t !== null && (!t.includes('{url}') || tHost === null)) c.fail(`programs[${i}].template`, 'expected an https link with {url} in it');
+      if (tHost !== null && AMAZON.test(tHost)) c.fail(`programs[${i}].template`, 'Amazon is never a store');
     }
     if (o.approved === true && o.template === null) c.fail(`programs[${i}]`, 'an approved program needs its template');
   });

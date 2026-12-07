@@ -69,6 +69,30 @@ describe('parseCatalog', () => {
     if (!parsed.ok) expect(parsed.errors.join('\n')).toContain('Amazon is never a store');
   });
 
+  it.each(['https://a.co/d/abc', 'https://www.amzn.eu/d/abc', 'https://amzn.asia/d/abc', 'https://x@amazon.com/dp/B0', 'https://x@example.com/bar'])(
+    'refuses the store link %s',
+    (url) => {
+      const c = copy();
+      c.products[0].store.url = url;
+      expect(parseCatalog(c).ok).toBe(false);
+    },
+  );
+
+  it.each(['https://www.amazon.com/?u={url}', 'https://amzn.to/?u={url}', 'https://a.co/?u={url}', 'https://x@partner.example/?u={url}'])(
+    'refuses the program template %s',
+    (template) => {
+      const c = copy();
+      c.programs[0].template = template;
+      expect(parseCatalog(c).ok).toBe(false);
+    },
+  );
+
+  it('accepts a plain https program template', () => {
+    const c = copy();
+    c.programs[0].template = 'https://partner.example/go?u={url}';
+    expect(parseCatalog(c).ok).toBe(true);
+  });
+
   it('refuses a link that is not https', () => {
     const c = copy();
     c.products[0].store.url = 'http://example.com/bar';
