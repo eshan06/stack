@@ -96,3 +96,17 @@ describe('parseDraft with a blend printed as one paragraph', () => {
     expect(parseDraft(one)).toEqual({ ok: false, error: 'rows' });
   });
 });
+
+it('wraps an item that lost its commas between words, keeping every word', () => {
+  const garbled = `${'quercetn concentrete Mut '.repeat(9)}DMHA turmenic extact`;
+  const r = parseDraft({
+    ...DRAFT,
+    rows: [{ name: 'ORAC Blend', amount: 100, unit: 'mg', blend: true, members: [{ name: `green tea, ${garbled}`, amount: null, unit: null }] }],
+  });
+  expect(r.ok).toBe(true);
+  if (!r.ok) return;
+  const names = r.draft.rows[0].members.map((m) => m.name);
+  expect(names[0]).toBe('green tea');
+  expect(names.every((n) => n.length <= 160)).toBe(true);
+  expect(names.slice(1).join(' ')).toBe(garbled.trim());
+});

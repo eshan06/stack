@@ -78,16 +78,34 @@ function member(v: unknown): DraftMember | null {
 /**
  * A blend's parts printed as one paragraph ("Coffee fruit extract, green tea extract, ...") can
  * come back as a single part with no amount, longer than a name may be. It becomes one part
- * per item, so every word stays for the banned-stimulant check.
+ * per item, so every word stays for the banned-stimulant check; an item still too long, where
+ * the photo lost its commas, is wrapped between words.
  */
 function partsOf(v: unknown): unknown[] {
   if (!isObj(v) || v.amount !== null || typeof v.name !== 'string') return [v];
   if (v.name.replace(/\s+/g, ' ').trim().length <= DRAFT_LIMITS.shortText) return [v];
   return v.name
     .split(/[,;]/)
-    .map((name) => name.replace(/\s+/g, ' ').trim())
+    .flatMap((item) => wrap(item.replace(/\s+/g, ' ').trim(), DRAFT_LIMITS.shortText))
     .filter((name) => /[a-z]/i.test(name))
     .map((name) => ({ name, amount: null, unit: null }));
+}
+
+function wrap(text: string, max: number): string[] {
+  const lines: string[] = [];
+  let line = '';
+  for (const word of text.split(' ')) {
+    for (let w = word; w; w = w.slice(max)) {
+      const piece = w.slice(0, max);
+      if (line && line.length + 1 + piece.length > max) {
+        lines.push(line);
+        line = piece;
+      } else {
+        line = line ? `${line} ${piece}` : piece;
+      }
+    }
+  }
+  return line ? [...lines, line] : lines;
 }
 
 /** Checks a label draft, from the model or from the app, and returns it tidied. */
