@@ -71,10 +71,10 @@ const styles = StyleSheet.create({
   // Mockup: brackets 184 by 196 at top 118, mascot 132 wide 18 px inside them.
   art: { marginTop: 22, alignSelf: 'center', width: 184, height: 196 },
   mascot: { position: 'absolute', top: 18, left: 0, right: 0, alignItems: 'center' },
-  copy: { marginTop: 32, paddingHorizontal: 8 },
+  copy: { marginTop: 20, paddingHorizontal: 8 },
   title: { fontFamily: fonts.unbounded600, fontSize: 28, lineHeight: 32, letterSpacing: -0.56, color: colors.text },
   lede: { marginTop: 14 },
-  card: { marginTop: 22 },
+  card: { marginTop: 14 },
   spacer: { flexGrow: 1, minHeight: 24 },
   actions: { alignItems: 'center', gap: 16 },
   center: { textAlign: 'center' },

@@ -195,7 +195,7 @@ const styles = StyleSheet.create({
   card: { marginTop: 8 },
   radio: { width: 22, height: 22, borderRadius: 999, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   radioDot: { width: 10, height: 10, borderRadius: 999, backgroundColor: colors.text },
-  inputCard: { padding: 14, minHeight: 96 },
+  inputCard: { paddingVertical: 14, minHeight: 96 },
   input: {
     minHeight: 44,
     padding: 0,

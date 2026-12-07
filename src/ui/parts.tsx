@@ -240,7 +240,7 @@ const styles = StyleSheet.create({
   meterRow: { flexDirection: 'row', gap: 4 },
   meterBar: { flex: 1, height: 6, borderRadius: 999 },
   meterLabel: { flex: 1, textAlign: 'center', fontFamily: fonts.manrope800, fontSize: 11 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   divider: { borderTopWidth: 1, borderTopColor: colors.line },
   text: { flex: 1, minWidth: 0 },
   labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },

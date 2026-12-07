@@ -137,7 +137,7 @@ export function SectionLabel({ children, style }: { children: string; style?: St
   );
 }
 
-/** Surface card; rows inside get 1 px Line dividers. */
+/** Surface card with 4 px top and bottom padding; rows inside get 1 px Line dividers. */
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   return <View style={[styles.card, style]}>{children}</View>;
 }
@@ -177,14 +177,15 @@ const styles = StyleSheet.create({
   },
   pill: {
     height: layout.pillHeight,
+    paddingHorizontal: 24,
     borderRadius: 999,
     backgroundColor: colors.text,
     alignItems: 'center',
     justifyContent: 'center',
   },
   tintIcon: { borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
-  card: { backgroundColor: colors.surface, borderRadius: layout.cardRadius, paddingHorizontal: 14 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
+  card: { backgroundColor: colors.surface, borderRadius: layout.cardRadius, paddingHorizontal: 14, paddingVertical: 4 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   rowDivider: { borderTopWidth: 1, borderTopColor: colors.line },
   rowText: { flex: 1, minWidth: 0 },
   tabular: { fontVariant: ['tabular-nums'] },

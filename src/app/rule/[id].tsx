@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
   section: { marginTop: 20 },
   why: { marginTop: 8, fontFamily: fonts.manrope600, fontSize: 15, lineHeight: 22, color: colors.text },
   note: { marginTop: 8, fontSize: 14, lineHeight: 20 },
-  evidence: { marginTop: 8, padding: 14 },
+  evidence: { marginTop: 8, paddingVertical: 14 },
   evidenceNote: { marginTop: 10, lineHeight: 19 },
   card: { marginTop: 8 },
   avoid: { marginTop: 14, paddingVertical: 4 },

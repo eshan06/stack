@@ -100,7 +100,7 @@ export default function Profile() {
 
 const styles = StyleSheet.create({
   text: { flex: 1, minWidth: 0 },
-  intro: { marginTop: 18, padding: 14 },
+  intro: { marginTop: 18, paddingVertical: 14 },
   introRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   section: { marginTop: 22 },
   card: { marginTop: 8 },
