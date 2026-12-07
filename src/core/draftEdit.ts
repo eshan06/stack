@@ -69,3 +69,16 @@ export function addCaffeine(draft: LabelDraft, input: AmountInput): LabelDraft {
 export function unsureNote(draft: LabelDraft, field: string): string | null {
   return draft.unsure.find((u) => u.field === field)?.note ?? null;
 }
+
+export const NO_AMOUNT_NOTE = 'No amount in the photo. Check the label.';
+
+/**
+ * The note on a row of Check what I read: the reader's own, or, for an ingredient with no
+ * amount, a nudge to look. A photo can lose a number (a coloured cell, a glare) and the reader
+ * can't tell that from a label that prints none. A blend's missing total is common, so not.
+ */
+export function rowNote(draft: LabelDraft, index: number): string | null {
+  const row = draft.rows[index];
+  const own = unsureNote(draft, `rows.${index}.amount`) ?? unsureNote(draft, `rows.${index}`);
+  return own ?? (row && row.amount === null && !row.blend ? NO_AMOUNT_NOTE : null);
+}

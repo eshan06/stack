@@ -1,5 +1,5 @@
 import type { LabelDraft } from '../labelDraft';
-import { addCaffeine, amountText, listsNoCaffeine, parseAmount, servingGrams, setRowAmount, setServing, setText, unsureNote } from '../draftEdit';
+import { addCaffeine, amountText, listsNoCaffeine, NO_AMOUNT_NOTE, parseAmount, rowNote, servingGrams, setRowAmount, setServing, setText, unsureNote } from '../draftEdit';
 
 const DRAFT: LabelDraft = {
   name: 'Northfield Daily Whey',
@@ -65,5 +65,26 @@ describe('edits', () => {
     expect(amountText({ amount: 120, unit: 'kcal' })).toBe('120');
     expect(amountText({ amount: 25, unit: 'g' })).toBe('25 g');
     expect(amountText({ amount: null, unit: null })).toBe('None listed');
+  });
+});
+
+describe('rowNote', () => {
+  const draft: LabelDraft = {
+    ...DRAFT,
+    rows: [
+      { name: 'Citrulline Malate', amount: null, unit: null, blend: false, members: [] },
+      { name: 'Focus Matrix', amount: null, unit: null, blend: true, members: [] },
+      { name: 'Protein', amount: 25, unit: 'g', blend: false, members: [] },
+    ],
+    unsure: [{ field: 'rows.2.amount', note: 'Hard to read. 25 or 23?' }],
+  };
+
+  it("asks the person to check an ingredient the photo gave no amount for", () => {
+    expect(rowNote(draft, 0)).toBe(NO_AMOUNT_NOTE);
+  });
+
+  it("leaves a blend with no total alone, and keeps the reader's own note", () => {
+    expect(rowNote(draft, 1)).toBeNull();
+    expect(rowNote(draft, 2)).toBe('Hard to read. 25 or 23?');
   });
 });

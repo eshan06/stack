@@ -7,17 +7,12 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import type { ReactNode, RefObject } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import Animated, {
-  type AnimatedRef,
-  interpolate,
-  useAnimatedScrollHandler,
-  useAnimatedStyle,
-  useSharedValue,
-} from 'react-native-reanimated';
+import Animated, { type AnimatedRef, useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IconButton } from './components';
 import { colors, layout, tint, type } from './theme';
+import { TopScrim } from './TopScrim';
 
 export function Page({
   title,
@@ -38,7 +33,6 @@ export function Page({
   const onScroll = useAnimatedScrollHandler((event) => {
     scrollY.value = event.contentOffset.y;
   });
-  const scrimStyle = useAnimatedStyle(() => ({ opacity: interpolate(scrollY.value, [0, 40], [0, 1], 'clamp') }));
   const barTop = insets.top + 6;
   return (
     <View style={styles.screen} testID={testID}>
@@ -57,16 +51,7 @@ export function Page({
         </Text>
         {children}
       </Animated.ScrollView>
-      <Animated.View
-        pointerEvents="none"
-        style={[styles.scrim, { height: barTop + layout.iconButton + 28 }, scrimStyle]}
-      >
-        <LinearGradient
-          colors={[colors.background, colors.background, tint(colors.background, 0)]}
-          locations={[0, 0.75, 1]}
-          style={StyleSheet.absoluteFill}
-        />
-      </Animated.View>
+      <TopScrim scrollY={scrollY} height={barTop + layout.iconButton + 28} solid={0.75} fadeOver={40} />
       <View style={[styles.bar, { top: barTop }]}>
         <IconButton icon="back" label={back} strokeWidth={2.2} onPress={() => router.back()} testID="back" />
       </View>
@@ -83,7 +68,6 @@ export function Page({
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { paddingHorizontal: layout.side },
-  scrim: { position: 'absolute', left: 0, right: 0, top: 0 },
   bar: { position: 'absolute', left: layout.side },
   bottomFade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 56 },
 });

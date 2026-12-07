@@ -6,11 +6,12 @@
  */
 import { router } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputInstance } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View, type TextInputInstance } from 'react-native';
+import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatBarcode, normalizeBarcode } from '../../core/barcode';
-import { addCaffeine, amountText, listsNoCaffeine, parseAmount, setRowAmount, setServing, setText, unsureNote } from '../../core/draftEdit';
+import { addCaffeine, amountText, listsNoCaffeine, parseAmount, rowNote, setRowAmount, setServing, setText, unsureNote } from '../../core/draftEdit';
 import { draftToLabel, type LabelDraft } from '../../core/labelDraft';
 import { computeSafety } from '../../core/safety';
 import { supplementTitle } from '../../core/supplement';
@@ -22,6 +23,7 @@ import { deletePhotos } from '../../features/label/photos';
 import { Card, IconButton, PillButton } from '../../ui/components';
 import { Icon } from '../../ui/Icon';
 import { colors, fonts, layout, tint, type } from '../../ui/theme';
+import { TopScrim } from '../../ui/TopScrim';
 
 type Field = 'name' | 'serving' | 'ingredients' | 'caffeine' | `row-${number}`;
 
@@ -140,6 +142,10 @@ function FieldRow({
 
 export default function CheckWhatIRead() {
   const insets = useSafeAreaInsets();
+  const scrollY = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((event) => {
+    scrollY.value = event.contentOffset.y;
+  });
   const { pendingLabel, setPendingLabel, rememberSupplement, rules, avoidList } = useAppState();
   const [draft, setDraft] = useState<LabelDraft | null>(pendingLabel?.draft ?? null);
   const [editing, setEditing] = useState<Field | null>(null);
@@ -210,7 +216,9 @@ export default function CheckWhatIRead() {
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.screen} testID="check-what-i-read">
-      <ScrollView
+      <Animated.ScrollView
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         contentContainerStyle={{ paddingTop: insets.top + 6, paddingBottom: Math.max(insets.bottom - 4, 16) + layout.pillHeight + 28, paddingHorizontal: layout.side }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
@@ -289,8 +297,8 @@ export default function CheckWhatIRead() {
               key={`${row.name}-${i}`}
               first={false}
               title={row.blend ? `${row.name} (${row.members.length} inside)` : row.name}
-              value={amountText(row)}
-              note={unsureNote(draft, `rows.${i}.amount`) ?? unsureNote(draft, `rows.${i}`)}
+              value={row.amount === null && !row.blend ? 'Not read' : amountText(row)}
+              note={rowNote(draft, i)}
               error={editing === `row-${i}` ? amountError : null}
               editing={editing === `row-${i}`}
               onEdit={() => edit(`row-${i}`)}
@@ -354,7 +362,9 @@ export default function CheckWhatIRead() {
           </Pressable>
         </Card>
         {refused ? <Text style={[type.secondary, styles.refused]}>{refused}</Text> : null}
-      </ScrollView>
+      </Animated.ScrollView>
+      {/* The top bar scrolls away here, so only the status bar needs covering. */}
+      <TopScrim scrollY={scrollY} height={insets.top + 16} solid={0.7} fadeOver={24} />
 
       <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom - 4, 16) }]}>
         <PillButton
