@@ -19,7 +19,7 @@ import Animated, { FadeIn, SlideInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IconButton } from './components';
-import { colors, fonts, layout, type } from './theme';
+import { colors, layout, type, unbounded } from './theme';
 
 /**
  * `fill`: the sheet reaches up to just under the status bar (How this score works, Report).
@@ -108,7 +108,7 @@ export function SheetHead({
 }
 
 export const sheetType = StyleSheet.create({
-  title: { fontFamily: fonts.unbounded600, fontSize: 20, lineHeight: 25, letterSpacing: -0.2, color: colors.text },
+  title: { ...unbounded(20, 25, -0.2), color: colors.text },
 });
 
 const styles = StyleSheet.create({

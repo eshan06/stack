@@ -1,5 +1,5 @@
 import { RULES } from '../../core/__fixtures__/rules';
-import { API_URL, fetchRules, lookupProduct, sendReport } from '../api';
+import { API_URL, fetchRules, LABEL_READ_TIMEOUT_MS, lookupProduct, readLabelText, sendReport } from '../api';
 
 function response(status: number, body: unknown, headers: Record<string, string> = {}): Response {
   return {
@@ -133,5 +133,33 @@ describe('sendReport', () => {
     await expect(
       sendReport(report, { fetchImpl: jest.fn().mockResolvedValue(response(status, {})), isOnline: online }),
     ).resolves.toBe(expected);
+  });
+});
+
+describe('readLabelText', () => {
+  const draft = { name: 'Pre', brand: null, servingLabel: null, servingG: null, rows: [], otherIngredients: null, statements: [], unsure: [] };
+  // Answers after `ms`, or fails when the app gives up first.
+  const slow = (ms: number): typeof fetch => (_url, init) =>
+    new Promise((resolve, reject) => {
+      const t = setTimeout(() => resolve(response(200, { status: 'read', draft })), ms);
+      init?.signal?.addEventListener('abort', () => {
+        clearTimeout(t);
+        reject(new Error('aborted'));
+      });
+    });
+
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it('waits past the lookup timeout for a slow read', async () => {
+    const out = readLabelText({ panel: 'p', ingredients: 'i' }, { fetchImpl: slow(15_000), isOnline: async () => true });
+    await jest.advanceTimersByTimeAsync(15_000);
+    await expect(out).resolves.toEqual({ kind: 'read', draft });
+  });
+
+  it('gives up after the API has had its 30 seconds', async () => {
+    const out = readLabelText({ panel: 'p', ingredients: 'i' }, { fetchImpl: slow(60_000), isOnline: async () => true });
+    await jest.advanceTimersByTimeAsync(LABEL_READ_TIMEOUT_MS);
+    await expect(out).resolves.toEqual({ kind: 'error', reason: 'down' });
   });
 });

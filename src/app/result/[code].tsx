@@ -7,12 +7,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, {
-  interpolate,
-  useAnimatedScrollHandler,
-  useAnimatedStyle,
-  useSharedValue,
-} from 'react-native-reanimated';
+import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { isPersonal, type CleanFinding } from '../../core/clean';
@@ -38,6 +33,7 @@ import { Icon } from '../../ui/Icon';
 import { Mascot } from '../../ui/Mascot';
 import { Badge, Chevron, Dot, Points, PressRow } from '../../ui/parts';
 import { bandColor, colors, fonts, layout, tint, type } from '../../ui/theme';
+import { TopScrim } from '../../ui/TopScrim';
 
 type RowSpec = {
   key: string;
@@ -89,7 +85,6 @@ export default function ResultScreen() {
   const onScroll = useAnimatedScrollHandler((event) => {
     scrollY.value = event.contentOffset.y;
   });
-  const scrimStyle = useAnimatedStyle(() => ({ opacity: interpolate(scrollY.value, [0, 48], [0, 1], 'clamp') }));
   const { code } = useLocalSearchParams<{ code: string }>();
   const scored = useScoredProduct(code);
   if (!scored) return <Redirect href="/" />;
@@ -310,16 +305,7 @@ export default function ResultScreen() {
         </View>
       </Animated.ScrollView>
 
-      <Animated.View
-        pointerEvents="none"
-        style={[styles.scrim, { height: insets.top + 6 + layout.iconButton + 20 }, scrimStyle]}
-      >
-        <LinearGradient
-          colors={[colors.background, colors.background, tint(colors.background, 0)]}
-          locations={[0, 0.6, 1]}
-          style={StyleSheet.absoluteFill}
-        />
-      </Animated.View>
+      <TopScrim scrollY={scrollY} height={insets.top + 6 + layout.iconButton + 20} />
 
       <View style={[styles.topBar, { top: insets.top + 6 }]}>
         <IconButton icon="back" label="Back to scanner" strokeWidth={2.2} onPress={() => router.back()} />
@@ -341,7 +327,6 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   wash: { position: 'absolute', left: 0, right: 0, top: -200, height: 620 },
   topBar: { position: 'absolute', left: layout.side },
-  scrim: { position: 'absolute', left: 0, right: 0, top: 0 },
   // Board 2a: mascot 112 wide at top 66, label at 214, product name and chip under the verdict.
   hero: { alignItems: 'center', paddingHorizontal: layout.side },
   mascot: { marginTop: 14, marginBottom: 12 },

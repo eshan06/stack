@@ -1,0 +1,356 @@
+{
+ "id": 248748,
+ "fullName": "Pulse Fruit Punch",
+ "brandName": "Legion",
+ "upcSku": "7 93573 23824 5",
+ "entryDate": "2021-06-23",
+ "servingSizes": [
+  {
+   "order": 1,
+   "minQuantity": 23.76,
+   "unit": "Gram(s)",
+   "notes": "2 Scoops",
+   "maxQuantity": 23.76
+  }
+ ],
+ "ingredientRows": [
+  {
+   "name": "Calories",
+   "category": "other",
+   "ingredientGroup": "Calories",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 10,
+     "unit": "Calorie(s)",
+     "operator": "=",
+     "servingSizeQuantity": 23.76,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Total Carbohydrates",
+   "category": "sugar",
+   "ingredientGroup": "Carbohydrate",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 6,
+     "unit": "Gram(s)",
+     "operator": "=",
+     "servingSizeQuantity": 23.76,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Calcium",
+   "category": "mineral",
+   "ingredientGroup": "Calcium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 148,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 23.76,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Sodium",
+   "category": "mineral",
+   "ingredientGroup": "Sodium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 230,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 23.76,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Sodium Citrate"
+    }
+   ]
+  },
+  {
+   "name": "Potassium",
+   "category": "mineral",
+   "ingredientGroup": "Potassium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 345,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 23.76,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Tripotassium Citrate"
+    }
+   ]
+  },
+  {
+   "name": "L-Citrulline DL-Malate",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Citrulline malate",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 8,
+     "unit": "Gram(s)",
+     "operator": "=",
+     "servingSizeQuantity": 23.76,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "CarnoSyn",
+   "category": "amino acid",
+   "ingredientGroup": "Beta-Alanine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 3.6,
+     "unit": "Gram(s)",
+     "operator": "=",
+     "servingSizeQuantity": 23.76,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Beta-Alanine"
+    }
+   ]
+  },
+  {
+   "name": "Betaine Anhydrous",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Betaine Anhydrous",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 2.5,
+     "unit": "Gram(s)",
+     "operator": "=",
+     "servingSizeQuantity": 23.76,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Caffeine Anhydrous",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Caffeine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 350,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 23.76,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "L-Theanine",
+   "category": "amino acid",
+   "ingredientGroup": "Theanine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 350,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 23.76,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Alphasize Alpha-Glyceryl Phosphoryl Choline",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Alpha-GPC",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 300,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 23.76,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  }
+ ],
+ "otheringredients": {
+  "text": null,
+  "ingredients": [
+   {
+    "order": 1,
+    "name": "Swerve natural sweetener",
+    "forms": [
+     {
+      "order": 1,
+      "name": "Erythritol"
+     },
+     {
+      "order": 2,
+      "name": "Oligosaccha"
+     }
+    ]
+   },
+   {
+    "order": 2,
+    "name": "Advantitol Erythritol",
+    "forms": []
+   },
+   {
+    "order": 3,
+    "name": "Natural flavors",
+    "forms": []
+   },
+   {
+    "order": 4,
+    "name": "Sea Salt",
+    "forms": []
+   },
+   {
+    "order": 5,
+    "name": "Silica",
+    "forms": []
+   },
+   {
+    "order": 6,
+    "name": "Stevia (Stevia rebaudiana) leaf extract",
+    "forms": []
+   },
+   {
+    "order": 7,
+    "name": "Calcium Carbonate",
+    "forms": []
+   },
+   {
+    "order": 8,
+    "name": "Red Beet",
+    "forms": []
+   },
+   {
+    "order": 9,
+    "name": "Calcium Silicate",
+    "forms": []
+   }
+  ]
+ },
+ "statements": [
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "CarnoSyn\nCarnosine Synthesizer\nNatural Alternatives International (NAI) is the owner of patents as listed on www.carnosyn.com and registered tradeamrk CarnoSyn.\nAlphaSize is a registered trademark of Chemi Nutra."
+  },
+  {
+   "type": "Suggested/Recommended/Usage/Directions",
+   "notes": "Directions: First time using Pulse? Assess your individual tolerance by mixing 1 scoop with 10-12 ounces of water and consuming 15-30 min prior to exercise. If you experience any non-optimum effects, stop and consult your doctor. We recommend using 1 scoop 15-30 min prior to weight training or intense cardio, or 2 scoops (full clinical dosages) for intense weight training or cardio lasting longer than 45 min."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Notice to California Consumers:\nWarning: Consuming this product can expose you to chemicals including lead which is known to the State of California to cause cncer and birth defects or other reproductive harm. For more information go to www.P65Warnings.ca.gov/food."
+  },
+  {
+   "type": "Precautions re: Children",
+   "notes": "Not intended for persons under the age of 18."
+  },
+  {
+   "type": "Precautions re: Pregnant or Nursing or Prescription Medications",
+   "notes": "Do not use if pregnant or nursing. Consult a health care professional prior to consumption if you have any pre-existing medical conditions or are taking any prescription medication."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Improper use of this product will not improve results and is potentially hazardous to a person's health. Use only as directed."
+  },
+  {
+   "type": "Precautions re: Children",
+   "notes": "Keep out of reach of children."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Do not use if safety seal is damaged or missing."
+  },
+  {
+   "type": "Storage",
+   "notes": "Store in a cool, dry place."
+  },
+  {
+   "type": "Precautions re: Allergies",
+   "notes": "Allergen Warning: This product was produced in a facility that may also process ingredients containing milk, eggs, fish, shellfish, tree nuts, peanuts, wheat, and soybeans."
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Pre-workout drink\nBoosts strength, endurance, & focus"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "8 grams of citrulline malate\n3.6 grams of beta-alanine"
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "100% naturally sweetened and flavored"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "21 Servings"
+  },
+  {
+   "type": "FDA Statement of Identity",
+   "notes": "Dietary Supplement"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Natural ingredients"
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Third-party tested"
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "Made in the USA"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Backed by science. Proven by you."
+  },
+  {
+   "type": "FDA Disclaimer Statement",
+   "notes": "These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease."
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "2020, Legion Athletics, Inc."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Please recycle"
+  }
+ ],
+ "events": [
+  {
+   "type": "Date entered into DSLD",
+   "date": "2021-06-23"
+  }
+ ]
+}

@@ -1,0 +1,368 @@
+{
+ "id": 274376,
+ "fullName": "Whey+ Dutch Chocolate",
+ "brandName": "Legion",
+ "upcSku": "",
+ "entryDate": "2022-07-21",
+ "servingSizes": [
+  {
+   "order": 1,
+   "minQuantity": 32,
+   "unit": "Gram(s)",
+   "notes": "1 Scoop",
+   "maxQuantity": 32
+  }
+ ],
+ "ingredientRows": [
+  {
+   "name": "Calories",
+   "category": "other",
+   "ingredientGroup": "Calories",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 110,
+     "unit": "Calorie(s)",
+     "operator": "=",
+     "servingSizeQuantity": 32,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Total Fat",
+   "category": "fat",
+   "ingredientGroup": "Fat (unspecified)",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1,
+     "unit": "Gram(s)",
+     "operator": "=",
+     "servingSizeQuantity": 32,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "Saturated Fat",
+     "category": "fat",
+     "ingredientGroup": "Saturated fat",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0.5,
+       "unit": "Gram(s)",
+       "operator": "=",
+       "servingSizeQuantity": 32,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "Trans Fat",
+     "category": "fat",
+     "ingredientGroup": "Trans fat",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "Gram(s)",
+       "operator": "=",
+       "servingSizeQuantity": 32,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Cholesterol",
+   "category": "fat",
+   "ingredientGroup": "Cholesterol",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 32,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Sodium",
+   "category": "mineral",
+   "ingredientGroup": "Sodium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 180,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 32,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Total Carbohydrates",
+   "category": "sugar",
+   "ingredientGroup": "Carbohydrate",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 3,
+     "unit": "Gram(s)",
+     "operator": "=",
+     "servingSizeQuantity": 32,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "Total Sugars",
+     "category": "sugar",
+     "ingredientGroup": "Sugar",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "Gram(s)",
+       "operator": "=",
+       "servingSizeQuantity": 32,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ],
+     "nestedRows": [
+      {
+       "name": "Added Sugars",
+       "category": "sugar",
+       "ingredientGroup": "Sugar",
+       "quantity": [
+        {
+         "servingSizeOrder": 1,
+         "quantity": 0,
+         "unit": "Gram(s)",
+         "operator": "=",
+         "servingSizeQuantity": 32,
+         "servingSizeUnit": "Gram(s)"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Protein",
+   "category": "protein",
+   "ingredientGroup": "Protein",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 23,
+     "unit": "Gram(s)",
+     "operator": "=",
+     "servingSizeQuantity": 32,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Calcium",
+   "category": "mineral",
+   "ingredientGroup": "Calcium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 25,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 32,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Iron",
+   "category": "mineral",
+   "ingredientGroup": "Iron",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 32,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Potassium",
+   "category": "mineral",
+   "ingredientGroup": "Potassium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 440,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 32,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Magnesium",
+   "category": "mineral",
+   "ingredientGroup": "Magnesium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 17,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 32,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Whey Protein Isolate",
+   "category": "protein",
+   "ingredientGroup": "Whey Protein",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 22.5,
+     "unit": "Gram(s)",
+     "operator": "=",
+     "servingSizeQuantity": 32,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Maltodextrin",
+   "category": "complex carbohydrate",
+   "ingredientGroup": "Maltodextrin",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1,
+     "unit": "Gram(s)",
+     "operator": "=",
+     "servingSizeQuantity": 32,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  }
+ ],
+ "otheringredients": {
+  "text": null,
+  "ingredients": [
+   {
+    "order": 1,
+    "name": "Cocoa powder",
+    "forms": []
+   },
+   {
+    "order": 2,
+    "name": "Natural Flavors",
+    "forms": []
+   },
+   {
+    "order": 3,
+    "name": "Guar Gum",
+    "forms": []
+   },
+   {
+    "order": 4,
+    "name": "Stevia leaf extract",
+    "forms": []
+   },
+   {
+    "order": 5,
+    "name": "Sunflower Lecithin",
+    "forms": []
+   },
+   {
+    "order": 6,
+    "name": "Salt",
+    "forms": []
+   },
+   {
+    "order": 7,
+    "name": "Monk Fruit Extract",
+    "forms": []
+   }
+  ]
+ },
+ "statements": [
+  {
+   "type": "Formula re: Contains",
+   "notes": "Whey protein powder\r\n+ Grass-fed whey protein isolate\r\n+ Naturally sweetened & flavored"
+  },
+  {
+   "type": "Formulation re: Does NOT Contain",
+   "notes": "+ No added sugars"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "23 grams whey protein per serving"
+  },
+  {
+   "type": "FDA Statement of Identity",
+   "notes": "Dietary Supplement"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "23 g protein\r\n100% whey protein isolate from ireland\r\n1 g fat"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "No drinking calories you'd rather eat"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "3 g carbs \r\nPerfect for controlling calories and carbs"
+  },
+  {
+   "type": "Precautions re: Allergies",
+   "notes": "Contains: Milk.\r\nAllergen Warning: This product is manufactured in a facility which may also process milk, soy, wheat, egg, peanuts, tree nuts, fish and shellfish."
+  },
+  {
+   "type": "Formulation re: Does NOT Contain",
+   "notes": "0 g added sugars\r\nNo refined sugars like sucrose, dextrose, or corn syrup"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "5.6 g BCAAs\r\nEssential building blocks for muscle growth and post-workout recovery"
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Grass Fed\r\nMade with milk from cows that spend at least 95% of the year outside"
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "Made in USA"
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "Labdoor Tested for Sport"
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Labdoor certified"
+  }
+ ],
+ "events": [
+  {
+   "type": "Date entered into DSLD",
+   "date": "2022-07-21"
+  }
+ ]
+}

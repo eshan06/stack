@@ -1,0 +1,41 @@
+{
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-12-07T06:10:31.640Z",
+  "response": {
+    "object": "response",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "output": [
+      {
+        "content": [
+          {
+            "annotations": [],
+            "logprobs": [],
+            "text": "{\"name\":null,\"brand\":null,\"servingLabel\":\"1 Scoop (15.425g)\",\"servingG\":15.425,\"rows\":[{\"name\":\"L-Citrulline\",\"amount\":4500,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"Creatine Monohydrate\",\"amount\":2500,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"GlycerPump\u2122\",\"amount\":1500,\"unit\":\"mg\",\"blend\":true,\"members\":[{\"name\":\"Glycerol Powder (65%)\",\"amount\":null,\"unit\":null}]},{\"name\":\"Malic Acid\",\"amount\":1500,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"Betaine Anhydrous\",\"amount\":1250,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"L-Tyrosine\",\"amount\":750,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"Agmatine Sulfate\",\"amount\":500,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"Kanna (Sceletium Tortuosum)\",\"amount\":250,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"Caffeine Anhydrous\",\"amount\":175,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"N-Phenethyl Dimethylamine Citrate\",\"amount\":175,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"Bioperine\u00ae (Black Pepper Fruit Extract)\",\"amount\":5,\"unit\":\"mg\",\"blend\":true,\"members\":[{\"name\":\"Piperine (standardized to 95%)\",\"amount\":null,\"unit\":null}]},{\"name\":\"Huperzine A\",\"amount\":200,\"unit\":\"mcg\",\"blend\":true,\"members\":[{\"name\":\"Huperzia serrata leaf standardized extract\",\"amount\":null,\"unit\":null}]}],\"otherIngredients\":\"Silicon Dioxide, Natural & Artificial Flavors, Disodium Phosphate, Citric Acid, Sucralose, Acesulfame Potassium\",\"statements\":[],\"unsure\":[{\"field\":\"statements\",\"note\":\"Text after the ingredient list is garbled; cannot read the complete statement or warning.\"}]}",
+            "type": "output_text"
+          }
+        ],
+        "phase": "final_answer",
+        "role": "assistant",
+        "status": "completed",
+        "type": "message"
+      }
+    ],
+    "usage": {
+      "input_tokens": 1035,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 1032
+      },
+      "output_tokens": 469,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 1504
+    }
+  }
+}

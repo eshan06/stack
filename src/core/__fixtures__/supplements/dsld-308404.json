@@ -1,0 +1,341 @@
+{
+ "id": 308404,
+ "fullName": "Gold Standard 100% Whey Cookies & Cream",
+ "brandName": "ON OPtimum Nutrition",
+ "upcSku": "7 48927 02863 8",
+ "entryDate": "2024-07-25",
+ "servingSizes": [
+  {
+   "order": 1,
+   "minQuantity": 31,
+   "unit": "Gram(s)",
+   "notes": "About 1 Scoop",
+   "maxQuantity": 31
+  }
+ ],
+ "ingredientRows": [
+  {
+   "name": "Calories",
+   "category": "other",
+   "ingredientGroup": "Calories",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 120,
+     "unit": "Calorie(s)",
+     "operator": "=",
+     "servingSizeQuantity": 31,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Total Fat",
+   "category": "fat",
+   "ingredientGroup": "Fat (unspecified)",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1,
+     "unit": "Gram(s)",
+     "operator": "=",
+     "servingSizeQuantity": 31,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "Saturated Fat",
+     "category": "fat",
+     "ingredientGroup": "Saturated fat",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0.5,
+       "unit": "Gram(s)",
+       "operator": "=",
+       "servingSizeQuantity": 31,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Cholesterol",
+   "category": "fat",
+   "ingredientGroup": "Cholesterol",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 40,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 31,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Sodium",
+   "category": "mineral",
+   "ingredientGroup": "Sodium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 110,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 31,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Total Carbohydrates",
+   "category": "sugar",
+   "ingredientGroup": "Carbohydrate",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 3,
+     "unit": "Gram(s)",
+     "operator": "=",
+     "servingSizeQuantity": 31,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "Total Sugars",
+     "category": "sugar",
+     "ingredientGroup": "Sugar",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 2,
+       "unit": "Gram(s)",
+       "operator": "=",
+       "servingSizeQuantity": 31,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Protein",
+   "category": "protein",
+   "ingredientGroup": "Protein",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 24,
+     "unit": "Gram(s)",
+     "operator": "=",
+     "servingSizeQuantity": 31,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Calcium",
+   "category": "mineral",
+   "ingredientGroup": "Calcium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 130,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 31,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Potassium",
+   "category": "mineral",
+   "ingredientGroup": "Potassium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 160,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 31,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  }
+ ],
+ "otheringredients": {
+  "text": null,
+  "ingredients": [
+   {
+    "order": 1,
+    "name": "Whey Protein Isolate",
+    "forms": []
+   },
+   {
+    "order": 2,
+    "name": "Whey Protein Concentrate",
+    "forms": []
+   },
+   {
+    "order": 3,
+    "name": "Whey Peptides",
+    "forms": []
+   },
+   {
+    "order": 4,
+    "name": "Natural & Artificial Flavors",
+    "forms": []
+   },
+   {
+    "order": 5,
+    "name": "Sugar",
+    "forms": []
+   },
+   {
+    "order": 6,
+    "name": "Rice Flour",
+    "forms": []
+   },
+   {
+    "order": 7,
+    "name": "Cocoa, Powder",
+    "forms": []
+   },
+   {
+    "order": 8,
+    "name": "Canola Oil",
+    "forms": []
+   },
+   {
+    "order": 9,
+    "name": "Salt",
+    "forms": []
+   },
+   {
+    "order": 10,
+    "name": "Lecithin",
+    "forms": []
+   },
+   {
+    "order": 11,
+    "name": "Guar Gum",
+    "forms": []
+   },
+   {
+    "order": 12,
+    "name": "Gum Acacia",
+    "forms": []
+   },
+   {
+    "order": 13,
+    "name": "Xanthan Gum",
+    "forms": []
+   },
+   {
+    "order": 14,
+    "name": "Salt",
+    "forms": []
+   },
+   {
+    "order": 15,
+    "name": "Sucralose",
+    "forms": []
+   },
+   {
+    "order": 16,
+    "name": "Lactase",
+    "forms": []
+   }
+  ]
+ },
+ "statements": [
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Why Gold Standard 100% Whey?\r\nThe Gold Standard for protein quality, fueling over 2 billion workout recoveries worldwide since 1998."
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Packed with 24 grams of high-quality protein per serving to help build back muscle.\r\nWhey protein isolate (WPI) is the primary ingredient with further carbs and fat 'isolated' out.\r\n11 grams of naturally occurring Essential Amino Acids (EAAs) to support muscle recovery.\r\nWhen taken over time with regular resistance training."
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Strength Training\r\nSports Performance\r\nActive Lifestyle"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Optimum Nutrition has been trusted to provide the highest quality in post-workout recovery, pre-workout energy, and on-the-go sports nutrition for over 30 years and in 90+ countries. After careful supplier selection, each ingredient is tested to assure exceptional purity, potency and composition. We hold ourselves to the highest production standards, all so you can unlock your body's full potential.\r\nTo find out more about the science and ingredients behind our products, visit optimumnutrition.com"
+  },
+  {
+   "type": "Formulation re: Does NOT Contain",
+   "notes": "No artificial growth hormones\r\nNo significant difference has been shown between milk derived from RBST-treated and non-RBST treated cows\r\nGluten Free\r\nInformed-choice is a quality assurance program for sports nutrition products. The program certifies that nutritional supplements that bear the Informed-Choice logo have been tested for banned substances by the world class sports anti-doping lab, LGC Limited."
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "Authentic optimum nutrition product optimumnutrition.com/authentic\r\nInformed-Choice.org Trusted by Sport"
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "For Muscle Support & Recovery\r\nHelps build and maintain muscle\r\nSupports endurance and recovery"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "24 g protein \r\n5.5 BCAAs\r\nWhey protein isolate primary source\r\nCookies & Cream\r\nNaturally & artificially flavored\r\n100% of the protein from whey\r\nProtein powder drink mix\r\nNaturally occurring amino acids"
+  },
+  {
+   "type": "Formulation re: Does NOT Contain",
+   "notes": "Banned substance tested"
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Notice: Use this product as a food supplement only. Do not use for weight reduction."
+  },
+  {
+   "type": "Storage",
+   "notes": "Store in a cool, dry place."
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Not a significant source of trans fat, dietary fiber, added sugars, vitamin D and iron."
+  },
+  {
+   "type": "Precautions re: Allergies",
+   "notes": "Contains: Milk and soy."
+  },
+  {
+   "type": "Suggested/Recommended/Usage/Directions",
+   "notes": "31 grams about 1 scoop whey protein powder\r\n6-8 fl oz cold water, milk or other beverage\r\n30 Seconds stir, shake or blend until dissolved\r\nFor best results, mix up your shake 30-60 minutes after you work out, or have it as an anytime snack in your balanced, high-protein diet.\r\nSuggested Use: For healthy adults, consume enough protein to meet your daily protein requirements with a combination of high protein foods and protein supplements throughout the day as part of a balanced diet and exercise program."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Check out Optimumnutrition.com for recipes and training tips."
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "Manufactured in the USA\r\nThis product contains ingredients of international and domestic origin."
+  },
+  {
+   "type": "Storage",
+   "notes": "Contents sold by weight not volume. Some settling will occur."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Serving scoop included, but may settle to the bottom during shipping"
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Gold standard 100% whey is designed for maximum mixability and superior drinkability."
+  }
+ ],
+ "events": [
+  {
+   "type": "Date entered into DSLD",
+   "date": "2024-07-25"
+  }
+ ]
+}

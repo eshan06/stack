@@ -1,0 +1,41 @@
+{
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-12-07T06:10:37.172Z",
+  "response": {
+    "object": "response",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "output": [
+      {
+        "content": [
+          {
+            "annotations": [],
+            "logprobs": [],
+            "text": "{\"name\":null,\"brand\":null,\"servingLabel\":\"1 scoap (28.7 gll\",\"servingG\":28.7,\"rows\":[{\"name\":\"Total Carbohydrate\",\"amount\":4,\"unit\":\"g\",\"blend\":false,\"members\":[]},{\"name\":\"Niacin las Macinemidel\",\"amount\":30,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"Vitemin B6 lasF ridorine HCI)\",\"amount\":25,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"Vitamin B12 as Methaicabelamin\",\"amount\":500,\"unit\":\"mcg\",\"blend\":false,\"members\":[]},{\"name\":\"Sodium\",\"amount\":50,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"L-Citrulline VETE\",\"amount\":6.5,\"unit\":\"g\",\"blend\":false,\"members\":[]},{\"name\":\"MUSCLE FUEL MATRIX\",\"amount\":3.5,\"unit\":\"g\",\"blend\":true,\"members\":[{\"name\":\"L-Leucine l'ermerted\",\"amount\":1750,\"unit\":\"mg\"},{\"name\":\"Isoleucine lermented\",\"amount\":null,\"unit\":null},{\"name\":\"L-Vauine Lermented\",\"amount\":null,\"unit\":null}]},{\"name\":\"L-Leucine\",\"amount\":3,\"unit\":\"g\",\"blend\":false,\"members\":[]},{\"name\":\"STRENGTH & POWER MATRIX\",\"amount\":null,\"unit\":null,\"blend\":true,\"members\":[{\"name\":\"BetaPower-/ (Betaine Antu drousl\",\"amount\":2.5,\"unit\":\"g\"},{\"name\":\"CarnoSyn Beta-alaninel\",\"amount\":1.6,\"unit\":\"g\"},{\"name\":\"Patented Creatine HCI(Dreatine hydrochloridel\",\"amount\":1.5,\"unit\":\"g\"}]},{\"name\":\"Coconut Water Powder (Cocos nuch\u00e9eral linuit\",\"amount\":500,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"SPECTRA* Total ORAC Blend\",\"amount\":100,\"unit\":\"mg\",\"blend\":true,\"members\":[{\"name\":\"Co. te estapt (Coftea rnt cal lerce fruid, gren tes estreac (eei, brocoli spwut concentrate laprrud, ericm exact lbulil acle entedt (hodl acerdla edmad (frut, camu cam, contertree ffuill quencetn Saptice anen concentrete (Mut), Eroood, concennate lMgret and Slems ECEI CORCETUETE AETE deece MantlFued basil cmeutradellead cinramen cercertete C mamemom casiadumemitlend bark palic concandate loiskall orenano concentrate leell, turmenic extact moamel, canet concentrate lrosll Btergeny concentrate Sumbocus mpcl (fut) manposteen poncencate (irud, blackbanry concentate lfnid), DED-cuant estrecd fut, bluetam, edract frut) ichobebent conpentrate Anne melsnmapal frutl \u0433a\u0440ter) corcentate ut, saant chem, concentrate lmuici, spinach concentrane lieah, kale contentrete oea Crete el 535 23 063 bibero esfacd |huidl trussels socut comentrae Rlacsta clvaceavar cenniera (sput)\",\"amount\":null,\"unit\":null}]},{\"name\":\"NEURO-FOCUS MATRIX\",\"amount\":null,\"unit\":null,\"blend\":true,\"members\":[{\"name\":\"Teurine\",\"amount\":null,\"unit\":null},{\"name\":\"N-Acetyl-L-Tyrosine\",\"amount\":null,\"unit\":null},{\"name\":\"L-Tarosine am\u0435ne\",\"amount\":850,\"unit\":\"mg\"},{\"name\":\"PurCaf Organic Caffeine (hum green caffee bearg\",\"amount\":274,\"unit\":\"mg\"}]}],\"otherIngredients\":\"Citric Acid, Natural Flavor, Malic Acid, Tartaric Acid, Silicon Dioxide, Calcium Silicate, Steviol Glycosides, Sucralose, Fruit and Vegetable Powder |Color], Ancient Sea Salt.\",\"statements\":[\"+ Percent Daily Values are based on a 2,000 calorie diet.\",\"I Daily Value net established.\"],\"unsure\":[{\"field\":\"servingLabel\",\"note\":\"Hard to read: appears to say \\\"1 scoap (28.7 gll)\\\".\"},{\"field\":\"rows.1.name\",\"note\":\"Vitamin name and parenthetical ingredient are difficult to read.\"},{\"field\":\"rows.2.name\",\"note\":\"Vitamin name and parenthetical ingredient are difficult to read.\"},{\"field\":\"rows.3.name\",\"note\":\"Vitamin B12 form is difficult to read.\"},{\"field\":\"rows.5.name\",\"note\":\"Text after L-Citrulline is unclear.\"},{\"field\":\"rows.6.members.1.amount\",\"note\":\"Amount is difficult to read; appears to be 875 mg.\"},{\"field\":\"rows.6.members.2.amount\",\"note\":\"Amount is difficult to read; appears to be 875 mg.\"},{\"field\":\"rows.8.amount\",\"note\":\"No clear total amount is printed for this matrix.\"},{\"field\":\"rows.11.members\",\"note\":\"The blend ingredient text is severely garbled and amounts for its individual parts are not readable.\"},{\"field\":\"rows.12.members\",\"note\":\"The matrix total and amounts for its listed ingredients are not readable.\"},{\"field\":\"rows.12.members.2.amount\",\"note\":\"The placement of 850 mg among the matrix ingredients is unclear.\"},{\"field\":\"rows.12.members.3.amount\",\"note\":\"The placement of 274 mg among the matrix ingredients is unclear.\"}]}",
+            "type": "output_text"
+          }
+        ],
+        "phase": "final_answer",
+        "role": "assistant",
+        "status": "completed",
+        "type": "message"
+      }
+    ],
+    "usage": {
+      "input_tokens": 1272,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 1269
+      },
+      "output_tokens": 1228,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 2500
+    }
+  }
+}

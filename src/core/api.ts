@@ -4,10 +4,15 @@
  *   GET  /v1/products/:barcode   LookupResponse
  *   GET  /v1/rules               the rules document (rules.ts), ETag derived from the document body
  *   POST /v1/reports             ReportBody, answered 201 { status: 'received' }
+ *   GET  /v1/supplements/:barcode  SupplementLookupResponse
+ *   POST /v1/label-text          LabelTextBody, answered LabelTextResponse
+ *   POST /v1/labels              ContributeBody, answered 201 { status: 'saved' }; 503 where no submitter secret is set
  *
  * Pure TypeScript with no React Native imports.
  */
+import type { LabelDraft } from './labelDraft';
 import type { DataSource, Product } from './product';
+import type { SupplementLabel } from './supplement';
 
 export type SourceInfo = {
   id: DataSource;
@@ -47,3 +52,33 @@ export type ReportBody = {
   appVersion: string;
   rulesVersion: string;
 };
+
+/**
+ * Supplement mode. The label comes from NIH DSLD, or from a label someone photographed and
+ * confirmed. The app runs the safety checks and the Clean score on it with the rules it holds.
+ */
+export type SupplementLookupResponse =
+  | {
+      status: 'found';
+      label: SupplementLabel;
+      /** NIH DSLD, or 'label-photo' for a label a user contributed. */
+      source: { id: 'dsld' | 'label-photo'; name: string; url: string | null; license: string; fetchedAt: string };
+    }
+  | { status: 'not-found'; code: string }
+  | { status: 'busy'; retryAfter: number; reason?: 'visitor' }
+  | { status: 'upstream-error' };
+
+/** The text the phone read from the two label photos. Only text is sent, never a photo. */
+export type LabelTextBody = { panel: string; ingredients: string };
+
+export type LabelTextResponse =
+  | { status: 'read'; draft: LabelDraft }
+  /** The text does not look like a Supplement Facts or Nutrition Facts panel. */
+  | { status: 'unreadable' }
+  | { status: 'busy'; retryAfter: number; reason?: 'visitor' }
+  /** No reader is set up on this server. */
+  | { status: 'reader-unavailable' }
+  | { status: 'upstream-error' };
+
+/** A label the person checked. Saved for the next person only when it has a barcode. */
+export type ContributeBody = { barcode: string; draft: LabelDraft; appVersion: string };

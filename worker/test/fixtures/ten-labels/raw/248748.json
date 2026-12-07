@@ -1,0 +1,41 @@
+{
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-12-07T06:10:46.677Z",
+  "response": {
+    "object": "response",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "output": [
+      {
+        "content": [
+          {
+            "annotations": [],
+            "logprobs": [],
+            "text": "{\"name\":null,\"brand\":null,\"servingLabel\":\"2 Scoops (23.76 g)\",\"servingG\":23.76,\"rows\":[{\"name\":\"Calories\",\"amount\":10,\"unit\":\"kcal\",\"blend\":false,\"members\":[]},{\"name\":\"Total Carbohydrates\",\"amount\":6,\"unit\":\"g\",\"blend\":false,\"members\":[]},{\"name\":\"Calcium\",\"amount\":148,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"Sodium (as sodium citrate)\",\"amount\":230,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"Potassium (as tripotassium citrate)\",\"amount\":345,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"L-Citrulline DL-Malate 2:1\",\"amount\":8,\"unit\":\"g\",\"blend\":false,\"members\":[]},{\"name\":\"CarnoSyn\u00ae Beta-Alanine\",\"amount\":3.6,\"unit\":\"g\",\"blend\":false,\"members\":[]},{\"name\":\"Betaine Anhydrous\",\"amount\":2.5,\"unit\":\"g\",\"blend\":false,\"members\":[]},{\"name\":\"Caffeine Anhydrous\",\"amount\":350,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"L-Theanine\",\"amount\":350,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"AlphaSize\u00ae Alpha-Glyceryl Phosphoryl Choline (GPC) 50%\",\"amount\":300,\"unit\":\"mg\",\"blend\":false,\"members\":[]}],\"otherIngredients\":\"Swerve\u00ae Natural Sweetener (Erythritol & Oligosaccha), Advantito|\u2122 Erythritol, Natural Flavors, Sea Salt, Silica, Stevia (Stevia rebaudiana) Leaf Extract, Calcium Carbonate, Red Beet (For Color), Calcium Silicate.\",\"statements\":[],\"unsure\":[]}",
+            "type": "output_text"
+          }
+        ],
+        "phase": "final_answer",
+        "role": "assistant",
+        "status": "completed",
+        "type": "message"
+      }
+    ],
+    "usage": {
+      "input_tokens": 830,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 402,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 1232
+    }
+  }
+}

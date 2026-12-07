@@ -33,7 +33,7 @@ function stateOf(stepIndex: number, current: LookupStep): 'done' | 'now' | 'next
   return stepIndex === currentIndex ? 'now' : 'next';
 }
 
-function Spinner() {
+export function Spinner() {
   const reduceMotion = useReducedMotion();
   const turn = useSharedValue(0);
   useEffect(() => {
@@ -45,12 +45,12 @@ function Spinner() {
   return <Animated.View style={[styles.spinner, style]} />;
 }
 
-function StepMark({ state }: { state: 'done' | 'now' | 'next' }) {
+export function StepMark({ state }: { state: 'done' | 'now' | 'next' }) {
   if (state === 'done') return <TintIcon icon="check" alpha={0.18} size={22} iconSize={13} strokeWidth={3} />;
   return <View style={styles.mark}>{state === 'now' ? <Spinner /> : <View style={styles.dot} />}</View>;
 }
 
-export function LookingItUp({ barcode, step }: { barcode: NormalizedBarcode; step: LookupStep }) {
+export function LookingItUp({ barcode, step, scoring = 'Working out both scores' }: { barcode: NormalizedBarcode; step: LookupStep; scoring?: string }) {
   const insets = useSafeAreaInsets();
   return (
     <View
@@ -74,7 +74,7 @@ export function LookingItUp({ barcode, step }: { barcode: NormalizedBarcode; ste
           return (
             <View key={s.id} style={styles.step}>
               <StepMark state={state} />
-              <Text style={[styles.stepText, state === 'next' && { color: colors.muted }]}>{s.text}</Text>
+              <Text style={[styles.stepText, state === 'next' && { color: colors.muted }]}>{s.id === 'scoring' ? scoring : s.text}</Text>
             </View>
           );
         })}

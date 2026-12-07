@@ -1,0 +1,251 @@
+{
+ "id": 307031,
+ "fullName": "Project Bulk",
+ "brandName": "Anabolic Warfare",
+ "upcSku": "8 12575 03517 8",
+ "entryDate": "2024-06-20",
+ "servingSizes": [
+  {
+   "order": 1,
+   "minQuantity": 3,
+   "unit": "Capsule(s)",
+   "notes": "",
+   "maxQuantity": 3
+  }
+ ],
+ "ingredientRows": [
+  {
+   "name": "Eucommia ulmoides Bark Extract",
+   "category": "botanical",
+   "ingredientGroup": "Eucommia ",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 500,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 3,
+     "servingSizeUnit": "Capsule(s)"
+    }
+   ]
+  },
+  {
+   "name": "Smilax Rhizome, Root Extract",
+   "category": "botanical",
+   "ingredientGroup": "Sarsaparilla (unspecified)",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 500,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 3,
+     "servingSizeUnit": "Capsule(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Smilax sieboldii Rhizome Extract"
+    },
+    {
+     "order": 2,
+     "name": "Smilax sieboldii Root Extract"
+    }
+   ]
+  },
+  {
+   "name": "Ajuga turkestanica",
+   "category": "botanical",
+   "ingredientGroup": "Ajuga turkestanica",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 500,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 3,
+     "servingSizeUnit": "Capsule(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Turkesterone"
+    }
+   ]
+  },
+  {
+   "name": "Epicatechin",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "epicatechin",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 250,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 3,
+     "servingSizeUnit": "Capsule(s)"
+    }
+   ]
+  },
+  {
+   "name": "Dehydroepiandrosterone",
+   "category": "hormone",
+   "ingredientGroup": "DHEA",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 100,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 3,
+     "servingSizeUnit": "Capsule(s)"
+    }
+   ]
+  },
+  {
+   "name": "Maral Root Extract",
+   "category": "botanical",
+   "ingredientGroup": "Maral Root",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 100,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 3,
+     "servingSizeUnit": "Capsule(s)"
+    }
+   ]
+  },
+  {
+   "name": "Boron",
+   "category": "mineral",
+   "ingredientGroup": "Boron",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 10,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 3,
+     "servingSizeUnit": "Capsule(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Boron Citrate"
+    }
+   ]
+  },
+  {
+   "name": "Bioperine",
+   "category": "botanical",
+   "ingredientGroup": "Black Pepper",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 5,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 3,
+     "servingSizeUnit": "Capsule(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Black Pepper Fruit Extract"
+    }
+   ]
+  }
+ ],
+ "otheringredients": {
+  "text": null,
+  "ingredients": [
+   {
+    "order": 1,
+    "name": "Gelatin",
+    "forms": []
+   },
+   {
+    "order": 2,
+    "name": "Rice Flour",
+    "forms": []
+   },
+   {
+    "order": 3,
+    "name": "Silicon Dioxide",
+    "forms": []
+   },
+   {
+    "order": 4,
+    "name": "Magnesium Stearate",
+    "forms": []
+   }
+  ]
+ },
+ "statements": [
+  {
+   "type": "Suggested/Recommended/Usage/Directions",
+   "notes": "Suggested use: Take 3 capsules with 8-12 fl. oz. of water."
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Benefits:\r\nOur most advanced mass building formula.\r\nMuscle gains, power, strength, protein synthesis, and improved recovery.\r\nProject Bulk supports normal blood flow, muscle growth and strength."
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Ajuga turkestanica supports strength and protein synthesis while building lean muscle mass and promoting faster recovery.\r\n5 mg of BioPerine increases the bio-availability of nutrients and supports the absorption of whole foods and supplements."
+  },
+  {
+   "type": "Precautions re: Children",
+   "notes": "Warning: Not intended for anyone under the age of 18."
+  },
+  {
+   "type": "Precautions re: Pregnant or Nursing or Prescription Medications",
+   "notes": "If you are nursing, pregnant, taking medication or have a medical condition, consult your physician before taking this product."
+  },
+  {
+   "type": "Precautions re: Children",
+   "notes": "Keep out of the reach of children."
+  },
+  {
+   "type": "Storage",
+   "notes": "Keep container tightly closed in a cool, dry & dark place."
+  },
+  {
+   "type": "FDA Disclaimer Statement",
+   "notes": "These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Project muscle series"
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Bulk formula\r\nMass building\r\nIncrease muscle protein synthesis"
+  },
+  {
+   "type": "FDA Statement of Identity",
+   "notes": "Dietary Supplement"
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "BioPerine is a registered trademark of Sabinsa Corporation."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Facebook facebook.com/anabolicwarfare\r\nInstagram @anabolicwarfare"
+  }
+ ],
+ "events": [
+  {
+   "type": "Date entered into DSLD",
+   "date": "2024-06-20"
+  }
+ ]
+}

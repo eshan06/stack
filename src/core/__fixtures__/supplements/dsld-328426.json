@@ -1,0 +1,320 @@
+{
+ "id": 328426,
+ "fullName": "Bucked Up Pre-Workout Gold",
+ "brandName": "Bucked Up",
+ "upcSku": "8 11374 03951 6",
+ "entryDate": "2025-04-24",
+ "servingSizes": [
+  {
+   "order": 1,
+   "minQuantity": 10.5,
+   "unit": "Gram(s)",
+   "notes": "1 Scoop",
+   "maxQuantity": 10.5
+  }
+ ],
+ "ingredientRows": [
+  {
+   "name": "Vitamin B12",
+   "category": "vitamin",
+   "ingredientGroup": "Vitamin B12",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 100,
+     "unit": "mcg",
+     "operator": "=",
+     "servingSizeQuantity": 10.5,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Methylcobalamin"
+    }
+   ]
+  },
+  {
+   "name": "Sodium",
+   "category": "mineral",
+   "ingredientGroup": "Sodium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 36,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 10.5,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Citrulline Malate",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Citrulline malate",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 6000,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 10.5,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Beta-Alanine",
+   "category": "amino acid",
+   "ingredientGroup": "Beta-Alanine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 2000,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 10.5,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Caffeine Anhydrous",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Caffeine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 200,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 10.5,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "AlphaSize",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Alpha-GPC",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 200,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 10.5,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Alpha-Glycerylphosphorylcholine"
+    }
+   ]
+  },
+  {
+   "name": "Taurine",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Taurine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 100,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 10.5,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Himalayan Rock Salt",
+   "category": "mineral",
+   "ingredientGroup": "Salt (Himalayan)",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 100,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 10.5,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Trace Minerals"
+    }
+   ]
+  },
+  {
+   "name": "Deer Antler Velvet Extract",
+   "category": "animal part or source",
+   "ingredientGroup": "Deer Velvet",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 50,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 10.5,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "AstraGin",
+   "category": "blend",
+   "ingredientGroup": "Proprietary Blend (Herb/Botanical)",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 25,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 10.5,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Astragalus"
+    },
+    {
+     "order": 2,
+     "name": "Panax notoginseng"
+    }
+   ]
+  },
+  {
+   "name": "ActiGin",
+   "category": "blend",
+   "ingredientGroup": "Proprietary Blend (Herb/Botanical)",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 25,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 10.5,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Panax notoginseng"
+    },
+    {
+     "order": 2,
+     "name": "Rosa roxburghii"
+    }
+   ]
+  }
+ ],
+ "otheringredients": {
+  "text": null,
+  "ingredients": [
+   {
+    "order": 1,
+    "name": "Natural Flavors",
+    "forms": []
+   },
+   {
+    "order": 2,
+    "name": "Sucralose",
+    "forms": []
+   },
+   {
+    "order": 3,
+    "name": "Silicon Dioxide",
+    "forms": []
+   },
+   {
+    "order": 4,
+    "name": "Calcium Silicate",
+    "forms": []
+   },
+   {
+    "order": 5,
+    "name": "Citric Acid",
+    "forms": []
+   },
+   {
+    "order": 6,
+    "name": "Beta-Carotene",
+    "forms": []
+   }
+  ]
+ },
+ "statements": [
+  {
+   "type": "Formulation re: Other",
+   "notes": "Recover\r\nGainz\r\nFocus\r\nPump\r\nStrength\r\nGrowth"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Deer antler velvet\r\n6g citrulline malate 2:1\r\n200 mg AlphaSize\r\nGold\r\nNatural & artificial flavors"
+  },
+  {
+   "type": "FDA Statement of Identity",
+   "notes": "Dietary Supplement"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Game-Changing Formula\r\nDAS Labs presents Bucked Up, a game-changing formula set to revolutionize pre-workout. This scientifically based, non-proprietary blend with no fillers, is loaded with the most essential ingredients, including deer antler velvet, to help enhance your workout."
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Prime ingredients\r\nCitrulline malate 2:1 - 6 to maximize blood flow (nitric oxide booster)\r\nActiGin - Increase VO2 MAX & boost athletic performance\r\nDeer Antler Velvet - Supports accelerated recovery\r\nAlphasize - Clinically shown to sharpen mental focus\r\nAstragin - Clinically shown to increase citrulline absorption by up to 66.7%\r\nBeta-Alanine - promotes strength, endurance, & muscle growth"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "#getbuckedup"
+  },
+  {
+   "type": "FDA Disclaimer Statement",
+   "notes": "These statements have not been evaluated by the Food and Drug Administration. This product is not intended to: diagnose, treat, cure or prevent any disease."
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "Manufactured in USA\r\nDomestic & imported ingredients\r\nGMP Good Manufacturing Practice consistent quality"
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "ActiGin\r\nAstraGin\r\nAlphasize\r\nAlpha-Glyceryl Phosphoryl Choline\r\nRegistered trademarks of NuLiv Science USA Inc. and Chemi Nutra"
+  },
+  {
+   "type": "Suggested/Recommended/Usage/Directions",
+   "notes": "Recommended dosage & directions:\r\nMix 1 well-rounded scoop of BUCKED UP into 6-8oz of water 15-30 minutes prior to physical activity."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Due to its potency, we recommend taking no more than 1 scoop. Do not exceed 2 scoops in a 24-hour period."
+  },
+  {
+   "type": "Precautions re: Children",
+   "notes": "This product is intended for use by adults 18+ \r\nKeep out of reach of children."
+  },
+  {
+   "type": "Precautions re: Pregnant or Nursing or Prescription Medications",
+   "notes": "Manufacturer's disclaimer:\r\nConsult your physician before using this product if you are taking any prescription or over-the-counter medications or supplements. Do not use this product if you are pregnant or nursing."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Do not use this product if you are at risk of or being treated for any medical condition. Discontinue use and consult your healthcare professional if you experience any adverse reaction to this product."
+  }
+ ],
+ "events": [
+  {
+   "type": "Date entered into DSLD",
+   "date": "2025-04-24"
+  }
+ ]
+}

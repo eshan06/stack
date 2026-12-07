@@ -1,3 +1,9 @@
 # Copy to .dev.vars (gitignored) for `npm run dev`. DEMO_KEY is data.gov's public demo key:
 # 30 requests an hour. Deployed, the API uses a real key set with `wrangler secret put`.
 USDA_API_KEY=DEMO_KEY
+# OpenAI key for reading label photos (POST /v1/label-text). Optional locally: without it that
+# route answers "reader-unavailable". Deployed, set it with `wrangler secret put OPENAI_API_KEY`.
+OPENAI_API_KEY=
+# Key for the one-way hash that tells label submitters apart (POST /v1/labels). Without it that
+# route answers 503. Any long random string; deployed, set it with `wrangler secret put SUBMITTER_SECRET`.
+SUBMITTER_SECRET=local-development-only

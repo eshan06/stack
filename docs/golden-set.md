@@ -319,3 +319,74 @@ Avoid-list matches never change this score; they only change your own score when
 | 98 | BSN Chocolate Peanut Butter Flavored Syntha-6 Ultra Premium Protein Matrix Protein Powder Drink Mix, Chocolate Peanut Butter | 1 | 2 | 220 | C2 −5 (medium), C3 −3 (medium), C7 −5 (sucralose, acesulfame K) | **87** | C10 sunflower oil, canola oil |
 | 99 | Zego Organic Plant Protein | 0 | 0 | 0 | none | **100** | none |
 | 100 | Nutrativa Chocolate Caramel Almond Whey Protein Bar, Caramel Almond Chocolate | 5 | 2 | 50 | C1 −10 (medium), C2 −5 (medium) | **85** | C10 canola oil, C8 erythritol |
+
+## Supplement safety
+
+The supplement golden set pins the five safety checks to 50 real labels from the [NIH Dietary Supplement Label Database](https://dsld.od.nih.gov) (DSLD), which is in the public domain.
+Thirty are pre-workouts, five carry an ingredient FDA has acted on (DMAA, DMHA, DMBA or BMPEA), and fifteen are protein powders and other supplements.
+Each label's DSLD JSON, trimmed to the fields the app reads, is in `src/core/__fixtures__/supplements/`.
+
+The expected results come from a separate worksheet that reads the raw DSLD JSON and applies the method as `rules/rules.json` states it, without the app's code.
+`src/core/__tests__/supplementGolden.test.ts` fails if the app gets any status or line differently, if any result lacks evidence or a source, or if caffeine adds up differently.
+It also checks blend detection against DSLD's own rows: every row DSLD marks as a blend with undosed parts must be flagged, with the same count of hidden doses, and no other.
+
+How the worksheet reads a label:
+
+- Testing seal: a printed line naming NSF Certified for Sport, Informed Sport, Informed Choice or BSCG passes; "third-party tested" with no program does not.
+- Heavy metals: "Results published" only for brands that publish per-batch results we link to; otherwise "No public results".
+- Blend: a blend part with no amount (DSLD's "NP"), or a blend that lists its parts only by name, is a hidden dose; one part under its own total hides nothing.
+- Caffeine: caffeine itself counts at its printed amount; a plant source (coffee, tea, guarana and others) with no caffeine amount of its own counts as "no amount".
+- Banned stimulants: any listed ingredient, by any of its names, at any dose.
+
+| DSLD | Product | Third-party tested | Heavy metals | Proprietary blend | Caffeine | Banned stimulants | Passed |
+|---|---|---|---|---|---|---|---|
+| 335107 | Cellucor C4 Original Watermelon | Not passed: No testing program on the label | No public results: No public lab results | Passed: Every dose listed | Passed: 200 mg a scoop | Passed: None on the label | 3 of 5 |
+| 335103 | Cellucor C4 Original Bubble Yum Original | Not passed: No testing program on the label | No public results: No public lab results | Passed: Every dose listed | Passed: 200 mg a scoop | Passed: None on the label | 3 of 5 |
+| 335104 | Cellucor C4 Original Cherry | Not passed: No testing program on the label | No public results: No public lab results | Passed: Every dose listed | Passed: 200 mg a scoop | Passed: None on the label | 3 of 5 |
+| 335116 | Cellucor C4 Ultimate Icy Blue Razz | Not passed: No testing program on the label | No public results: No public lab results | Passed: Every dose listed | Worth a look: 300 mg a scoop | Passed: None on the label | 2 of 5 |
+| 335127 | Cellucor C4 Ultimate Strength Watermelon | Not passed: No testing program on the label | No public results: No public lab results | Worth a look: 2 doses hidden in 150 mg | Worth a look: 300 mg a scoop | Passed: None on the label | 1 of 5 |
+| 295486 | Cellucor C4 Original Orange Burst | Not passed: No testing program on the label | No public results: No public lab results | Worth a look: 3 doses hidden in 425 mg | Passed: 150 mg a scoop | Passed: None on the label | 2 of 5 |
+| 334784 | GHOST Legend Blue Raspberry | Not passed: No testing program on the label | No public results: No public lab results | Worth a look: 6 doses hidden in 3 blends | Worth a look: 300 mg, plus 1 with no amount | Passed: None on the label | 1 of 5 |
+| 334787 | GHOST Legend Welch's Grape | Not passed: No testing program on the label | No public results: No public lab results | Worth a look: 6 doses hidden in 3 blends | Worth a look: 300 mg, plus 1 with no amount | Passed: None on the label | 1 of 5 |
+| 327319 | GHOST Legend Lemon Crush | Not passed: No testing program on the label | No public results: No public lab results | Worth a look: 2 doses hidden in 50 mg | Worth a look: 250 mg, plus 1 with no amount | Passed: None on the label | 1 of 5 |
+| 229010 | DAS Labs Bucked Up Pre-Workout Blue Raz | Not passed: No testing program on the label | No public results: No public lab results | Worth a look: 4 doses hidden in 2 blends | Passed: 200 mg a scoop | Passed: None on the label | 2 of 5 |
+| 329410 | Bucked Up Bucked Up Pre-Workout Iced Tea Lemonade | Not passed: No testing program on the label | No public results: No public lab results | Worth a look: 4 doses hidden in 2 blends | Passed: 200 mg a scoop | Passed: None on the label | 2 of 5 |
+| 328426 | Bucked Up Bucked Up Pre-Workout Gold | Not passed: No testing program on the label | No public results: No public lab results | Worth a look: 4 doses hidden in 2 blends | Passed: 200 mg a scoop | Passed: None on the label | 2 of 5 |
+| 333988 | DAS Labs Bucked Up Pre-Workout KO Kiwi | Not passed: No testing program on the label | No public results: No public lab results | Worth a look: 4 doses hidden in 2 blends | Passed: 200 mg a scoop | Passed: None on the label | 2 of 5 |
+| 232851 | Gorilla Mind Gorilla Mode Mango Peach | Not passed: No testing program on the label | No public results: No public lab results | Passed: No blends on the label | Worth a look: 350 mg a scoop | Passed: None on the label | 2 of 5 |
+| 301124 | Gorilla Mind Gorilla Mode Gorilla Krush | Not passed: No testing program on the label | No public results: No public lab results | Passed: No blends on the label | Passed: 175 mg a serving | Passed: None on the label | 3 of 5 |
+| 298797 | Kaged Pre-Kaged Grape | Passed: Informed Sport, on the label | No public results: No public lab results | Worth a look: 29 doses hidden in 100 mg | Worth a look: 274 mg, plus 2 with no amount | Passed: None on the label | 2 of 5 |
+| 323462 | Kaged Pre-Kaged Cherry Bomb | Passed: Informed Sport, on the label | No public results: No public lab results | Worth a look: 29 doses hidden in 100 mg | Worth a look: 274 mg, plus 2 with no amount | Passed: None on the label | 2 of 5 |
+| 323463 | Kaged Pre-Kaged Elite Fruit Punch | Passed: Informed Sport, on the label | No public results: No public lab results | Worth a look: 2 doses hidden in 150 mg | Worth a look: 388 mg, plus 1 with no amount | Passed: None on the label | 2 of 5 |
+| 277643 | Alani Nu Pre-Workout Mimosa | Not passed: No testing program on the label | No public results: No public lab results | Passed: No blends on the label | Passed: 200 mg a scoop | Passed: None on the label | 3 of 5 |
+| 336633 | Alani Nu Pre-Workout+ Rocket Pop | Not passed: No testing program on the label | No public results: No public lab results | Passed: No blends on the label | Worth a look: 300 mg a scoop | Passed: None on the label | 2 of 5 |
+| 299229 | Ryse Pre-Workout Baja Burst | Not passed: No testing program on the label | No public results: No public lab results | Passed: No blends on the label | Not passed: 416 mg a scoop | Passed: None on the label | 2 of 5 |
+| 264526 | Ryse SunnyD Pre-Workout Tangy Original | Not passed: No testing program on the label | No public results: No public lab results | Passed: No blends on the label | Not passed: 400 mg a scoop | Passed: None on the label | 2 of 5 |
+| 269517 | Redcon1 Total War Blue Raspberry | Not passed: No testing program on the label | No public results: No public lab results | Passed: No blends on the label | Worth a look: 350 mg, plus 1 with no amount | Passed: None on the label | 2 of 5 |
+| 248748 | Legion Pulse Fruit Punch | Not passed: Says tested, names no program | No public results: No public lab results | Passed: No blends on the label | Worth a look: 350 mg a scoop | Passed: None on the label | 2 of 5 |
+| 248750 | Legion Pulse Stim-Free Fruit Punch | Not passed: Says tested, names no program | No public results: No public lab results | Passed: No blends on the label | Passed: None on the label | Passed: None on the label | 3 of 5 |
+| 42244 | ON Optimum Nutrition Gold Standard Pre-Workout Blueberry Lemonade | Passed: Informed Choice, on the label | No public results: No public lab results | Worth a look: 2 doses hidden in 25 mg | Passed: 175 mg a scoop | Passed: None on the label | 3 of 5 |
+| 313189 | RAW Thuper Thavage Pre-Workout White Cherry | Not passed: Says tested, names no program | No public results: No public lab results | Worth a look: 6 doses hidden in 1,000 mg | Not passed: 400 mg a scoop | Passed: None on the label | 1 of 5 |
+| 180041 | Metabolic Nutrition E.S.P. Pre-Workout Blue Raspberry | Not passed: No testing program on the label | No public results: No public lab results | Worth a look: 9 doses hidden in one blend | Worth a look: 1 source with no amount | Passed: None on the label | 1 of 5 |
+| 307031 | Anabolic Warfare Project Bulk | Not passed: No testing program on the label | No public results: No public lab results | Passed: No blends on the label | Passed: None on the label | Passed: None on the label | 3 of 5 |
+| 31742 | Rivalus Pulse | Not passed: No testing program on the label | No public results: No public lab results | Worth a look: 6 doses hidden in 2,400 mg | Passed: None on the label | Passed: None on the label | 2 of 5 |
+| 3416 | USPlabs Jack3d Green Apple | Not passed: No testing program on the label | No public results: No public lab results | Worth a look: 6 doses hidden in 4,145 mg | Worth a look: 1 source with no amount | Not passed: DMAA on the label | 0 of 5 |
+| 21704 | Kempo Nutrition Tiger Claw DMAA | Not passed: No testing program on the label | No public results: No public lab results | Worth a look: 8 doses hidden in 3 blends | Worth a look: 2 sources with no amount | Not passed: 2 on the label | 0 of 5 |
+| 210046 | Medfit RX Dycardrol DMHA Pre-Workout Pump'd Grape Flavored | Not passed: No testing program on the label | No public results: No public lab results | Passed: No blends on the label | Passed: 200 mg a serving | Not passed: DMHA on the label | 2 of 5 |
+| 204923 | Blackstone Labs Dust X Pineapple Mango | Not passed: No testing program on the label | No public results: No public lab results | Passed: No blends on the label | Worth a look: 350 mg a scoop | Not passed: DMHA on the label | 1 of 5 |
+| 266785 | Pharma War Alpha Mood | Not passed: No testing program on the label | No public results: No public lab results | Worth a look: 3 doses hidden in 1,188 mg | Worth a look: 1 source with no amount | Not passed: DMBA on the label | 0 of 5 |
+| 308417 | Optimum Nutrition Gold Standard 100% Whey Vanilla | Passed: Informed Choice, on the label | No public results: No public lab results | Passed: No blends on the label | Passed: None on the label | Passed: None on the label | 4 of 5 |
+| 308404 | ON OPtimum Nutrition Gold Standard 100% Whey Cookies & Cream | Passed: Informed Choice, on the label | No public results: No public lab results | Passed: No blends on the label | Passed: None on the label | Passed: None on the label | 4 of 5 |
+| 302405 | Dymatize ISO100 Hydrolyzed Gourmet Chocolate | Passed: Informed Choice, on the label | No public results: No public lab results | Passed: No blends on the label | Passed: None on the label | Passed: None on the label | 4 of 5 |
+| 210625 | Dymatize ISO100 Clear Grape | Passed: Informed Choice, on the label | No public results: No public lab results | Passed: No blends on the label | Passed: None on the label | Passed: None on the label | 4 of 5 |
+| 305677 | The Isopure Company Isopure Zero Carb Mint Chocolate Chip | Not passed: No testing program on the label | No public results: No public lab results | Passed: No blends on the label | Passed: None on the label | Passed: None on the label | 3 of 5 |
+| 63630 | MuscleTech Performance Series Nitro Tech Strawberry | Not passed: No testing program on the label | No public results: No public lab results | Passed: Every dose listed | Passed: None on the label | Passed: None on the label | 3 of 5 |
+| 327328 | GHOST Whey Protein Cinnabon | Not passed: No testing program on the label | No public results: No public lab results | Passed: No blends on the label | Passed: None on the label | Passed: None on the label | 3 of 5 |
+| 274376 | Legion Whey+ Dutch Chocolate | Not passed: No testing program on the label | No public results: No public lab results | Passed: No blends on the label | Passed: None on the label | Passed: None on the label | 3 of 5 |
+| 323024 | Momentous Essential Protein Vanilla | Passed: NSF Certified for Sport and Informed Sport, on the label | Results published: Momentous publishes results | Passed: Every dose listed | Passed: None on the label | Passed: None on the label | 4 of 5 |
+| 232880 | Klean Athlete Klean Isolate | Passed: NSF Certified for Sport, on the label | No public results: No public lab results | Passed: No blends on the label | Passed: None on the label | Passed: None on the label | 4 of 5 |
+| 309674 | Cellucor Whey Sport Vanilla | Passed: NSF Certified for Sport, on the label | No public results: No public lab results | Passed: No blends on the label | Passed: None on the label | Passed: None on the label | 4 of 5 |
+| 320087 | RAW BUM Itholate Protein Birthday Cake | Not passed: No testing program on the label | No public results: No public lab results | Passed: No blends on the label | Passed: None on the label | Passed: None on the label | 3 of 5 |
+| 312227 | Transparent Labs Creatine HMB Strawberry Lemonade | Passed: Informed Choice, on the label | No public results: No public lab results | Passed: No blends on the label | Passed: None on the label | Passed: None on the label | 4 of 5 |
+| 295773 | Transparent Labs Bulk Strawberry Kiwi | Not passed: No testing program on the label | No public results: No public lab results | Worth a look: 2 doses hidden in 50 mg | Passed: 200 mg a scoop | Passed: None on the label | 2 of 5 |
+| 235619 | Garden of Life Sport Organic Plant-Based Energy + Focus Blackberry Flavor | Passed: NSF Certified for Sport and Informed Choice, on the label | No public results: No public lab results | Worth a look: 7 doses hidden in 2 blends | Worth a look: 1 source with no amount | Passed: None on the label | 2 of 5 |

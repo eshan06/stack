@@ -1,4 +1,6 @@
 /** Buddy Dark design tokens, exactly as the design handoff defines them. */
+import { Platform, type TextStyle } from 'react-native';
+
 import type { ScoreBand } from '../core/gains';
 
 export const colors = {
@@ -39,11 +41,37 @@ export const fonts = {
   manrope800: 'Manrope_800ExtraBold',
 } as const;
 
+/** Unbounded's natural line height, ascent 995 plus descent 245 per 1,000 units of font size. */
+export const UNBOUNDED_NATURAL = 1.24;
+
+/**
+ * An Unbounded text style that puts the glyphs where the designs (CSS) put them.
+ *
+ * CSS centres the glyphs in the line box: half the difference between the line height and the
+ * font's natural height goes above, half below, and that holds when the line is tighter than the
+ * font, as the big score is (84 on 84, against a natural 104). React Native on iOS centres them
+ * only when the line is taller. When it is tighter, iOS keeps the baseline one descent above the
+ * bottom of the line, which draws the glyphs half the difference higher than CSS: 10 pt for the
+ * score. Here that half is moved back down. The shift is visual only, so the box and the layout
+ * around it stay as the design sizes them. Android already centres the glyphs either way.
+ */
+export function unbounded(fontSize: number, lineHeight?: number, letterSpacing?: number): TextStyle {
+  const style: TextStyle = {
+    fontFamily: fonts.unbounded600,
+    fontSize,
+    ...(lineHeight !== undefined && { lineHeight }),
+    ...(letterSpacing !== undefined && { letterSpacing }),
+  };
+  if (lineHeight === undefined || Platform.OS !== 'ios') return style;
+  const shift = (fontSize * UNBOUNDED_NATURAL - lineHeight) / 2;
+  return shift > 0 ? { ...style, transform: [{ translateY: Math.round(shift * 100) / 100 }] } : style;
+}
+
 export const type = {
-  wordmark: { fontFamily: fonts.unbounded600, fontSize: 18, letterSpacing: -0.36, color: colors.text },
-  score: { fontFamily: fonts.unbounded600, fontSize: 84, lineHeight: 84, letterSpacing: -3.36 },
-  screenTitle: { fontFamily: fonts.unbounded600, fontSize: 24, lineHeight: 29, letterSpacing: -0.48, color: colors.text },
-  verdict: { fontFamily: fonts.unbounded600, fontSize: 19, lineHeight: 24, letterSpacing: -0.19, color: colors.text },
+  wordmark: { ...unbounded(18, undefined, -0.36), color: colors.text },
+  score: { ...unbounded(84, 84, -3.36), fontVariant: ['tabular-nums'] },
+  screenTitle: { ...unbounded(24, 29, -0.48), color: colors.text },
+  verdict: { ...unbounded(19, 24, -0.19), color: colors.text },
   rowTitle: { fontFamily: fonts.manrope800, fontSize: 15, lineHeight: 20, color: colors.text },
   secondary: { fontFamily: fonts.manrope600, fontSize: 13, lineHeight: 18, color: colors.muted },
   body: { fontFamily: fonts.manrope600, fontSize: 15, lineHeight: 22, color: colors.muted },

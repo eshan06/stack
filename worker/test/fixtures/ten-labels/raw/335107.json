@@ -1,0 +1,41 @@
+{
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-12-07T06:10:23.975Z",
+  "response": {
+    "object": "response",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "output": [
+      {
+        "content": [
+          {
+            "annotations": [],
+            "logprobs": [],
+            "text": "{\n  \"name\": null,\n  \"brand\": null,\n  \"servingLabel\": \"8.9g (Approx. 1 level scoop)\",\n  \"servingG\": 8.9,\n  \"rows\": [\n    {\n      \"name\": \"Calories\",\n      \"amount\": 10,\n      \"unit\": \"kcal\",\n      \"blend\": false,\n      \"members\": []\n    },\n    {\n      \"name\": \"Total Carbohydrate\",\n      \"amount\": null,\n      \"unit\": null,\n      \"blend\": false,\n      \"members\": []\n    },\n    {\n      \"name\": \"Total Sugars\",\n      \"amount\": null,\n      \"unit\": null,\n      \"blend\": false,\n      \"members\": []\n    },\n    {\n      \"name\": \"Includes 0g Added Sugars\",\n      \"amount\": 0,\n      \"unit\": \"g\",\n      \"blend\": false,\n      \"members\": []\n    },\n    {\n      \"name\": \"Vitamin B6 (as Pyridoxal-5-Phosphate)\",\n      \"amount\": 3.4,\n      \"unit\": \"mg\",\n      \"blend\": false,\n      \"members\": []\n    },\n    {\n      \"name\": \"Folate (as 6S-5-Methyltetrahydrofolate calcium salt)\",\n      \"amount\": 100,\n      \"unit\": \"mcg DFE\",\n      \"blend\": false,\n      \"members\": []\n    },\n    {\n      \"name\": \"Vitamin B12 (as Methylcobalamin)\",\n      \"amount\": 6,\n      \"unit\": \"mcg\",\n      \"blend\": false,\n      \"members\": []\n    },\n    {\n      \"name\": \"Choline (as Choline Bitartrate)\",\n      \"amount\": 225,\n      \"unit\": \"mg\",\n      \"blend\": false,\n      \"members\": []\n    },\n    {\n      \"name\": \"Muscular Endurance & Performance Booster\",\n      \"amount\": 4.5,\n      \"unit\": \"g\",\n      \"blend\": true,\n      \"members\": [\n        {\n          \"name\": \"CarnoSyn\u00ae Beta-Alanine\",\n          \"amount\": null,\n          \"unit\": null\n        },\n        {\n          \"name\": \"Velox\u00ae Patented Performance Blend\",\n          \"amount\": null,\n          \"unit\": null\n        },\n        {\n          \"name\": \"L-Citrulline\",\n          \"amount\": 1.2,\n          \"unit\": \"g\"\n        },\n        {\n          \"name\": \"L-Arginine\",\n          \"amount\": 1.2,\n          \"unit\": \"g\"\n        },\n        {\n          \"name\": \"PeptiPump\u00ae Bioactive Lentil peptides\",\n          \"amount\": 100,\n          \"unit\": \"mg\"\n        },\n        {\n          \"name\": \"Creatine Nitrate (as NO3-T\u00ae)\",\n          \"amount\": null,\n          \"unit\": null\n        }\n      ]\n    },\n    {\n      \"name\": \"Explosive Energy & Focus Complex\",\n      \"amount\": 205,\n      \"unit\": \"mg\",\n      \"blend\": true,\n      \"members\": [\n        {\n          \"name\": \"Caffeine Anhydrous\",\n          \"amount\": 200,\n          \"unit\": \"mg\"\n        },\n        {\n          \"name\": \"Toothed Clubmoss (Huperzia serrata) aerial parts extract\",\n          \"amount\": 5,\n          \"unit\": \"mg\"\n        },\n        {\n          \"name\": \"(std. 1% Huperzine A)\",\n          \"amount\": null,\n          \"unit\": null\n        }\n      ]\n    }\n  ],\n  \"otherIngredients\": \"Citric Acid, Malic Acid, Silicon Dioxide, Artificial Flavors, Calcium Silicate, Sucralose, Acesulfame Potassium, Vegetable Juice Powder (color), Beta-Carotene (color).\",\n  \"statements\": [],\n  \"unsure\": []\n}",
+            "type": "output_text"
+          }
+        ],
+        "phase": "final_answer",
+        "role": "assistant",
+        "status": "completed",
+        "type": "message"
+      }
+    ],
+    "usage": {
+      "input_tokens": 907,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 849,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 1756
+    }
+  }
+}

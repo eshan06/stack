@@ -9,6 +9,7 @@ import { methodVersion } from '../core/rules';
 import { APP_VERSION } from '../data/api';
 import { useAppState } from '../data/AppState';
 import { formatDate } from '../core/methodology';
+import { ScanLogProbe } from '../features/profile/ScanLogProbe';
 import { Card } from '../ui/components';
 import { Mascot } from '../ui/Mascot';
 import { Page } from '../ui/Page';
@@ -31,6 +32,7 @@ export default function Profile() {
 
   return (
     <Page title="Profile" back="Back to scanner" testID="profile">
+      <ScanLogProbe />
       <Card style={styles.intro}>
         <View style={styles.introRow}>
           <Mascot width={52} />
@@ -85,7 +87,7 @@ export default function Profile() {
           danger
           icon="trash"
           title="Delete my data"
-          detail="Avoid list and recent lookups"
+          detail="Avoid list, settings and scan history"
           onPress={() => router.push('/delete-data')}
           testID="delete-data"
         />
@@ -100,7 +102,7 @@ export default function Profile() {
 
 const styles = StyleSheet.create({
   text: { flex: 1, minWidth: 0 },
-  intro: { marginTop: 18, padding: 14 },
+  intro: { marginTop: 18, paddingVertical: 14 },
   introRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   section: { marginTop: 22 },
   card: { marginTop: 8 },

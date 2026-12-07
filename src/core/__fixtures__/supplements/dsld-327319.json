@@ -1,0 +1,423 @@
+{
+ "id": 327319,
+ "fullName": "Legend Lemon Crush",
+ "brandName": "GHOST",
+ "upcSku": "8 10085 81986 8",
+ "entryDate": "2025-04-24",
+ "servingSizes": [
+  {
+   "order": 1,
+   "minQuantity": 14.5,
+   "unit": "Gram(s)",
+   "notes": "1 Scoop",
+   "maxQuantity": 14.5
+  }
+ ],
+ "ingredientRows": [
+  {
+   "name": "Calories",
+   "category": "other",
+   "ingredientGroup": "Calories",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 5,
+     "unit": "Calorie(s)",
+     "operator": "=",
+     "servingSizeQuantity": 14.5,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Total Carbohydrates",
+   "category": "sugar",
+   "ingredientGroup": "Carbohydrate",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1,
+     "unit": "Gram(s)",
+     "operator": "=",
+     "servingSizeQuantity": 14.5,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "Total Sugars",
+     "category": "sugar",
+     "ingredientGroup": "Sugar",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "Gram(s)",
+       "operator": "=",
+       "servingSizeQuantity": 14.5,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ],
+     "nestedRows": [
+      {
+       "name": "Added Sugars",
+       "category": "sugar",
+       "ingredientGroup": "Sugar",
+       "quantity": [
+        {
+         "servingSizeOrder": 1,
+         "quantity": 0,
+         "unit": "Gram(s)",
+         "operator": "=",
+         "servingSizeQuantity": 14.5,
+         "servingSizeUnit": "Gram(s)"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Choline",
+   "category": "vitamin",
+   "ingredientGroup": "Choline",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 200,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 14.5,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Vitacholine"
+    }
+   ]
+  },
+  {
+   "name": "Potassium",
+   "category": "mineral",
+   "ingredientGroup": "Potassium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 110,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 14.5,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "GHOST Legend",
+   "category": "blend",
+   "ingredientGroup": "Proprietary Blend",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "operator": "=",
+     "servingSizeQuantity": 14.5,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "L-Citrulline, Fermented",
+     "category": "amino acid",
+     "ingredientGroup": "Citrulline",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 4000,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 14.5,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "Beta-Alanine",
+     "category": "amino acid",
+     "ingredientGroup": "Beta-Alanine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 3200,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 14.5,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "Nitrosigine",
+     "category": "non-nutrient/non-botanical",
+     "ingredientGroup": "Arginine silicate inositol",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 1500,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 14.5,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ],
+     "forms": [
+      {
+       "order": 1,
+       "name": "Inositol-Stabilized Arginine Silicate"
+      }
+     ]
+    },
+    {
+     "name": "Vitacholine",
+     "category": "vitamin",
+     "ingredientGroup": "Choline",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 500,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 14.5,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ],
+     "forms": [
+      {
+       "order": 1,
+       "name": "Choline Bitartrate"
+      }
+     ]
+    },
+    {
+     "name": "Caffeine, Natural",
+     "category": "non-nutrient/non-botanical",
+     "ingredientGroup": "Caffeine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 250,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 14.5,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ],
+     "forms": [
+      {
+       "order": 1,
+       "name": "Coffee"
+      }
+     ]
+    },
+    {
+     "name": "Theobromine",
+     "category": "non-nutrient/non-botanical",
+     "ingredientGroup": "Theobromine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 100,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 14.5,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "NeuroFactor",
+     "category": "botanical",
+     "ingredientGroup": "Coffee",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 100,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 14.5,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ],
+     "forms": [
+      {
+       "order": 1,
+       "name": "Coffee Fruit Extract"
+      }
+     ]
+    },
+    {
+     "name": "AstraGin",
+     "category": "blend",
+     "ingredientGroup": "Proprietary Blend",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 50,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 14.5,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ],
+     "forms": [
+      {
+       "order": 1,
+       "name": "Astragalus membranaceus Root Extract"
+      },
+      {
+       "order": 2,
+       "name": "Panax notoginseng Root Extract"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "otheringredients": {
+  "text": null,
+  "ingredients": [
+   {
+    "order": 1,
+    "name": "Citric Acid",
+    "forms": []
+   },
+   {
+    "order": 2,
+    "name": "Malic Acid",
+    "forms": []
+   },
+   {
+    "order": 3,
+    "name": "Natural Flavors",
+    "forms": []
+   },
+   {
+    "order": 4,
+    "name": "Silicon Dioxide",
+    "forms": []
+   },
+   {
+    "order": 5,
+    "name": "Calcium Silicate",
+    "forms": []
+   },
+   {
+    "order": 6,
+    "name": "Tartaric Acid",
+    "forms": []
+   },
+   {
+    "order": 7,
+    "name": "Sucralose",
+    "forms": []
+   },
+   {
+    "order": 8,
+    "name": "Acesulfame Potassium",
+    "forms": []
+   },
+   {
+    "order": 9,
+    "name": "Beta-Carotene",
+    "forms": []
+   }
+  ]
+ },
+ "statements": [
+  {
+   "type": "Suggested/Recommended/Usage/Directions",
+   "notes": "Suggested use: Do not exceed 1 scoop per day. Mix 1 scoop (1 serving) of GHOST LEGEND with 6-8 oz of water or beverage of choice. Vary amount of liquid to taste. Start with less than 1 scoop to assess your tolerance. Consume prior to exercise on training days."
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "GHOST LEGEND was conceived to power legendary in all of its forms\r\nFitness\r\nSport\r\nParty\r\nEnergy"
+  },
+  {
+   "type": "Precautions re: Children",
+   "notes": "Warning: This product is only intended for healthy adults, 18 years of age or older.\r\nKeep out of reach of children."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Do not exceed recommendations for suggested use."
+  },
+  {
+   "type": "Precautions re: Pregnant or Nursing or Prescription Medications",
+   "notes": "Before using this product, consult a licensed, qualified healthcare professional, especially if: you are taking any prescription or over-the-counter medications or other dietary supplements, or if you have, or have been treated for, diagnosed with or have a family history of, any medical condition.\r\nNot for use by women that are pregnant, nursing, or trying to become pregnant."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Immediately discontinue use and consult a licensed, qualified healthcare professional if you experience any adverse reaction to this product.\r\nThis product contains 250mg of Caffeine per serving and may not be suitable for individuals who are sensitive to caffeine. Do not consume caffeine from other sources while taking this product as too much caffeine may cause nervousness, irritability, sleeplessness, and occasionally rapid heartbeat. Discontinue use two weeks prior to surgery. Consuming this product within 4 hours of bedtime may cause difficulty sleeping. Beta Alanine may cause a harmless, temporary tingling sensation. Consume as part of a healthy diet and exercise program, and drink plenty of water."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "California Prop 65 Warning: This product may expose you to chemicals known to the State of California to cause cancer and birth defects or other reproductive harm. For more information, go to www.P65Warnings.ca.gov.\r\nDo not use if safety seal is broken or missing."
+  },
+  {
+   "type": "Storage",
+   "notes": "Store in a cool, dry place.\r\nContents sold by weight not volume, some settling may occur."
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "Manufactured in the U.S.A. in a GMP facility\r\nContains ingredients of international and domestic origin"
+  },
+  {
+   "type": "FDA Disclaimer Statement",
+   "notes": "These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure or prevent any disease."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Follow us @GHOSTLIFESTYLE\r\nTwitter\r\nFacebook\r\nInstagram\r\nYouTube\r\nTikTok\r\nwww.GHOSTLIFESTYLE.com"
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "GHOST\r\nBe Seen"
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Pre-Workout"
+  },
+  {
+   "type": "FDA Statement of Identity",
+   "notes": "Dietary Supplement"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Lemon Crush\r\nNaturally and artificially flavored"
+  },
+  {
+   "type": "Formulation re: Vegetarian/Vegan",
+   "notes": "V Vegan Friendly"
+  },
+  {
+   "type": "Formulation re: Does NOT Contain",
+   "notes": "GF Gluten Free\r\nSF Soy Free\r\nSugar Free"
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "AstraGin, NuLiv Science USA, Inc.\r\nNeuroFactor is a trademark of VDF FutureCeuticals, Inc.\r\nNitrosigine is a registered trademark of Nutrition21, LLC.\r\nVitaCholine is a registered trademark of Balchem Corporation."
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "AstraGin\r\nNeuroFactor\r\nNitrosigine\r\nVitaCholine"
+  }
+ ],
+ "events": [
+  {
+   "type": "Date entered into DSLD",
+   "date": "2025-04-24"
+  }
+ ]
+}

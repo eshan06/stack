@@ -1,0 +1,391 @@
+{
+ "id": 320087,
+ "fullName": "BUM Itholate Protein Birthday Cake",
+ "brandName": "RAW",
+ "upcSku": "",
+ "entryDate": "2024-11-22",
+ "servingSizes": [
+  {
+   "order": 1,
+   "minQuantity": 33,
+   "unit": "Gram(s)",
+   "notes": "1 scoop",
+   "maxQuantity": 33
+  }
+ ],
+ "ingredientRows": [
+  {
+   "name": "Calories",
+   "category": "other",
+   "ingredientGroup": "Calories",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 120,
+     "unit": "Calorie(s)",
+     "operator": "=",
+     "servingSizeQuantity": 33,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Total Fat",
+   "category": "fat",
+   "ingredientGroup": "Fat (unspecified)",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0.5,
+     "unit": "Gram(s)",
+     "operator": "=",
+     "servingSizeQuantity": 33,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "Saturated Fat",
+     "category": "fat",
+     "ingredientGroup": "Saturated fat",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0.5,
+       "unit": "Gram(s)",
+       "operator": "=",
+       "servingSizeQuantity": 33,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Cholesterol",
+   "category": "fat",
+   "ingredientGroup": "Cholesterol",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 5,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 33,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Sodium",
+   "category": "mineral",
+   "ingredientGroup": "Sodium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 109,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 33,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Total Carbohydrates",
+   "category": "sugar",
+   "ingredientGroup": "Carbohydrate",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 4,
+     "unit": "Gram(s)",
+     "operator": "=",
+     "servingSizeQuantity": 33,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "Total Sugars",
+     "category": "sugar",
+     "ingredientGroup": "Sugar",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 2,
+       "unit": "Gram(s)",
+       "operator": "=",
+       "servingSizeQuantity": 33,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ],
+     "nestedRows": [
+      {
+       "name": "Added Sugars",
+       "category": "sugar",
+       "ingredientGroup": "Sugar",
+       "quantity": [
+        {
+         "servingSizeOrder": 1,
+         "quantity": 2,
+         "unit": "Gram(s)",
+         "operator": "=",
+         "servingSizeQuantity": 33,
+         "servingSizeUnit": "Gram(s)"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Protein",
+   "category": "protein",
+   "ingredientGroup": "Protein",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 25,
+     "unit": "Gram(s)",
+     "operator": "=",
+     "servingSizeQuantity": 33,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Calcium",
+   "category": "mineral",
+   "ingredientGroup": "Calcium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 128,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 33,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Iron",
+   "category": "mineral",
+   "ingredientGroup": "Iron",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1.3,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 33,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Phosphorus",
+   "category": "mineral",
+   "ingredientGroup": "Phosphorus",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 72,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 33,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Magnesium",
+   "category": "mineral",
+   "ingredientGroup": "Magnesium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 26,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 33,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Chloride",
+   "category": "mineral",
+   "ingredientGroup": "Chloride",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 62,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 33,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Potassium",
+   "category": "mineral",
+   "ingredientGroup": "Potassium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 127,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 33,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Whey Protein Isolate",
+   "category": "protein",
+   "ingredientGroup": "Whey Protein",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 28,
+     "unit": "Gram(s)",
+     "operator": "=",
+     "servingSizeQuantity": 33,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  }
+ ],
+ "otheringredients": {
+  "text": null,
+  "ingredients": [
+   {
+    "order": 1,
+    "name": "Sugar",
+    "forms": []
+   },
+   {
+    "order": 2,
+    "name": "Corn Syrup",
+    "forms": []
+   },
+   {
+    "order": 3,
+    "name": "Corn Cereal",
+    "forms": []
+   },
+   {
+    "order": 4,
+    "name": "Corn Starch",
+    "forms": []
+   },
+   {
+    "order": 5,
+    "name": "Palm Oil, Hydrogenated",
+    "forms": []
+   },
+   {
+    "order": 6,
+    "name": "Natural and Artificial flavor",
+    "forms": []
+   },
+   {
+    "order": 7,
+    "name": "Red # 40",
+    "forms": []
+   },
+   {
+    "order": 8,
+    "name": "Yellow #6",
+    "forms": []
+   },
+   {
+    "order": 9,
+    "name": "Blue #1",
+    "forms": []
+   },
+   {
+    "order": 10,
+    "name": "Yellow #5",
+    "forms": []
+   },
+   {
+    "order": 11,
+    "name": "Natural & Artificial Flavors",
+    "forms": []
+   },
+   {
+    "order": 12,
+    "name": "Silicon",
+    "forms": []
+   },
+   {
+    "order": 13,
+    "name": "Gum Acacia",
+    "forms": []
+   },
+   {
+    "order": 14,
+    "name": "Guar Gum",
+    "forms": []
+   },
+   {
+    "order": 15,
+    "name": "Xanthan Gum",
+    "forms": []
+   },
+   {
+    "order": 16,
+    "name": "Sucralose",
+    "forms": []
+   },
+   {
+    "order": 17,
+    "name": "Sodium Chloride",
+    "forms": []
+   },
+   {
+    "order": 18,
+    "name": "Sunflower Lecithin",
+    "forms": []
+   }
+  ]
+ },
+ "statements": [
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Raw X Bum Collab Est. 2021"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Don't be a bum. Train hard. Sleep harder. Add another plate. Love your mom. No regrets. Stay hungry. Drink your water. Fall in love. Saturdays are for the boys. Dream big. Never quit. Be honest. Take responsibility. Take risks. Dare to lead. Own your sh*t.\r\nRemember to live. Laugh and all that bullsh*t. Get Raw. Be a Thavage."
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Get huge. Get shredded. Lift more. Run further. Jump higher. "
+  },
+  {
+   "type": "FDA Statement of Identity",
+   "notes": "Dietary Supplement"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Birthday Cake naturally and artificially flavored"
+  },
+  {
+   "type": "Precautions re: Allergies",
+   "notes": "Contains: Milk (Whey)\r\nManufactured in a facility which processes eggs, fish, shellfish, tree nuts, peanuts, wheat, soy, and sesame."
+  }
+ ],
+ "events": [
+  {
+   "type": "Date entered into DSLD",
+   "date": "2024-11-22"
+  }
+ ]
+}

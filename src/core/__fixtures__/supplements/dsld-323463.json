@@ -1,0 +1,686 @@
+{
+ "id": 323463,
+ "fullName": "Pre-Kaged Elite Fruit Punch",
+ "brandName": "Kaged",
+ "upcSku": "8 50015 10796 2",
+ "entryDate": "2025-01-23",
+ "servingSizes": [
+  {
+   "order": 1,
+   "minQuantity": 36,
+   "unit": "Gram(s)",
+   "notes": "1 Scoop",
+   "maxQuantity": 36
+  }
+ ],
+ "ingredientRows": [
+  {
+   "name": "Calories",
+   "category": "other",
+   "ingredientGroup": "Calories",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 25,
+     "unit": "Calorie(s)",
+     "operator": "=",
+     "servingSizeQuantity": 36,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Total Carbohydrates",
+   "category": "sugar",
+   "ingredientGroup": "Carbohydrate",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 2,
+     "unit": "Gram(s)",
+     "operator": "=",
+     "servingSizeQuantity": 36,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "Total Sugars",
+     "category": "sugar",
+     "ingredientGroup": "Sugar",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 1,
+       "unit": "Gram(s)",
+       "operator": "=",
+       "servingSizeQuantity": 36,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Niacin",
+   "category": "vitamin",
+   "ingredientGroup": "Niacin",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 30,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 36,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Niacinamide"
+    }
+   ]
+  },
+  {
+   "name": "Vitamin B6",
+   "category": "vitamin",
+   "ingredientGroup": "Vitamin B6",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 35,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 36,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Pyridoxal 5-Phosphate"
+    }
+   ]
+  },
+  {
+   "name": "Vitamin B12",
+   "category": "vitamin",
+   "ingredientGroup": "Vitamin B12",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1000,
+     "unit": "mcg",
+     "operator": "=",
+     "servingSizeQuantity": 36,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Methylcobalamin"
+    }
+   ]
+  },
+  {
+   "name": "Magnesium",
+   "category": "mineral",
+   "ingredientGroup": "Magnesium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 65,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 36,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Magnesium Citrate"
+    }
+   ]
+  },
+  {
+   "name": "Sodium",
+   "category": "mineral",
+   "ingredientGroup": "Sodium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 280,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 36,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Himalayan Pink Sea Salt"
+    }
+   ]
+  },
+  {
+   "name": "Potassium",
+   "category": "mineral",
+   "ingredientGroup": "Potassium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 250,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 36,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Coconut Fruit Water, Powder"
+    },
+    {
+     "order": 2,
+     "name": "Dipotassium Phosphate"
+    },
+    {
+     "order": 3,
+     "name": "Potassium Citrate"
+    }
+   ]
+  },
+  {
+   "name": "Pump & Performance",
+   "category": "other",
+   "ingredientGroup": "Header",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "operator": "=",
+     "servingSizeQuantity": 36,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "L-Citrulline",
+     "category": "amino acid",
+     "ingredientGroup": "Citrulline",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 10000,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 36,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "CarnoSyn",
+     "category": "amino acid",
+     "ingredientGroup": "Beta-Alanine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 3200,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 36,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ],
+     "forms": [
+      {
+       "order": 1,
+       "name": "Beta-Alanine"
+      }
+     ]
+    },
+    {
+     "name": "CreaClear",
+     "category": "non-nutrient/non-botanical",
+     "ingredientGroup": "Creatine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 3000,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 36,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ],
+     "forms": [
+      {
+       "order": 1,
+       "name": "Creatine Monohydrate"
+      }
+     ]
+    },
+    {
+     "name": "NO3-T",
+     "category": "non-nutrient/non-botanical",
+     "ingredientGroup": "Creatine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 2000,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 36,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ],
+     "forms": [
+      {
+       "order": 1,
+       "name": "Creatine Nitrate"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Power & Burn",
+   "category": "blend",
+   "ingredientGroup": "Proprietary Blend",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "operator": "=",
+     "servingSizeQuantity": 36,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "BetaPower",
+     "category": "non-nutrient/non-botanical",
+     "ingredientGroup": "Betaine Anhydrous",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 2500,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 36,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ],
+     "forms": [
+      {
+       "order": 1,
+       "name": "Betaine Anhydrous"
+      }
+     ]
+    },
+    {
+     "name": "Carnipure",
+     "category": "non-nutrient/non-botanical",
+     "ingredientGroup": "L-Carnitine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 1500,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 36,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ],
+     "forms": [
+      {
+       "order": 1,
+       "name": "L-Carnitine L-Tartrate"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Cellular Hydration & ATP Amplifier",
+   "category": "blend",
+   "ingredientGroup": "Blend",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "operator": "=",
+     "servingSizeQuantity": 36,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "Taurine",
+     "category": "non-nutrient/non-botanical",
+     "ingredientGroup": "Taurine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 2000,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 36,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "Coconut Fruit Water, Powder",
+     "category": "botanical",
+     "ingredientGroup": "Coconut",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 500,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 36,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "elevATP",
+     "category": "blend",
+     "ingredientGroup": "Proprietary Blend (Combination)",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 150,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 36,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ],
+     "forms": [
+      {
+       "order": 1,
+       "name": "Ancient Peat extract"
+      },
+      {
+       "order": 2,
+       "name": "Apple fruit extract"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Energy & Focus",
+   "category": "blend",
+   "ingredientGroup": "Blend",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "operator": "=",
+     "servingSizeQuantity": 36,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "L-Tyrosine",
+     "category": "amino acid",
+     "ingredientGroup": "Tyrosine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 2500,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 36,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "Caffeine",
+     "category": "non-nutrient/non-botanical",
+     "ingredientGroup": "Caffeine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 388,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 36,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ],
+     "forms": [
+      {
+       "order": 1,
+       "name": "AmaTea"
+      },
+      {
+       "order": 2,
+       "name": "PurCaf"
+      }
+     ]
+    },
+    {
+     "name": "AlphaSize",
+     "category": "non-nutrient/non-botanical",
+     "ingredientGroup": "Alpha-GPC",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 300,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 36,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ],
+     "forms": [
+      {
+       "order": 1,
+       "name": "Alpha-Glycerylphosphorylcholine"
+      }
+     ]
+    },
+    {
+     "name": "AmaTea",
+     "category": "botanical",
+     "ingredientGroup": "Guayusa",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 100,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 36,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ],
+     "forms": [
+      {
+       "order": 1,
+       "name": "Guayusa Leaf Extract"
+      }
+     ]
+    },
+    {
+     "name": "Huperzia serrata Whole Herb Extract",
+     "category": "botanical",
+     "ingredientGroup": "Toothed Clubmoss",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 10,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 36,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ],
+     "forms": [
+      {
+       "order": 1,
+       "name": "Huperzine A"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "otheringredients": {
+  "text": null,
+  "ingredients": [
+   {
+    "order": 1,
+    "name": "Natural Flavors",
+    "forms": []
+   },
+   {
+    "order": 2,
+    "name": "Citric Acid",
+    "forms": []
+   },
+   {
+    "order": 3,
+    "name": "Malic Acid",
+    "forms": []
+   },
+   {
+    "order": 4,
+    "name": "Silicon Dioxide",
+    "forms": []
+   },
+   {
+    "order": 5,
+    "name": "Calcium Silicate",
+    "forms": []
+   },
+   {
+    "order": 6,
+    "name": "Steviol Glycosides",
+    "forms": []
+   },
+   {
+    "order": 7,
+    "name": "Sucralose",
+    "forms": []
+   },
+   {
+    "order": 8,
+    "name": "Vegetable, Powder",
+    "forms": []
+   }
+  ]
+ },
+ "statements": [
+  {
+   "type": "Formulation re: Other",
+   "notes": "Energy Focus Hydration\r\nEndurance Strength Pump Power"
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Level up your evolution\r\nPre-Kaged Elite is not for the faint of heart. "
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Clean energy, enhanced mental focus, and bigger pumps than ever before. Formulated with twenty of the highest quality ingredients in the world to bring you a pre-workout experience so intense, and so powerful, your training will never be the same."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "We Are Kaged\r\nWe are Kaged, the elite supplement brand. We provide you with the highest quality formulas in the world to help you lift heavier, be healthier, and evolve into the strongest version of yourself."
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "MicroPure Quality Guarantee\r\nInformed Sport We Test You Trust\r\nBanned Substance Tested Every Batch"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Never Stop Evolving"
+  },
+  {
+   "type": "FDA Disclaimer Statement",
+   "notes": "These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure or prevent any disease."
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "10 grams L-Citrulline\r\n5 Grams Creatine\r\n3.2 grams Beta-Alanine\r\n388 milligrams organic caffeine\r\n"
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Advanced pre-workout"
+  },
+  {
+   "type": "FDA Statement of Identity",
+   "notes": "Dietary Supplement"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Fruit punch \r\nNaturally flavored"
+  },
+  {
+   "type": "Precautions re: Allergies",
+   "notes": "Contains: Tree nuts (Coconut)"
+  },
+  {
+   "type": "Suggested/Recommended/Usage/Directions",
+   "notes": "Directions: Mix 1 scoop in 10-12 ounces of cold water. Consume 20-30 minutes before your workout.\r\nStart with 1/2 scoop to assess tolerance."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Do not exceed more than 1 scoop per day.\r\nWarning: Contains 388 mg of caffeine per serving or about as much caffeine as 4 cups of coffee. Avoid using with other caffeinated products or if you are sensitive to caffeine because caffeine may cause nervousness, irritability, sleeplessness and occasionally, rapid heartbeat."
+  },
+  {
+   "type": "Precautions re: Pregnant or Nursing or Prescription Medications",
+   "notes": "Consult your physician prior to using this product if you are pregnant, nursing, under 18 years of age, taking medication or have a medical condition.\t"
+  },
+  {
+   "type": "Precautions re: Children",
+   "notes": "Consult your physician prior to using this product if you are pregnant, nursing, under 18 years of age, taking medication or have a medical condition.\t\r\nKeep out of reach of children."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Discontinue use two week prior to surgery.\r\nFor California Consumers: Warning:\r\nConsuming this product can expose you to chemicals including lead, which is known to the State of California to cause cancer and birth defects or other reproductive harm. For more information go to www.P65Warnings.ca.gov/food.\r\n"
+  },
+  {
+   "type": "Storage",
+   "notes": "Exposure to moisture or heat may cause powder to clump or harden. Store in a cool, dry place, avoid direct sunlight, humidity, and high temperatures. Replace lid securely after use. Contents may settle during shipping. Sold by weight, not volume."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "This product contains a silica gel pack. Do not eat."
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "Copyright 2022 Kaged Muscle LLC. NO3-T is a registered trademark of ThermoLife International LLC, this mark covers the use of one or more patents listed at www.NO3-T.com/patents. BetaPowder is a registered trademark of DuPont or its affiliates. PurCaf is a registered trademark of Applied Food Sciences, Inc. Natural Alternatives International (NAI) is the owner of patents as listed on www.carnosyn.com and registered trademark CarnoSyn. Carnipure and the Carnipure logo are registered trademarks of Lonza Ltd, Switzerland. elevATP is a registered trademark of VDF FutureCeuticals, Inc. AMATEA Guayusa Extract is a registered trademark of Applied Food Sciences, Inc. \r\nNO3T Nitrate Technology NO3T.com/Patents\r\nCarnoSyn Carnosine Synthesizer\r\nPurCaf Organic Caffeine\r\nelevATP Strength. Power. Performance."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "33.659485,-117.998802\r\nInstagram \r\nFacebook \r\nTwitter \r\nYouTube\t"
+  },
+  {
+   "type": "Formula re: Type",
+   "notes": "Developed for elite athletes who want more - who need more - to dominate their workouts."
+  }
+ ],
+ "events": [
+  {
+   "type": "Date entered into DSLD",
+   "date": "2025-01-23"
+  }
+ ]
+}

@@ -6,15 +6,22 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAppState } from '../data/AppState';
 import { PillButton, TintIcon } from '../ui/components';
 import { Sheet } from '../ui/Sheet';
-import { colors, fonts, type } from '../ui/theme';
+import { colors, fonts, type, unbounded } from '../ui/theme';
 
 export default function DeleteData() {
   const { deleteAll } = useAppState();
   const [deleting, setDeleting] = useState(false);
+  const [failed, setFailed] = useState(false);
   const confirm = async () => {
     setDeleting(true);
-    await deleteAll();
-    router.back();
+    setFailed(false);
+    try {
+      await deleteAll();
+      router.back();
+    } catch {
+      setFailed(true);
+      setDeleting(false);
+    }
   };
   return (
     <Sheet label="Delete my data" testID="delete-sheet">
@@ -24,9 +31,14 @@ export default function DeleteData() {
           Delete everything?
         </Text>
         <Text style={[type.body, styles.text]}>
-          Your avoid list, settings and recent lookups go. There&apos;s no account, so there&apos;s no copy to bring
-          back.
+          Your avoid list, settings and scan history go. Labels you shared stay, with no name on them. There&apos;s no
+          account, so there&apos;s no copy to bring back.
         </Text>
+        {failed ? (
+          <Text style={[type.body, styles.text, { color: colors.bad }]} accessibilityRole="alert">
+            Couldn&apos;t finish deleting. Try again.
+          </Text>
+        ) : null}
       </View>
       <PillButton
         label="Delete my data"
@@ -47,10 +59,7 @@ const styles = StyleSheet.create({
   body: { marginTop: 22, alignItems: 'center' },
   title: {
     marginTop: 16,
-    fontFamily: fonts.unbounded600,
-    fontSize: 20,
-    lineHeight: 25,
-    letterSpacing: -0.2,
+    ...unbounded(20, 25, -0.2),
     color: colors.text,
     textAlign: 'center',
   },

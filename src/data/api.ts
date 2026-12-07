@@ -6,7 +6,9 @@
 import NetInfo from '@react-native-community/netinfo';
 import Constants from 'expo-constants';
 
-import type { LookupResponse, ReportBody, SourceInfo } from '../core/api';
+import type { ContributeBody, LabelTextBody, LabelTextResponse, LookupResponse, ReportBody, SourceInfo, SupplementLookupResponse } from '../core/api';
+import type { LabelDraft } from '../core/labelDraft';
+import type { SupplementLabel } from '../core/supplement';
 import type { Product } from '../core/product';
 import { parseRules, type Rules } from '../core/rules';
 
@@ -15,6 +17,8 @@ export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:878
 export const APP_VERSION = Constants.expoConfig?.version ?? '0.0.0';
 
 const TIMEOUT_MS = 12_000;
+/** Reading a label waits for a language model: the API gives it 30 seconds, so the app waits 35. */
+export const LABEL_READ_TIMEOUT_MS = 35_000;
 
 export type ErrorReason = 'offline' | 'down' | 'busy';
 
@@ -32,9 +36,9 @@ async function phoneIsOnline(): Promise<boolean> {
   return state.isConnected !== false && state.isInternetReachable !== false;
 }
 
-async function request(path: string, init: RequestInit, { fetchImpl = fetch }: Options): Promise<Response> {
+async function request(path: string, init: RequestInit, { fetchImpl = fetch }: Options, timeoutMs = TIMEOUT_MS): Promise<Response> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     return await fetchImpl(`${API_URL}${path}`, { ...init, signal: controller.signal });
   } finally {
@@ -112,6 +116,95 @@ export async function sendReport(report: ReportBody, options: Options = {}): Pro
     return (await failure(options)).reason;
   }
   if (response.status === 201) return 'sent';
+  if (response.status === 429) return 'busy';
+  return response.status === 400 ? 'refused' : 'down';
+}
+
+export type SupplementSource = Extract<SupplementLookupResponse, { status: 'found' }>['source'];
+
+export type SupplementOutcome =
+  | { kind: 'found'; label: SupplementLabel; source: SupplementSource }
+  | { kind: 'not-found'; code: string }
+  | { kind: 'error'; reason: ErrorReason; retryAfter?: number; visitor?: true };
+
+function busyError(body: { retryAfter: number; reason?: 'visitor' }): { kind: 'error'; reason: 'busy'; retryAfter: number; visitor?: true } {
+  const retryAfter = Math.max(1, Math.round(body.retryAfter));
+  return body.reason === 'visitor' ? { kind: 'error', reason: 'busy', retryAfter, visitor: true } : { kind: 'error', reason: 'busy', retryAfter };
+}
+
+/** Supplement mode: the label from NIH DSLD, or one someone photographed and checked. */
+export async function lookupSupplement(code: string, options: Options = {}): Promise<SupplementOutcome> {
+  let response: Response;
+  try {
+    response = await request(`/v1/supplements/${encodeURIComponent(code)}`, { headers: { accept: 'application/json' } }, options);
+  } catch {
+    return failure(options);
+  }
+  let body: SupplementLookupResponse;
+  try {
+    body = (await response.json()) as SupplementLookupResponse;
+  } catch {
+    return { kind: 'error', reason: 'down' };
+  }
+  switch (body.status) {
+    case 'found':
+      return { kind: 'found', label: body.label, source: body.source };
+    case 'not-found':
+      return { kind: 'not-found', code: body.code };
+    case 'busy':
+      return busyError(body);
+    default:
+      return { kind: 'error', reason: 'down' };
+  }
+}
+
+export type LabelTextOutcome =
+  | { kind: 'read'; draft: LabelDraft }
+  | { kind: 'unreadable' }
+  | { kind: 'error'; reason: ErrorReason; retryAfter?: number; visitor?: true };
+
+/** Sends the text read from two label photos, never the photos, and gets it back sorted into fields. */
+export async function readLabelText(text: LabelTextBody, options: Options = {}): Promise<LabelTextOutcome> {
+  let response: Response;
+  try {
+    response = await request(
+      '/v1/label-text',
+      { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(text) },
+      options,
+      LABEL_READ_TIMEOUT_MS,
+    );
+  } catch {
+    return failure(options);
+  }
+  let body: LabelTextResponse;
+  try {
+    body = (await response.json()) as LabelTextResponse;
+  } catch {
+    return { kind: 'error', reason: 'down' };
+  }
+  switch (body.status) {
+    case 'read':
+      return { kind: 'read', draft: body.draft };
+    case 'unreadable':
+      return { kind: 'unreadable' };
+    case 'busy':
+      return busyError(body);
+    default:
+      return { kind: 'error', reason: 'down' };
+  }
+}
+
+export type ContributeOutcome = 'saved' | 'refused' | 'busy' | ErrorReason;
+
+/** Sends a checked label; others see it once a second person's photo of it matches. */
+export async function contributeLabel(body: ContributeBody, options: Options = {}): Promise<ContributeOutcome> {
+  let response: Response;
+  try {
+    response = await request('/v1/labels', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }, options);
+  } catch {
+    return (await failure(options)).reason;
+  }
+  if (response.status === 201) return 'saved';
   if (response.status === 429) return 'busy';
   return response.status === 400 ? 'refused' : 'down';
 }

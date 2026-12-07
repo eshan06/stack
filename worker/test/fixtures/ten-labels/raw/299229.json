@@ -1,0 +1,41 @@
+{
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-12-07T06:10:42.150Z",
+  "response": {
+    "object": "response",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "output": [
+      {
+        "content": [
+          {
+            "annotations": [],
+            "logprobs": [],
+            "text": "{\"name\":null,\"brand\":null,\"servingLabel\":\"1 Scoop (12.4g)\",\"servingG\":12.4,\"rows\":[{\"name\":\"Calories\",\"amount\":10,\"unit\":\"kcal\",\"blend\":false,\"members\":[]},{\"name\":\"Carbohydrates\",\"amount\":2,\"unit\":\"g\",\"blend\":false,\"members\":[]},{\"name\":\"Choline\",\"amount\":610,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"Calcium\",\"amount\":90,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"Phosphorus\",\"amount\":50,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"Sodium\",\"amount\":310,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"Polassium\",\"amount\":80,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"Beta-Alanine\",\"amount\":3200,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"Choline Bitartrate (as VitaCholine\u00ae)\",\"amount\":1500,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"Betaine Anhydrous\",\"amount\":1500,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"Betaine Nitrate (as NO3-T\u00ae)\",\"amount\":1000,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"Sodium Nitrate (as NO3-T\u00ae)\",\"amount\":500,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"Calcium Polassium Phosphate Chrate (as Calci-K\u00ae)\",\"amount\":500,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"Caffeine Anhydrous\",\"amount\":370,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"Thecbromine\",\"amount\":200,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"Sustained-Release Caffeine (stl. min, 60% caffeine)(as VitaShure\u00ae Caffeine SR)\",\"amount\":46,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"Huperzia Serrata Extract (std. min. 1% Huperzine A)(club moss)\",\"amount\":10,\"unit\":\"mg\",\"blend\":false,\"members\":[]}],\"otherIngredients\":\"Bcarbonale, cither Ihgredients: Malic Acid, Natural and Artificial Flavor, Sodium Potzsaium Slica, Sodium Gluconate, Sucralose, Acesultame\",\"statements\":[],\"unsure\":[{\"field\":\"rows.0.amount\",\"note\":\"The calories line appears to show 10, but its placement is unclear.\"},{\"field\":\"rows.6.name\",\"note\":\"Printed as \u201cPolassium\u201d; hard to read.\"},{\"field\":\"rows.12.name\",\"note\":\"The line appears to continue as \u201cChrate (as Calci-K\u00ae)\u201d but is difficult to read.\"},{\"field\":\"rows.15.name\",\"note\":\"The parenthetical text is difficult to read.\"},{\"field\":\"rows.16.name\",\"note\":\"The parenthetical text is difficult to read.\"},{\"field\":\"otherIngredients\",\"note\":\"Ingredient list is difficult to read.\"}]}",
+            "type": "output_text"
+          }
+        ],
+        "phase": "final_answer",
+        "role": "assistant",
+        "status": "completed",
+        "type": "message"
+      }
+    ],
+    "usage": {
+      "input_tokens": 882,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 670,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 1552
+    }
+  }
+}

@@ -1,0 +1,184 @@
+{
+ "id": 312227,
+ "fullName": "Creatine HMB Strawberry Lemonade",
+ "brandName": "Transparent Labs",
+ "upcSku": "8 74659 00017 5",
+ "entryDate": "2024-03-22",
+ "servingSizes": [
+  {
+   "order": 1,
+   "minQuantity": 9.5,
+   "unit": "Gram(s)",
+   "notes": "1 Scoop",
+   "maxQuantity": 9.5
+  }
+ ],
+ "ingredientRows": [
+  {
+   "name": "Vitamin D",
+   "category": "vitamin",
+   "ingredientGroup": "Vitamin D",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 12.5,
+     "unit": "mcg",
+     "operator": "=",
+     "servingSizeQuantity": 9.5,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Creatine Monohydrate",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Creatine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 5000,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 9.5,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Beta-Hydroxy Beta-Methylbutyrate Monohydrate",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "HMB Hydroxymethylbutyrate",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1500,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 9.5,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "myHMB"
+    }
+   ]
+  },
+  {
+   "name": "Bioperine",
+   "category": "botanical",
+   "ingredientGroup": "Black Pepper",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 5,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 9.5,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Black Pepper Extract"
+    }
+   ]
+  }
+ ],
+ "otheringredients": {
+  "text": null,
+  "ingredients": [
+   {
+    "order": 1,
+    "name": "Citric Acid",
+    "forms": []
+   },
+   {
+    "order": 2,
+    "name": "Natural Flavors",
+    "forms": []
+   },
+   {
+    "order": 3,
+    "name": "Malic Acid",
+    "forms": []
+   },
+   {
+    "order": 4,
+    "name": "Stevia Extract",
+    "forms": []
+   },
+   {
+    "order": 5,
+    "name": "Beet, Powder",
+    "forms": []
+   }
+  ]
+ },
+ "statements": [
+  {
+   "type": "Suggested/Recommended/Usage/Directions",
+   "notes": "Directions\r\nAs a dietary supplement, mix one [1] scoop with 10-12 ounces of cold water [or any beverage of your choice] 30 minutes following workout. On non-workout days take [1] scoop in the morning for recovery. This product can be taken with food.\r\nImportant\r\nDuring your workout, it is recommended that you drink plenty of water to stay hydrated. Do not exceed recommended daily intake. Use only as directed."
+  },
+  {
+   "type": "Suggested/Recommended/Usage/Directions",
+   "notes": "Do not exceed recommended daily intake. Use only as directed."
+  },
+  {
+   "type": "Precautions re: Children",
+   "notes": "Warnings\r\nThis product is only intended to be consumed by healthy individuals 18 years of age or older.\r\nKeep out of reach of children."
+  },
+  {
+   "type": "Precautions re: Pregnant or Nursing or Prescription Medications",
+   "notes": "Consult your physician prior to use if you are pregnant or nursing. Consult your physician prior to use if you are taking any medications or have any medical condition."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Do not exceed recommended use. Improper use will not improve results. Discontinue use and seek professional assistance immediately if you experience unwanted side effects. Discontinue use 2 weeks prior to surgery. Do not use if safety seal is broken or missing."
+  },
+  {
+   "type": "Storage",
+   "notes": "Store in a cool, dry place."
+  },
+  {
+   "type": "Storage",
+   "notes": "Contents are sold by weight, not volume. Some settling may occur."
+  },
+  {
+   "type": "FDA Disclaimer Statement",
+   "notes": "These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, or prevent any disease."
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "Informed Choice\r\nWe Test\r\nYou Trust\r\nRegularly tested for banned substances"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Strength series"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "5g creatine\r\n1.5g HMB\r\n5mg BioPerine"
+  },
+  {
+   "type": "FDA Statement of Identity",
+   "notes": "Dietary Supplement"
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "BioPerine\r\nBioPerine is a trademark of Sabinsa Corporation"
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "myHMB\r\nNutritional uses of HMB and Vitamin D are licensed to Transparent Labs under U.S. Patent #8,815,280, #9,259,430, #9,539,224, #9,707,241, #9,770,424 and #10,201,551."
+  }
+ ],
+ "events": [
+  {
+   "type": "Date entered into DSLD",
+   "date": "2024-03-22"
+  }
+ ]
+}

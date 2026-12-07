@@ -1,0 +1,207 @@
+{
+ "id": 277643,
+ "fullName": "Pre-Workout Mimosa",
+ "brandName": "Alani Nu",
+ "upcSku": "8 10030 51102 1",
+ "entryDate": "2023-03-22",
+ "servingSizes": [
+  {
+   "order": 1,
+   "minQuantity": 5.05,
+   "unit": "Gram(s)",
+   "notes": "1/2-1 scoop",
+   "maxQuantity": 10.1
+  }
+ ],
+ "ingredientRows": [
+  {
+   "name": "L-Citrulline Malate",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Citrulline malate",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 6,
+     "unit": "Gram(s)",
+     "operator": "=",
+     "servingSizeQuantity": 10.1,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Beta-Alanine",
+   "category": "amino acid",
+   "ingredientGroup": "Beta-Alanine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1.6,
+     "unit": "Gram(s)",
+     "operator": "=",
+     "servingSizeQuantity": 10.1,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "L-Tyrosine",
+   "category": "amino acid",
+   "ingredientGroup": "Tyrosine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 500,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 10.1,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Caffeine",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Caffeine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 200,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 10.1,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Coffea arabica Bean Extract"
+    }
+   ]
+  },
+  {
+   "name": "L-Theanine",
+   "category": "amino acid",
+   "ingredientGroup": "Theanine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 200,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 10.1,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  }
+ ],
+ "otheringredients": {
+  "text": null,
+  "ingredients": [
+   {
+    "order": 1,
+    "name": "Natural flavors",
+    "forms": []
+   },
+   {
+    "order": 2,
+    "name": "Silica",
+    "forms": []
+   },
+   {
+    "order": 3,
+    "name": "Sodium Citrate",
+    "forms": []
+   },
+   {
+    "order": 4,
+    "name": "Turmeric extract",
+    "forms": []
+   },
+   {
+    "order": 5,
+    "name": "Sucralose",
+    "forms": []
+   },
+   {
+    "order": 6,
+    "name": "Acesulfame Potassium",
+    "forms": []
+   },
+   {
+    "order": 7,
+    "name": "Beet",
+    "forms": []
+   }
+  ]
+ },
+ "statements": [
+  {
+   "type": "Suggested/Recommended/Usage/Directions",
+   "notes": "Suggested Use: Mix 1/2 scoop in 6-8 oz water 20-30 minutes before your workout. Once tolerance has been assessed, you may use one full serving (1 scoop)."
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "A slight tingling sensation is normal and is due to the beta alanine."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "A slight tingling sensation is normal and is due to the beta alanine. Be sure to stay hydrated and have a great workout!"
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Warning: Product contains 200 mg of caffeine per serving. Do not consume more than one serving over 3-4 hours. Do not exceed more than 2 servings per day. Do not use if sensitive to caffeine."
+  },
+  {
+   "type": "Precautions re: Pregnant or Nursing or Prescription Medications",
+   "notes": "Limit the use of caffeine-containing medications, foods, or beverages while taking this product because too much caffeine may cause nervousness, irritability, sleeplessness, and occasionally, rapid heartbeat. Consult a physician before use if you are pregnant, lactating, have medical condition (including but not limited to, hypertension or thyroid conditions), or taking any medicaiton."
+  },
+  {
+   "type": "Precautions re: Children",
+   "notes": "Not recommended for use by children under 18 years of age. Keep out of reach of children."
+  },
+  {
+   "type": "Storage",
+   "notes": "Store in a cool, dry place."
+  },
+  {
+   "type": "Formulation re: Does NOT Contain",
+   "notes": "Gluten-free\r\nSugar-free"
+  },
+  {
+   "type": "Formulation re: Vegetarian/Vegan",
+   "notes": "Vegan"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Alaninu.com\r\nTwitter Facebook Instagram"
+  },
+  {
+   "type": "FDA Disclaimer Statement",
+   "notes": "These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure or prevent any disease."
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Mimosa\r\nNaturally flavored"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Energy\r\nEndurance\r\nPump"
+  },
+  {
+   "type": "FDA Statement of Identity",
+   "notes": "Dietary Supplement"
+  },
+  {
+   "type": "Precautions re: Allergies",
+   "notes": "Allergen Warning: Processed in a facility and/or manufacturing line that also processes products containing milk, eggs, soybeans, wheat, shellfish, fish oil, tree nuts, and peanuts."
+  }
+ ],
+ "events": [
+  {
+   "type": "Date entered into DSLD",
+   "date": "2023-03-22"
+  }
+ ]
+}

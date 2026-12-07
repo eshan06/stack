@@ -1,0 +1,431 @@
+{
+ "id": 232851,
+ "fullName": "Gorilla Mode Mango Peach",
+ "brandName": "Gorilla Mind",
+ "upcSku": "8 69269 00037 0",
+ "entryDate": "2020-08-23",
+ "servingSizes": [
+  {
+   "order": 1,
+   "minQuantity": 7.71,
+   "unit": "Gram(s)",
+   "notes": "1/2-2 scoops, 1 scoop SS",
+   "maxQuantity": 30.85
+  }
+ ],
+ "ingredientRows": [
+  {
+   "name": "L-Citrulline",
+   "category": "amino acid",
+   "ingredientGroup": "Citrulline",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 9000,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 30.85,
+     "servingSizeUnit": "Gram(s)"
+    },
+    {
+     "servingSizeOrder": 1,
+     "quantity": 4500,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 15.425,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Creatine Monohydrate",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Creatine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 5000,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 30.85,
+     "servingSizeUnit": "Gram(s)"
+    },
+    {
+     "servingSizeOrder": 1,
+     "quantity": 2500,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 15.425,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "GlycerPump",
+   "category": "other",
+   "ingredientGroup": "Glycerol",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 3000,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 30.85,
+     "servingSizeUnit": "Gram(s)"
+    },
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1500,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 15.425,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Glycerol powder"
+    }
+   ]
+  },
+  {
+   "name": "Malic Acid",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Malic Acid",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 3000,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 30.85,
+     "servingSizeUnit": "Gram(s)"
+    },
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1500,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 15.425,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Betaine Anhydrous",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Betaine Anhydrous",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 2500,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 30.85,
+     "servingSizeUnit": "Gram(s)"
+    },
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1250,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 15.425,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "L-Tyrosine",
+   "category": "amino acid",
+   "ingredientGroup": "Tyrosine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1500,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 30.85,
+     "servingSizeUnit": "Gram(s)"
+    },
+    {
+     "servingSizeOrder": 1,
+     "quantity": 750,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 15.425,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Agmatine Sulfate",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Agmatine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1000,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 30.85,
+     "servingSizeUnit": "Gram(s)"
+    },
+    {
+     "servingSizeOrder": 1,
+     "quantity": 500,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 15.425,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Kanna",
+   "category": "botanical",
+   "ingredientGroup": "Sceletium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 500,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 30.85,
+     "servingSizeUnit": "Gram(s)"
+    },
+    {
+     "servingSizeOrder": 1,
+     "quantity": 250,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 15.425,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Caffeine Anhydrous",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Caffeine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 350,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 30.85,
+     "servingSizeUnit": "Gram(s)"
+    },
+    {
+     "servingSizeOrder": 1,
+     "quantity": 175,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 15.425,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "N-Phenethyl Dimethylamine Citrate",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Dimethyl phenethylamine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 350,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 30.85,
+     "servingSizeUnit": "Gram(s)"
+    },
+    {
+     "servingSizeOrder": 1,
+     "quantity": 175,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 15.425,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Bioperine",
+   "category": "botanical",
+   "ingredientGroup": "Black Pepper",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 10,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 30.85,
+     "servingSizeUnit": "Gram(s)"
+    },
+    {
+     "servingSizeOrder": 1,
+     "quantity": 5,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 15.425,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Piperine"
+    }
+   ]
+  },
+  {
+   "name": "Huperzine A",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Huperzine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 400,
+     "unit": "mcg",
+     "operator": "=",
+     "servingSizeQuantity": 30.85,
+     "servingSizeUnit": "Gram(s)"
+    },
+    {
+     "servingSizeOrder": 1,
+     "quantity": 200,
+     "unit": "mcg",
+     "operator": "=",
+     "servingSizeQuantity": 15.425,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Huperzia serrata leaf standardized extract"
+    }
+   ]
+  }
+ ],
+ "otheringredients": {
+  "text": null,
+  "ingredients": [
+   {
+    "order": 1,
+    "name": "Silicon Dioxide",
+    "forms": []
+   },
+   {
+    "order": 2,
+    "name": "Natural & Artificial flavors",
+    "forms": []
+   },
+   {
+    "order": 3,
+    "name": "Disodium Phosphate",
+    "forms": []
+   },
+   {
+    "order": 4,
+    "name": "Citric Acid",
+    "forms": []
+   },
+   {
+    "order": 5,
+    "name": "Sucralose",
+    "forms": []
+   },
+   {
+    "order": 6,
+    "name": "Acesulfame Potassium",
+    "forms": []
+   }
+  ]
+ },
+ "statements": [
+  {
+   "type": "Suggested/Recommended/Usage/Directions",
+   "notes": "Suggested use:\nAs a dietary supplement, mix 1-2 scoops of Gorilla Mode in 12-14 ounces of water and consume 30 minutes prior to training. Vary the amount of water to achieve your desired flavor level. First time users should begin use with 1/2-1 scoop or less to evaluate tolerance."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Do not exceed 2 scoops in any 24-hour period."
+  },
+  {
+   "type": "Precautions re: Children",
+   "notes": "Warning:\nKeep out of reach of children."
+  },
+  {
+   "type": "Precautions re: Pregnant or Nursing or Prescription Medications",
+   "notes": "This product should not be taken by individuals who are pregnant, nursing, have or suspect a medical condition, are taking any medications or are under 18 years of age."
+  },
+  {
+   "type": "Precautions re: Children",
+   "notes": "This product should not be taken by individuals who are pregnant, nursing, have or suspect a medical condition, are taking any medications or are under 18 years of age."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Consult a physician before taking this or any other dietary supplement."
+  },
+  {
+   "type": "Storage",
+   "notes": "Store in a cool, dry place."
+  },
+  {
+   "type": "FDA Disclaimer Statement",
+   "notes": "These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Facebook\nTwitter\nInstagram"
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "Made in USA\nGMP\nGood Manufacturing Process"
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Pre-workout formula\nRaises nitric oxide\nIntense focus & drive\nIncreases power & endurance"
+  },
+  {
+   "type": "FDA Statement of Identity",
+   "notes": "Dietary Supplement"
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Naturally & artificially flavored"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "GlycerPump"
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "GlycerPump is a trademark of Pinnacle Ingredients (Australia)"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Bioperine"
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "Bioperine is a registered trademark of Sabinsa Corporation."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Note: Due to the very high concentration of ingredients in Gorilla Mode, clumping of the powder is common. This does not affect the quality of the supplement. Simply break up the clumps and enjoy the results."
+  },
+  {
+   "type": "Precautions re: Pregnant or Nursing or Prescription Medications",
+   "notes": "Do not use this product with other caffeinated products, stimulants, MAO inhibitors, alcohol or other medications."
+  }
+ ],
+ "events": [
+  {
+   "type": "Date entered into DSLD",
+   "date": "2020-08-23"
+  }
+ ]
+}

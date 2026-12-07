@@ -1,8 +1,13 @@
 {
   "schema": 1,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "updated": "2026-12-06",
   "changes": [
+    {
+      "version": "1.1.0",
+      "date": "2026-12-06",
+      "summary": "Supplement safety checks: testing seal, heavy metals, proprietary blend, caffeine and banned stimulants. Checks are a list, not a score: the Clean and Gains scores do not change."
+    },
     {
       "version": "1.0.0",
       "date": "2026-12-06",
@@ -365,5 +370,305 @@
         ]
       }
     ]
+  },
+  "safety": {
+    "order": ["certification", "heavyMetals", "blend", "caffeine", "stimulants"],
+    "status": { "pass": "Passed", "caution": "Worth a look", "fail": "Not passed", "none": "No public results", "published": "Results published" },
+    "passedText": "{passed} of {total} passed",
+    "verdicts": {
+      "stimulant": "Not this one.",
+      "good": { "seal": "Clean label. Check your lot.", "noSeal": "Clean label. Now prove it." },
+      "caution": { "seal": "Some catches. Check your lot.", "noSeal": "Some catches. Now prove it." },
+      "bad": { "seal": "A lot on this label. Check your lot.", "noSeal": "A lot on this label." }
+    },
+    "certification": {
+      "title": "Third-party tested",
+      "text": {
+        "pass": "{program}, on the label",
+        "fail": "No testing program on the label",
+        "failVague": "Says tested, names no program",
+        "noneNamed": "No testing program named",
+        "noneNamedDetail": "No NSF, Informed Sport or other seal",
+        "sealDetail": "A testing seal printed on the label",
+        "claimDetail": "The brand's own words",
+        "vagueDetail": "The brand's own words, with no program named",
+        "passNote": "A seal on the label passes this check. It's the brand's claim until your batch matches the program's list.",
+        "checkAnyway": "Some listed products skip the seal"
+      },
+      "why": "We pass a label that names an independent banned-substance testing program. USADA says certification “significantly reduces, but does not necessarily eliminate” the risk.",
+      "lotSteps": [
+        { "title": "Find the batch number", "detail": "Printed on the tub, often by the seal" },
+        { "title": "Search it on {program}", "detail": "Match the flavor and the batch" },
+        { "title": "Check again with each tub", "detail": "Every batch is tested on its own" }
+      ],
+      "programs": [
+        {
+          "id": "nsf-sport",
+          "name": "NSF Certified for Sport",
+          "terms": ["nsf certified for sport", "nsf certified sport", "certified for sport"],
+          "search": { "title": "Search NSF Certified for Sport", "detail": "nsfsport.com", "url": "https://www.nsfsport.com/certified-products/" }
+        },
+        {
+          "id": "informed-sport",
+          "name": "Informed Sport",
+          "terms": ["informed sport"],
+          "search": { "title": "Search Informed Sport", "detail": "wetestyoutrust.com", "url": "https://sport.wetestyoutrust.com/supplement-search" }
+        },
+        {
+          "id": "informed-choice",
+          "name": "Informed Choice",
+          "terms": ["informed choice"],
+          "search": { "title": "Search Informed Choice", "detail": "wetestyoutrust.com", "url": "https://choice.wetestyoutrust.com/supplement-search" }
+        },
+        {
+          "id": "bscg",
+          "name": "BSCG Certified Drug Free",
+          "terms": ["bscg", "certified drug free"],
+          "search": { "title": "Search BSCG", "detail": "bscg.org", "url": "https://www.bscg.org/certified-drug-free-database" }
+        }
+      ],
+      "searchWhenNone": ["nsf-sport", "informed-sport"],
+      "claimTerms": ["third party tested", "3rd party tested", "independently tested", "lab tested", "banned substance tested", "tested for banned substances"],
+      "sources": [
+        {
+          "title": "USADA: reduce your risk",
+          "detail": "Supplement Connect · usada.org",
+          "url": "https://www.usada.org/substances/supplement-connect/reduce-risk-testing-positive-experiencing-adverse-health-effects/"
+        },
+        {
+          "title": "Informed Sport: why the batch number matters",
+          "detail": "Dec 3, 2026 · wetestyoutrust.com",
+          "url": "https://sport.wetestyoutrust.com/news/whats-your-supplement-why-batch-number-matters"
+        }
+      ]
+    },
+    "heavyMetals": {
+      "title": "Heavy metals",
+      "text": {
+        "none": "No public lab results",
+        "published": "{publisher} publishes results",
+        "noneNote": "No lab has published results for this product that we can link to. That's common: most pre-workouts are never tested in public. It doesn't mean anything is wrong with it.",
+        "publishedNote": "{publisher} publishes lab results per batch. Look yours up with the batch number on the tub. We link to them and don't copy their numbers.",
+        "brandReports": "Brand lab reports",
+        "brandReportsNone": "Per batch · none on our list for this one",
+        "askBrand": "Ask {brand} for the certificate of analysis for your batch. It's the lab report for that one run.",
+        "askAnyBrand": "Ask the brand for the certificate of analysis for your batch. It's the lab report for that one run."
+      },
+      "why": "We only link to results a lab or the brand published for a named batch. We don't copy their numbers, and we never guess from the kind of product.",
+      "lookedAt": [
+        {
+          "title": "Consumer Reports protein tests",
+          "detail": "Oct 2025 and Jan 2026 · not in them",
+          "url": "https://www.consumerreports.org/lead/protein-powders-and-shakes-contain-high-levels-of-lead-a4206364640/"
+        }
+      ],
+      "published": [
+        {
+          "id": "kos",
+          "publisher": "KOS",
+          "brands": ["kos"],
+          "source": { "title": "KOS: certificates of analysis", "detail": "Look up by batch · kos.com", "url": "https://kos.com/pages/quality-and-safety" }
+        },
+        {
+          "id": "momentous",
+          "publisher": "Momentous",
+          "brands": ["momentous"],
+          "source": {
+            "title": "Momentous: heavy metal results",
+            "detail": "Per batch · livemomentous.com",
+            "url": "https://www.livemomentous.com/blogs/all/lead-free-protein-powder"
+          }
+        }
+      ],
+      "sources": [
+        {
+          "title": "Consumer Reports protein tests",
+          "detail": "Oct 2025 and Jan 2026",
+          "url": "https://www.consumerreports.org/lead/protein-powders-and-shakes-contain-high-levels-of-lead-a4206364640/"
+        }
+      ]
+    },
+    "blend": {
+      "title": "Proprietary blend",
+      "text": {
+        "pass": "Every dose listed",
+        "passNone": "No blends on the label",
+        "cautionOne": "{doses} hidden in {total}",
+        "cautionOneNoTotal": "{doses} hidden in one blend",
+        "cautionMany": "{doses} hidden in {blends} blends",
+        "doseOne": "1 dose",
+        "doses": "{count} doses",
+        "hiddenAmount": "Not listed",
+        "memberCount": "{count} ingredients",
+        "memberOne": "1 ingredient",
+        "inside": "inside {parent}",
+        "othersListed": "{count} other blends",
+        "otherListed": "1 other blend",
+        "more": "{count} more"
+      },
+      "why": "Federal rules let a blend show one total instead of each dose (21 CFR 101.36(c)). That's legal. We flag it because you can't tell how much of each you get.",
+      "share": "Here {hidden} ingredients share {total}, {percent} of the {serving}.",
+      "sources": [
+        {
+          "title": "21 CFR 101.36: Supplement Facts",
+          "detail": "Blends, paragraph (c) · ecfr.gov",
+          "url": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-101/subpart-C/section-101.36"
+        }
+      ]
+    },
+    "caffeine": {
+      "title": "Caffeine",
+      "passBelowMg": 300,
+      "failAtMg": 400,
+      "dailyMg": 400,
+      "text": {
+        "pass": "{mg} mg a {serving}",
+        "passNone": "None on the label",
+        "caution": "{mg} mg a {serving}",
+        "cautionUnknown": "{mg} mg, plus {unknown} with no amount",
+        "cautionOnlyUnknown": "{unknown} sources with no amount",
+        "cautionOnlyUnknownOne": "1 source with no amount",
+        "fail": "{mg} mg a {serving}",
+        "noAmount": "No amount",
+        "plusUnknown": "a {serving}, plus {unknown} with no amount"
+      },
+      "why": {
+        "pass": "Under 300 mg a serving passes when every source has an amount. FDA says 400 mg a day isn't generally linked to negative effects in healthy adults.",
+        "unknown": "Under 300 mg a serving passes when every source has an amount. {unknownWord} here {have} none, so the total is at least {mg} mg. FDA says 400 mg a day isn't generally linked to negative effects in healthy adults.",
+        "caution": "From 300 to 399 mg in one serving is worth a look: it's most of FDA's 400 mg a day for healthy adults, before any coffee.",
+        "fail": "We don't pass 400 mg or more in one serving. That's FDA's figure for a whole day for healthy adults, in one scoop."
+      },
+      "compounds": {
+        "groups": ["caffeine", "1,3,7-trimethylpurine-2,6-dione"],
+        "terms": [
+          "caffeine",
+          "purcaf",
+          "infinergy",
+          "dicaffeine malate",
+          "di caffeine malate",
+          "zumxr",
+          "vitashure",
+          "1 3 7 trimethylxanthine",
+          "1 3 7 trimethylpurine 2 6 dione"
+        ]
+      },
+      "carriers": {
+        "groups": ["coffee", "green coffee", "green tea", "black tea", "tea", "guarana", "guayusa", "yerba mate", "mate", "kola nut", "cola nut", "yaupon"],
+        "terms": ["coffee", "green tea", "black tea", "guarana", "guayusa", "amatea", "yerba mate", "kola nut", "cola nut", "yaupon"]
+      },
+      "sources": [
+        {
+          "title": "FDA: how much caffeine is too much",
+          "detail": "Current as of Aug 28, 2024 · fda.gov",
+          "url": "https://www.fda.gov/consumers/consumer-updates/spilling-beans-how-much-caffeine-too-much"
+        },
+        {
+          "title": "FDA: pure and concentrated caffeine",
+          "detail": "Current as of Mar 6, 2023 · fda.gov",
+          "url": "https://www.fda.gov/food/information-select-dietary-supplement-ingredients-and-other-substances/pure-and-highly-concentrated-caffeine"
+        }
+      ]
+    },
+    "stimulants": {
+      "title": "Banned stimulants",
+      "text": {
+        "pass": "None on the label",
+        "fail": "{name} on the label",
+        "failMany": "{count} on the label",
+        "listedIn": "Listed in {blend}",
+        "authority": "What FDA says"
+      },
+      "why": "Any ingredient on our list fails this check, at any dose. The list comes from FDA's statements on ingredients like DMAA and DMHA, and is checked against the Defense Department's prohibited list every month.",
+      "list": [
+        {
+          "id": "dmaa",
+          "name": "DMAA",
+          "terms": [
+            "dmaa",
+            "1 3 dimethylamylamine",
+            "dimethylamylamine",
+            "methylhexanamine",
+            "methylhexaneamine",
+            "1 3 dimethylpentylamine",
+            "geranamine",
+            "2 amino 4 methylhexane"
+          ],
+          "groups": ["1,3-dmaa", "methylhexaneamine"],
+          "says": "FDA says DMAA is not a dietary ingredient, and products marketed as dietary supplements that contain it are illegal.",
+          "source": {
+            "title": "FDA: DMAA in dietary supplements",
+            "detail": "Current as of Feb 22, 2023 · fda.gov",
+            "url": "https://www.fda.gov/food/information-select-dietary-supplement-ingredients-and-other-substances/dmaa-products-marketed-dietary-supplements"
+          }
+        },
+        {
+          "id": "dmha",
+          "name": "DMHA",
+          "terms": ["dmha", "2 aminoisoheptane", "octodrine", "dimethylhexylamine", "1 5 dimethylhexylamine", "2 amino 6 methylheptane"],
+          "groups": ["dimethylhexylamine (dmha)", "octodrine"],
+          "says": "FDA says DMHA is not a lawful dietary ingredient, and supplements that contain it are adulterated. FDA sent 12 warning letters about it in 2019 and 2020.",
+          "source": {
+            "title": "FDA: DMHA in dietary supplements",
+            "detail": "Current as of Mar 6, 2023 · fda.gov",
+            "url": "https://www.fda.gov/food/information-select-dietary-supplement-ingredients-and-other-substances/dmha-dietary-supplements"
+          }
+        },
+        {
+          "id": "dmba",
+          "name": "DMBA",
+          "terms": ["dmba", "1 3 dimethylbutylamine", "dimethylbutylamine", "amp citrate", "4 amino 2 methylpentane"],
+          "groups": ["1,3-dmba"],
+          "says": "FDA says supplements that contain DMBA are adulterated.",
+          "source": {
+            "title": "FDA: DMBA in dietary supplements",
+            "detail": "Current as of Feb 22, 2023 · fda.gov",
+            "url": "https://www.fda.gov/food/information-select-dietary-supplement-ingredients-and-other-substances/dmba-dietary-supplements"
+          }
+        },
+        {
+          "id": "bmpea",
+          "name": "BMPEA",
+          "terms": ["bmpea", "beta methylphenylethylamine", "beta methylphenethylamine", "r beta methylphenylethylamine", "1 amino 2 phenylpropane"],
+          "groups": [],
+          "says": "FDA says BMPEA is not a dietary ingredient, so products that list it as one are misbranded.",
+          "source": {
+            "title": "FDA: BMPEA in dietary supplements",
+            "detail": "Current as of Feb 22, 2023 · fda.gov",
+            "url": "https://www.fda.gov/food/information-select-dietary-supplement-ingredients-and-other-substances/bmpea-dietary-supplements"
+          }
+        },
+        {
+          "id": "methylsynephrine",
+          "name": "Methylsynephrine",
+          "terms": ["methylsynephrine", "oxilofrine", "p hydroxyephedrine", "4 hydroxyephedrine"],
+          "groups": ["methylsynephrine"],
+          "says": "FDA says methylsynephrine, also called oxilofrine, is not a dietary ingredient.",
+          "source": {
+            "title": "FDA: methylsynephrine in dietary supplements",
+            "detail": "Current as of Feb 22, 2023 · fda.gov",
+            "url": "https://www.fda.gov/food/information-select-dietary-supplement-ingredients-and-other-substances/methylsynephrine-dietary-supplements"
+          }
+        },
+        {
+          "id": "ephedra",
+          "name": "Ephedra",
+          "terms": ["ephedra", "ma huang", "ephedrine"],
+          "groups": ["ephedra", "ephedrine"],
+          "says": "FDA banned the sale of dietary supplements containing ephedrine alkaloids in 2004.",
+          "source": {
+            "title": "FDA: dietary supplement ingredients",
+            "detail": "Ephedrine alkaloids · current as of May 1, 2026",
+            "url": "https://www.fda.gov/food/dietary-supplements/information-select-dietary-supplement-ingredients-and-other-substances"
+          }
+        }
+      ],
+      "sources": [
+        {
+          "title": "DoD: prohibited ingredients",
+          "detail": "Updated Nov 12, 2026 · opss.org",
+          "url": "https://www.opss.org/dod-prohibited-dietary-supplement-ingredients"
+        }
+      ]
+    }
   }
 }

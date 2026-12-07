@@ -4,14 +4,27 @@
  *   GET  /v1/products/:barcode   one product from USDA, DSLD or Open Food Facts
  *   GET  /v1/rules               the scoring rules, as data
  *   POST /v1/reports             "Report a problem"
+ *   GET  /v1/supplements/:barcode  a Supplement Facts label from NIH DSLD or a checked label photo
+ *   POST /v1/label-text          sort the text read from two label photos into fields
+ *   POST /v1/labels              save a checked label for the next person
  *   GET  /                       name and rules version
  */
 import { normalizeBarcode } from '../../src/core/barcode';
 import type { Deps, Env, Fetch } from './env';
 import { error, json } from './http';
+import { parseContribution, parseLabelText, readLabel, saveContribution } from './labels';
 import { lookup } from './lookup';
 import { parseReport, saveReport } from './reports';
 import { RULES, RULES_BODY, RULES_ETAG } from './rules';
+import { lookupSupplement } from './supplements';
+
+async function limited(limiter: RateLimit | undefined, request: Request): Promise<boolean> {
+  if (!limiter) return false;
+  const { success } = await limiter.limit({ key: request.headers.get('cf-connecting-ip') ?? 'unknown' });
+  return !success;
+}
+
+const VISITOR_BUSY = { status: 'busy', retryAfter: 60, reason: 'visitor' } as const;
 
 export async function handle(request: Request, deps: Deps): Promise<Response> {
   const url = new URL(request.url);
@@ -59,6 +72,54 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
       case 'upstream-error':
         return json(result, { status: 502 });
     }
+  }
+
+  const supplement = /^\/v1\/supplements\/([^/]+)$/.exec(path);
+  if (supplement) {
+    if (request.method !== 'GET') return error(405, 'method-not-allowed');
+    if (await limited(deps.env.LOOKUP_LIMITER, request)) return json(VISITOR_BUSY, { status: 429, headers: { 'retry-after': '60' } });
+    let raw: string;
+    try {
+      raw = decodeURIComponent(supplement[1]);
+    } catch {
+      return error(400, 'bad-barcode');
+    }
+    const normalized = normalizeBarcode(raw);
+    if (!normalized) return error(400, 'bad-barcode');
+    const result = await lookupSupplement(deps, normalized.code);
+    const status = { found: 200, 'not-found': 404, busy: 429, 'upstream-error': 502 }[result.status];
+    return json(result, { status });
+  }
+
+  if (path === '/v1/label-text') {
+    if (request.method !== 'POST') return error(405, 'method-not-allowed');
+    if (await limited(deps.env.LABEL_LIMITER, request)) return json(VISITOR_BUSY, { status: 429, headers: { 'retry-after': '60' } });
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return error(400, 'bad-label-text');
+    }
+    const text = parseLabelText(body);
+    if (!text) return error(400, 'bad-label-text');
+    const result = await readLabel(deps, text);
+    return json(result.body, { status: result.status });
+  }
+
+  if (path === '/v1/labels') {
+    if (request.method !== 'POST') return error(405, 'method-not-allowed');
+    if (await limited(deps.env.REPORT_LIMITER, request)) return error(429, 'busy', { retryAfter: 60 }, { 'retry-after': '60' });
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return error(400, 'bad-label', { field: 'body' });
+    }
+    const parsed = parseContribution(body);
+    if (!parsed.ok) return error(400, 'bad-label', { field: parsed.error });
+    const ip = request.headers.get('cf-connecting-ip') ?? 'unknown';
+    const saved = await saveContribution(deps, parsed.gtin, parsed.draft, parsed.appVersion, ip);
+    return saved ? json({ status: 'saved' }, { status: 201 }) : error(503, 'labels-unavailable');
   }
 
   if (path === '/v1/reports') {

@@ -115,6 +115,137 @@ export type CleanRule = NutrientRule | NutrientMinRule | IngredientRule;
 
 export type CleanRules = { start: number; floor: number; rules: CleanRule[] };
 
+// ---------------------------------------------------------------- supplement safety checks
+
+export type SafetyCheckId = 'certification' | 'heavyMetals' | 'blend' | 'caffeine' | 'stimulants';
+export const SAFETY_CHECK_IDS: readonly SafetyCheckId[] = ['certification', 'heavyMetals', 'blend', 'caffeine', 'stimulants'];
+
+/**
+ * pass, caution and fail are judgments. none means nobody has published results we can link to.
+ * published means a lab or brand publishes results we link to, without judging them.
+ */
+export type SafetyStatus = 'pass' | 'caution' | 'fail' | 'none' | 'published';
+export const SAFETY_STATUSES: readonly SafetyStatus[] = ['pass', 'caution', 'fail', 'none', 'published'];
+
+export type VerdictText = { seal: string; noSeal: string };
+
+export type TestingProgram = { id: string; name: string; terms: string[]; search: Source };
+
+export type CertificationRules = {
+  title: string;
+  text: Record<
+    | 'pass'
+    | 'fail'
+    | 'failVague'
+    | 'noneNamed'
+    | 'noneNamedDetail'
+    | 'sealDetail'
+    | 'claimDetail'
+    | 'vagueDetail'
+    | 'passNote'
+    | 'checkAnyway',
+    string
+  >;
+  why: string;
+  lotSteps: { title: string; detail: string }[];
+  programs: TestingProgram[];
+  /** Programs whose search to offer when the label names none. */
+  searchWhenNone: string[];
+  /** Words a label uses to claim testing without naming a program; lower case. */
+  claimTerms: string[];
+  sources: Source[];
+};
+
+export type PublishedResults = { id: string; publisher: string; brands: string[]; source: Source };
+
+export type HeavyMetalsRules = {
+  title: string;
+  text: Record<
+    'none' | 'published' | 'noneNote' | 'publishedNote' | 'brandReports' | 'brandReportsNone' | 'askBrand' | 'askAnyBrand',
+    string
+  >;
+  why: string;
+  /** Public lab tests we checked; a product not in them has no public results there. */
+  lookedAt: Source[];
+  /** Brands that publish results per batch; brands are lower case. */
+  published: PublishedResults[];
+  sources: Source[];
+};
+
+export type BlendRules = {
+  title: string;
+  text: Record<
+    | 'pass'
+    | 'passNone'
+    | 'cautionOne'
+    | 'cautionOneNoTotal'
+    | 'cautionMany'
+    | 'doseOne'
+    | 'doses'
+    | 'hiddenAmount'
+    | 'memberCount'
+    | 'memberOne'
+    | 'inside'
+    | 'othersListed'
+    | 'otherListed'
+    | 'more',
+    string
+  >;
+  why: string;
+  share: string;
+  sources: Source[];
+};
+
+/** What names a caffeine source: DSLD ingredient groups, or words in the printed name. */
+export type TermMatch = { groups: string[]; terms: string[] };
+
+export type CaffeineRules = {
+  title: string;
+  passBelowMg: number;
+  failAtMg: number;
+  dailyMg: number;
+  text: Record<
+    | 'pass'
+    | 'passNone'
+    | 'caution'
+    | 'cautionUnknown'
+    | 'cautionOnlyUnknown'
+    | 'cautionOnlyUnknownOne'
+    | 'fail'
+    | 'noAmount'
+    | 'plusUnknown',
+    string
+  >;
+  why: Record<'pass' | 'unknown' | 'caution' | 'fail', string>;
+  /** Caffeine itself, counted at its printed amount. */
+  compounds: TermMatch;
+  /** Plants that carry caffeine; with no caffeine amount of their own they count as unknown. */
+  carriers: TermMatch;
+  sources: Source[];
+};
+
+export type BannedStimulant = TermMatch & { id: string; name: string; says: string; source: Source };
+
+export type StimulantRules = {
+  title: string;
+  text: Record<'pass' | 'fail' | 'failMany' | 'listedIn' | 'authority', string>;
+  why: string;
+  list: BannedStimulant[];
+  sources: Source[];
+};
+
+export type SafetyRules = {
+  order: SafetyCheckId[];
+  status: Record<SafetyStatus, string>;
+  passedText: string;
+  verdicts: { stimulant: string; good: VerdictText; caution: VerdictText; bad: VerdictText };
+  certification: CertificationRules;
+  heavyMetals: HeavyMetalsRules;
+  blend: BlendRules;
+  caffeine: CaffeineRules;
+  stimulants: StimulantRules;
+};
+
 export type Rules = {
   schema: typeof RULES_SCHEMA;
   /** Semantic version: the method version people see is its major.minor. */
@@ -125,6 +256,8 @@ export type Rules = {
   changes: RuleChange[];
   gains: GainsRules;
   clean: CleanRules;
+  /** Supplement safety checks: a list of results, never part of a score. */
+  safety: SafetyRules;
 };
 
 export type RuleChange = { version: string; date: string; summary: string };
@@ -206,6 +339,146 @@ class Checker {
       const url = this.str(o.url, `${path}[${i}].url`);
       if (url !== null && !/^https:\/\/[^\s]+$/.test(url)) this.fail(`${path}[${i}].url`, 'expected an https link');
     });
+  }
+}
+
+/** An object whose listed keys are all text. */
+function checkTexts(c: Checker, value: unknown, path: string, keys: readonly string[]): Obj | null {
+  const o = c.obj(value, path);
+  if (o) for (const k of keys) c.str(o[k], `${path}.${k}`);
+  return o;
+}
+
+/** A list of lower-case words; `allowEmpty` for lists that may be empty. */
+function checkTerms(c: Checker, value: unknown, path: string, allowEmpty = false): string[] {
+  const list = c.arr(value, path);
+  if (!list) return [];
+  if (list.length === 0 && !allowEmpty) c.fail(path, 'expected at least one entry');
+  return list.flatMap((t, i) => {
+    const term = c.str(t, `${path}[${i}]`);
+    if (term === null) return [];
+    if (term !== term.toLowerCase()) c.fail(`${path}[${i}]`, 'terms are lower case');
+    return [term];
+  });
+}
+
+function checkSource(c: Checker, value: unknown, path: string): void {
+  c.sources([value], path);
+}
+
+const keysOf = <T extends string>(...keys: T[]) => keys;
+
+function checkSafety(c: Checker, value: unknown): void {
+  const s = c.obj(value, 'safety');
+  if (!s) return;
+  const order = c.arr(s.order, 'safety.order');
+  if (order) {
+    order.forEach((id, i) => c.oneOf(id, SAFETY_CHECK_IDS, `safety.order[${i}]`));
+    for (const id of SAFETY_CHECK_IDS) if (!order.includes(id)) c.fail('safety.order', `is missing ${id}`);
+    if (new Set(order).size !== order.length) c.fail('safety.order', 'lists a check twice');
+  }
+  checkTexts(c, s.status, 'safety.status', SAFETY_STATUSES);
+  const passed = c.str(s.passedText, 'safety.passedText');
+  if (passed !== null && !(passed.includes('{passed}') && passed.includes('{total}'))) c.fail('safety.passedText', 'needs {passed} and {total}');
+  const verdicts = c.obj(s.verdicts, 'safety.verdicts');
+  if (verdicts) {
+    c.str(verdicts.stimulant, 'safety.verdicts.stimulant');
+    for (const k of ['good', 'caution', 'bad']) checkTexts(c, verdicts[k], `safety.verdicts.${k}`, ['seal', 'noSeal']);
+  }
+
+  const cert = c.obj(s.certification, 'safety.certification');
+  if (cert) {
+    const p = 'safety.certification';
+    c.str(cert.title, `${p}.title`);
+    checkTexts(c, cert.text, `${p}.text`, keysOf('pass', 'fail', 'failVague', 'noneNamed', 'noneNamedDetail', 'sealDetail', 'claimDetail', 'vagueDetail', 'passNote', 'checkAnyway'));
+    c.str(cert.why, `${p}.why`);
+    const steps = c.arr(cert.lotSteps, `${p}.lotSteps`);
+    steps?.forEach((step, i) => checkTexts(c, step, `${p}.lotSteps[${i}]`, ['title', 'detail']));
+    const programs = c.arr(cert.programs, `${p}.programs`) ?? [];
+    if (programs.length === 0) c.fail(`${p}.programs`, 'expected at least one program');
+    const ids = programs.map((prog, i) => {
+      const o = c.obj(prog, `${p}.programs[${i}]`);
+      if (!o) return null;
+      c.str(o.name, `${p}.programs[${i}].name`);
+      checkTerms(c, o.terms, `${p}.programs[${i}].terms`);
+      checkSource(c, o.search, `${p}.programs[${i}].search`);
+      return c.str(o.id, `${p}.programs[${i}].id`);
+    });
+    const none = c.arr(cert.searchWhenNone, `${p}.searchWhenNone`);
+    none?.forEach((id, i) => {
+      if (!ids.includes(id as string)) c.fail(`${p}.searchWhenNone[${i}]`, 'expected a program id');
+    });
+    checkTerms(c, cert.claimTerms, `${p}.claimTerms`);
+    c.sources(cert.sources, `${p}.sources`);
+  }
+
+  const metals = c.obj(s.heavyMetals, 'safety.heavyMetals');
+  if (metals) {
+    const p = 'safety.heavyMetals';
+    c.str(metals.title, `${p}.title`);
+    checkTexts(c, metals.text, `${p}.text`, keysOf('none', 'published', 'noneNote', 'publishedNote', 'brandReports', 'brandReportsNone', 'askBrand', 'askAnyBrand'));
+    c.str(metals.why, `${p}.why`);
+    c.sources(metals.lookedAt, `${p}.lookedAt`);
+    const published = c.arr(metals.published, `${p}.published`);
+    published?.forEach((entry, i) => {
+      const o = c.obj(entry, `${p}.published[${i}]`);
+      if (!o) return;
+      c.str(o.id, `${p}.published[${i}].id`);
+      c.str(o.publisher, `${p}.published[${i}].publisher`);
+      checkTerms(c, o.brands, `${p}.published[${i}].brands`);
+      checkSource(c, o.source, `${p}.published[${i}].source`);
+    });
+    c.sources(metals.sources, `${p}.sources`);
+  }
+
+  const blend = c.obj(s.blend, 'safety.blend');
+  if (blend) {
+    const p = 'safety.blend';
+    c.str(blend.title, `${p}.title`);
+    checkTexts(c, blend.text, `${p}.text`, keysOf('pass', 'passNone', 'cautionOne', 'cautionOneNoTotal', 'cautionMany', 'doseOne', 'doses', 'hiddenAmount', 'memberCount', 'memberOne', 'inside', 'othersListed', 'otherListed', 'more'));
+    c.str(blend.why, `${p}.why`);
+    c.str(blend.share, `${p}.share`);
+    c.sources(blend.sources, `${p}.sources`);
+  }
+
+  const caf = c.obj(s.caffeine, 'safety.caffeine');
+  if (caf) {
+    const p = 'safety.caffeine';
+    c.str(caf.title, `${p}.title`);
+    const below = c.num(caf.passBelowMg, `${p}.passBelowMg`, { min: 1 });
+    const failAt = c.num(caf.failAtMg, `${p}.failAtMg`, { min: 1 });
+    if (below !== null && failAt !== null && failAt <= below) c.fail(p, 'failAtMg must be above passBelowMg');
+    c.num(caf.dailyMg, `${p}.dailyMg`, { min: 1 });
+    checkTexts(c, caf.text, `${p}.text`, keysOf('pass', 'passNone', 'caution', 'cautionUnknown', 'cautionOnlyUnknown', 'cautionOnlyUnknownOne', 'fail', 'noAmount', 'plusUnknown'));
+    checkTexts(c, caf.why, `${p}.why`, ['pass', 'unknown', 'caution', 'fail']);
+    for (const k of ['compounds', 'carriers']) {
+      const m = c.obj(caf[k], `${p}.${k}`);
+      if (!m) continue;
+      checkTerms(c, m.groups, `${p}.${k}.groups`);
+      checkTerms(c, m.terms, `${p}.${k}.terms`);
+    }
+    c.sources(caf.sources, `${p}.sources`);
+  }
+
+  const stim = c.obj(s.stimulants, 'safety.stimulants');
+  if (stim) {
+    const p = 'safety.stimulants';
+    c.str(stim.title, `${p}.title`);
+    checkTexts(c, stim.text, `${p}.text`, keysOf('pass', 'fail', 'failMany', 'listedIn', 'authority'));
+    c.str(stim.why, `${p}.why`);
+    const list = c.arr(stim.list, `${p}.list`);
+    if (list && list.length === 0) c.fail(`${p}.list`, 'expected at least one ingredient');
+    list?.forEach((entry, i) => {
+      const o = c.obj(entry, `${p}.list[${i}]`);
+      if (!o) return;
+      c.str(o.id, `${p}.list[${i}].id`);
+      c.str(o.name, `${p}.list[${i}].name`);
+      checkTerms(c, o.terms, `${p}.list[${i}].terms`);
+      checkTerms(c, o.groups, `${p}.list[${i}].groups`, true);
+      c.str(o.says, `${p}.list[${i}].says`);
+      checkSource(c, o.source, `${p}.list[${i}].source`);
+    });
+    c.sources(stim.sources, `${p}.sources`);
   }
 }
 
@@ -364,6 +637,8 @@ export function parseRules(value: unknown): ParseResult {
     const dupes = ids.filter((id, i) => ids.indexOf(id) !== i);
     if (dupes.length > 0) c.fail('clean.rules', `duplicate ids: ${dupes.join(', ')}`);
   }
+
+  checkSafety(c, root.safety);
 
   return c.errors.length === 0 ? { ok: true, rules: value as Rules } : { ok: false, errors: c.errors };
 }

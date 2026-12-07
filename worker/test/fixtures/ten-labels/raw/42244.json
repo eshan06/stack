@@ -1,0 +1,41 @@
+{
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-12-07T06:10:50.125Z",
+  "response": {
+    "object": "response",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "output": [
+      {
+        "content": [
+          {
+            "annotations": [],
+            "logprobs": [],
+            "text": "{\"name\":null,\"brand\":\"Optimum Nutrition\",\"servingLabel\":\"1 Scoop (10 g)\",\"servingG\":10,\"rows\":[{\"name\":\"Calories\",\"amount\":10,\"unit\":\"kcal\",\"blend\":false,\"members\":[]},{\"name\":\"Total Carbohydrate\",\"amount\":1,\"unit\":\"g\",\"blend\":false,\"members\":[]},{\"name\":\"Vitamin D (as Cholecalciferol)\",\"amount\":500,\"unit\":\"IU\",\"blend\":false,\"members\":[]},{\"name\":\"Thiamin (as Thiamin HCl)\",\"amount\":2,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"Niacin (as Nicotinic Acid)\",\"amount\":20,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"Vitamin B6 (as Pyridoxine HCl)\",\"amount\":2,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"Folic Acid\",\"amount\":200,\"unit\":\"mcg\",\"blend\":false,\"members\":[]},{\"name\":\"Vitamin B12 (as Cyanocobalamin)\",\"amount\":10,\"unit\":\"mcg\",\"blend\":false,\"members\":[]},{\"name\":\"Pantothenic Acid (as D-Calcium Pantothenate)\",\"amount\":10,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"Muscle Matrix\",\"amount\":null,\"unit\":null,\"blend\":true,\"members\":[{\"name\":\"Creatine Monohydrate (as Creapure)\",\"amount\":3,\"unit\":\"g\"},{\"name\":\"AstraGIN Proprietary Blend\",\"amount\":25,\"unit\":\"mg\"}]},{\"name\":\"Performance Composite\",\"amount\":null,\"unit\":null,\"blend\":true,\"members\":[{\"name\":\"L-Citrulline Malate\",\"amount\":1.5,\"unit\":\"g\"},{\"name\":\"Beta-Alanine (as CarnoSyn)\",\"amount\":1.5,\"unit\":\"g\"}]},{\"name\":\"Energy & Focus Complex\",\"amount\":null,\"unit\":null,\"blend\":true,\"members\":[{\"name\":\"Acetyl-L-Carnitine HCl\",\"amount\":375,\"unit\":\"mg\"},{\"name\":\"N-Acetyl-L-Tyrosine\",\"amount\":250,\"unit\":\"mg\"},{\"name\":\"Caffeine\",\"amount\":175,\"unit\":\"mg\"},{\"name\":\"Citrus Bioflavonoids\",\"amount\":100,\"unit\":\"mg\"}]}],\"otherIngredients\":\"Natural & Artificial Flavors, Citric Acid, Malic Acid, Silicon Dioxide. Calcium Silicate, Caffeine (from Tea and/or Coffee Bean), Gum Blend [Cellulose Gum, Xanthan Gum, Carrageenan], Sucralose, Tartaric Acid. Acesulfame Potassium, FD&C Blue #1.\",\"statements\":[\"MANUFACTURED IN THE USA\"],\"unsure\":[{\"field\":\"servingLabel\",\"note\":\"Panel appears to show two serving sizes: 1 scoop (10 g) and 2 scoops (20 g); selected the first.\"},{\"field\":\"rows.9.members.1.name\",\"note\":\"AstraGIN blend members are difficult to read; only the blend name is clear.\"},{\"field\":\"rows.10.name\",\"note\":\"The panel indicates amounts for two serving sizes; first-serving amounts are transcribed.\"}]}",
+            "type": "output_text"
+          }
+        ],
+        "phase": "final_answer",
+        "role": "assistant",
+        "status": "completed",
+        "type": "message"
+      }
+    ],
+    "usage": {
+      "input_tokens": 1119,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 1116
+      },
+      "output_tokens": 685,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 1804
+    }
+  }
+}

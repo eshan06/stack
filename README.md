@@ -7,8 +7,8 @@ Point your phone at a protein bar or a tub of protein and get two scores from it
 
 "stack" is a working name.
 
-This is milestone 2: scores you can defend.
-Every rule is data with an evidence grade and a source, the method is public and versioned, and 100 real products pin both scores.
+This is milestone 3: supplement mode, safety checks and label photos.
+Every rule is data with an evidence grade and a source, the method is public and versioned, and 100 real products pin both scores, plus 50 supplement labels pin the safety checks.
 The app is one Expo app for iPhone and Android; a small API (a Cloudflare Worker, in `worker/`) looks products up and serves the rules.
 There is no paywall and no account.
 
@@ -16,6 +16,13 @@ There is no paywall and no account.
 
 - **Scan:** the camera reads UPC-A, UPC-E, EAN-13 and EAN-8 barcodes, normalized to one form (`src/core/barcode.ts`).
 - **Look it up:** the API asks [USDA FoodData Central](https://fdc.nal.usda.gov) first, then the [NIH Dietary Supplement Label Database](https://dsld.od.nih.gov), then [Open Food Facts](https://world.openfoodfacts.org).
+- **Supplement mode:** the switch under the camera looks a barcode up as a supplement, in the NIH Dietary Supplement Label Database.
+  The result keeps the Clean score and adds five safety checks, as a list and never a score: testing seal, heavy metals, proprietary blend, caffeine and banned stimulants.
+  Each check shows the lines on the label that decided it, how we rate it, and its sources.
+- **Label photo:** for a barcode no database has, or a product with none, two photos (the facts panel and the ingredient list) are read on the phone, with Apple Vision or ML Kit.
+  Only the text goes to the API, which sorts it into fields; you check them before anything is scored.
+  With a barcode, the checked label is sent to the API, and other people see it, marked as contributed by a user, with the date and no name, once a second person's photo of it agrees on caffeine, blends and banned stimulants.
+  Until then it scores only for you.
 - **Result:** the Clean score with what it deducted for and why, the Gains score, and what is good about the product.
   Every flag opens its detail: why the rule exists, how strong the evidence is, and links to its sources.
 - **Avoid list:** seed oils, erythritol, sugar alcohols and carrageenan are off by default.
@@ -23,7 +30,8 @@ There is no paywall and no account.
   Sweeteners can be switched off for your score too.
 - **How we score:** the whole method in the app, rule by rule, with its version and change log.
 - **Report a problem:** sends the barcode, app and rules versions and your note; nothing about you.
-- **Your data:** the avoid list and recent lookups stay on the phone, and "Delete my data" removes them.
+- **Your data:** the avoid list, settings and scan history stay on the phone, and "Delete my data" removes them.
+  The scan history is a SQLite file on the phone (`src/data/scanLog.ts`); no screen shows it yet.
 
 The method, with every rule, number and source, is in [docs/methodology.md](docs/methodology.md).
 The 100 hand-scored products, with worked examples, are in [docs/golden-set.md](docs/golden-set.md).
@@ -50,13 +58,15 @@ It runs locally with `wrangler dev` and a local D1 database; nothing here needs 
 ```sh
 cd worker
 npm install
-cp .dev.vars.example .dev.vars   # USDA_API_KEY=DEMO_KEY, data.gov's public demo key
+cp .dev.vars.example .dev.vars   # USDA_API_KEY=DEMO_KEY, data.gov's public demo key; OPENAI_API_KEY is optional
 npm run db:migrate:local
 npm run dev                       # http://localhost:8787
 ```
 
 `DEMO_KEY` allows only a few USDA lookups an hour; past that, lookups fall through to the next source.
 For more, get a free key at [api.data.gov](https://api.data.gov/signup/) and put it in `.dev.vars`, which git ignores.
+Label photos need an OpenAI API key in `OPENAI_API_KEY` in `.dev.vars`; without one, reading a label says the reader is unavailable.
+To try label photos without a key, start the API with `npx wrangler dev --var LABEL_READER:fixture`: it answers every facts panel with one recorded label.
 
 Then, from the repository root, in a second terminal:
 
@@ -73,7 +83,10 @@ The simulator has no camera, so open a product with the test link instead of sca
 
 ```sh
 xcrun simctl openurl booted stack://lookup/0888849000470
+xcrun simctl openurl booted "stack://lookup/0842595133387?mode=supplement"   # a supplement
 ```
+
+For label photos, add the two sample photos in `.maestro/media/` to the simulator's library (`xcrun simctl addmedia booted .maestro/media/*.jpg`) and choose them instead of taking photos.
 
 ## Run it on your phone
 
@@ -127,10 +140,21 @@ With a free Apple ID the app stops opening after 7 days; run step 5 again to ren
 | `GET /v1/products/:barcode` | Looks a barcode up in USDA, then DSLD, then Open Food Facts, and says which source answered; at most 30 a minute from one connection |
 | `GET /v1/rules` | The current rules, with an ETag derived from their content; an unchanged copy is an empty 304 |
 | `POST /v1/reports` | Stores a "Report a problem": barcode, reason, note, app and rules versions; at most 5 a minute from one connection |
+| `GET /v1/supplements/:barcode` | Supplement mode: the label as Supplement Facts from DSLD, else one someone photographed and checked; at most 30 a minute from one connection |
+| `POST /v1/label-text` | Sorts the text read from two label photos into fields with a language model (OpenAI, behind a small reader interface); text only, never a photo; at most 6 a minute from one connection |
+| `POST /v1/labels` | Stores a checked label as a submission (the latest 20 per barcode), with the date, app version and a keyed one-way hash of the sender's address; served to others only once two separate submitters agree on its caffeine, blend and banned-stimulant results |
+
+The ten-label check (`worker/test/tenLabels.test.ts`) replays recorded on-device text and recorded model answers for ten DSLD pre-workouts through `POST /v1/label-text` and pins how many amounts and ingredients were read right.
+It makes no network calls.
+`npm run labels:live` in `worker/` runs the same comparison against the live model and DSLD; it needs `OPENAI_API_KEY` (environment or `.dev.vars`) and is never part of `npm test` or CI.
 
 Each source's records are kept as fetched, in their own table.
 Open Food Facts data is never merged with the others and always travels with its attribution.
 Every app user reaches Open Food Facts through the API, so the API keeps to its limit of 15 product reads a minute for everyone together, and answers "busy, try again in N seconds" past it.
+Supplement labels from DSLD are kept in their own table, apart from food lookups.
+The label reader uses OpenAI's Responses API with a strict JSON Schema and `store: false`; the model is `OPENAI_MODEL` in `wrangler.jsonc`.
+A read takes 2 to 6 seconds; the API gives up after 30 and the app after 35.
+In a test on ten pre-workout labels, reading cost about $0.39 per 1,000 labels at the model's listed price; the API logs each read's token counts, never its text.
 Answers are cached in D1: USDA and DSLD records for a month, Open Food Facts records for a week; a barcode USDA or DSLD lacks is asked again after a week, and one Open Food Facts lacks after a day, so a scan rarely costs an upstream call.
 
 ### Deploying the API
@@ -142,10 +166,11 @@ Deploying is a separate step, taken by the project owner; nothing in this reposi
 3. In `worker/`, log in: `npx wrangler login`.
 4. Create the database: `npx wrangler d1 create stack`, and put the `database_id` it prints into `wrangler.jsonc` in place of the zeros.
 5. Create its tables: `npx wrangler d1 migrations apply stack --remote`.
-6. Store the USDA key as a secret, never in a file: `npx wrangler secret put USDA_API_KEY`.
-7. In `wrangler.jsonc`, add a contact address to `OFF_USER_AGENT`, as Open Food Facts asks: `stack/0.2.0 (you@example.com)`.
-8. Check the two rate limits in `wrangler.jsonc`: `REPORT_LIMITER` allows 5 reports a minute and `LOOKUP_LIMITER` allows 30 product lookups a minute from one connection.
-   Both are declared there, so deploying creates them; give each a `namespace_id` that no other Worker on your account uses.
+6. Store the keys as secrets, never in a file: `npx wrangler secret put USDA_API_KEY`, then `npx wrangler secret put OPENAI_API_KEY` for label photos, and `npx wrangler secret put SUBMITTER_SECRET` (any long random string) so shared labels can tell submitters apart; without it `POST /v1/labels` answers 503.
+7. In `wrangler.jsonc`, add a contact address to `OFF_USER_AGENT`, as Open Food Facts asks: `stack/0.3.0 (you@example.com)`.
+8. Check the three rate limits in `wrangler.jsonc`: `REPORT_LIMITER` allows 5 reports or shared labels a minute, `LOOKUP_LIMITER` allows 30 product or supplement lookups a minute, and `LABEL_LIMITER` allows 6 label reads a minute, each from one connection.
+   All are declared there, so deploying creates them; give each a `namespace_id` that no other Worker on your account uses.
+   Never set `LABEL_READER` in production: it is for local testing only.
 9. Deploy: `npm run deploy`.
    Wrangler prints the address, such as `https://stack-api.<your-subdomain>.workers.dev`.
 10. Build the app with `EXPO_PUBLIC_API_URL` set to that address.
@@ -155,7 +180,7 @@ To turn Open Food Facts off in an emergency, set `OFF_READS_PER_MINUTE` to `0` a
 ## Test
 
 ```sh
-npm test               # Jest: the engine, every rule, the golden set of 100, the app's data layer
+npm test               # Jest: the engine, every rule, the golden sets (100 products, 50 supplements), the app's data layer
 npm run typecheck
 npm run lint
 npm run docs:methodology   # regenerates docs/methodology.md from rules/rules.json
@@ -168,6 +193,11 @@ GitHub Actions runs the typecheck, lint and Jest for the app, and the typecheck 
 The Maestro flows in `.maestro/` need [Maestro](https://docs.maestro.dev) and a Java runtime, the app installed on a booted simulator, and the API running with a network connection behind it:
 - `test-link-score.yaml` opens two products by test link and checks their Gains scores.
 - `avoid-list.yaml` reads a bar's Clean score, picks Seed oils in the avoid list, and checks that only your own score drops by 5.
+- `supplement-checks.yaml` opens a pre-workout by test link in Supplement mode, checks its safety checks, and opens a check's sheet with its source links.
+- `label-photo.yaml` reaches Not found yet in Supplement mode, picks the two sample photos, reads them on the simulator, checks the label and gets its safety checks; start the API with `--var LABEL_READER:fixture` for it.
+- `delete-my-data.yaml` checks that Delete my data empties the scan history.
+
+There is no Android SDK on the machine these were written on, so the flows have run on iOS only, and the Android text reader (ML Kit) is untested.
 
 ## Project layout
 
@@ -175,10 +205,12 @@ The Maestro flows in `.maestro/` need [Maestro](https://docs.maestro.dev) and a 
 |---|---|
 | `rules/rules.json` | Every scoring rule, as data |
 | `src/core/` | Pure TypeScript shared with the API: barcodes, products, the rules and their checks, Gains, Clean, the method page, USDA, DSLD and Open Food Facts parsing |
-| `src/app/` | Screens, one file per route (Expo Router): Scan, Result, How this score works, a rule's detail, Report, Profile, Avoid list, How we score, Delete my data |
-| `src/features/` | Parts of the Scan and Result screens |
-| `src/data/` | The API client and what the phone keeps: rules, avoid list, recent lookups |
+| `src/app/` | Screens, one file per route (Expo Router): Scan, Result, Supplement result, a safety check's detail, Label photo, Check what I read, How this score works, a rule's detail, Report, Profile, Avoid list, How we score, Delete my data |
+| `src/features/` | Parts of the Scan, Result and label-photo screens |
+| `src/data/` | The API client and what the phone keeps: rules, avoid list, recent lookups, the scan log |
+| `modules/label-text/` | Reads text in a photo on the phone: Apple Vision on iOS, ML Kit on Android |
 | `src/ui/` | Buddy Dark tokens, the mascot, icons and shared components |
+| `assets/fonts/` | Manrope without its symbol ligatures, so "(c)" and "->" stay as written; `scripts/strip-symbol-ligatures.py` makes them (needs fontTools) |
 | `worker/` | The API: routes, upstream sources, the shared read budget, D1 migrations and tests |
 | `docs/` | The method and the golden set |
 
@@ -190,4 +222,9 @@ The Maestro flows in `.maestro/` need [Maestro](https://docs.maestro.dev) and a 
   The Result screen shows that attribution and a link to the product's page whenever Open Food Facts supplied the product.
   The API identifies itself with a User-Agent and keeps to Open Food Facts' read limit.
 
-The golden set's products come from USDA FoodData Central.
+Labels people photograph and check are facts copied from a product's label, saved with the date and no name.
+
+The golden set's products come from USDA FoodData Central; the 50 supplement labels in it come from NIH DSLD.
+
+The fonts are Unbounded and Manrope, both under the [SIL Open Font License 1.1](assets/fonts/Manrope-OFL.txt).
+The app's Manrope files are modified copies with six symbol ligatures removed.

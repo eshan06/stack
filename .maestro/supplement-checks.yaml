@@ -1,0 +1,70 @@
+# Opens a pre-workout by test link in Supplement mode, checks its five safety checks, and opens
+# the caffeine check's sheet with its label lines and source links.
+# Needs the API running (cd worker && npm run dev) and a network connection behind it.
+# Expected checks are worked out in docs/golden-set.md (Supplement safety).
+appId: app.stackscan.stack
+name: Supplement mode shows the safety checks and their sources
+---
+- launchApp:
+    clearState: true
+    permissions:
+      camera: allow
+
+# Kaged Pre-Kaged, Grape: DSLD label 298797, with an Informed Sport seal.
+- openLink: stack://lookup/0855894008935?mode=supplement
+# iOS asks before an app opens its own link; Android does not.
+- tapOn:
+    text: "Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: safety-passed
+    timeout: 20000
+- assertVisible:
+    id: supplement-verdict
+    text: "Clean label. Check your lot."
+- assertVisible:
+    id: safety-passed
+    text: "2 of 5 passed"
+- assertVisible:
+    id: check-certification
+    text: "Third-party tested. Informed Sport, on the label"
+- assertVisible:
+    id: check-blend
+    text: "Proprietary blend. 29 doses hidden in 100 mg"
+- assertVisible:
+    id: check-caffeine
+    text: "Caffeine. 274 mg, plus 2 with no amount"
+
+# The caffeine check's sheet: what is on the label, how we rate it, and FDA as a source.
+- tapOn:
+    id: check-caffeine
+- extendedWaitUntil:
+    visible:
+      id: check-sheet
+    timeout: 5000
+- assertVisible: "WORTH A LOOK"
+- assertVisible: "DSLD label 298797"
+- assertVisible: "PurCaf. Neuro-Focus Matrix. 274 mg"
+- scrollUntilVisible:
+    element:
+      id: source-0
+    direction: DOWN
+- assertVisible:
+    id: source-0
+    text: "FDA: how much caffeine is too much.*"
+- tapOn:
+    id: sheet-close
+
+# Opened from the method with no label, a check explains itself.
+- tapOn:
+    id: how-it-works
+- scrollUntilVisible:
+    element:
+      id: method-check-stimulants
+    direction: DOWN
+- tapOn:
+    id: method-check-stimulants
+- assertVisible: "HOW WE RATE IT"
+- assertVisible:
+    id: source-0

@@ -1,0 +1,695 @@
+{
+ "id": 305677,
+ "fullName": "Isopure Zero Carb Mint Chocolate Chip",
+ "brandName": "The Isopure Company",
+ "upcSku": "0 89094 02225 9",
+ "entryDate": "2024-04-23",
+ "servingSizes": [
+  {
+   "order": 1,
+   "minQuantity": 31,
+   "unit": "Gram(s)",
+   "notes": "1 scoop",
+   "maxQuantity": 31
+  }
+ ],
+ "ingredientRows": [
+  {
+   "name": "Calories",
+   "category": "other",
+   "ingredientGroup": "Calories",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 110,
+     "unit": "Calorie(s)",
+     "operator": "=",
+     "servingSizeQuantity": 31,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Total Fat",
+   "category": "fat",
+   "ingredientGroup": "Fat (unspecified)",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0.5,
+     "unit": "Gram(s)",
+     "operator": "=",
+     "servingSizeQuantity": 31,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Cholesterol",
+   "category": "fat",
+   "ingredientGroup": "Cholesterol",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 10,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 31,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Sodium",
+   "category": "mineral",
+   "ingredientGroup": "Sodium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 240,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 31,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Total Carbohydrates",
+   "category": "sugar",
+   "ingredientGroup": "Carbohydrate",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0,
+     "unit": "Gram(s)",
+     "operator": "=",
+     "servingSizeQuantity": 31,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Protein",
+   "category": "protein",
+   "ingredientGroup": "Protein",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 25,
+     "unit": "Gram(s)",
+     "operator": "=",
+     "servingSizeQuantity": 31,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Calcium",
+   "category": "mineral",
+   "ingredientGroup": "Calcium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 340,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 31,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Potassium",
+   "category": "mineral",
+   "ingredientGroup": "Potassium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 380,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 31,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Vitamin A",
+   "category": "vitamin",
+   "ingredientGroup": "Vitamin A",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 380,
+     "unit": "mcg",
+     "operator": "=",
+     "servingSizeQuantity": 31,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Vitamin C",
+   "category": "vitamin",
+   "ingredientGroup": "Vitamin C",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 15,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 31,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Vitamin E",
+   "category": "vitamin",
+   "ingredientGroup": "Vitamin E",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 5,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 31,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Vitamin K",
+   "category": "vitamin",
+   "ingredientGroup": "Vitamin K",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 20,
+     "unit": "mcg",
+     "operator": "=",
+     "servingSizeQuantity": 31,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Thiamine",
+   "category": "vitamin",
+   "ingredientGroup": "Thiamin",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0.3,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 31,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Riboflavin",
+   "category": "vitamin",
+   "ingredientGroup": "Riboflavin",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0.4,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 31,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Niacin",
+   "category": "vitamin",
+   "ingredientGroup": "Niacin",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 5,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 31,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Vitamin B6",
+   "category": "vitamin",
+   "ingredientGroup": "Vitamin B6",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0.5,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 31,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Folate",
+   "category": "vitamin",
+   "ingredientGroup": "Folate",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 160,
+     "unit": "mcg DFE",
+     "operator": "=",
+     "servingSizeQuantity": 31,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Vitamin B12",
+   "category": "vitamin",
+   "ingredientGroup": "Vitamin B12",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 3.3,
+     "unit": "mcg",
+     "operator": "=",
+     "servingSizeQuantity": 31,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Biotin",
+   "category": "vitamin",
+   "ingredientGroup": "Biotin",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 75,
+     "unit": "mcg",
+     "operator": "=",
+     "servingSizeQuantity": 31,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Pantothenic Acid",
+   "category": "vitamin",
+   "ingredientGroup": "Pantothenic Acid (Vitamin B5)",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 2.5,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 31,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Phosphorus",
+   "category": "mineral",
+   "ingredientGroup": "Phosphorus",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 280,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 31,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Iodine",
+   "category": "mineral",
+   "ingredientGroup": "Iodine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 38,
+     "unit": "mcg",
+     "operator": "=",
+     "servingSizeQuantity": 31,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Magnesium",
+   "category": "mineral",
+   "ingredientGroup": "Magnesium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 100,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 31,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Zinc",
+   "category": "mineral",
+   "ingredientGroup": "Zinc",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 4.2,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 31,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Selenium",
+   "category": "mineral",
+   "ingredientGroup": "Selenium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 17,
+     "unit": "mcg",
+     "operator": "=",
+     "servingSizeQuantity": 31,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Copper",
+   "category": "mineral",
+   "ingredientGroup": "Copper",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0.6,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 31,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Manganese",
+   "category": "mineral",
+   "ingredientGroup": "Manganese",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0.5,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 31,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Chromium",
+   "category": "mineral",
+   "ingredientGroup": "Chromium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 30,
+     "unit": "mcg",
+     "operator": "=",
+     "servingSizeQuantity": 31,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Molybdenum",
+   "category": "mineral",
+   "ingredientGroup": "Molybdenum",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 18,
+     "unit": "mcg",
+     "operator": "=",
+     "servingSizeQuantity": 31,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Chloride",
+   "category": "mineral",
+   "ingredientGroup": "Chloride",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 360,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 31,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  }
+ ],
+ "otheringredients": {
+  "text": null,
+  "ingredients": [
+   {
+    "order": 1,
+    "name": "Whey Protein Isolate",
+    "forms": []
+   },
+   {
+    "order": 2,
+    "name": "Dicalcium Phosphate",
+    "forms": []
+   },
+   {
+    "order": 3,
+    "name": "Potassium Chloride",
+    "forms": []
+   },
+   {
+    "order": 4,
+    "name": "Magnesium Oxide",
+    "forms": []
+   },
+   {
+    "order": 5,
+    "name": "Ascorbic Acid",
+    "forms": []
+   },
+   {
+    "order": 6,
+    "name": "Sodium Chloride",
+    "forms": []
+   },
+   {
+    "order": 7,
+    "name": "Vitamin E Acetate",
+    "forms": []
+   },
+   {
+    "order": 8,
+    "name": "Zinc Sulfate",
+    "forms": []
+   },
+   {
+    "order": 9,
+    "name": "D-Biotin",
+    "forms": []
+   },
+   {
+    "order": 10,
+    "name": "Niacinamide",
+    "forms": []
+   },
+   {
+    "order": 11,
+    "name": "Silicon Dioxide",
+    "forms": []
+   },
+   {
+    "order": 12,
+    "name": "Calcium D-Pantothenate",
+    "forms": []
+   },
+   {
+    "order": 13,
+    "name": "Vitamin A Acetate",
+    "forms": []
+   },
+   {
+    "order": 14,
+    "name": "Copper Sulfate",
+    "forms": []
+   },
+   {
+    "order": 15,
+    "name": "Manganese Sulfate",
+    "forms": []
+   },
+   {
+    "order": 16,
+    "name": "Pyridoxine Hydrochloride",
+    "forms": []
+   },
+   {
+    "order": 17,
+    "name": "Riboflavin",
+    "forms": []
+   },
+   {
+    "order": 18,
+    "name": "Potassium Iodide",
+    "forms": []
+   },
+   {
+    "order": 19,
+    "name": "Phylloquinone",
+    "forms": []
+   },
+   {
+    "order": 20,
+    "name": "Thiamine Hydrochloride",
+    "forms": []
+   },
+   {
+    "order": 21,
+    "name": "Sodium Selenite",
+    "forms": []
+   },
+   {
+    "order": 22,
+    "name": "Cyanocobalamin",
+    "forms": []
+   },
+   {
+    "order": 23,
+    "name": "Chromium Chloride",
+    "forms": []
+   },
+   {
+    "order": 24,
+    "name": "Folic Acid",
+    "forms": []
+   },
+   {
+    "order": 25,
+    "name": "Sodium Molybdate",
+    "forms": []
+   },
+   {
+    "order": 26,
+    "name": "Soy Lecithin",
+    "forms": []
+   },
+   {
+    "order": 27,
+    "name": "Cocoa",
+    "forms": []
+   },
+   {
+    "order": 28,
+    "name": "L-Glutamine",
+    "forms": []
+   },
+   {
+    "order": 29,
+    "name": "Natural & Artificial Flavors",
+    "forms": []
+   },
+   {
+    "order": 30,
+    "name": "Sucralose",
+    "forms": []
+   }
+  ]
+ },
+ "statements": [
+  {
+   "type": "Formulation re: Other",
+   "notes": "Not a significant source of saturated fat, trans fat, dietary fiber, total sugars, added sugars, vitamin D and iron."
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "25 grams protein per serving\r\n100% whey protein isolate\r\n5 grams BCAAs per serving\r\n4 g L-glutamine per serving\r\nNaturally occurring and added.\r\nNaturally occurring.\r\n"
+  },
+  {
+   "type": "Formulation re: Does NOT Contain",
+   "notes": "Gluten free\r\nLactose free\r\nAspartame free"
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Instantized"
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "The Isopure Company\r\nWe're all more than muscle"
+  },
+  {
+   "type": "Formulation re: Does NOT Contain",
+   "notes": "Lean mean carb free machine\r\n25 grams of 100% pure whey protein isolate and not a carb in sight. And still it comes with naturally occurring and added glutamine and added vitamins and minerals, but no lactose or fillers."
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "25 grams of 100% pure whey protein isolate and not a carb in sight. And still it comes with naturally occurring and added glutamine and added vitamins and minerals, but no lactose or fillers."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "About 44 servings"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Added vitamin & mineral blend\r\nArtificially flavored mint chocolate chip\r\nIsopure Zero Carb protein powder with 25 grams of protein from 100% whey protein isolate"
+  },
+  {
+   "type": "Formulation re: Does NOT Contain",
+   "notes": "Zero carb"
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Notice: Use this product as a food supplement only. Do not use for weight reduction."
+  },
+  {
+   "type": "Precautions re: Allergies",
+   "notes": "Contains: Milk and soy."
+  },
+  {
+   "type": "Storage",
+   "notes": "Keep in a cool, dry place."
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Manufactured in the USA. This product contains ingredients of international and domestic origin."
+  },
+  {
+   "type": "Suggested/Recommended/Usage/Directions",
+   "notes": "Directions: For a rich, thick shake, mix 1 scoop with 6-8 fl oz of water in a shaker or blender. If a shaker or blender is not convenient, Isopure Zero Carb can be stirred into solution with a spoon. Drink two servings daily.\r\nSuggested use: For healthy adults, consume enough protein to meet your daily protein requirement with a combination of high protein foods and protein supplements throughout the day as part of a balanced diet and exercise program."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Contents sold by weight, not volume."
+  }
+ ],
+ "events": [
+  {
+   "type": "Date entered into DSLD",
+   "date": "2024-04-23"
+  }
+ ]
+}

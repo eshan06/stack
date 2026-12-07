@@ -5,11 +5,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Brackets, Card, PillButton, Row, RowText, TintIcon } from '../../ui/components';
 import type { IconName } from '../../ui/Icon';
 import { Mascot } from '../../ui/Mascot';
-import { colors, fonts, layout, type } from '../../ui/theme';
+import { colors, fonts, layout, type, unbounded } from '../../ui/theme';
 
 const PROMISES: { icon: IconName; title: string; detail: string }[] = [
-  { icon: 'barcode', title: 'Reads barcodes, nothing else', detail: 'Only the number gets looked up.' },
-  { icon: 'cameraOff', title: 'No photos, no video', detail: 'Nothing from the camera is kept.' },
+  { icon: 'barcode', title: 'Reads barcodes and labels', detail: 'Only the number or the label text goes out.' },
+  { icon: 'cameraOff', title: 'No photos kept, no video', detail: 'Label photos are read here, then deleted.' },
   { icon: 'toggle', title: 'Yours to switch off', detail: "Any time, in your phone's Settings." },
 ];
 
@@ -71,10 +71,10 @@ const styles = StyleSheet.create({
   // Mockup: brackets 184 by 196 at top 118, mascot 132 wide 18 px inside them.
   art: { marginTop: 22, alignSelf: 'center', width: 184, height: 196 },
   mascot: { position: 'absolute', top: 18, left: 0, right: 0, alignItems: 'center' },
-  copy: { marginTop: 32, paddingHorizontal: 8 },
-  title: { fontFamily: fonts.unbounded600, fontSize: 28, lineHeight: 32, letterSpacing: -0.56, color: colors.text },
+  copy: { marginTop: 20, paddingHorizontal: 8 },
+  title: { ...unbounded(28, 32, -0.56), color: colors.text },
   lede: { marginTop: 14 },
-  card: { marginTop: 22 },
+  card: { marginTop: 14 },
   spacer: { flexGrow: 1, minHeight: 24 },
   actions: { alignItems: 'center', gap: 16 },
   center: { textAlign: 'center' },

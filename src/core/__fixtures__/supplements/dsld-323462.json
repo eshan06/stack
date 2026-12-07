@@ -1,0 +1,1094 @@
+{
+ "id": 323462,
+ "fullName": "Pre-Kaged Cherry Bomb",
+ "brandName": "Kaged",
+ "upcSku": "8 50006 41495 6",
+ "entryDate": "2025-01-23",
+ "servingSizes": [
+  {
+   "order": 1,
+   "minQuantity": 28.3,
+   "unit": "Gram(s)",
+   "notes": "1 Scoop",
+   "maxQuantity": 28.3
+  }
+ ],
+ "ingredientRows": [
+  {
+   "name": "Calories",
+   "category": "other",
+   "ingredientGroup": "Calories",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 20,
+     "unit": "Calorie(s)",
+     "operator": "=",
+     "servingSizeQuantity": 28.3,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Total Carbohydrates",
+   "category": "sugar",
+   "ingredientGroup": "Carbohydrate",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 4,
+     "unit": "Gram(s)",
+     "operator": "=",
+     "servingSizeQuantity": 28.3,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Niacin",
+   "category": "vitamin",
+   "ingredientGroup": "Niacin",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 30,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 28.3,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Niacinamide"
+    }
+   ]
+  },
+  {
+   "name": "Vitamin B6",
+   "category": "vitamin",
+   "ingredientGroup": "Vitamin B6",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 25,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 28.3,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Pyridoxine Hydrochloride"
+    }
+   ]
+  },
+  {
+   "name": "Vitamin B12",
+   "category": "vitamin",
+   "ingredientGroup": "Vitamin B12",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 500,
+     "unit": "mcg",
+     "operator": "=",
+     "servingSizeQuantity": 28.3,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Methylcobalamin"
+    }
+   ]
+  },
+  {
+   "name": "Pump",
+   "category": "blend",
+   "ingredientGroup": "Blend",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "operator": "=",
+     "servingSizeQuantity": 28.3,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "L-Citrulline",
+     "category": "amino acid",
+     "ingredientGroup": "Citrulline",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 6.5,
+       "unit": "Gram(s)",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Muscle Fuel Matrix",
+   "category": "blend",
+   "ingredientGroup": "Blend",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 3.5,
+     "unit": "Gram(s)",
+     "operator": "=",
+     "servingSizeQuantity": 28.3,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "L-Leucine",
+     "category": "amino acid",
+     "ingredientGroup": "Leucine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 1750,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "L-Isoleucine",
+     "category": "amino acid",
+     "ingredientGroup": "Isoleucine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 875,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "L-Valine",
+     "category": "amino acid",
+     "ingredientGroup": "Valine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 875,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Anabolic Activator",
+   "category": "blend",
+   "ingredientGroup": "Blend",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "operator": "=",
+     "servingSizeQuantity": 28.3,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "L-Leucine",
+     "category": "amino acid",
+     "ingredientGroup": "Leucine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 3,
+       "unit": "Gram(s)",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Strength & Power Matrix",
+   "category": "blend",
+   "ingredientGroup": "Blend",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "operator": "=",
+     "servingSizeQuantity": 28.3,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "BetaPower",
+     "category": "non-nutrient/non-botanical",
+     "ingredientGroup": "Betaine Anhydrous",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 2.5,
+       "unit": "Gram(s)",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ],
+     "forms": [
+      {
+       "order": 1,
+       "name": "Betaine Anhydrous"
+      }
+     ]
+    },
+    {
+     "name": "CarnoSyn",
+     "category": "amino acid",
+     "ingredientGroup": "Beta-Alanine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 1.6,
+       "unit": "Gram(s)",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ],
+     "forms": [
+      {
+       "order": 1,
+       "name": "Beta-Alanine"
+      }
+     ]
+    },
+    {
+     "name": "Patented Creatine HCl",
+     "category": "non-nutrient/non-botanical",
+     "ingredientGroup": "Creatine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 1.5,
+       "unit": "Gram(s)",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ],
+     "forms": [
+      {
+       "order": 1,
+       "name": "Creatine Hydrochloride"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Hydrate & Defend",
+   "category": "blend",
+   "ingredientGroup": "Blend",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "operator": "=",
+     "servingSizeQuantity": 28.3,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "Coconut Water, Powder",
+     "category": "botanical",
+     "ingredientGroup": "Coconut",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 500,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Spectra Total ORAC Blend",
+   "category": "blend",
+   "ingredientGroup": "Proprietary Blend",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 100,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 28.3,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "Coffee Whole Fruit Extract",
+     "category": "botanical",
+     "ingredientGroup": "Coffee",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ],
+     "forms": [
+      {
+       "order": 1,
+       "name": "Coffea arabica Whole Fruit Extract"
+      }
+     ]
+    },
+    {
+     "name": "Green Tea leaf extract",
+     "category": "botanical",
+     "ingredientGroup": "Green Tea",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "Broccoli sprout concentrate",
+     "category": "botanical",
+     "ingredientGroup": "Broccoli",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "Onion bulb extract",
+     "category": "botanical",
+     "ingredientGroup": "onion",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "Apple fruit extract",
+     "category": "botanical",
+     "ingredientGroup": "Apple",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "Acerola Fruit Extract",
+     "category": "botanical",
+     "ingredientGroup": "Acerola",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "Camu Camu Fruit Concentrate",
+     "category": "botanical",
+     "ingredientGroup": "Camu Camu",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "Quercetin",
+     "category": "non-nutrient/non-botanical",
+     "ingredientGroup": "Quercetin",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ],
+     "forms": [
+      {
+       "order": 1,
+       "name": "Sophora japonica"
+      }
+     ]
+    },
+    {
+     "name": "Tomato fruit concentrate",
+     "category": "botanical",
+     "ingredientGroup": "Tomato",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "Broccoli Floret, Stem Concentrate",
+     "category": "botanical",
+     "ingredientGroup": "Broccoli",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ],
+     "forms": [
+      {
+       "order": 1,
+       "name": "Broccoli Floret Concentrate"
+      },
+      {
+       "order": 2,
+       "name": "Broccoli Stem Concentrate"
+      }
+     ]
+    },
+    {
+     "name": "Acai Fruit Concentrate",
+     "category": "botanical",
+     "ingredientGroup": "Acai",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "Basil Leaf Concentrate",
+     "category": "botanical",
+     "ingredientGroup": "Basil",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "Cinnamon Bark Concentrate",
+     "category": "botanical",
+     "ingredientGroup": "Cinnamon",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ],
+     "forms": [
+      {
+       "order": 1,
+       "name": "Cinnamomum burmannii"
+      },
+      {
+       "order": 2,
+       "name": "Cinnamomum cassia"
+      }
+     ]
+    },
+    {
+     "name": "Garlic Clove Concentrate",
+     "category": "botanical",
+     "ingredientGroup": "Garlic",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "Oregano Leaf Concentrate",
+     "category": "botanical",
+     "ingredientGroup": "oregano",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "Turmeric Rhizome Extract",
+     "category": "botanical",
+     "ingredientGroup": "Turmeric",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "Carrot Root Concentrate",
+     "category": "botanical",
+     "ingredientGroup": "Carrot ",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "Elderberry Fruit Concentrate",
+     "category": "botanical",
+     "ingredientGroup": "European Elder",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ],
+     "forms": [
+      {
+       "order": 1,
+       "name": "Sambucus nigra Fruit Concentrate"
+      }
+     ]
+    },
+    {
+     "name": "Mangosteen fruit concentrate",
+     "category": "botanical",
+     "ingredientGroup": "Mangosteen",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "Blackberry Fruit Concentrate",
+     "category": "botanical",
+     "ingredientGroup": "Blackberry",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "Blackcurrant fruit extract",
+     "category": "botanical",
+     "ingredientGroup": "Black Currant",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "Blueberry Fruit Extract",
+     "category": "botanical",
+     "ingredientGroup": "Blueberry",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "Chokeberry Fruit Concentrate",
+     "category": "botanical",
+     "ingredientGroup": "Chokeberry",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ],
+     "forms": [
+      {
+       "order": 1,
+       "name": "Aronia melanocarpa Fruit Concentrate"
+      }
+     ]
+    },
+    {
+     "name": "Raspberry Fruit Concentrate",
+     "category": "botanical",
+     "ingredientGroup": "Raspberry",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "Sweet Cherry Fruit Concentrate",
+     "category": "botanical",
+     "ingredientGroup": "Sweet Cherry",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "Spinach Leaf Concentrate",
+     "category": "botanical",
+     "ingredientGroup": "Spinach",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "Kale Leaf Concentrate",
+     "category": "botanical",
+     "ingredientGroup": "Kale",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ],
+     "forms": [
+      {
+       "order": 1,
+       "name": "Brassica oleracea var. sabellica leaf Concentrate"
+      }
+     ]
+    },
+    {
+     "name": "Bilberry Fruit Extract",
+     "category": "botanical",
+     "ingredientGroup": "bilberry ",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "Brussels Sprout Concentrate",
+     "category": "botanical",
+     "ingredientGroup": "Brussel Sprout",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 0,
+       "unit": "NP",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ],
+     "forms": [
+      {
+       "order": 1,
+       "name": "Brassica oleracea var. gemmifera Concentrate"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Neuro-Focus Matrix",
+   "category": "blend",
+   "ingredientGroup": "Blend",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "operator": "=",
+     "servingSizeQuantity": 28.3,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "Taurine",
+     "category": "non-nutrient/non-botanical",
+     "ingredientGroup": "Taurine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 2,
+       "unit": "Gram(s)",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "N-Acetyl-L-Tyrosine",
+     "category": "non-nutrient/non-botanical",
+     "ingredientGroup": "Acetyl L-Tyrosine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 1,
+       "unit": "Gram(s)",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "L-Tyrosine",
+     "category": "amino acid",
+     "ingredientGroup": "Tyrosine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 850,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "PurCaf",
+     "category": "non-nutrient/non-botanical",
+     "ingredientGroup": "Caffeine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 274,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 28.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ],
+     "forms": [
+      {
+       "order": 1,
+       "name": "Caffeine"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "otheringredients": {
+  "text": null,
+  "ingredients": [
+   {
+    "order": 1,
+    "name": "Malic Acid",
+    "forms": []
+   },
+   {
+    "order": 2,
+    "name": "Natural Flavors",
+    "forms": []
+   },
+   {
+    "order": 3,
+    "name": "Citric Acid",
+    "forms": []
+   },
+   {
+    "order": 4,
+    "name": "Tartaric Acid",
+    "forms": []
+   },
+   {
+    "order": 5,
+    "name": "Silicon Dioxide",
+    "forms": []
+   },
+   {
+    "order": 6,
+    "name": "Calcium Silicate",
+    "forms": []
+   },
+   {
+    "order": 7,
+    "name": "Steviol Glycosides",
+    "forms": []
+   },
+   {
+    "order": 8,
+    "name": "Sucralose",
+    "forms": []
+   },
+   {
+    "order": 9,
+    "name": "Beet juice",
+    "forms": []
+   }
+  ]
+ },
+ "statements": [
+  {
+   "type": "Formulation re: Other",
+   "notes": "Energy\r\nFocus\r\nHydration\r\nEndurance\r\nStrength\r\nPump\r\nPower"
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "The award-winning pre-workout\r\nPre-Kaged is the cleanest, highest-quality, best preforming pre-workout ever developed. You'll experience heightened energy, focus, pump, and muscle endurance helping you train harder, recover faster, and reach your goals quicker. "
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "With one of the biggest scoops on the market, you are getting key ingredients at dosages that actually make a difference. We didn't just raise the pre-workout standard, we are the pre-workout standard.\r\nWe are Kaged\r\nWe are Kaged, the elite supplement brand. We provide you with the highest quality formulas in the world to help you lift heavier, be healthier, and evolve into the strongest version of yourself."
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "Micropure Quality Guarantee"
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "Informed Sport We Test- You Trust\r\nBanned substance tested every batch"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Never stop evolving"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "6.5 grams L-Citrulline\r\n6.5 grams BCAAs\r\n1.6 grams Beta-Alanine\r\n274 milligrams Organic Caffeine"
+  },
+  {
+   "type": "FDA Statement of Identity",
+   "notes": "Dietary Supplement"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Cherry Bomb\r\nNaturally flavored"
+  },
+  {
+   "type": "Precautions re: Allergies",
+   "notes": "Contains: Tree nuts (coconut)"
+  },
+  {
+   "type": "Suggested/Recommended/Usage/Directions",
+   "notes": "Directions: Mix 1 scoop in 10-12 ounces of cold water. Consume 20-30 minutes before your workout."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Do not exceed more than 1 scoop per day."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Warning: Contains 274 mg of caffeine per serving or about as much caffeine as 2.5 cups of coffee. Avoid using with other caffeinated products or if you are sensitive to caffeine because caffeine may cause nervousness, irritability, sleeplessness and occasionally, rapid heartbeat."
+  },
+  {
+   "type": "Precautions re: Pregnant or Nursing or Prescription Medications",
+   "notes": "Consult your physician prior to using this product if you are pregnant, nursing, under 18 years of age, taking medication or have a medical condition."
+  },
+  {
+   "type": "Precautions re: Children",
+   "notes": "Consult your physician prior to using this product if you are pregnant, nursing, under 18 years of age, taking medication or have a medical condition.\r\nKeep out of reach of children."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Immediately discontinue use and contact your physician if any adverse reactions occur.\r\nThis product contains a silica gel pack. Do not eat."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "For California Consumers: Warning:\r\nConsuming this product can expose you to chemicals including lead, which is known to the State of California to cause cancer and birth defects or other reproductive harm. For more information go to www.P65Warnings.ca.gov/food."
+  },
+  {
+   "type": "Storage",
+   "notes": "Exposure to moisture or heat may cause powder to clump or harden. Store in a cool, dry place, avoid direct sunlight, humidity and high temperatures. Replace lid securely after use.\r\nContents may settle during shipping. Sold by weight, not volume. "
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Manufactured in the USA from domestic and international ingredients."
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "Copyright 2021 Kaged Muscle LLC. BetaPower is a registered trademark of DuPont or its affiliates. PurCaf is a registered trademark of Applied Food Sciences, Inc. Spectra is a registered trademark of VDF FutureCeuticals, Inc. Patented Creatine HCl is covered by one or more or Vireo systems Inc. U.S. Patent Nos. 8,962,685 and/or 8,354,450 and/or 8,026,385 and/pr 7,608,641. Natural Alternatives International (NAI) is the owner of patents as listed on Carnosyn and registered trademark CarnoSyn."
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "CarnoSyn Carnosine Synthesizer\r\nCon-Cret Reinforced\r\nPurCaf Organic Caffiene"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "33.659485,-117.998802\r\nInstagram\r\nFacebook\r\nTwitter\r\nYouTube\r\nKaged"
+  },
+  {
+   "type": "Formulation re: Does NOT Contain",
+   "notes": "Informed Sport We Test- You Trust\r\nBanned substance tested every batch"
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Pre-workout"
+  }
+ ],
+ "events": [
+  {
+   "type": "Date entered into DSLD",
+   "date": "2025-01-23"
+  }
+ ]
+}

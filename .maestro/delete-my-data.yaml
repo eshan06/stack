@@ -1,0 +1,42 @@
+# Delete my data empties the on-phone scan log. No screen shows the log yet, so development
+# builds carry an invisible line on Profile with its row counts.
+# Needs the API running (cd worker && npm run dev) and a network connection behind it.
+appId: app.stackscan.stack
+name: Delete my data empties the scan log
+---
+- launchApp:
+    clearState: true
+    permissions:
+      camera: allow
+
+- openLink: stack://lookup/0842595133387?mode=supplement
+- tapOn:
+    text: "Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: safety-passed
+    timeout: 20000
+- tapOn:
+    id: scan-another
+- tapOn:
+    id: open-profile
+- extendedWaitUntil:
+    visible:
+      id: scan-log-probe
+      text: "scan log 1 scans 1 products.*"
+    timeout: 5000
+
+- tapOn:
+    id: delete-data
+- assertVisible: "Your avoid list, settings and scan history go.*"
+- tapOn:
+    id: confirm-delete
+- tapOn:
+    id: open-profile
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: scan-log-probe
+      text: "scan log 0 scans 0 products 0 events"
+    timeout: 5000

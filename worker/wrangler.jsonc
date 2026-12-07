@@ -28,6 +28,11 @@
     // Product lookups: at most 30 a minute from one connection, so no one can use up the
     // shared USDA key.
     {
+      "name": "LABEL_LIMITER",
+      "namespace_id": "1003",
+      "simple": { "limit": 6, "period": 60 }
+    },
+    {
       "name": "LOOKUP_LIMITER",
       "namespace_id": "1002",
       "simple": { "limit": 30, "period": 60 }
@@ -38,8 +43,9 @@
     // shares this budget.
     "OFF_READS_PER_MINUTE": "15",
     // Open Food Facts asks apps to name themselves; add a contact address at deploy time:
-    // "stack/0.2.0 (you@example.com)".
-    "OFF_USER_AGENT": "stack/0.2.0 (https://github.com/eshan06/stack)"
+    // "stack/0.3.0 (you@example.com)".
+    "OFF_USER_AGENT": "stack/0.3.0 (https://github.com/eshan06/stack)",
+    "OPENAI_MODEL": "gpt-6-luna"
   }
   // Secret, never in this file: USDA_API_KEY (`wrangler secret put USDA_API_KEY`).
   // Local development reads it from .dev.vars (gitignored); see .dev.vars.example.

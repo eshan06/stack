@@ -1,0 +1,514 @@
+{
+ "id": 232880,
+ "fullName": "Klean Isolate",
+ "brandName": "Klean Athlete",
+ "upcSku": "3 10539 03948 9",
+ "entryDate": "2020-08-23",
+ "servingSizes": [
+  {
+   "order": 1,
+   "minQuantity": 22.3,
+   "unit": "Gram(s)",
+   "notes": "1 scoop",
+   "maxQuantity": 22.3
+  }
+ ],
+ "ingredientRows": [
+  {
+   "name": "Calories",
+   "category": "other",
+   "ingredientGroup": "Calories",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 85,
+     "unit": "Calorie(s)",
+     "operator": "=",
+     "servingSizeQuantity": 22.3,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Total Carbohydrates",
+   "category": "sugar",
+   "ingredientGroup": "Carbohydrate",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1,
+     "unit": "Gram(s)",
+     "operator": "=",
+     "servingSizeQuantity": 22.3,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "Total Sugars",
+     "category": "sugar",
+     "ingredientGroup": "Sugar",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 1,
+       "unit": "Gram(s)",
+       "operator": "=",
+       "servingSizeQuantity": 22.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Protein",
+   "category": "protein",
+   "ingredientGroup": "Protein (unspecified)",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 20,
+     "unit": "Gram(s)",
+     "operator": "=",
+     "servingSizeQuantity": 22.3,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Calcium",
+   "category": "mineral",
+   "ingredientGroup": "Calcium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 20,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 22.3,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Whey"
+    }
+   ]
+  },
+  {
+   "name": "Sodium",
+   "category": "mineral",
+   "ingredientGroup": "Sodium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 30,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 22.3,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Whey"
+    }
+   ]
+  },
+  {
+   "name": "Potassium",
+   "category": "mineral",
+   "ingredientGroup": "Potassium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 125,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 22.3,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Whey"
+    }
+   ]
+  },
+  {
+   "name": "Typical Amino Acid Profile",
+   "category": "other",
+   "ingredientGroup": "Header",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "operator": "=",
+     "servingSizeQuantity": 22.3,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "L-Alanine",
+     "category": "amino acid",
+     "ingredientGroup": "Alanine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 940,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 22.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "L-Arginine",
+     "category": "amino acid",
+     "ingredientGroup": "Arginine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 415,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 22.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "L-Asparagine",
+     "category": "amino acid",
+     "ingredientGroup": "Asparagine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 2115,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 22.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "Alpha-Glucan Oligosaccharide",
+     "category": "complex carbohydrate",
+     "ingredientGroup": "Alpha Glucans",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 480,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 22.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "L-Glutamine",
+     "category": "amino acid",
+     "ingredientGroup": "Glutamine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 2920,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 22.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "L-Glycine",
+     "category": "amino acid",
+     "ingredientGroup": "Glycine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 325,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 22.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "L-Histidine",
+     "category": "amino acid",
+     "ingredientGroup": "Histidine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 395,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 22.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "L-Isoleucine",
+     "category": "amino acid",
+     "ingredientGroup": "Isoleucine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 1240,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 22.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "L-Leucine",
+     "category": "amino acid",
+     "ingredientGroup": "Leucine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 2075,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 22.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "L-Lysine",
+     "category": "amino acid",
+     "ingredientGroup": "Lysine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 1720,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 22.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "L-Methionine",
+     "category": "amino acid",
+     "ingredientGroup": "METHIONINE",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 405,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 22.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "L-Phenylalanine",
+     "category": "amino acid",
+     "ingredientGroup": "Phenylalanine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 595,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 22.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "L-Proline",
+     "category": "amino acid",
+     "ingredientGroup": "Proline",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 1325,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 22.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "L-Serine",
+     "category": "amino acid",
+     "ingredientGroup": "Serine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 935,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 22.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "L-Threonine",
+     "category": "amino acid",
+     "ingredientGroup": "THREONINE",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 1360,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 22.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "L-Tryptophan",
+     "category": "amino acid",
+     "ingredientGroup": "Tryptophan",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 325,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 22.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "L-Tyrosine",
+     "category": "amino acid",
+     "ingredientGroup": "Tyrosine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 585,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 22.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "L-Valine",
+     "category": "amino acid",
+     "ingredientGroup": "Valine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 1125,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 22.3,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "otheringredients": {
+  "text": null,
+  "ingredients": [
+   {
+    "order": 1,
+    "name": "Whey Protein isolate",
+    "forms": [
+     {
+      "order": 1,
+      "name": "Milk"
+     }
+    ]
+   },
+   {
+    "order": 2,
+    "name": "Sunflower Lecithin",
+    "forms": []
+   }
+  ]
+ },
+ "statements": [
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Klean Athlete\nNutritional Supplements"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Whey Protein Isolate"
+  },
+  {
+   "type": "FDA Statement of Identity",
+   "notes": "Dietary Supplement"
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "NSF Certified Sport"
+  },
+  {
+   "type": "Precautions re: Allergies",
+   "notes": "Contains: Milk"
+  },
+  {
+   "type": "Suggested/Recommended/Usage/Directions",
+   "notes": "Suggested usage: As a dietary supplement, adults take 1 scoop daily mixed with 10-12 ounces of water or other beverage, or as directed by a trainer, coach, or health professional."
+  },
+  {
+   "type": "Precautions re: Pregnant or Nursing or Prescription Medications",
+   "notes": "Warning: If you are pregnant, nursing, have any health condition or taking any medication, consult your health professional before using this product."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Phenylketonurics: Contains phenylalanine"
+  },
+  {
+   "type": "Precautions re: Children",
+   "notes": "Keep out of the reach of children."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Store in a cool, dry place."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "Use only if safety seal is intact."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Packaged by weight, not volume. Settling may occur."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Scan to learn about our Klean manufacturing and certifications"
+  },
+  {
+   "type": "Formulation re: Does NOT Contain",
+   "notes": "Gluten-free, Non-GMO"
+  }
+ ],
+ "events": [
+  {
+   "type": "Date entered into DSLD",
+   "date": "2020-08-23"
+  }
+ ]
+}

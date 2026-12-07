@@ -1,0 +1,421 @@
+{
+ "id": 301124,
+ "fullName": "Gorilla Mode Gorilla Krush",
+ "brandName": "Gorilla Mind",
+ "upcSku": "8 69269 00036 3",
+ "entryDate": "2023-11-22",
+ "servingSizes": [
+  {
+   "order": 1,
+   "minQuantity": 0.5,
+   "unit": "Scoop(s)",
+   "notes": "7.71- 30.85 Grams",
+   "maxQuantity": 2
+  }
+ ],
+ "ingredientRows": [
+  {
+   "name": "L-Citruline",
+   "category": "amino acid",
+   "ingredientGroup": "Citrulline",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 4500,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 1,
+     "servingSizeUnit": "Scoop(s)"
+    },
+    {
+     "servingSizeOrder": 1,
+     "quantity": 9000,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 2,
+     "servingSizeUnit": "Scoop(s)"
+    }
+   ]
+  },
+  {
+   "name": "Creatine Monohydrate",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Creatine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 2500,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 1,
+     "servingSizeUnit": "Scoop(s)"
+    },
+    {
+     "servingSizeOrder": 1,
+     "quantity": 5000,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 2,
+     "servingSizeUnit": "Scoop(s)"
+    }
+   ]
+  },
+  {
+   "name": "GlycerPump",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Glycerol",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1500,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 1,
+     "servingSizeUnit": "Scoop(s)"
+    },
+    {
+     "servingSizeOrder": 1,
+     "quantity": 3000,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 2,
+     "servingSizeUnit": "Scoop(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Glycerol, Powder"
+    }
+   ]
+  },
+  {
+   "name": "Malic Acid",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Malic Acid",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1500,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 1,
+     "servingSizeUnit": "Scoop(s)"
+    },
+    {
+     "servingSizeOrder": 1,
+     "quantity": 3000,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 2,
+     "servingSizeUnit": "Scoop(s)"
+    }
+   ]
+  },
+  {
+   "name": "Betaine Anhydrous",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Betaine Anhydrous",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1250,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 1,
+     "servingSizeUnit": "Scoop(s)"
+    },
+    {
+     "servingSizeOrder": 1,
+     "quantity": 2500,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 2,
+     "servingSizeUnit": "Scoop(s)"
+    }
+   ]
+  },
+  {
+   "name": "L-Tyrosine",
+   "category": "amino acid",
+   "ingredientGroup": "Tyrosine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 750,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 1,
+     "servingSizeUnit": "Scoop(s)"
+    },
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1500,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 2,
+     "servingSizeUnit": "Scoop(s)"
+    }
+   ]
+  },
+  {
+   "name": "Agmatine Sulfate",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Agmatine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 500,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 1,
+     "servingSizeUnit": "Scoop(s)"
+    },
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1000,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 2,
+     "servingSizeUnit": "Scoop(s)"
+    }
+   ]
+  },
+  {
+   "name": "Kanna",
+   "category": "botanical",
+   "ingredientGroup": "Sceletium",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 250,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 1,
+     "servingSizeUnit": "Scoop(s)"
+    },
+    {
+     "servingSizeOrder": 1,
+     "quantity": 500,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 2,
+     "servingSizeUnit": "Scoop(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Sceletium tortuosum"
+    }
+   ]
+  },
+  {
+   "name": "Caffeine Anhydrous",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Caffeine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 175,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 1,
+     "servingSizeUnit": "Scoop(s)"
+    },
+    {
+     "servingSizeOrder": 1,
+     "quantity": 350,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 2,
+     "servingSizeUnit": "Scoop(s)"
+    }
+   ]
+  },
+  {
+   "name": "N-Phenethyl Dimethylamine Citrate",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Dimethyl phenethylamine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 175,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 1,
+     "servingSizeUnit": "Scoop(s)"
+    },
+    {
+     "servingSizeOrder": 1,
+     "quantity": 350,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 2,
+     "servingSizeUnit": "Scoop(s)"
+    }
+   ]
+  },
+  {
+   "name": "BioPerine",
+   "category": "botanical",
+   "ingredientGroup": "Black Pepper",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 5,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 1,
+     "servingSizeUnit": "Scoop(s)"
+    },
+    {
+     "servingSizeOrder": 1,
+     "quantity": 10,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 2,
+     "servingSizeUnit": "Scoop(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Black Pepper Fruit Extract"
+    }
+   ]
+  },
+  {
+   "name": "Huperzine A",
+   "category": "non-nutrient/non-botanical",
+   "ingredientGroup": "Huperzine",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 200,
+     "unit": "mcg",
+     "operator": "=",
+     "servingSizeQuantity": 1,
+     "servingSizeUnit": "Scoop(s)"
+    },
+    {
+     "servingSizeOrder": 1,
+     "quantity": 400,
+     "unit": "mcg",
+     "operator": "=",
+     "servingSizeQuantity": 2,
+     "servingSizeUnit": "Scoop(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Huperzia serrata leaf standardized extract"
+    }
+   ]
+  }
+ ],
+ "otheringredients": {
+  "text": null,
+  "ingredients": [
+   {
+    "order": 1,
+    "name": "Silicon Dioxide",
+    "forms": []
+   },
+   {
+    "order": 2,
+    "name": "Natural & Artificial flavors",
+    "forms": []
+   },
+   {
+    "order": 3,
+    "name": "Disodium Phosphate",
+    "forms": []
+   },
+   {
+    "order": 4,
+    "name": "Citric Acid",
+    "forms": []
+   },
+   {
+    "order": 5,
+    "name": "Sucralose",
+    "forms": []
+   },
+   {
+    "order": 6,
+    "name": "Acesulfame Potassium",
+    "forms": []
+   }
+  ]
+ },
+ "statements": [
+  {
+   "type": "Suggested/Recommended/Usage/Directions",
+   "notes": "Suggested use:\r\nAs a dietary supplement, mix 1-2 scoops of Gorilla Mode in 12-14 ounces of water and consume 30 minutes prior to training. Vary the amount of water to achieve your desired flavor level. First time users should begin use with 1/2-1 scoop or less to evaluate tolerance. Do not exceed 2 scoops in any 24 hour period."
+  },
+  {
+   "type": "Precautions re: Children",
+   "notes": "Warning: Keep out of reach of children."
+  },
+  {
+   "type": "Precautions re: Pregnant or Nursing or Prescription Medications",
+   "notes": "This product should not be taken by individuals who are pregnant, nursing, have or suspect a medical condition, are taking any medications or are under 18 years of age."
+  },
+  {
+   "type": "Precautions re: Children",
+   "notes": "This product should not be taken by individuals who are pregnant, nursing, have or suspect a medical condition, are taking any medications or are under 18 years of age."
+  },
+  {
+   "type": "Precautions re: Pregnant or Nursing or Prescription Medications",
+   "notes": "Consult a physician before taking this or any other dietary supplement. Do not use this product with other caffeinated products, stimulants, MAO inhibitors, alcohol or other medications."
+  },
+  {
+   "type": "Storage",
+   "notes": "Store in a cool, dry place."
+  },
+  {
+   "type": "FDA Disclaimer Statement",
+   "notes": "These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Facebook\r\nInstagram\r\nTwitter"
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "Made in USA\r\nGMP Good Manufacturing Practice"
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Pre-workout formula\r\nRaises nitric oxide \r\nIntense focus & drive\r\nIncreases power & endurance"
+  },
+  {
+   "type": "FDA Statement of Identity",
+   "notes": "Dietary Supplement"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "Gorilla Krush\r\nNaturally & artificially flavored"
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "GlycerPump\r\nBioPerine"
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "GlycerPump is a trademark of Pinnacle Ingredients (Australia)\r\nBioPerine is a registered trademark of Sabinsa Corporation."
+  },
+  {
+   "type": "Formulation re: Other",
+   "notes": "Note: Due to the very high concentration of ingredients in Gorilla Mode, clumping of the powder is common. This does not affect the quality of the supplement. Simply break up the clumps and enjoy the results."
+  }
+ ],
+ "events": [
+  {
+   "type": "Date entered into DSLD",
+   "date": "2023-11-22"
+  }
+ ]
+}

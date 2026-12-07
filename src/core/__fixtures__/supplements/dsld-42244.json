@@ -1,0 +1,784 @@
+{
+ "id": 42244,
+ "fullName": "Gold Standard Pre-Workout Blueberry Lemonade",
+ "brandName": "ON Optimum Nutrition",
+ "upcSku": "7 48927 05297 8",
+ "entryDate": "2015-02-25",
+ "servingSizes": [
+  {
+   "order": 1,
+   "minQuantity": 10,
+   "unit": "Gram(s)",
+   "notes": "1 scoop",
+   "maxQuantity": 10
+  }
+ ],
+ "ingredientRows": [
+  {
+   "name": "Calories",
+   "category": "other",
+   "ingredientGroup": "Calories",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 5,
+     "unit": "{Calories}",
+     "operator": "=",
+     "servingSizeQuantity": 10,
+     "servingSizeUnit": "Gram(s)"
+    },
+    {
+     "servingSizeOrder": 1,
+     "quantity": 10,
+     "unit": "{Calories}",
+     "operator": "=",
+     "servingSizeQuantity": 20,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Total Carbohydrates",
+   "category": "sugar",
+   "ingredientGroup": "Carbohydrate",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1,
+     "unit": "Gram(s)",
+     "operator": "=",
+     "servingSizeQuantity": 10,
+     "servingSizeUnit": "Gram(s)"
+    },
+    {
+     "servingSizeOrder": 1,
+     "quantity": 2,
+     "unit": "Gram(s)",
+     "operator": "=",
+     "servingSizeQuantity": 20,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Vitamin D",
+   "category": "vitamin",
+   "ingredientGroup": "Vitamin D",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 500,
+     "unit": "IU",
+     "operator": "=",
+     "servingSizeQuantity": 10,
+     "servingSizeUnit": "Gram(s)"
+    },
+    {
+     "servingSizeOrder": 1,
+     "quantity": 1000,
+     "unit": "IU",
+     "operator": "=",
+     "servingSizeQuantity": 20,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Cholecalciferol"
+    }
+   ]
+  },
+  {
+   "name": "Thiamine",
+   "category": "vitamin",
+   "ingredientGroup": "Thiamin",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 2,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 10,
+     "servingSizeUnit": "Gram(s)"
+    },
+    {
+     "servingSizeOrder": 1,
+     "quantity": 4,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 20,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Thiamine Hydrochloride"
+    }
+   ]
+  },
+  {
+   "name": "Niacin",
+   "category": "vitamin",
+   "ingredientGroup": "Niacin",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 20,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 10,
+     "servingSizeUnit": "Gram(s)"
+    },
+    {
+     "servingSizeOrder": 1,
+     "quantity": 40,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 20,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Nicotinic Acid"
+    }
+   ]
+  },
+  {
+   "name": "Vitamin B6",
+   "category": "vitamin",
+   "ingredientGroup": "Vitamin B6",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 2,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 10,
+     "servingSizeUnit": "Gram(s)"
+    },
+    {
+     "servingSizeOrder": 1,
+     "quantity": 4,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 20,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Pyridoxine Hydrochloride"
+    }
+   ]
+  },
+  {
+   "name": "Folic Acid",
+   "category": "vitamin",
+   "ingredientGroup": "Folate",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 200,
+     "unit": "mcg",
+     "operator": "=",
+     "servingSizeQuantity": 10,
+     "servingSizeUnit": "Gram(s)"
+    },
+    {
+     "servingSizeOrder": 1,
+     "quantity": 400,
+     "unit": "mcg",
+     "operator": "=",
+     "servingSizeQuantity": 20,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ]
+  },
+  {
+   "name": "Vitamin B12",
+   "category": "vitamin",
+   "ingredientGroup": "Vitamin B12",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 10,
+     "unit": "mcg",
+     "operator": "=",
+     "servingSizeQuantity": 10,
+     "servingSizeUnit": "Gram(s)"
+    },
+    {
+     "servingSizeOrder": 1,
+     "quantity": 20,
+     "unit": "mcg",
+     "operator": "=",
+     "servingSizeQuantity": 20,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "Cyanocobalamin"
+    }
+   ]
+  },
+  {
+   "name": "Pantothenic Acid",
+   "category": "vitamin",
+   "ingredientGroup": "Pantothenic Acid (Vitamin B5)",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 10,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 10,
+     "servingSizeUnit": "Gram(s)"
+    },
+    {
+     "servingSizeOrder": 1,
+     "quantity": 20,
+     "unit": "mg",
+     "operator": "=",
+     "servingSizeQuantity": 20,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "forms": [
+    {
+     "order": 1,
+     "name": "D-Calcium Pantothenate"
+    }
+   ]
+  },
+  {
+   "name": "Muscle Matrix",
+   "category": "blend",
+   "ingredientGroup": "Blend (Combination)",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "operator": "=",
+     "servingSizeQuantity": 10,
+     "servingSizeUnit": "Gram(s)"
+    },
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "operator": "=",
+     "servingSizeQuantity": 20,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "Creatine Monohydrate",
+     "category": "non-nutrient/non-botanical",
+     "ingredientGroup": "Creatine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 3,
+       "unit": "Gram(s)",
+       "operator": "=",
+       "servingSizeQuantity": 10,
+       "servingSizeUnit": "Gram(s)"
+      },
+      {
+       "servingSizeOrder": 1,
+       "quantity": 6,
+       "unit": "Gram(s)",
+       "operator": "=",
+       "servingSizeQuantity": 20,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ],
+     "forms": [
+      {
+       "order": 1,
+       "name": "Creapure"
+      }
+     ]
+    },
+    {
+     "name": "AstraGin Proprietary Blend",
+     "category": "blend",
+     "ingredientGroup": "Proprietary Blend (Herb/Botanical)",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 25,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 10,
+       "servingSizeUnit": "Gram(s)"
+      },
+      {
+       "servingSizeOrder": 1,
+       "quantity": 50,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 20,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ],
+     "forms": [
+      {
+       "order": 1,
+       "name": "Astragalus membranaceus extract"
+      },
+      {
+       "order": 2,
+       "name": "Panax notoginseng extract"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Performance Composite",
+   "category": "blend",
+   "ingredientGroup": "Blend (Combination)",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "operator": "=",
+     "servingSizeQuantity": 10,
+     "servingSizeUnit": "Gram(s)"
+    },
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "operator": "=",
+     "servingSizeQuantity": 20,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "L-Citrulline Malate",
+     "category": "non-nutrient/non-botanical",
+     "ingredientGroup": "Citrulline malate",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 1.5,
+       "unit": "Gram(s)",
+       "operator": "=",
+       "servingSizeQuantity": 10,
+       "servingSizeUnit": "Gram(s)"
+      },
+      {
+       "servingSizeOrder": 1,
+       "quantity": 3,
+       "unit": "Gram(s)",
+       "operator": "=",
+       "servingSizeQuantity": 20,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "CarnoSyn",
+     "category": "amino acid",
+     "ingredientGroup": "Beta-Alanine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 1.5,
+       "unit": "Gram(s)",
+       "operator": "=",
+       "servingSizeQuantity": 10,
+       "servingSizeUnit": "Gram(s)"
+      },
+      {
+       "servingSizeOrder": 1,
+       "quantity": 3,
+       "unit": "Gram(s)",
+       "operator": "=",
+       "servingSizeQuantity": 20,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ],
+     "forms": [
+      {
+       "order": 1,
+       "name": "Beta-Alanine"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Energy & Focus Complex",
+   "category": "blend",
+   "ingredientGroup": "Blend (non-nutrient/non-botanical)",
+   "quantity": [
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "operator": "=",
+     "servingSizeQuantity": 10,
+     "servingSizeUnit": "Gram(s)"
+    },
+    {
+     "servingSizeOrder": 1,
+     "quantity": 0,
+     "unit": "NP",
+     "operator": "=",
+     "servingSizeQuantity": 20,
+     "servingSizeUnit": "Gram(s)"
+    }
+   ],
+   "nestedRows": [
+    {
+     "name": "Acetyl-L-Carnitine HCl",
+     "category": "non-nutrient/non-botanical",
+     "ingredientGroup": "Acetyl L-Carnitine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 375,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 10,
+       "servingSizeUnit": "Gram(s)"
+      },
+      {
+       "servingSizeOrder": 1,
+       "quantity": 750,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 20,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "N-Acetyl-L-Tyrosine",
+     "category": "non-nutrient/non-botanical",
+     "ingredientGroup": "N-Acetyl Tyrosine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 250,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 10,
+       "servingSizeUnit": "Gram(s)"
+      },
+      {
+       "servingSizeOrder": 1,
+       "quantity": 500,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 20,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "Caffeine",
+     "category": "non-nutrient/non-botanical",
+     "ingredientGroup": "Caffeine",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 175,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 10,
+       "servingSizeUnit": "Gram(s)"
+      },
+      {
+       "servingSizeOrder": 1,
+       "quantity": 350,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 20,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    },
+    {
+     "name": "Citrus Bioflavonoids",
+     "category": "non-nutrient/non-botanical",
+     "ingredientGroup": "Flavonoid (mixture)",
+     "quantity": [
+      {
+       "servingSizeOrder": 1,
+       "quantity": 100,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 10,
+       "servingSizeUnit": "Gram(s)"
+      },
+      {
+       "servingSizeOrder": 1,
+       "quantity": 200,
+       "unit": "mg",
+       "operator": "=",
+       "servingSizeQuantity": 20,
+       "servingSizeUnit": "Gram(s)"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "otheringredients": {
+  "text": null,
+  "ingredients": [
+   {
+    "order": 1,
+    "name": "Natural & Artificial flavors",
+    "forms": []
+   },
+   {
+    "order": 2,
+    "name": "Citric Acid",
+    "forms": []
+   },
+   {
+    "order": 3,
+    "name": "Malic Acid",
+    "forms": []
+   },
+   {
+    "order": 4,
+    "name": "Silicon Dioxide",
+    "forms": []
+   },
+   {
+    "order": 5,
+    "name": "Calcium Silicate",
+    "forms": []
+   },
+   {
+    "order": 6,
+    "name": "Caffeine",
+    "forms": [
+     {
+      "order": 1,
+      "name": "Coffee"
+     },
+     {
+      "order": 2,
+      "name": "Tea"
+     }
+    ]
+   },
+   {
+    "order": 7,
+    "name": "Gum Blend",
+    "forms": [
+     {
+      "order": 1,
+      "name": "Carrageenan"
+     },
+     {
+      "order": 2,
+      "name": "Cellulose Gum"
+     },
+     {
+      "order": 3,
+      "name": "Xanthan Gum"
+     }
+    ]
+   },
+   {
+    "order": 8,
+    "name": "Sucralose",
+    "forms": []
+   },
+   {
+    "order": 9,
+    "name": "Tartaric Acid",
+    "forms": []
+   },
+   {
+    "order": 10,
+    "name": "Acesulfame Potassium",
+    "forms": []
+   },
+   {
+    "order": 11,
+    "name": "FD&C Blue #1",
+    "forms": []
+   }
+  ]
+ },
+ "statements": [
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Servings Per Container 36 18"
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "DO NOT EXCEED 2 SCOOPS PER DAY."
+  },
+  {
+   "type": "Suggested/Recommended/Usage/Directions",
+   "notes": "DIRECTIONS: Mix each scoop with 6-8 oz of water and consume 20-30 minutes before training. Start with 1 scoop or less to assess your tolerance."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "{Chart}\nCHOOSE YOUR STRENGTH\nSCOOP #  {1 scoop}  {2 scoops}\nENERGY LEVEL  INTENSE  EXTREME\nCAFFEINE  175MG  350MG ENERGY & FOCUS\nBETA-ALANINE  1.5G  3G ENHANCED ENDURANCE*\nCREATINE MONOHYDRATE  3G  6G PERFORMANCE SUPPORT*\nL-CITRULLINE MALATE  1.5G 3G PRECURSOR TO N.O.*"
+  },
+  {
+   "type": "Precautions re: Pregnant or Nursing or Prescription Medications",
+   "notes": "WARNING: CONSULT YOUR PHYSICIAN BEFORE USING THIS PRODUCT IF YOU ARE TAKING ANY MEDICATIONS OR ARE UNDER A PHYSICIAN'S CARE FOR A MEDICAL CONDITION."
+  },
+  {
+   "type": "Precautions re: Children",
+   "notes": "NOT FOR USE BY THOSE UNDER THE AGE OF 18, WOMEN THAT ARE PREGNANT, TRYING TO GET PREGNANT, OR NURSING, OR THOSE THAT ARE SENSITIVE TO CAFFEINE, NIACIN OR BETA-ALANINE.\n"
+  },
+  {
+   "type": "Precautions re: Pregnant or Nursing or Prescription Medications",
+   "notes": "NOT FOR USE BY THOSE UNDER THE AGE OF 18, WOMEN THAT ARE PREGNANT, TRYING TO GET PREGNANT, OR NURSING, OR THOSE THAT ARE SENSITIVE TO CAFFEINE, NIACIN OR BETA-ALANINE."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "DO NOT CONSUME CAFFEINE FROM OTHER SOURCES WHILE TAKING THIS PRODUCT AS TOO MUCH CAFFEINE MAY CAUSE NERVOUSNESS, IRRITABILITY, SLEEPLESSNESS, AND OCCASIONALLY RAPID HEARTBEAT."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "BETA-ALANINE AND NIACIN MAY CAUSE A HARMLESS, TEMPORARY TINGLING OR FLUSHING SENSATION."
+  },
+  {
+   "type": "Precautions re: Children",
+   "notes": "KEEP OUT OF REACH OF CHILDREN."
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "DO NOT COMBINE WITH ALCOHOL."
+  },
+  {
+   "type": "Suggested/Recommended/Usage/Directions",
+   "notes": "CONSUME AS PART OF A HEALTHY DIET AND EXERCISE PROGRAM, AND DRINK AT LEAST 100 OZ OF WATER PER DAY. \n"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "EXERCISE MAY INCREASE YOUR NEED FOR FLUID INTAKE."
+  },
+  {
+   "type": "Storage",
+   "notes": "STORE IN A COOL, DRY PLACE."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "CONTENTS SOLD BY WEIGHT NOT VOLUME."
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "CONTAINS 175 MG OF CAFFEINE PER SCOOP"
+  },
+  {
+   "type": "Precautions re: All Other",
+   "notes": "CONTAINS 175 MG OF CAFFEINE PER SCOOP"
+  },
+  {
+   "type": "FDA Disclaimer Statement",
+   "notes": "These statements have not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease."
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "TRUE STRENGTH(TM) \nWWW.OPTIMUMNUTRITION.COM"
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "ON(R)"
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "CarnoSyn(R)\nCarnosine Synthesizer"
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "CarnoSyn(R) trademark and patents owned by Natural Alternatives International, Inc."
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "Creapure(R)"
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "Creapure(R) is a registered trademark of AlzChem Trostberg GmbH"
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "AstraGin(TM)"
+  },
+  {
+   "type": "Brand IP Statement(s) re: (c), (TM), (SM)",
+   "notes": "AstraGin(TM) is a registered trademark of Nuliv Science USA, Inc."
+  },
+  {
+   "type": "Seals/Symbols",
+   "notes": "INFORMED-CHOICE.ORG\nTrusted by sport"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "INFORMED-CHOICE is a quality assurance program for sports nutrition products. The program certifies that all nutritional supplements that bear the Informed-Choice logo have been tested for banned substances by the world class sports anti-doping lab, HFL Sport Science."
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "*WHEN TAKEN AT THE MAXIMUM RECOMMENDED DOSE OVER TIME."
+  },
+  {
+   "type": "Formula re: Contains",
+   "notes": "175MG CAFFEINE FROM NATURAL SOURCES\n1.5G BETA-ALANINE\n3G CREATINE MONOHYDRATE"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "20% BONUS SIZE"
+  },
+  {
+   "type": "Formulation re: Does NOT Contain",
+   "notes": "BANNED SUBSTANCE FREE"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "Naturally & Artificially Flavored"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "ENERGY + FOCUS + ENDURANCE*"
+  },
+  {
+   "type": "FDA Statement of Identity",
+   "notes": "DIETARY SUPPLEMENT"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "36 SERVINGS"
+  },
+  {
+   "type": "General Statements: All Other Content",
+   "notes": "MANUFACTURED IN THE USA\nThis product contains ingredients of International and domestic origin\n{American flag}"
+  },
+  {
+   "type": "General: Product/Version Code",
+   "notes": "V1.297.0914US 6030877"
+  }
+ ],
+ "events": [
+  {
+   "type": "Date entered into DSLD",
+   "date": "2015-02-25"
+  }
+ ]
+}

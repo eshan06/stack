@@ -1,6 +1,3 @@
-import { Manrope_600SemiBold } from '@expo-google-fonts/manrope/600SemiBold';
-import { Manrope_700Bold } from '@expo-google-fonts/manrope/700Bold';
-import { Manrope_800ExtraBold } from '@expo-google-fonts/manrope/800ExtraBold';
 import { Unbounded_600SemiBold } from '@expo-google-fonts/unbounded/600SemiBold';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
@@ -12,6 +9,14 @@ import { AppStateProvider, useAppState } from '../data/AppState';
 import { colors } from '../ui/theme';
 
 void SplashScreen.preventAutoHideAsync();
+
+/**
+ * Manrope without its symbol ligatures, so "(c)", "->" and "--" stay as written
+ * (scripts/strip-symbol-ligatures.py makes these from @expo-google-fonts/manrope).
+ */
+const Manrope_600SemiBold = require('../../assets/fonts/Manrope_600SemiBold.ttf');
+const Manrope_700Bold = require('../../assets/fonts/Manrope_700Bold.ttf');
+const Manrope_800ExtraBold = require('../../assets/fonts/Manrope_800ExtraBold.ttf');
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
@@ -51,7 +56,7 @@ export default function RootLayout() {
   );
 }
 
-const SHEETS = ['how/[code]', 'rule/[id]', 'report', 'delete-data'];
+const SHEETS = ['how/[code]', 'rule/[id]', 'check/[id]', 'report', 'delete-data'];
 
 /** Keeps the splash screen up until the fonts and the phone's saved rules and settings are loaded. */
 function WhenReady({ fontsReady, children }: { fontsReady: boolean; children: ReactNode }) {

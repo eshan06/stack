@@ -1,0 +1,5 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": { "modules": ["LabelTextModule"] },
+  "android": { "modules": ["expo.modules.labeltext.LabelTextModule"] }
+}

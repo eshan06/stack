@@ -65,6 +65,26 @@ export default function Methodology() {
         </View>
       ))}
 
+      <LabelRow label={method.safety.label} aside={method.safety.aside} style={styles.section} />
+      <Text style={[type.secondary, styles.sectionIntro]}>{method.safety.intro}</Text>
+      <Card style={styles.card}>
+        {method.safety.checks.map((c, i) => (
+          <PressRow
+            key={c.id}
+            first={i === 0}
+            height={58}
+            onPress={() => router.push({ pathname: '/check/[id]', params: { id: c.id } })}
+            testID={`method-check-${c.id}`}
+          >
+            <View style={styles.text}>
+              <Text style={type.rowTitle}>{c.title}</Text>
+              <Text style={type.secondary}>{c.sub}</Text>
+            </View>
+            <Chevron />
+          </PressRow>
+        ))}
+      </Card>
+
       <Text style={[type.label, styles.section]}>READING A SCORE</Text>
       <Card style={styles.card}>
         {method.bands.map((b, i) => (

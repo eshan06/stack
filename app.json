@@ -2,7 +2,7 @@
   "expo": {
     "name": "stack",
     "slug": "stack",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "scheme": "stack",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -36,7 +36,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "stack reads barcodes with the camera to look up and score products. No photos or video are kept.",
+          "cameraPermission": "stack reads barcodes and label photos with the camera to look up and check products. Photos stay on this phone.",
           "microphonePermission": false,
           "recordAudioAndroid": false,
           "barcodeScannerEnabled": true
@@ -47,6 +47,15 @@
         {
           "ios": { "deploymentTarget": "18.0" },
           "android": { "minSdkVersion": 26 }
+        }
+      ],
+      "expo-sqlite",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Pick a photo of a label to read it. The photo stays on this phone.",
+          "cameraPermission": false,
+          "microphonePermission": false
         }
       ]
     ]

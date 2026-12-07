@@ -1,7 +1,13 @@
-/** Test and share link: stack://lookup/<barcode> looks the code up as if it had been scanned. */
+/**
+ * Test and share link: stack://lookup/<barcode> looks the code up as if it had been scanned;
+ * stack://lookup/<barcode>?mode=supplement looks it up as a supplement.
+ * The app rewrites these links before routing (+native-intent.tsx), so this route is a fallback.
+ */
 import { Redirect, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 
 export default function LookupLink() {
-  const { code } = useLocalSearchParams<{ code: string }>();
-  return <Redirect href={{ pathname: '/', params: { code } }} />;
+  const { code, mode } = useLocalSearchParams<{ code: string; mode?: string }>();
+  const [at] = useState(() => String(Date.now()));
+  return <Redirect href={{ pathname: '/', params: mode === 'supplement' ? { code, mode, at } : { code, at } }} />;
 }
