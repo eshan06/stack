@@ -24,8 +24,8 @@ export default function DeleteData() {
           Delete everything?
         </Text>
         <Text style={[type.body, styles.text]}>
-          Your avoid list, settings and recent lookups go. There&apos;s no account, so there&apos;s no copy to bring
-          back.
+          Your avoid list, settings and scan history go. Labels you shared stay, with no name on them. There&apos;s no
+          account, so there&apos;s no copy to bring back.
         </Text>
       </View>
       <PillButton

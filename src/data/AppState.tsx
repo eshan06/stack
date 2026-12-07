@@ -19,6 +19,7 @@ import {
   type RecentLookup,
 } from './prefsStore';
 import { BUNDLED_RULES, loadRules, refreshRules, type ActiveRules } from './rulesStore';
+import { scanLog } from './scanLogStore';
 
 type AppState = {
   ready: boolean;
@@ -53,6 +54,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       setReady(true);
       const fresh = await refreshRules(rules);
       if (fresh && !cancelled) setActive(fresh);
+      const log = await scanLog();
+      await log?.rulesSeen((fresh ?? rules).rules.version);
     })();
     return () => {
       cancelled = true;
@@ -87,6 +90,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
   const deleteAll = useCallback(async () => {
     await deleteMyData();
+    await (await scanLog())?.deleteAll();
     setAvoidList(EMPTY_AVOID_LIST);
     setRecent([]);
   }, []);

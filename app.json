@@ -48,7 +48,8 @@
           "ios": { "deploymentTarget": "18.0" },
           "android": { "minSdkVersion": 26 }
         }
-      ]
+      ],
+      "expo-sqlite"
     ]
   }
 }

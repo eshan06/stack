@@ -85,7 +85,7 @@ export default function Profile() {
           danger
           icon="trash"
           title="Delete my data"
-          detail="Avoid list and recent lookups"
+          detail="Avoid list, settings and scan history"
           onPress={() => router.push('/delete-data')}
           testID="delete-data"
         />
