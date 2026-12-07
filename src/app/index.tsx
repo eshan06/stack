@@ -49,7 +49,8 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 export default function ScanScreen() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const params = useLocalSearchParams<{ code?: string; mode?: string }>();
+  const params = useLocalSearchParams<{ code?: string; mode?: string; at?: string }>();
+  const handledLink = useRef<string | null>(null);
   const [permission, requestPermission, getPermission] = useCameraPermissions();
   const [notNow, setNotNow] = useState(false);
   const [torch, setTorch] = useState(false);
@@ -176,17 +177,21 @@ export default function ScanScreen() {
     void camera.current?.resumePreview().catch(() => {});
   }, []);
 
-  // The test link: stack://lookup/<barcode> redirects here with ?code=.
+  // The test link stack://lookup/<barcode> lands here with ?code= and a fresh ?at= (see
+  // +native-intent.tsx). The params stay put: clearing them would change the navigation state
+  // while the screen is still fading in. `at` tells a new link from the one already answered.
   useEffect(() => {
     if (!params.code) return;
+    const link = `${params.code}|${params.mode ?? ''}|${params.at ?? ''}`;
+    if (handledLink.current === link) return;
+    handledLink.current = link;
     const barcode = normalizeBarcode(params.code);
     const as: ScanMode = params.mode === 'supplement' ? 'supplement' : 'food';
-    router.setParams({ code: undefined, mode: undefined });
     // The link is an outside event, like a scan: answering it starts the network lookup,
     // which shows its progress through state.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (barcode) void startLookup(barcode, true, as);
-  }, [params.code, params.mode, startLookup]);
+  }, [params.code, params.mode, params.at, startLookup]);
 
   const onBarcodeScanned = useCallback(
     (result: BarcodeScanningResult) => {
