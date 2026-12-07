@@ -10,7 +10,7 @@
 import type { CleanInput } from './clean';
 import { dsldQuantity, dsldServing, ingredientList, type DsldLabel, type DsldRow } from './dsld';
 import { labelRound } from './product';
-import { tidyName } from './usda';
+import { tidyName } from './names';
 
 /** One row of the Supplement Facts panel. A blend's members are its own rows. */
 export type FactRow = {

@@ -10,7 +10,7 @@
 
 import { normalizeBarcode } from './barcode';
 import { labelRound, type Product } from './product';
-import { tidyName } from './usda';
+import { tidyName } from './names';
 
 export const DSLD_API_URL = 'https://api.ods.od.nih.gov/dsld/v9';
 

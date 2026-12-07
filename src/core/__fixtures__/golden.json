@@ -190,7 +190,7 @@
     }
   },
   {
-    "name": "Rxbar 12 G. Protein Bar, Apple Cinnamon",
+    "name": "RXBAR 12 g. Protein Bar, Apple Cinnamon",
     "barcode": "857777004171",
     "source": "USDA FoodData Central, FDC ID 2670061",
     "category": "bar",
@@ -337,7 +337,7 @@
     }
   },
   {
-    "name": "Think! Brownie Crunch High Protein Bars, Brownie Crunch",
+    "name": "think! Brownie Crunch High Protein Bars, Brownie Crunch",
     "barcode": "753656709529",
     "source": "USDA FoodData Central, FDC ID 2666608",
     "category": "bar",
@@ -526,7 +526,7 @@
     }
   },
   {
-    "name": "Met-Rx Protein Plus Protein Bar, Chocolate Chocolate Chunk",
+    "name": "MET-Rx Protein Plus Protein Bar, Chocolate Chocolate Chunk",
     "barcode": "786560581974",
     "source": "USDA FoodData Central, FDC ID 2490338",
     "category": "bar",
@@ -568,7 +568,7 @@
     }
   },
   {
-    "name": "Now Whey Protein Isolate 25 G Protein Powder, Unflavored, Unflavored",
+    "name": "Now Whey Protein Isolate 25 g Protein Powder, Unflavored, Unflavored",
     "barcode": "733739021748",
     "source": "USDA FoodData Central, FDC ID 2339095",
     "category": "powder",
@@ -747,7 +747,7 @@
     }
   },
   {
-    "name": "Now Pea Protein 24 G Protein Powder, Pure Unflavored, Pure Unflavored",
+    "name": "Now Pea Protein 24 g Protein Powder, Pure Unflavored, Pure Unflavored",
     "barcode": "733739021328",
     "source": "USDA FoodData Central, FDC ID 2339084",
     "category": "powder",
@@ -927,7 +927,7 @@
     }
   },
   {
-    "name": "Met-Rx Meal Replacement Protein Powder, Extreme Chocolate",
+    "name": "MET-Rx Meal Replacement Protein Powder, Extreme Chocolate",
     "barcode": "786560187060",
     "source": "USDA FoodData Central, FDC ID 2488843",
     "category": "powder",
@@ -1319,7 +1319,7 @@
     }
   },
   {
-    "name": "Chef Robert Irvine's Fitcrunch Strawberry Strudel High Protein Baked Bars, Strawberry Strudel",
+    "name": "Chef Robert Irvine's FitCrunch Strawberry Strudel High Protein Baked Bars, Strawberry Strudel",
     "barcode": "817719022151",
     "source": "USDA FoodData Central, FDC ID 2664206",
     "category": "bar",
@@ -1364,7 +1364,7 @@
     }
   },
   {
-    "name": "Fitcrunch Peanut Butter and Jelly High Protein Baked Bars, Peanut Butter and Jelly",
+    "name": "FitCrunch Peanut Butter and Jelly High Protein Baked Bars, Peanut Butter and Jelly",
     "barcode": "817719021147",
     "source": "USDA FoodData Central, FDC ID 2586904",
     "category": "bar",
@@ -1565,7 +1565,7 @@
     }
   },
   {
-    "name": "Fitcrunch Peanut Butter Blast Loaded Protein Cookie Bar, Peanut Butter Blast",
+    "name": "FitCrunch Peanut Butter Blast Loaded Protein Cookie Bar, Peanut Butter Blast",
     "barcode": "817719022045",
     "source": "USDA FoodData Central, FDC ID 2628200",
     "category": "bar",
@@ -2149,7 +2149,7 @@
     }
   },
   {
-    "name": "Vital Proteins Stay Vital Collagen 8 G, Protein 13 G, Sugar 4 G, Fiber 11 g Bar, Brownie Sea Salt, Brownie Sea Salt",
+    "name": "Vital Proteins Stay Vital Collagen 8 g, Protein 13 g, Sugar 4 g, Fiber 11 g Bar, Brownie Sea Salt, Brownie Sea Salt",
     "barcode": "850013279913",
     "source": "USDA FoodData Central, FDC ID 2283166",
     "category": "bar",
@@ -2261,7 +2261,7 @@
     }
   },
   {
-    "name": "Think! S'mores Protein+ 150 Calorie Bar, S'mores",
+    "name": "think! S'mores Protein+ 150 Calorie Bar, S'mores",
     "barcode": "753656713021",
     "source": "USDA FoodData Central, FDC ID 2666614",
     "category": "bar",
@@ -2301,7 +2301,7 @@
     }
   },
   {
-    "name": "Skinny Ji̇mmy! Chocolate Peanut Butter High Protein Bar, Chocolate Peanut Butter",
+    "name": "Skinny Jimmy! Chocolate Peanut Butter High Protein Bar, Chocolate Peanut Butter",
     "barcode": "855065004957",
     "source": "USDA FoodData Central, FDC ID 2326944",
     "category": "bar",
@@ -2414,7 +2414,7 @@
     }
   },
   {
-    "name": "Fitcrunch Caramel Peanut Whey Protein Baked Bars, Caramel Peanut",
+    "name": "FitCrunch Caramel Peanut Whey Protein Baked Bars, Caramel Peanut",
     "barcode": "839138002668",
     "source": "USDA FoodData Central, FDC ID 2587179",
     "category": "bar",
@@ -3122,7 +3122,7 @@
     }
   },
   {
-    "name": "Think! Lemon Delight High Protein Bars, Lemon Delight",
+    "name": "think! Lemon Delight High Protein Bars, Lemon Delight",
     "barcode": "753656712970",
     "source": "USDA FoodData Central, FDC ID 2666613",
     "category": "bar",
@@ -3164,7 +3164,7 @@
     }
   },
   {
-    "name": "Fitcrunch Milk & Cookies Whey Protein Baked Bars, Milk & Cookies",
+    "name": "FitCrunch Milk & Cookies Whey Protein Baked Bars, Milk & Cookies",
     "barcode": "817719021598",
     "source": "USDA FoodData Central, FDC ID 2586908",
     "category": "bar",
@@ -3650,7 +3650,7 @@
     }
   },
   {
-    "name": "Rxbar 7g. Protein Bar, Peanut Butter Chocolate",
+    "name": "RXBAR 7g. Protein Bar, Peanut Butter Chocolate",
     "barcode": "859162007477",
     "source": "USDA FoodData Central, FDC ID 1957633",
     "category": "bar",

@@ -42,13 +42,14 @@ import { normalizeBarcode } from './barcode';
 import { computeClean, EMPTY_AVOID_LIST, type AvoidList, type CleanResult } from './clean';
 import { parseDsldLabel, type DsldLabel } from './dsld';
 import { computeGains, isUnscorable, type GainsResult } from './gains';
+import { tidyName } from './names';
 import type { Product } from './product';
 import { findProteinSources } from './proteinSources';
 import type { Rules } from './rules';
 import { computeSafety, type SafetyCard } from './safety';
 import { cleanInputFromSupplement, parseDsldSupplement } from './supplement';
 import { proteinFormOf, swapCategoryFor, type Swaps } from './swaps';
-import { parseFdcFood, tidyName, type FdcFood } from './usda';
+import { parseFdcFood, type FdcFood } from './usda';
 
 /** How many years a label stays current after its source last published it. */
 export const LABEL_MAX_AGE_YEARS = 4;
