@@ -40,5 +40,5 @@ export function ScanLogProbe() {
 }
 
 const styles = StyleSheet.create({
-  probe: { position: 'absolute', left: 0, bottom: 0, width: 1, height: 1, opacity: 0.01, fontSize: 1 },
+  probe: { position: 'absolute', left: 0, top: 0, width: 200, height: 10, fontSize: 8, color: 'transparent' },
 });
