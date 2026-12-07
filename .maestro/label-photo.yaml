@@ -3,8 +3,8 @@
 # the reader was unsure of, and the label gets its safety checks.
 # Needs the API running with the recorded label reader, which calls no model:
 #   cd worker && npx wrangler dev --var LABEL_READER:fixture
-# Saving shares the label with the local API, so the next run finds it. Before a second run:
-#   cd worker && npx wrangler d1 execute stack --local --command "DELETE FROM contributed_labels WHERE gtin = '0841234500665'"
+# Saving files the label with the local API under this phone, which then shows it back to this phone, so the next run would skip Not found yet. Before a second run:
+#   cd worker && npx wrangler d1 execute stack --local --command "DELETE FROM contributed_submissions WHERE gtin = '0841234500665'"
 # The simulator has no camera, so the flow picks the photos from the library.
 appId: app.stackscan.stack
 name: Label photo reads a label and checks it
@@ -38,6 +38,11 @@ name: Label photo reads a label and checks it
 - assertVisible: "Photo 1 of 2"
 - addMedia:
     - media/northfield-facts-panel.jpg
+# The library needs a moment to take the photo in; the picker opens empty-handed if it is tapped straight away.
+- extendedWaitUntil:
+    visible: "waiting for the photo library"
+    timeout: 4000
+    optional: true
 - tapOn:
     id: choose-photo
 - extendedWaitUntil:
@@ -64,6 +69,11 @@ name: Label photo reads a label and checks it
 # Photo 2: the ingredient list.
 - addMedia:
     - media/northfield-ingredients.jpg
+# The library needs a moment to take the photo in; the picker opens empty-handed if it is tapped straight away.
+- extendedWaitUntil:
+    visible: "waiting for the photo library"
+    timeout: 4000
+    optional: true
 - tapOn:
     id: choose-photo
 - extendedWaitUntil:
