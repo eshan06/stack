@@ -203,6 +203,7 @@ There is no Android SDK on the machine these were written on, so the flows have 
 | `src/data/` | The API client and what the phone keeps: rules, avoid list, recent lookups, the scan log |
 | `modules/label-text/` | Reads text in a photo on the phone: Apple Vision on iOS, ML Kit on Android |
 | `src/ui/` | Buddy Dark tokens, the mascot, icons and shared components |
+| `assets/fonts/` | Manrope without its symbol ligatures, so "(c)" and "->" stay as written; `scripts/strip-symbol-ligatures.py` makes them (needs fontTools) |
 | `worker/` | The API: routes, upstream sources, the shared read budget, D1 migrations and tests |
 | `docs/` | The method and the golden set |
 
@@ -217,3 +218,6 @@ There is no Android SDK on the machine these were written on, so the flows have 
 Labels people photograph and check are facts copied from a product's label, saved with the date and no name.
 
 The golden set's products come from USDA FoodData Central; the 50 supplement labels in it come from NIH DSLD.
+
+The fonts are Unbounded and Manrope, both under the [SIL Open Font License 1.1](assets/fonts/Manrope-OFL.txt).
+The app's Manrope files are modified copies with six symbol ligatures removed.
