@@ -30,8 +30,9 @@ name: Avoid list changes only your own Clean score
 - evalScript: ${output.yours = output.standard - 5}
 
 # Turn on Seed oils.
+# The food result's bottom pill finds a swap now; its back button returns to the scanner.
 - tapOn:
-    id: scan-another
+    id: back
 - tapOn:
     id: open-profile
 - tapOn:

@@ -6,6 +6,8 @@
  *   products    the last label or product seen for each barcode, as shown
  *   rules_seen  each rules version this phone has used, and when it first did
  *   events      app events worth keeping, such as a label photo read or shared
+ *   swaps       each swap made: a store button tapped for a pick, from one barcode to another;
+ *               one row per pair a day, since we cannot see purchases, only the intent
  *   meta        the format version
  *
  * The format is versioned: MIGRATIONS[n] takes a database from format n to n + 1, and a
@@ -23,7 +25,7 @@ export interface LogDb {
   all<T>(sql: string, ...params: (string | number | null)[]): Promise<T[]>;
 }
 
-export const TABLES = ['scans', 'products', 'rules_seen', 'events', 'meta'] as const;
+export const TABLES = ['scans', 'products', 'rules_seen', 'events', 'swaps', 'meta'] as const;
 
 /** MIGRATIONS[n] upgrades format n to n + 1. Never edit a shipped step: add one. */
 export const MIGRATIONS: readonly string[] = [
@@ -58,6 +60,15 @@ export const MIGRATIONS: readonly string[] = [
      at INTEGER NOT NULL,
      data_json TEXT
    );`,
+  // Format 2 (milestone 4): swaps made. `day` is the phone's local date, so a pair counts once a day.
+  `CREATE TABLE IF NOT EXISTS swaps (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     from_code TEXT,
+     to_code TEXT NOT NULL,
+     at INTEGER NOT NULL,
+     day TEXT NOT NULL
+   );
+   CREATE INDEX IF NOT EXISTS swaps_by_day ON swaps (day, to_code);`,
 ];
 
 export const FORMAT_VERSION = MIGRATIONS.length;
@@ -109,6 +120,15 @@ export type ProductEntry = {
   /** The product or label as the result screen showed it. */
   data: unknown;
 };
+
+export type SwapMade = { from: string | null; to: string; at: number };
+
+/** The phone's local calendar date, YYYY-MM-DD. */
+export function localDay(ms: number): string {
+  const d = new Date(ms);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
 
 export function makeScanLog(db: LogDb, now: () => number = Date.now) {
   let tail: Promise<unknown> = Promise.resolve();
@@ -168,6 +188,29 @@ export function makeScanLog(db: LogDb, now: () => number = Date.now) {
     event: (name: string, data: Record<string, string | number | boolean | null> | null = null): Promise<void> =>
       inTurn(() => db.run('INSERT INTO events (name, at, data_json) VALUES (?, ?, ?)', name, now(), data ? JSON.stringify(data) : null)),
 
+    /**
+     * A swap made: a store button tapped for a pick. One row per pair a day; `from` is null for
+     * a label read from photos without a barcode. Resolves true when a row was written.
+     */
+    swapMade: (from: string | null, to: string): Promise<boolean> =>
+      inTurn(async () => {
+        const at = now();
+        const day = localDay(at);
+        const seen = await db.all<{ n: number }>('SELECT COUNT(*) AS n FROM swaps WHERE from_code IS ? AND to_code = ? AND day = ?', from, to, day);
+        if (seen[0].n > 0) return false;
+        await db.run('INSERT INTO swaps (from_code, to_code, at, day) VALUES (?, ?, ?, ?)', from, to, at, day);
+        return true;
+      }),
+
+    swapsMade: (limit = 50): Promise<SwapMade[]> =>
+      inTurn(async () => {
+        const rows = await db.all<{ from_code: string | null; to_code: string; at: number }>(
+          'SELECT from_code, to_code, at FROM swaps ORDER BY at DESC, id DESC LIMIT ?',
+          limit,
+        );
+        return rows.map((r) => ({ from: r.from_code === null ? null : String(r.from_code), to: String(r.to_code), at: Number(r.at) }));
+      }),
+
     count: (): Promise<Record<(typeof TABLES)[number], number>> =>
       inTurn(async () => {
         const out = {} as Record<(typeof TABLES)[number], number>;
@@ -195,7 +238,7 @@ export function makeScanLog(db: LogDb, now: () => number = Date.now) {
       inTurn(() =>
         inTransaction(async () => {
           for (const t of TABLES) await db.exec(`DELETE FROM ${t}`);
-          await db.exec("DELETE FROM sqlite_sequence WHERE name IN ('scans', 'events')");
+          await db.exec("DELETE FROM sqlite_sequence WHERE name IN ('scans', 'events', 'swaps')");
         }),
       ),
   };

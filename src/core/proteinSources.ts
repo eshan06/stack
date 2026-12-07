@@ -87,7 +87,7 @@ const PATTERNS: [ProteinSourceId, RegExp][] = [
   ['casein', /\b(?:micellar casein|(?:calcium sodium |calcium |sodium |potassium )?caseinate|casein)\b/g],
   [
     'milk',
-    /\b(?:(?:organic |grass[- ]fed )*milk protein(?: isolate| concentrate)?|(?:nonfat|non-fat|skim|skimmed)(?: dry)? milk(?: powder| solids)?|dry milk|milk powder|dairy protein)\b/g,
+    /\b(?:(?:organic |grass[- ]fed )*milk protein(?: isolate| concentrate)?|(?:nonfat|non-fat|skim|skimmed)(?: dry)? milk(?: powder| solids)?|dry milk|milk powder|dairy protein|(?:ultra[- ]?filtered|micro[- ]?filtered) (?:(?:organic|grass[- ]fed|skim|skimmed|nonfat|non-fat|fat[- ]free|low[- ]fat|lowfat|reduced[- ]fat|whole) )*milk)\b/g,
   ],
   [
     'egg',

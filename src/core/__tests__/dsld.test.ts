@@ -3,6 +3,8 @@ import { join } from 'node:path';
 
 import label289172 from '../__fixtures__/upstream/dsld-label-289172.json';
 import label41065 from '../__fixtures__/upstream/dsld-label-41065.json';
+import { RULES } from '../__fixtures__/rules';
+import { computeGains, isUnscorable } from '../gains';
 import { dsldLabelUrl, dsldMatches, dsldQuantity, dsldSearchUrl, dsldServing, parseDsldLabel, pickDsldLabel, type DsldLabel } from '../dsld';
 
 // Two recorded DSLD labels for the same powder: a 2023 entry without a protein row and the
@@ -41,6 +43,24 @@ it('reads a complete label per serving, with saturated fat from the nested row',
   expect(out.product.ingredients).toBe(
     'Protein Blend (Whey Protein concentrate, Whey Protein isolates, Whey Protein peptides), Cocoa, Lecithin, Natural and Artificial flavor, Acesulfame Potassium, Aminogen, Lactase',
   );
+});
+
+it('reads the protein source a newer panel lists as its own row, ahead of other ingredients', () => {
+  // Momentous Essential Protein: "Whey Protein Isolate" is a facts-panel row, not an other ingredient.
+  const label = JSON.parse(readFileSync(join(__dirname, '../__fixtures__/supplements/dsld-323024.json'), 'utf8')) as DsldLabel;
+  const out = parseDsldLabel('0850243008932', label);
+  expect(out.kind).toBe('product');
+  if (out.kind !== 'product') return;
+  expect(out.product.ingredients).toBe(
+    'Whey Protein Isolate, Natural Flavors, Guar Gum, Salt, Sunflower Lecithin, Silica, glucosylated Steviol Glycosides, Rebaudioside A',
+  );
+  const gains = computeGains(out.product, RULES.gains);
+  expect(isUnscorable(gains) ? [] : gains.sources.map((s) => s.id)).toEqual(['whey']);
+});
+
+it('does not repeat a protein source the other ingredients already name', () => {
+  const out = parseDsldLabel(CODE, older);
+  expect(out.kind === 'product' && out.product.ingredients?.startsWith('Protein Blend (Whey')).toBe(true);
 });
 
 it('picks the label it can score over a newer one it cannot', () => {

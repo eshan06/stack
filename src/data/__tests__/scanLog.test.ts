@@ -4,7 +4,7 @@
  */
 import { DatabaseSync } from 'node:sqlite';
 
-import { FORMAT_VERSION, MIGRATIONS, makeScanLog, migrate, TABLES, type LogDb } from '../scanLog';
+import { FORMAT_VERSION, localDay, MIGRATIONS, makeScanLog, migrate, TABLES, type LogDb } from '../scanLog';
 
 function nodeDb(): LogDb & { raw: DatabaseSync } {
   const raw = new DatabaseSync(':memory:');
@@ -45,6 +45,20 @@ describe('format and migrations', () => {
     expect((await makeScanLog(db).count()).scans).toBe(1);
   });
 
+  it('adds the swaps table to a format 1 log (milestone 4) and keeps the scans and events', async () => {
+    const db = nodeDb();
+    db.raw.exec(MIGRATIONS[0]);
+    db.raw.exec("INSERT INTO meta (key, value) VALUES ('format', '1')");
+    db.raw.exec("INSERT INTO events (name, at, data_json) VALUES ('label-read', 1, NULL)");
+    const before = (await db.all<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'swaps'")).length;
+    expect(before).toBe(0);
+    expect(await migrate(db)).toEqual({ from: 1, to: 2 });
+    const log = makeScanLog(db, () => 1000);
+    expect(await log.swapMade('748927055726', '753656709222')).toBe(true);
+    expect(await log.count()).toMatchObject({ events: 1, swaps: 1 });
+    expect(await db.all("SELECT value FROM meta WHERE key = 'format'")).toEqual([{ value: '2' }]);
+  });
+
   it('leaves a log from a newer app alone', async () => {
     const db = nodeDb();
     await migrate(db);
@@ -71,7 +85,7 @@ describe('the log', () => {
     await log.rulesSeen('1.1.0');
     await log.rulesSeen('1.1.0');
     await log.event('label-read', { rows: 12 });
-    expect(await log.count()).toEqual({ scans: 2, products: 1, rules_seen: 1, events: 1, meta: 1 });
+    expect(await log.count()).toEqual({ scans: 2, products: 1, rules_seen: 1, events: 1, swaps: 0, meta: 1 });
     const [latest] = await log.recentScans();
     expect(latest).toMatchObject({ code: SCAN.code, clean: 90, safety: { passed: 3, total: 5 }, at: 1001 });
     expect(await db.all('SELECT name FROM products')).toEqual([{ name: 'C4 Original Watermelon' }]);
@@ -84,8 +98,9 @@ describe('the log', () => {
     await log.logScan(SCAN, PRODUCT);
     await log.rulesSeen('1.1.0');
     await log.event('label-shared');
+    await log.swapMade('748927055726', '753656709222');
     await log.deleteAll();
-    expect(await log.count()).toEqual({ scans: 0, products: 0, rules_seen: 0, events: 0, meta: 0 });
+    expect(await log.count()).toEqual({ scans: 0, products: 0, rules_seen: 0, events: 0, swaps: 0, meta: 0 });
     expect(await migrate(db)).toEqual({ from: 0, to: FORMAT_VERSION });
     await log.logScan(SCAN, PRODUCT);
     expect((await log.recentScans())[0]).toMatchObject({ code: SCAN.code });
@@ -114,7 +129,7 @@ describe('the log', () => {
     } as LogDb;
     const log = makeScanLog(slow);
     await Promise.all([log.logScan(SCAN, PRODUCT), log.rulesSeen('1.1.0'), log.logScan({ ...SCAN, clean: 80 }, PRODUCT), log.event('label-read')]);
-    expect(await log.count()).toEqual({ scans: 2, products: 1, rules_seen: 1, events: 1, meta: 1 });
+    expect(await log.count()).toEqual({ scans: 2, products: 1, rules_seen: 1, events: 1, swaps: 0, meta: 1 });
   });
 
   it('keeps going after a failed call', async () => {
@@ -126,5 +141,41 @@ describe('the log', () => {
     await expect(bad).rejects.toThrow();
     await good;
     expect((await log.count()).scans).toBe(1);
+  });
+});
+
+describe('swaps made', () => {
+  const DAY = 24 * 60 * 60 * 1000;
+  const noon = new Date(2026, 11, 7, 12).getTime();
+
+  it('keeps one swap per pair a day, with its barcodes and time', async () => {
+    const db = nodeDb();
+    await migrate(db);
+    let t = noon;
+    const log = makeScanLog(db, () => t);
+    expect(await log.swapMade('748927055726', '753656709222')).toBe(true);
+    t += 60_000;
+    expect(await log.swapMade('748927055726', '753656709222')).toBe(false);
+    expect(await log.swapMade('748927055726', '850000429093')).toBe(true);
+    expect(await log.swapMade('834266909650', '753656709222')).toBe(true);
+    t = noon + DAY;
+    expect(await log.swapMade('748927055726', '753656709222')).toBe(true);
+    expect((await log.count()).swaps).toBe(4);
+    expect((await log.swapsMade())[0]).toEqual({ from: '748927055726', to: '753656709222', at: noon + DAY });
+    expect(await db.all('SELECT day FROM swaps ORDER BY id LIMIT 1')).toEqual([{ day: localDay(noon) }]);
+  });
+
+  it('counts a swap from a label without a barcode once a day too', async () => {
+    const db = nodeDb();
+    await migrate(db);
+    const log = makeScanLog(db, () => noon);
+    expect(await log.swapMade(null, '842595133387')).toBe(true);
+    expect(await log.swapMade(null, '842595133387')).toBe(false);
+    expect(await log.swapsMade()).toEqual([{ from: null, to: '842595133387', at: noon }]);
+  });
+
+  it('uses the local calendar date', () => {
+    expect(localDay(new Date(2026, 0, 5, 23, 59).getTime())).toBe('2026-01-05');
+    expect(localDay(new Date(2026, 0, 6, 0, 1).getTime())).toBe('2026-01-06');
   });
 });

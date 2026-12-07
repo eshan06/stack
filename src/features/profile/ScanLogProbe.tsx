@@ -1,11 +1,13 @@
 /**
  * Development builds only: an invisible line with the scan log's row counts, so the Maestro
- * flow can check that Delete my data empties it. No screen shows the log itself yet, and
- * release builds render nothing.
+ * flows can check that Delete my data empties it and that a store button writes a swap. No
+ * screen shows the log itself yet, and release builds render nothing. It reads the log again
+ * whenever its screen is focused and whenever the app comes back from another app, such as
+ * the browser a store link opened.
  */
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { AppState, StyleSheet, Text } from 'react-native';
 
 import { scanLog } from '../../data/scanLogStore';
 
@@ -14,13 +16,18 @@ export function ScanLogProbe() {
   useFocusEffect(
     useCallback(() => {
       let live = true;
-      void (async () => {
+      const read = async () => {
         const log = await scanLog();
         const n = log ? await log.count() : null;
-        if (live) setText(n ? `scan log ${n.scans} scans ${n.products} products ${n.events} events` : 'scan log unavailable');
-      })();
+        if (live) setText(n ? `scan log ${n.scans} scans ${n.products} products ${n.events} events ${n.swaps} swaps` : 'scan log unavailable');
+      };
+      void read();
+      const sub = AppState.addEventListener('change', (state) => {
+        if (state === 'active') void read();
+      });
       return () => {
         live = false;
+        sub.remove();
       };
     }, []),
   );

@@ -3,6 +3,8 @@
  *
  *   GET  /v1/products/:barcode   one product from USDA, DSLD or Open Food Facts
  *   GET  /v1/rules               the scoring rules, as data
+ *   GET  /v1/catalog             the swap catalog: products, labels and dated store prices, as data
+ *   GET  /v1/candidates/...      no-price swap candidates of one kind, from USDA and DSLD labels
  *   POST /v1/reports             "Report a problem"
  *   GET  /v1/supplements/:barcode  a Supplement Facts label from NIH DSLD or a checked label photo
  *   POST /v1/label-text          sort the text read from two label photos into fields
@@ -15,6 +17,8 @@ import { error, json } from './http';
 import { parseContribution, parseLabelText, readLabel, saveContribution } from './labels';
 import { lookup } from './lookup';
 import { parseReport, saveReport } from './reports';
+import { parseCandidateQuery, rescoreCandidates, serveCandidates } from './candidates';
+import { CATALOG_BODY, CATALOG_ETAG } from './catalog';
 import { RULES, RULES_BODY, RULES_ETAG } from './rules';
 import { lookupSupplement } from './supplements';
 
@@ -41,6 +45,23 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
     const headers = { etag: RULES_ETAG, 'cache-control': 'no-cache' };
     if (request.headers.get('if-none-match') === RULES_ETAG) return new Response(null, { status: 304, headers });
     return new Response(RULES_BODY, { headers: { ...headers, 'content-type': 'application/json; charset=utf-8' } });
+  }
+
+  if (path === '/v1/catalog') {
+    if (request.method !== 'GET') return error(405, 'method-not-allowed');
+    // As for the rules: every launch asks, and an unchanged catalog is an empty 304.
+    const headers = { etag: CATALOG_ETAG, 'cache-control': 'no-cache' };
+    if (request.headers.get('if-none-match') === CATALOG_ETAG) return new Response(null, { status: 304, headers });
+    return new Response(CATALOG_BODY, { headers: { ...headers, 'content-type': 'application/json; charset=utf-8' } });
+  }
+
+  if (path.startsWith('/v1/candidates/')) {
+    if (request.method !== 'GET') return error(405, 'method-not-allowed');
+    if (await limited(deps.env.LOOKUP_LIMITER, request)) return json(VISITOR_BUSY, { status: 429, headers: { 'retry-after': '60' } });
+    const query = parseCandidateQuery(path, url.searchParams);
+    if (!query) return error(400, 'bad-candidate-query');
+    // The table changes only with a build or a rules change, so a copy may be kept for an hour.
+    return json(await serveCandidates(deps.env.DB, query, RULES), { headers: { 'cache-control': 'public, max-age=3600' } });
   }
 
   const product = /^\/v1\/products\/([^/]+)$/.exec(path);
@@ -148,6 +169,10 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
 export function makeWorker(outbound: Fetch = (input, init) => fetch(input, init)): ExportedHandler<Env> {
   return {
     fetch: (request, env) => handle(request, { env, fetch: outbound, now: () => Date.now() }),
+    // Every minute: score stored candidates again after a rules change (one row read when none need it).
+    scheduled: async (_controller, env) => {
+      await rescoreCandidates(env.DB, RULES);
+    },
   };
 }
 

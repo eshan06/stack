@@ -6,6 +6,10 @@
   "scripts": {
     "dev": "wrangler dev --ip 0.0.0.0",
     "db:migrate:local": "wrangler d1 migrations apply stack --local",
+    "candidates:build": "esbuild scripts/build-candidates.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.candidates/build-candidates.mjs && node .candidates/build-candidates.mjs",
+    "candidates:load:local": "wrangler d1 execute stack --local --file .candidates/candidates.sql",
+    "prices:stale": "esbuild scripts/stale-prices.ts --bundle --platform=node --format=esm --log-level=warning --outfile=.candidates/stale-prices.mjs && node .candidates/stale-prices.mjs",
+    "candidates:load:remote": "wrangler d1 execute stack --remote --file .candidates/candidates.sql",
     "deploy": "wrangler deploy",
     "test": "vitest run",
     "labels:live": "vitest run --config vitest.live.config.ts",
@@ -14,6 +18,7 @@
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.10.3",
     "@types/node": "^22.20.7",
+    "esbuild": "^0.28.2",
     "typescript": "~6.0.3",
     "vitest": "^4.1.12",
     "wrangler": "^4.171.0"

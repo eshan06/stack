@@ -21,8 +21,8 @@ it('carries every source of every rule, with the same links as rules.json', () =
 });
 
 it('matches the approved method page: Gains parts, then the standard Clean rules', () => {
-  expect(method.version).toBe('v1.1');
-  expect(method.updated).toBe('Dec 6, 2026');
+  expect(method.version).toBe('v1.2');
+  expect(method.updated).toBe('Dec 7, 2026');
   const [gains, clean] = method.sections;
   expect(gains.rules.map((r) => [r.title, r.sub, r.points])).toEqual([
     ['Protein per 100 kcal', 'Full at 18 g, after quality', '50 pts'],

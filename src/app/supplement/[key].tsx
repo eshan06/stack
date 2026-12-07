@@ -10,10 +10,13 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { isPreworkout } from '../../core/catalog';
 import { bandFor } from '../../core/gains';
 import { supplementTitle } from '../../core/supplement';
 import { StatusIcon } from '../../features/supplement/SafetyParts';
 import { useSupplement } from '../../features/supplement/useSupplement';
+import { findLabel } from '../../features/swaps/swapCopy';
+import { useAppState } from '../../data/AppState';
 import { Card, IconButton, PillButton } from '../../ui/components';
 import { signed } from '../../ui/copy';
 import { Icon } from '../../ui/Icon';
@@ -30,6 +33,7 @@ export default function SupplementResult() {
   });
   const { key } = useLocalSearchParams<{ key: string }>();
   const result = useSupplement(key);
+  const { catalog } = useAppState();
   if (!result) return <Redirect href="/" />;
 
   const { entry, clean, card, verdict, personal } = result;
@@ -141,7 +145,7 @@ export default function SupplementResult() {
       <TopScrim scrollY={scrollY} height={insets.top + 6 + layout.iconButton + 20} />
 
       <View style={[styles.topBar, { top: insets.top + 6 }]}>
-        <IconButton icon="back" label="Back to scanner" strokeWidth={2.2} onPress={() => router.dismissTo('/')} />
+        <IconButton icon="back" label="Back to scanner" strokeWidth={2.2} onPress={() => router.dismissTo('/')} testID="back" />
       </View>
 
       <LinearGradient
@@ -150,7 +154,15 @@ export default function SupplementResult() {
         locations={[0, 0.34]}
         style={[styles.footer, { paddingBottom: bottomPad }]}
       >
-        <PillButton label="Scan another" onPress={() => router.dismissTo('/')} testID="scan-another" />
+        {isPreworkout(entry.label, catalog.rules) ? (
+          <PillButton
+            label={findLabel('preworkout')}
+            onPress={() => router.push({ pathname: '/swaps/[key]', params: { key: entry.key, kind: 'supplement' } })}
+            testID="find-swap"
+          />
+        ) : (
+          <PillButton label="Scan another" onPress={() => router.dismissTo('/')} testID="scan-another" />
+        )}
       </LinearGradient>
     </View>
   );

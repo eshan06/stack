@@ -53,6 +53,13 @@ export const labelRound = {
     if (v < 0.5) return 0;
     return v < 5 ? nearest(v, 0.5) : Math.round(v);
   },
+  /**
+   * A serving's weight as the label prints it. FoodData Central stores it as a 32-bit float,
+   * so a 26.6 g scoop arrives as 26.600000381469727; three decimals keeps a printed "15.425 g" and drops the noise.
+   */
+  serving(v: number): number {
+    return Number(v.toFixed(3));
+  },
   /** Sodium: under 5 mg is 0; to the nearest 5 mg up to 140 mg; the nearest 10 mg above. */
   sodium(v: number): number {
     if (v < 5) return 0;

@@ -1,0 +1,119 @@
+# Opens a low-scoring bar, its swaps and one priced swap's detail, taps the store button and
+# checks that the scan log holds one "swap made" event. Then does the same with a pick that has
+# no price yet: See all, its detail and "Search for it" make the second swap.
+# Store links are plain until an affiliate program approves the app, so no "Paid link" shows.
+# Needs the API running (cd worker && npm run dev) with the no-price candidates loaded
+# (npm run candidates:load:local) and a network connection behind it.
+appId: app.stackscan.stack
+name: Making a swap writes a swap-made event
+---
+- launchApp:
+    clearState: true
+    permissions:
+      camera: allow
+
+# ON Deliciously Whipped Protein Snack: Clean 37, in the bad band.
+- openLink: stack://lookup/0748927055726
+# iOS asks before an app opens its own link; Android does not.
+- tapOn:
+    text: "Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: find-swap
+    timeout: 20000
+- assertVisible: "Find me a better bar"
+- tapOn:
+    id: find-swap
+- extendedWaitUntil:
+    visible:
+      id: swaps
+    timeout: 20000
+- assertVisible: "Better bars"
+- assertVisible:
+    id: swap-card
+- assertVisible: "Cheapest per gram"
+- assertNotVisible: "Paid link"
+
+# The cheapest pick's detail, then its store.
+- tapOn:
+    id: "pick-.*"
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: swap-detail
+    timeout: 10000
+- assertVisible: "Price as of .*"
+- assertVisible: "Opens .* in your browser."
+- tapOn:
+    id: store-button
+# The event is written before the browser opens, so wait for the browser to cover the app.
+- extendedWaitUntil:
+    notVisible:
+      id: store-button
+    timeout: 10000
+
+# Back in the app, the scan log has the swap.
+- launchApp
+- tapOn:
+    id: open-profile
+- extendedWaitUntil:
+    visible:
+      id: scan-log-probe
+      text: "scan log .* 1 swaps"
+    timeout: 5000
+
+# A pick with no price yet: from See all, its detail, then "Search for it".
+- tapOn:
+    id: back
+- openLink: stack://lookup/0748927055726
+- tapOn:
+    text: "Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: find-swap
+    timeout: 20000
+- tapOn:
+    id: find-swap
+- extendedWaitUntil:
+    visible:
+      id: swaps
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: see-all
+    centerElement: true
+    timeout: 20000
+- tapOn:
+    id: see-all
+- extendedWaitUntil:
+    visible:
+      id: swaps-all
+    timeout: 10000
+# The Swaps list stays mounted under See all, so See all's rows have their own IDs.
+- tapOn:
+    id: "all-pick-.*"
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: search-button
+    timeout: 10000
+- assertVisible: "No price yet"
+- assertVisible: "Opens a Google search for it in your browser."
+- tapOn:
+    id: search-button
+# The event is written before the browser opens, so wait for the browser to cover the app.
+- extendedWaitUntil:
+    notVisible:
+      id: search-button
+    timeout: 10000
+
+- launchApp
+- tapOn:
+    id: open-profile
+- extendedWaitUntil:
+    visible:
+      id: scan-log-probe
+      text: "scan log .* 2 swaps"
+    timeout: 5000

@@ -1,13 +1,13 @@
 /**
  * The protein-shaker mascot, drawn from the design handoff's SVG (viewBox 0 0 140 170).
  * Rules: never smiles, no arms, no cheeks, no name. The lid is sage by default and takes the
- * verdict color on result screens.
+ * verdict color on result screens. Shades (black sunglasses, one brow showing) marks a swap pick.
  */
 import Svg, { Circle, Ellipse, Path, Rect } from 'react-native-svg';
 
 import { colors } from './theme';
 
-export type MascotFace = 'default' | 'side-eye' | 'skeptical';
+export type MascotFace = 'default' | 'side-eye' | 'skeptical' | 'shades';
 
 const INK = colors.ink;
 const LID_SHADOW = '#DEDCD6';
@@ -61,6 +61,17 @@ function SkepticalFace() {
   );
 }
 
+function ShadesFace() {
+  return (
+    <>
+      <Path d="M40 82 H100 V88 Q100 102 86 102 H80 Q72 102 71 92 H69 Q68 102 60 102 H54 Q40 102 40 88 Z" fill={INK} />
+      <Path d="M46 87 H53 M76 87 H83" stroke="#ffffff" strokeWidth={2.5} strokeLinecap="round" opacity={0.7} />
+      <Path d="M80 75 Q88 70 95 73" fill="none" {...stroke(4)} />
+      <Path d="M63 117 L79 114" fill="none" {...stroke(4)} />
+    </>
+  );
+}
+
 export function Mascot({
   width,
   face = 'default',
@@ -81,6 +92,7 @@ export function Mascot({
       {face === 'default' && <DefaultFace />}
       {face === 'side-eye' && <SideEyeFace />}
       {face === 'skeptical' && <SkepticalFace />}
+      {face === 'shades' && <ShadesFace />}
     </Svg>
   );
 }

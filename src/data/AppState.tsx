@@ -1,12 +1,13 @@
 /**
- * App-wide state: the scoring rules in use, the avoid list and recent lookups. All of it
- * loads from the phone before the first screen shows, and the rules refresh from the API
- * once per launch.
+ * App-wide state: the scoring rules and swap catalog in use, the avoid list and recent
+ * lookups. All of it loads from the phone before the first screen shows, and the rules and
+ * the catalog refresh from the API once per launch.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import type { AvoidList } from '../core/clean';
 import { EMPTY_AVOID_LIST } from '../core/clean';
+import type { Catalog } from '../core/catalog';
 import type { CleanRule, Rules } from '../core/rules';
 import type { LabelDraft } from '../core/labelDraft';
 import type { SupplementLabel } from '../core/supplement';
@@ -21,6 +22,7 @@ import {
   setAvoid as setAvoidIn,
   type RecentLookup,
 } from './prefsStore';
+import { BUNDLED_CATALOG, loadCatalog, refreshCatalog, type ActiveCatalog } from './catalogStore';
 import { BUNDLED_RULES, loadRules, refreshRules, type ActiveRules } from './rulesStore';
 import { deleteEverything } from './deleteData';
 import { deletePhotos } from '../features/label/photos';
@@ -29,6 +31,8 @@ import { deleteScanLogFile, scanLog } from './scanLogStore';
 type AppState = {
   ready: boolean;
   rules: Rules;
+  /** The swap catalog: products a swap can be, with their labels and dated prices. */
+  catalog: Catalog;
   avoidList: AvoidList;
   /** Turns an avoid-list rule on or off for this user's own Clean score. */
   setAvoid: (rule: CleanRule, on: boolean) => void;
@@ -71,6 +75,7 @@ const Context = createContext<AppState | null>(null);
 export function AppStateProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [active, setActive] = useState<ActiveRules>({ rules: BUNDLED_RULES, etag: null, from: 'bundled' });
+  const [activeCatalog, setActiveCatalog] = useState<ActiveCatalog>({ catalog: BUNDLED_CATALOG, etag: null, from: 'bundled' });
   const [avoidList, setAvoidList] = useState<AvoidList>(EMPTY_AVOID_LIST);
   const [recent, setRecent] = useState<RecentLookup[]>([]);
   const [mode, setMode] = useState<ScanMode>('food');
@@ -80,14 +85,16 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      const [rules, avoid, saved] = await Promise.all([loadRules(), loadAvoidList(), loadRecent()]);
+      const [rules, catalog, avoid, saved] = await Promise.all([loadRules(), loadCatalog(), loadAvoidList(), loadRecent()]);
       if (cancelled) return;
       setActive(rules);
+      setActiveCatalog(catalog);
       setAvoidList(avoid);
       setRecent(saved);
       setReady(true);
-      const fresh = await refreshRules(rules);
+      const [fresh, freshCatalog] = await Promise.all([refreshRules(rules), refreshCatalog(catalog)]);
       if (fresh && !cancelled) setActive(fresh);
+      if (freshCatalog && !cancelled) setActiveCatalog(freshCatalog);
       const log = await scanLog();
       await log?.rulesSeen((fresh ?? rules).rules.version);
     })();
@@ -145,6 +152,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     () => ({
       ready,
       rules: active.rules,
+      catalog: activeCatalog.catalog,
       avoidList,
       setAvoid,
       isAvoiding,
@@ -162,6 +170,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     [
       ready,
       active.rules,
+      activeCatalog.catalog,
       avoidList,
       setAvoid,
       isAvoiding,

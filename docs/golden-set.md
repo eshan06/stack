@@ -3,6 +3,7 @@
 The golden set pins both scores to 100 real products: 64 bars and 36 powders sold in the US.
 Every expected score was worked out independently of the app's code, and `src/core/__tests__/golden.test.ts` fails if the app ever scores one of them differently.
 The method itself, with every rule, number and source, is in [methodology.md](methodology.md).
+How swaps are picked is in [swaps.md](swaps.md).
 
 ## Where the products come from
 
@@ -390,3 +391,20 @@ How the worksheet reads a label:
 | 312227 | Transparent Labs Creatine HMB Strawberry Lemonade | Passed: Informed Choice, on the label | No public results: No public lab results | Passed: No blends on the label | Passed: None on the label | Passed: None on the label | 4 of 5 |
 | 295773 | Transparent Labs Bulk Strawberry Kiwi | Not passed: No testing program on the label | No public results: No public lab results | Worth a look: 2 doses hidden in 50 mg | Passed: 200 mg a scoop | Passed: None on the label | 2 of 5 |
 | 235619 | Garden of Life Sport Organic Plant-Based Energy + Focus Blackberry Flavor | Passed: NSF Certified for Sport and Informed Choice, on the label | No public results: No public lab results | Worth a look: 7 doses hidden in 2 blends | Worth a look: 1 source with no amount | Passed: None on the label | 2 of 5 |
+
+## Swaps
+
+"Low-scoring" means the bad band every score shares: a Clean score under 50, which the Result calls "Better as a treat."
+`src/core/__tests__/swaps.test.ts` fails unless every low-scoring golden food gets at least two better priced swaps, from at least two stores, so one sold-out product or one missed price check cannot leave it with none.
+It scores your Clean with no avoid list, on the catalog as shipped, on Dec 7, 2026.
+
+| Barcode | Product | Clean | Priced picks | Stores | Cheapest pick per gram of protein |
+|---|---|---|---|---|---|
+| 748927055726 | ON Deliciously Whipped Protein Snack | 37 | 14 | 3 | Pure Protein Chocolate Deluxe Protein Bar, Clean 90, $0.09/g |
+| 748927959277 | Optimum Nutrition Chocolate Frosted Donut Protein Cake Bites | 47 | 10 | 2 | Pure Protein Chocolate Deluxe Protein Bar, Clean 90, $0.09/g |
+| 834266909650 | BSN Birthday Cake Remix Flavored Protein Crisp Packed Bars | 47 | 10 | 2 | Pure Protein Chocolate Deluxe Protein Bar, Clean 90, $0.09/g |
+| 048107244569 | GNC Confetti Cake Blondie Protein | 47 | 22 | 4 | Pure Protein Chocolate Deluxe Protein Bar, Clean 90, $0.09/g |
+
+No golden pre-workout is in the bad band.
+The worst are the three that carry a stimulant FDA has acted on and read as pre-workouts (DSLD 3416, 204923 and 210046); the test fails unless each gets a safer swap.
+Two other labels with a banned stimulant, Tiger Claw and Alpha Mood, name fewer than two pre-workout ingredients, so they are not pre-workouts and have no Swaps screen.

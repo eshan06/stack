@@ -52,6 +52,11 @@ const PATHS = {
   lock: ['M6 11h12a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2z', 'M8 11V7a4 4 0 0 1 8 0v4'],
   flashOff: ['M10.5 4.9 13 2v6.5', 'M15.7 10H20l-2.5 3.4', 'M16.3 16.3 11 22l1-8H4l4.7-5.4', 'm2 2 20 20'],
   text: ['M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2', 'M7 8h10M7 12h10M7 16h6'],
+  // Swaps (milestone 4): yours to the pick, sort, and when a price was read.
+  arrow: ['M5 12h14', 'm13 6 6 6-6 6'],
+  filter: ['M4 6h16M7 12h10M10 18h4'],
+  search: ['M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0z', 'm20 20-3.5-3.5'],
+  clock: ['M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z', 'M12 7v5l3 2'],
 } as const;
 
 export type IconName = keyof typeof PATHS;
