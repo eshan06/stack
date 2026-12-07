@@ -5,6 +5,11 @@
  * 3. Open Food Facts, only when neither has a product it can score, and within its shared
  *    budget of 15 reads a minute.
  * Each answer uses exactly one source, says which, and carries that source's attribution.
+ *
+ * Open Food Facts is asked only when USDA and DSLD both answered that they lack the product,
+ * never because one did not answer. When USDA does not answer, DSLD is still asked and may answer
+ * with a product; otherwise, and when DSLD does not answer, the lookup says it failed, so a
+ * barcode's source, and its scores, never depend on an upstream's load.
  */
 import type { LookupResponse, SourceInfo } from '../../src/core/api';
 import { computeClean } from '../../src/core/clean';
@@ -72,38 +77,33 @@ type Incomplete = { name: string | null; brand: string | null; source: SourceInf
 
 export async function lookup(deps: Deps, code: string, rules: Rules): Promise<LookupResponse> {
   let incomplete: Incomplete | null = null;
-  let errored = false;
 
   const usda = await fromUsda(deps, code);
   if (usda.kind === 'hit') {
     const info = sourceInfo('usda', code, usda.id, usda.fetchedAt);
     if (usda.outcome.kind === 'product') return found(usda.outcome.product, info, rules);
     incomplete = { name: usda.outcome.name, brand: usda.outcome.brand, source: info };
-  } else if (usda.kind === 'error') {
-    errored = true;
   }
 
   const dsld = await fromDsld(deps, code);
+  if (dsld.kind === 'error') return { status: 'upstream-error' };
   if (dsld.kind === 'hit') {
     const info = sourceInfo('dsld', code, dsld.id, dsld.fetchedAt);
     if (dsld.outcome.kind === 'product') return found(dsld.outcome.product, info, rules);
     incomplete ??= { name: dsld.outcome.name, brand: dsld.outcome.brand, source: info };
-  } else if (dsld.kind === 'error') {
-    errored = true;
   }
+  if (usda.kind === 'error') return { status: 'upstream-error' };
 
   const off = await fromOff(deps, code);
   if (off.kind === 'hit') {
     const info = sourceInfo('off', code, null, off.fetchedAt);
     if (off.outcome.kind === 'product') return found(off.outcome.product, info, rules);
     if (off.outcome.kind === 'incomplete') incomplete ??= { name: off.outcome.name, brand: off.outcome.brand, source: info };
-  } else if (off.kind === 'error') {
-    errored = true;
   }
 
   if (incomplete) return { status: 'incomplete', code, ...incomplete };
   if (off.kind === 'busy') return { status: 'busy', retryAfter: off.retryAfterSeconds };
-  // A source that did not answer might have had it: say so rather than "not found".
-  if (errored) return { status: 'upstream-error' };
+  // Open Food Facts did not answer and might have had it: say so rather than "not found".
+  if (off.kind === 'error') return { status: 'upstream-error' };
   return { status: 'not-found', code };
 }

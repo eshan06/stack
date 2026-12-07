@@ -3,7 +3,8 @@
  * 1. NIH DSLD: the label as DSLD gives it is cached in dsld_supplements and read into a
  *    Supplement Facts label on every lookup, so a fix to that reading applies at once.
  * 2. A label someone photographed and checked (contributed_submissions) that two separate
- *    submitters agree on, for barcodes DSLD lacks.
+ *    submitters agree on, for barcodes DSLD lacks. Only when DSLD answered that it lacks the
+ *    barcode: when DSLD does not answer and has no earlier answer stored, the lookup says so.
  * Food mode's USDA, DSLD and Open Food Facts lookup (lookup.ts) is untouched.
  */
 import type { SupplementLookupResponse } from '../../src/core/api';
@@ -12,7 +13,7 @@ import { draftToLabel, parseDraft } from '../../src/core/labelDraft';
 import { parseDsldSupplement, type SupplementLabel } from '../../src/core/supplement';
 import type { Deps } from './env';
 import { confirmedSubmission } from './labels';
-import { recentMiss, recordMiss, searchDsld, TTL } from './sources';
+import { isRecentMiss, lastAnswer, lastMiss, recordMiss, searchDsld, TTL } from './sources';
 
 const PUBLIC_DOMAIN = 'Public domain (CC0 1.0)';
 
@@ -34,21 +35,22 @@ type DsldResult = { kind: 'hit'; label: SupplementLabel; id: number; fetchedAt: 
 
 async function fromDsldSupplement(deps: Deps, gtin: string): Promise<DsldResult> {
   const db = deps.env.DB;
-  const cached = await db
+  const row = await db
     .prepare('SELECT dsld_id, label_json, fetched_at FROM dsld_supplements WHERE gtin = ?1')
     .bind(gtin)
     .first<{ dsld_id: number; label_json: string; fetched_at: number }>();
-  if (cached && deps.now() - cached.fetched_at < TTL.dsld) {
-    const raw = JSON.parse(cached.label_json) as Partial<DsldLabel>;
-    // Anything but a DSLD label (an older copy stored already read) is fetched again.
-    if (typeof raw.id === 'number') {
-      return { kind: 'hit', label: parseDsldSupplement(gtin, raw as DsldLabel), id: cached.dsld_id, fetchedAt: cached.fetched_at };
-    }
-  }
-  if (await recentMiss(deps, 'dsld', gtin)) return { kind: 'miss' };
+  const raw = row ? (JSON.parse(row.label_json) as Partial<DsldLabel>) : null;
+  // Anything but a DSLD label (an older copy stored already read) is fetched again.
+  const cached: (DsldResult & { kind: 'hit' }) | null =
+    row && typeof raw?.id === 'number'
+      ? { kind: 'hit', label: parseDsldSupplement(gtin, raw as DsldLabel), id: row.dsld_id, fetchedAt: row.fetched_at }
+      : null;
+  if (cached && deps.now() - cached.fetchedAt < TTL.dsld) return cached;
+  const missedAt = await lastMiss(deps, 'dsld', gtin);
+  if (isRecentMiss(deps, missedAt)) return { kind: 'miss' };
 
   const labels = await searchDsld(deps, gtin);
-  if (!labels) return { kind: 'error' };
+  if (!labels) return lastAnswer(cached, missedAt);
   const best = pickDsldSupplement(gtin, labels);
   if (!best) {
     await recordMiss(deps, 'dsld', gtin);
@@ -92,6 +94,8 @@ export async function lookupSupplement(deps: Deps, gtin: string): Promise<Supple
       },
     };
   }
+  // DSLD did not answer: it might have had it, and its label would come before a photographed one.
+  if (dsld.kind === 'error') return { status: 'upstream-error' };
   const own = await contributed(deps, gtin);
   if (own) {
     return {
@@ -106,7 +110,5 @@ export async function lookupSupplement(deps: Deps, gtin: string): Promise<Supple
       },
     };
   }
-  // DSLD did not answer: it might have had it.
-  if (dsld.kind === 'error') return { status: 'upstream-error' };
   return { status: 'not-found', code: gtin };
 }
