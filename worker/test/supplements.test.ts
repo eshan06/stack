@@ -73,6 +73,29 @@ describe('GET /v1/supplements/:barcode', () => {
     expect((await db().prepare('SELECT COUNT(*) AS n FROM dsld_labels').first<{ n: number }>())!.n).toBe(0);
   });
 
+  it('caches the label as DSLD gives it and reads it on each lookup', async () => {
+    const first = await call(`/v1/supplements/${C4}`, deps([[DSLD_SEARCH, ok(dsldSearchC4)], [DSLD_LABEL, ok(dsldLabel335107)]]).deps);
+    const row = await db().prepare('SELECT dsld_id, label_json FROM dsld_supplements').first<{ dsld_id: number; label_json: string }>();
+    expect(row?.dsld_id).toBe(335107);
+    expect(JSON.parse(row!.label_json)).toMatchObject({ id: 335107, ingredientRows: expect.any(Array) });
+    const again = await call(`/v1/supplements/${C4}`, deps([]).deps);
+    expect(again.body?.label).toEqual(first.body?.label);
+  });
+
+  it('fetches again over a copy stored already read', async () => {
+    await db()
+      .prepare('INSERT INTO dsld_supplements (gtin, dsld_id, label_json, fetched_at) VALUES (?1, 335107, ?2, ?3)')
+      .bind(C4, JSON.stringify({ code: C4, name: 'Old copy', rows: [] }), NOW)
+      .run();
+    const { deps: d, calls } = deps([
+      [DSLD_SEARCH, ok(dsldSearchC4)],
+      [DSLD_LABEL, ok(dsldLabel335107)],
+    ]);
+    const { body } = await call(`/v1/supplements/${C4}`, d);
+    expect(body?.label.rows.length).toBeGreaterThan(0);
+    expect(calls).toHaveLength(2);
+  });
+
   it('says not found when DSLD and contributed labels have nothing', async () => {
     const { res, body } = await call(`/v1/supplements/${C4}`, deps([[DSLD_SEARCH, ok(FIXTURES.dsldEmpty)]]).deps);
     expect(res.status).toBe(404);

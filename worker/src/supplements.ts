@@ -1,6 +1,7 @@
 /**
  * Supplement mode lookup by barcode:
- * 1. NIH DSLD, read as a Supplement Facts label and cached in dsld_supplements.
+ * 1. NIH DSLD: the label as DSLD gives it is cached in dsld_supplements and read into a
+ *    Supplement Facts label on every lookup, so a fix to that reading applies at once.
  * 2. A label someone photographed and checked (contributed_labels), for barcodes DSLD lacks.
  * Food mode's USDA, DSLD and Open Food Facts lookup (lookup.ts) is untouched.
  */
@@ -36,7 +37,11 @@ async function fromDsldSupplement(deps: Deps, gtin: string): Promise<DsldResult>
     .bind(gtin)
     .first<{ dsld_id: number; label_json: string; fetched_at: number }>();
   if (cached && deps.now() - cached.fetched_at < TTL.dsld) {
-    return { kind: 'hit', label: JSON.parse(cached.label_json) as SupplementLabel, id: cached.dsld_id, fetchedAt: cached.fetched_at };
+    const raw = JSON.parse(cached.label_json) as Partial<DsldLabel>;
+    // Anything but a DSLD label (an older copy stored already read) is fetched again.
+    if (typeof raw.id === 'number') {
+      return { kind: 'hit', label: parseDsldSupplement(gtin, raw as DsldLabel), id: cached.dsld_id, fetchedAt: cached.fetched_at };
+    }
   }
   if (await recentMiss(deps, 'dsld', gtin)) return { kind: 'miss' };
 
@@ -53,7 +58,7 @@ async function fromDsldSupplement(deps: Deps, gtin: string): Promise<DsldResult>
     .prepare(
       'INSERT INTO dsld_supplements (gtin, dsld_id, label_json, fetched_at) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (gtin) DO UPDATE SET dsld_id = ?2, label_json = ?3, fetched_at = ?4',
     )
-    .bind(gtin, best.id, JSON.stringify(label), now)
+    .bind(gtin, best.id, JSON.stringify(best), now)
     .run();
   return { kind: 'hit', label, id: best.id, fetchedAt: now };
 }

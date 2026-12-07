@@ -1,7 +1,8 @@
 -- Supplement mode (milestone 3).
 
--- NIH DSLD labels read as Supplement Facts (src/core/supplement.ts), one per barcode. DSLD is
--- public domain, so the label is stored already read into the app's shape.
+-- NIH DSLD labels, one per barcode, stored as DSLD gives them (public domain) and read into
+-- Supplement Facts (src/core/supplement.ts) on each lookup, so a fix to that reading applies
+-- without waiting for the copy to expire.
 CREATE TABLE dsld_supplements (
   gtin TEXT PRIMARY KEY,
   dsld_id INTEGER NOT NULL,
