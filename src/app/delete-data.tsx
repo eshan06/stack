@@ -11,10 +11,17 @@ import { colors, fonts, type, unbounded } from '../ui/theme';
 export default function DeleteData() {
   const { deleteAll } = useAppState();
   const [deleting, setDeleting] = useState(false);
+  const [failed, setFailed] = useState(false);
   const confirm = async () => {
     setDeleting(true);
-    await deleteAll();
-    router.back();
+    setFailed(false);
+    try {
+      await deleteAll();
+      router.back();
+    } catch {
+      setFailed(true);
+      setDeleting(false);
+    }
   };
   return (
     <Sheet label="Delete my data" testID="delete-sheet">
@@ -27,6 +34,11 @@ export default function DeleteData() {
           Your avoid list, settings and scan history go. Labels you shared stay, with no name on them. There&apos;s no
           account, so there&apos;s no copy to bring back.
         </Text>
+        {failed ? (
+          <Text style={[type.body, styles.text, { color: colors.bad }]} accessibilityRole="alert">
+            Couldn&apos;t delete. Nothing was removed, so try again.
+          </Text>
+        ) : null}
       </View>
       <PillButton
         label="Delete my data"

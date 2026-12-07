@@ -24,7 +24,7 @@ const TIPS: { icon: IconName; title: string; detail: string }[] = [
 const PHOTO_STEPS = [
   { title: 'The facts panel', detail: 'Supplement Facts or Nutrition Facts' },
   { title: 'The ingredient list', detail: 'Usually right beside the panel' },
-  { title: 'You check what I read', detail: "Then it's saved for the next person" },
+  { title: 'You check what I read', detail: "Others see it once a second photo matches" },
 ];
 
 function messageFor(why: MissReason, source: string | undefined, supplement: boolean): { title: string; body: string; tips: boolean } {

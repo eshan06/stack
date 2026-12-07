@@ -17,6 +17,8 @@ export interface Env {
   OPENAI_API_KEY?: string;
   /** "fixture" answers label reads with a recorded label, for local development and Maestro. Never set in production. */
   LABEL_READER?: string;
+  /** Key for the one-way hash that tells label submitters apart. A secret; without it POST /v1/labels answers 503. */
+  SUBMITTER_SECRET?: string;
   /** The OpenAI model that sorts label text. */
   OPENAI_MODEL: string;
 }

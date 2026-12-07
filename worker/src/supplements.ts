@@ -2,7 +2,8 @@
  * Supplement mode lookup by barcode:
  * 1. NIH DSLD: the label as DSLD gives it is cached in dsld_supplements and read into a
  *    Supplement Facts label on every lookup, so a fix to that reading applies at once.
- * 2. A label someone photographed and checked (contributed_labels), for barcodes DSLD lacks.
+ * 2. A label someone photographed and checked (contributed_submissions) that two separate
+ *    submitters agree on, for barcodes DSLD lacks.
  * Food mode's USDA, DSLD and Open Food Facts lookup (lookup.ts) is untouched.
  */
 import type { SupplementLookupResponse } from '../../src/core/api';
@@ -10,6 +11,7 @@ import { dsldLabelPageUrl, dsldMatches, type DsldLabel } from '../../src/core/ds
 import { draftToLabel, parseDraft } from '../../src/core/labelDraft';
 import { parseDsldSupplement, type SupplementLabel } from '../../src/core/supplement';
 import type { Deps } from './env';
+import { confirmedSubmission } from './labels';
 import { recentMiss, recordMiss, searchDsld, TTL } from './sources';
 
 const PUBLIC_DOMAIN = 'Public domain (CC0 1.0)';
@@ -64,9 +66,12 @@ async function fromDsldSupplement(deps: Deps, gtin: string): Promise<DsldResult>
 }
 
 async function contributed(deps: Deps, gtin: string): Promise<SupplementLabel | null> {
-  const row = await deps.env.DB.prepare('SELECT draft_json, confirmed_on FROM contributed_labels WHERE gtin = ?1')
+  const { results } = await deps.env.DB.prepare(
+    'SELECT submitter, draft_json, confirmed_on FROM contributed_submissions WHERE gtin = ?1 ORDER BY id DESC',
+  )
     .bind(gtin)
-    .first<{ draft_json: string; confirmed_on: string }>();
+    .all<{ submitter: string; draft_json: string; confirmed_on: string }>();
+  const row = confirmedSubmission(gtin, results);
   if (!row) return null;
   const parsed = parseDraft(JSON.parse(row.draft_json));
   return parsed.ok ? draftToLabel(gtin, parsed.draft, row.confirmed_on) : null;

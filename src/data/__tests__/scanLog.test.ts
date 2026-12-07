@@ -77,7 +77,7 @@ describe('the log', () => {
     expect(await db.all('SELECT name FROM products')).toEqual([{ name: 'C4 Original Watermelon' }]);
   });
 
-  it('empties every table on "Delete my data" and still opens afterwards', async () => {
+  it('empties every table on "Delete my data", meta included, and the log opens again afterwards', async () => {
     const db = nodeDb();
     await migrate(db);
     const log = makeScanLog(db);
@@ -85,11 +85,36 @@ describe('the log', () => {
     await log.rulesSeen('1.1.0');
     await log.event('label-shared');
     await log.deleteAll();
-    // Only the format version is left, so the next launch opens the log as it is.
-    expect(await log.count()).toEqual({ scans: 0, products: 0, rules_seen: 0, events: 0, meta: 1 });
-    expect(await db.all('SELECT key FROM meta')).toEqual([{ key: 'format' }]);
-    expect(await migrate(db)).toEqual({ from: FORMAT_VERSION, to: FORMAT_VERSION });
+    expect(await log.count()).toEqual({ scans: 0, products: 0, rules_seen: 0, events: 0, meta: 0 });
+    expect(await migrate(db)).toEqual({ from: 0, to: FORMAT_VERSION });
     await log.logScan(SCAN, PRODUCT);
     expect((await log.recentScans())[0]).toMatchObject({ code: SCAN.code });
+    expect((await log.count()).meta).toBe(1);
+  });
+
+  it('runs overlapping calls one at a time, so none lands inside another transaction', async () => {
+    const db = nodeDb();
+    await migrate(db);
+    // Every statement yields, as a real connection does, so unserialized calls would interleave.
+    const slow: LogDb = {
+      raw: db.raw,
+      exec: async (sql) => (await Promise.resolve(), db.exec(sql)),
+      run: async (sql, ...p) => (await Promise.resolve(), db.run(sql, ...p)),
+      all: async <T,>(sql: string, ...p: (string | number | null)[]) => (await Promise.resolve(), db.all<T>(sql, ...p)),
+    } as LogDb;
+    const log = makeScanLog(slow);
+    await Promise.all([log.logScan(SCAN, PRODUCT), log.rulesSeen('1.1.0'), log.logScan({ ...SCAN, clean: 80 }, PRODUCT), log.event('label-read')]);
+    expect(await log.count()).toEqual({ scans: 2, products: 1, rules_seen: 1, events: 1, meta: 1 });
+  });
+
+  it('keeps going after a failed call', async () => {
+    const db = nodeDb();
+    await migrate(db);
+    const log = makeScanLog(db);
+    const bad = log.logScan({ ...SCAN, mode: 'nope' as 'food' }, PRODUCT);
+    const good = log.logScan(SCAN, PRODUCT);
+    await expect(bad).rejects.toThrow();
+    await good;
+    expect((await log.count()).scans).toBe(1);
   });
 });

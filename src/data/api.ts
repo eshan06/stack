@@ -194,9 +194,9 @@ export async function readLabelText(text: LabelTextBody, options: Options = {}):
   }
 }
 
-export type ContributeOutcome = 'saved' | 'exists' | 'refused' | 'busy' | ErrorReason;
+export type ContributeOutcome = 'saved' | 'refused' | 'busy' | ErrorReason;
 
-/** Shares a checked label for the next person who scans this barcode. */
+/** Sends a checked label; others see it once a second person's photo of it matches. */
 export async function contributeLabel(body: ContributeBody, options: Options = {}): Promise<ContributeOutcome> {
   let response: Response;
   try {
@@ -205,7 +205,6 @@ export async function contributeLabel(body: ContributeBody, options: Options = {
     return (await failure(options)).reason;
   }
   if (response.status === 201) return 'saved';
-  if (response.status === 200) return 'exists';
   if (response.status === 429) return 'busy';
   return response.status === 400 ? 'refused' : 'down';
 }

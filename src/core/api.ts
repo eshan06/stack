@@ -6,7 +6,7 @@
  *   POST /v1/reports             ReportBody, answered 201 { status: 'received' }
  *   GET  /v1/supplements/:barcode  SupplementLookupResponse
  *   POST /v1/label-text          LabelTextBody, answered LabelTextResponse
- *   POST /v1/labels              ContributeBody, answered 201 { status: 'saved' }
+ *   POST /v1/labels              ContributeBody, answered 201 { status: 'saved' }; 503 where no submitter secret is set
  *
  * Pure TypeScript with no React Native imports.
  */

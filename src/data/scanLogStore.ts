@@ -15,6 +15,16 @@ function adapter(db: SQLite.SQLiteDatabase): LogDb {
   };
 }
 
+/** Removes the log's file, for when it cannot be opened and so cannot be emptied. */
+export async function deleteScanLogFile(): Promise<void> {
+  try {
+    await SQLite.deleteDatabaseAsync(FILE);
+  } catch (e) {
+    // No file means nothing to delete.
+    console.warn('scan log file not deleted', e);
+  }
+}
+
 let opening: Promise<ScanLog | null> | null = null;
 
 /** The log, or null if this phone cannot open it: the app works without it. */

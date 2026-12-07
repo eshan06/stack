@@ -241,7 +241,7 @@ export default function CheckWhatIRead() {
         </Text>
         <Text style={[type.body, styles.lede]}>
           {code
-            ? "Fix anything I got wrong. It's saved for everyone who scans this, with no name on it."
+            ? "Fix anything I got wrong. Others see it once a second photo of this product matches, with no name on it."
             : 'Fix anything I got wrong. With no barcode, it stays on this phone.'}
         </Text>
 

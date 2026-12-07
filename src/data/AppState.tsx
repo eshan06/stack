@@ -22,7 +22,9 @@ import {
   type RecentLookup,
 } from './prefsStore';
 import { BUNDLED_RULES, loadRules, refreshRules, type ActiveRules } from './rulesStore';
-import { scanLog } from './scanLogStore';
+import { deleteEverything } from './deleteData';
+import { deletePhotos } from '../features/label/photos';
+import { deleteScanLogFile, scanLog } from './scanLogStore';
 
 type AppState = {
   ready: boolean;
@@ -121,13 +123,18 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const findRecent = useCallback((code: string) => recent.find((r) => r.product.code === code) ?? null, [recent]);
 
   const deleteAll = useCallback(async () => {
-    await deleteMyData();
-    await (await scanLog())?.deleteAll();
+    await deleteEverything({
+      scanLog,
+      deleteScanLogFile,
+      deletePrefs: deleteMyData,
+      deletePhotos,
+      photos: [pendingLabel?.photos.panel, pendingLabel?.photos.ingredients],
+    });
     setAvoidList(EMPTY_AVOID_LIST);
     setRecent([]);
     setSupplements({});
     setPendingLabel(null);
-  }, []);
+  }, [pendingLabel]);
 
   const rememberSupplement = useCallback((entry: SupplementEntry) => {
     setSupplements((all) => ({ ...all, [entry.key]: entry }));

@@ -10,7 +10,10 @@
  *
  * The format is versioned: MIGRATIONS[n] takes a database from format n to n + 1, and a
  * database from a newer app is left alone rather than damaged. "Delete my data" empties every
- * table.
+ * table, meta included; the next open migrates the empty log again.
+ *
+ * One connection serves every call, and a transaction is several statements, so the log runs
+ * its calls one at a time: no call can land inside another's transaction.
  */
 
 /** The slice of a SQLite connection the log needs; expo-sqlite in the app, node:sqlite in tests. */
@@ -108,86 +111,92 @@ export type ProductEntry = {
 };
 
 export function makeScanLog(db: LogDb, now: () => number = Date.now) {
+  let tail: Promise<unknown> = Promise.resolve();
+  const inTurn = <T,>(work: () => Promise<T>): Promise<T> => {
+    const result = tail.then(work);
+    tail = result.catch(() => {});
+    return result;
+  };
+
+  async function inTransaction(work: () => Promise<void>): Promise<void> {
+    await db.exec('BEGIN');
+    try {
+      await work();
+      await db.exec('COMMIT');
+    } catch (e) {
+      await db.exec('ROLLBACK');
+      throw e;
+    }
+  }
+
   return {
-    async logScan(scan: ScanEntry, product: ProductEntry): Promise<void> {
-      const at = now();
-      await db.exec('BEGIN');
-      try {
-        await db.run(
-          'INSERT INTO scans (code, mode, scanned_at, source, clean, gains, safety_passed, safety_total, rules_version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-          scan.code,
-          scan.mode,
-          at,
-          scan.source,
-          scan.clean,
-          scan.gains,
-          scan.safety?.passed ?? null,
-          scan.safety?.total ?? null,
-          scan.rulesVersion,
-        );
-        await db.run(
-          `INSERT INTO products (code, mode, name, brand, source, data_json, saved_at) VALUES (?, ?, ?, ?, ?, ?, ?)
-           ON CONFLICT (code, mode) DO UPDATE SET name = excluded.name, brand = excluded.brand, source = excluded.source,
-             data_json = excluded.data_json, saved_at = excluded.saved_at`,
-          product.code,
-          product.mode,
-          product.name,
-          product.brand,
-          product.source,
-          JSON.stringify(product.data),
-          at,
-        );
-        await db.exec('COMMIT');
-      } catch (e) {
-        await db.exec('ROLLBACK');
-        throw e;
-      }
-    },
+    logScan: (scan: ScanEntry, product: ProductEntry): Promise<void> =>
+      inTurn(async () => {
+        const at = now();
+        await inTransaction(async () => {
+          await db.run(
+            'INSERT INTO scans (code, mode, scanned_at, source, clean, gains, safety_passed, safety_total, rules_version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            scan.code,
+            scan.mode,
+            at,
+            scan.source,
+            scan.clean,
+            scan.gains,
+            scan.safety?.passed ?? null,
+            scan.safety?.total ?? null,
+            scan.rulesVersion,
+          );
+          await db.run(
+            `INSERT INTO products (code, mode, name, brand, source, data_json, saved_at) VALUES (?, ?, ?, ?, ?, ?, ?)
+             ON CONFLICT (code, mode) DO UPDATE SET name = excluded.name, brand = excluded.brand, source = excluded.source,
+               data_json = excluded.data_json, saved_at = excluded.saved_at`,
+            product.code,
+            product.mode,
+            product.name,
+            product.brand,
+            product.source,
+            JSON.stringify(product.data),
+            at,
+          );
+        });
+      }),
 
-    async rulesSeen(version: string): Promise<void> {
-      await db.run('INSERT INTO rules_seen (version, first_seen_at) VALUES (?, ?) ON CONFLICT (version) DO NOTHING', version, now());
-    },
+    rulesSeen: (version: string): Promise<void> =>
+      inTurn(() => db.run('INSERT INTO rules_seen (version, first_seen_at) VALUES (?, ?) ON CONFLICT (version) DO NOTHING', version, now())),
 
-    async event(name: string, data: Record<string, string | number | boolean | null> | null = null): Promise<void> {
-      await db.run('INSERT INTO events (name, at, data_json) VALUES (?, ?, ?)', name, now(), data ? JSON.stringify(data) : null);
-    },
+    event: (name: string, data: Record<string, string | number | boolean | null> | null = null): Promise<void> =>
+      inTurn(() => db.run('INSERT INTO events (name, at, data_json) VALUES (?, ?, ?)', name, now(), data ? JSON.stringify(data) : null)),
 
-    async count(): Promise<Record<(typeof TABLES)[number], number>> {
-      const out = {} as Record<(typeof TABLES)[number], number>;
-      for (const t of TABLES) out[t] = (await db.all<{ n: number }>(`SELECT COUNT(*) AS n FROM ${t}`))[0].n;
-      return out;
-    },
+    count: (): Promise<Record<(typeof TABLES)[number], number>> =>
+      inTurn(async () => {
+        const out = {} as Record<(typeof TABLES)[number], number>;
+        for (const t of TABLES) out[t] = (await db.all<{ n: number }>(`SELECT COUNT(*) AS n FROM ${t}`))[0].n;
+        return out;
+      }),
 
-    async recentScans(limit = 50): Promise<(ScanEntry & { at: number })[]> {
-      const rows = await db.all<Record<string, string | number | null>>(
-        'SELECT * FROM scans ORDER BY scanned_at DESC, id DESC LIMIT ?',
-        limit,
-      );
-      return rows.map((r) => ({
-        code: String(r.code),
-        mode: r.mode as 'food' | 'supplement',
-        source: r.source === null ? null : String(r.source),
-        clean: r.clean === null ? null : Number(r.clean),
-        gains: r.gains === null ? null : Number(r.gains),
-        safety: r.safety_passed === null ? null : { passed: Number(r.safety_passed), total: Number(r.safety_total) },
-        rulesVersion: String(r.rules_version),
-        at: Number(r.scanned_at),
-      }));
-    },
+    recentScans: (limit = 50): Promise<(ScanEntry & { at: number })[]> =>
+      inTurn(async () => {
+        const rows = await db.all<Record<string, string | number | null>>('SELECT * FROM scans ORDER BY scanned_at DESC, id DESC LIMIT ?', limit);
+        return rows.map((r) => ({
+          code: String(r.code),
+          mode: r.mode as 'food' | 'supplement',
+          source: r.source === null ? null : String(r.source),
+          clean: r.clean === null ? null : Number(r.clean),
+          gains: r.gains === null ? null : Number(r.gains),
+          safety: r.safety_passed === null ? null : { passed: Number(r.safety_passed), total: Number(r.safety_total) },
+          rulesVersion: String(r.rules_version),
+          at: Number(r.scanned_at),
+        }));
+      }),
 
-    /** "Delete my data": every table emptied, the format kept so the log still opens. */
-    async deleteAll(): Promise<void> {
-      await db.exec('BEGIN');
-      try {
-        for (const t of TABLES) await db.exec(`DELETE FROM ${t}`);
-        await db.exec("DELETE FROM sqlite_sequence WHERE name IN ('scans', 'events')");
-        await db.run("INSERT INTO meta (key, value) VALUES ('format', ?)", String(FORMAT_VERSION));
-        await db.exec('COMMIT');
-      } catch (e) {
-        await db.exec('ROLLBACK');
-        throw e;
-      }
-    },
+    /** "Delete my data": every table emptied, meta too; the next open migrates the empty log again. */
+    deleteAll: (): Promise<void> =>
+      inTurn(() =>
+        inTransaction(async () => {
+          for (const t of TABLES) await db.exec(`DELETE FROM ${t}`);
+          await db.exec("DELETE FROM sqlite_sequence WHERE name IN ('scans', 'events')");
+        }),
+      ),
   };
 }
 

@@ -21,7 +21,8 @@ There is no paywall and no account.
   Each check shows the lines on the label that decided it, how we rate it, and its sources.
 - **Label photo:** for a barcode no database has, or a product with none, two photos (the facts panel and the ingredient list) are read on the phone, with Apple Vision or ML Kit.
   Only the text goes to the API, which sorts it into fields; you check them before anything is scored.
-  With a barcode, the checked label is shared for the next person who scans it, marked as contributed by a user, with the date and no name.
+  With a barcode, the checked label is sent to the API, and other people see it, marked as contributed by a user, with the date and no name, once a second person's photo of it agrees on caffeine, blends and banned stimulants.
+  Until then it scores only for you.
 - **Result:** the Clean score with what it deducted for and why, the Gains score, and what is good about the product.
   Every flag opens its detail: why the rule exists, how strong the evidence is, and links to its sources.
 - **Avoid list:** seed oils, erythritol, sugar alcohols and carrageenan are off by default.
@@ -141,7 +142,7 @@ With a free Apple ID the app stops opening after 7 days; run step 5 again to ren
 | `POST /v1/reports` | Stores a "Report a problem": barcode, reason, note, app and rules versions; at most 5 a minute from one connection |
 | `GET /v1/supplements/:barcode` | Supplement mode: the label as Supplement Facts from DSLD, else one someone photographed and checked; at most 30 a minute from one connection |
 | `POST /v1/label-text` | Sorts the text read from two label photos into fields with a language model (OpenAI, behind a small reader interface); text only, never a photo; at most 6 a minute from one connection |
-| `POST /v1/labels` | Saves a checked label for its barcode, marked as contributed by a user, with the date and app version and nothing about who; the first one stays |
+| `POST /v1/labels` | Stores a checked label as a submission (the latest 20 per barcode), with the date, app version and a keyed one-way hash of the sender's address; served to others only once two separate submitters agree on its caffeine, blend and banned-stimulant results |
 
 Each source's records are kept as fetched, in their own table.
 Open Food Facts data is never merged with the others and always travels with its attribution.
@@ -161,7 +162,7 @@ Deploying is a separate step, taken by the project owner; nothing in this reposi
 3. In `worker/`, log in: `npx wrangler login`.
 4. Create the database: `npx wrangler d1 create stack`, and put the `database_id` it prints into `wrangler.jsonc` in place of the zeros.
 5. Create its tables: `npx wrangler d1 migrations apply stack --remote`.
-6. Store the keys as secrets, never in a file: `npx wrangler secret put USDA_API_KEY`, then `npx wrangler secret put OPENAI_API_KEY` for label photos.
+6. Store the keys as secrets, never in a file: `npx wrangler secret put USDA_API_KEY`, then `npx wrangler secret put OPENAI_API_KEY` for label photos, and `npx wrangler secret put SUBMITTER_SECRET` (any long random string) so shared labels can tell submitters apart; without it `POST /v1/labels` answers 503.
 7. In `wrangler.jsonc`, add a contact address to `OFF_USER_AGENT`, as Open Food Facts asks: `stack/0.3.0 (you@example.com)`.
 8. Check the three rate limits in `wrangler.jsonc`: `REPORT_LIMITER` allows 5 reports or shared labels a minute, `LOOKUP_LIMITER` allows 30 product or supplement lookups a minute, and `LABEL_LIMITER` allows 6 label reads a minute, each from one connection.
    All are declared there, so deploying creates them; give each a `namespace_id` that no other Worker on your account uses.

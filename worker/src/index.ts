@@ -117,8 +117,9 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
     }
     const parsed = parseContribution(body);
     if (!parsed.ok) return error(400, 'bad-label', { field: parsed.error });
-    const saved = await saveContribution(deps, parsed.gtin, parsed.draft, parsed.appVersion);
-    return saved ? json({ status: 'saved' }, { status: 201 }) : json({ status: 'exists' });
+    const ip = request.headers.get('cf-connecting-ip') ?? 'unknown';
+    const saved = await saveContribution(deps, parsed.gtin, parsed.draft, parsed.appVersion, ip);
+    return saved ? json({ status: 'saved' }, { status: 201 }) : error(503, 'labels-unavailable');
   }
 
   if (path === '/v1/reports') {

@@ -16,7 +16,7 @@ const C4 = '0842595133387';
 function deps(routes: [string, Answer][], extra: Partial<Deps> = {}, overrides: Partial<Env> = {}) {
   const up = upstream(routes);
   // Rate limits are tested on their own below; elsewhere they are off.
-  const base = { ...(env as unknown as Env), LABEL_LIMITER: undefined, REPORT_LIMITER: undefined, LOOKUP_LIMITER: undefined };
+  const base = { ...(env as unknown as Env), LABEL_LIMITER: undefined, REPORT_LIMITER: undefined, LOOKUP_LIMITER: undefined, SUBMITTER_SECRET: 'test-secret' };
   const d: Deps = { env: { ...base, ...overrides }, fetch: up.fetch, now: () => NOW, ...extra };
   return { deps: d, calls: up.calls };
 }
@@ -27,13 +27,13 @@ async function call(path: string, d: Deps, init: RequestInit = {}) {
   return { res, body: text ? (JSON.parse(text) as Record<string, any>) : null };
 }
 
-const post = (path: string, body: unknown, d: Deps) =>
-  call(path, d, { method: 'POST', body: JSON.stringify(body), headers: { 'content-type': 'application/json' } });
+const post = (path: string, body: unknown, d: Deps, ip = '203.0.113.1') =>
+  call(path, d, { method: 'POST', body: JSON.stringify(body), headers: { 'content-type': 'application/json', 'cf-connecting-ip': ip } });
 
 const db = () => (env as unknown as Env).DB;
 
 beforeEach(async () => {
-  const tables = ['dsld_supplements', 'contributed_labels', 'source_misses', 'dsld_labels'];
+  const tables = ['dsld_supplements', 'contributed_submissions', 'source_misses', 'dsld_labels'];
   await db().batch(tables.map((t) => db().prepare(`DELETE FROM ${t}`)));
 });
 
@@ -113,41 +113,104 @@ describe('GET /v1/supplements/:barcode', () => {
   });
 });
 
+const BARCODE = '0841234500665';
+const LABEL = { barcode: BARCODE, draft: DRAFT, appVersion: '0.3.0' };
+const lookup = async () => (await call(`/v1/supplements/${BARCODE}`, deps([[DSLD_SEARCH, ok(FIXTURES.dsldEmpty)]]).deps)).body;
+const withCaffeine = (mg: number): LabelDraft => ({
+  ...DRAFT,
+  rows: [{ name: 'Caffeine Anhydrous', amount: mg, unit: 'mg', blend: false, members: [] }, DRAFT.rows[1]],
+});
+const withoutStimulant = (draft: LabelDraft): LabelDraft => ({ ...draft, rows: [draft.rows[0]] });
+
 describe('POST /v1/labels and the lookup after it', () => {
-  it('saves a checked label, marked as contributed, with the date and no contact details', async () => {
-    const { res, body } = await post('/v1/labels', { barcode: '8 41234 50066 5', draft: DRAFT, appVersion: '0.3.0' }, deps([]).deps);
+  it('stores a submission with the date, no address and no contact details, and does not serve it yet', async () => {
+    const { res, body } = await post('/v1/labels', { ...LABEL, barcode: '8 41234 50066 5' }, deps([]).deps, '198.51.100.7');
     expect(res.status).toBe(201);
     expect(body).toEqual({ status: 'saved' });
-    const row = await db().prepare('SELECT * FROM contributed_labels').first<Record<string, string>>();
-    expect(row).toMatchObject({ gtin: '0841234500665', confirmed_on: '2026-12-06', app_version: '0.3.0' });
-    expect(Object.keys(row!).sort()).toEqual(['app_version', 'confirmed_on', 'draft_json', 'gtin']);
+    const row = await db().prepare('SELECT * FROM contributed_submissions').first<Record<string, string>>();
+    expect(row).toMatchObject({ gtin: BARCODE, confirmed_on: '2026-12-06', app_version: '0.3.0' });
+    expect(Object.keys(row!).sort()).toEqual(['app_version', 'confirmed_on', 'draft_json', 'gtin', 'id', 'submitter']);
+    expect(JSON.stringify(row)).not.toContain('198.51.100.7');
+    expect(row!.submitter).toMatch(/^[0-9a-f]{64}$/);
     const saved = JSON.parse(row!.draft_json) as LabelDraft;
     expect(saved.otherIngredients).toBe('Citric acid, sucralose. Questions? write to [removed]');
     expect(saved.unsure).toEqual([]);
 
-    // The next person who scans it gets the label, as a label photo.
-    const { body: found } = await call('/v1/supplements/0841234500665', deps([[DSLD_SEARCH, ok(FIXTURES.dsldEmpty)]]).deps);
+    expect((await lookup())?.status).toBe('not-found');
+  });
+
+  it('removes contact details from the serving and from units too', async () => {
+    const draft: LabelDraft = {
+      ...DRAFT,
+      servingLabel: '1 scoop, call 555 123 4567',
+      rows: [{ name: 'Caffeine', amount: 200, unit: 'mg a@b.co', blend: false, members: [{ name: 'x', amount: 1, unit: 'mg a@b.co' }] }],
+    };
+    await post('/v1/labels', { ...LABEL, draft }, deps([]).deps);
+    const row = await db().prepare('SELECT draft_json FROM contributed_submissions').first<{ draft_json: string }>();
+    const saved = JSON.parse(row!.draft_json) as LabelDraft;
+    expect(saved.servingLabel).toBe('1 scoop, call [removed]');
+    expect(saved.rows[0].unit).toBe('mg [removed]');
+    expect(saved.rows[0].members[0].unit).toBe('mg [removed]');
+  });
+
+  it('serves nothing for two submissions from the same submitter', async () => {
+    const d = deps([]).deps;
+    await post('/v1/labels', LABEL, d, '198.51.100.1');
+    await post('/v1/labels', LABEL, d, '198.51.100.1');
+    expect((await lookup())?.status).toBe('not-found');
+  });
+
+  it('serves the label once two separate submitters agree, as a label photo with its date', async () => {
+    const d = deps([]).deps;
+    await post('/v1/labels', LABEL, d, '198.51.100.1');
+    await post('/v1/labels', LABEL, d, '198.51.100.2');
+    const found = await lookup();
     expect(found?.status).toBe('found');
     expect(found?.source).toMatchObject({ id: 'label-photo', url: null });
     expect(found?.label.source).toEqual({ kind: 'label-photo', date: '2026-12-06' });
     expect(found?.label.rows[1].members[0]).toMatchObject({ name: 'Octodrine', amount: 75, unit: 'mg' });
   });
 
-  it('keeps the first label for a barcode', async () => {
+  it('serves nothing when two submitters disagree on caffeine or on banned stimulants', async () => {
     const d = deps([]).deps;
-    await post('/v1/labels', { barcode: '0841234500665', draft: DRAFT, appVersion: '0.3.0' }, d);
-    const { res, body } = await post('/v1/labels', { barcode: '0841234500665', draft: { ...DRAFT, name: 'Other' }, appVersion: '0.3.0' }, d);
-    expect([res.status, body?.status]).toEqual([200, 'exists']);
-    const row = await db().prepare('SELECT draft_json FROM contributed_labels').first<{ draft_json: string }>();
-    expect(JSON.parse(row!.draft_json).name).toBe('Ridgeline Pre Shift');
+    await post('/v1/labels', { ...LABEL, draft: withCaffeine(200) }, d, '198.51.100.1');
+    await post('/v1/labels', { ...LABEL, draft: withCaffeine(100) }, d, '198.51.100.2');
+    expect((await lookup())?.status).toBe('not-found');
+    await post('/v1/labels', { ...LABEL, draft: withoutStimulant(withCaffeine(200)) }, d, '198.51.100.3');
+    expect((await lookup())?.status).toBe('not-found');
+  });
+
+  it('shows the latest agreeing pair, so a later pair replaces a wrong one', async () => {
+    const d = deps([]).deps;
+    await post('/v1/labels', { ...LABEL, draft: { ...withCaffeine(20), name: 'Wrong' } }, d, '198.51.100.1');
+    await post('/v1/labels', { ...LABEL, draft: { ...withCaffeine(20), name: 'Wrong' } }, d, '198.51.100.2');
+    expect((await lookup())?.label.name).toBe('Wrong');
+    await post('/v1/labels', { ...LABEL, draft: { ...withCaffeine(200), name: 'Right' } }, d, '198.51.100.3');
+    expect((await lookup())?.label.name).toBe('Wrong');
+    await post('/v1/labels', { ...LABEL, draft: { ...withCaffeine(200), name: 'Right' } }, d, '198.51.100.4');
+    expect((await lookup())?.label.name).toBe('Right');
+  });
+
+  it('keeps only the latest 20 submissions for a barcode', async () => {
+    const d = deps([]).deps;
+    for (let i = 0; i < 23; i++) await post('/v1/labels', LABEL, d, `198.51.100.${i}`);
+    const count = await db().prepare('SELECT COUNT(*) AS n FROM contributed_submissions').first<{ n: number }>();
+    expect(count?.n).toBe(20);
+  });
+
+  it('answers 503 and stores nothing where no submitter secret is set', async () => {
+    const { deps: d } = deps([], {}, { SUBMITTER_SECRET: undefined });
+    expect((await post('/v1/labels', LABEL, d)).res.status).toBe(503);
+    const count = await db().prepare('SELECT COUNT(*) AS n FROM contributed_submissions').first<{ n: number }>();
+    expect(count?.n).toBe(0);
   });
 
   it('refuses a malformed or empty label', async () => {
     const d = deps([]).deps;
-    expect((await post('/v1/labels', { barcode: 'nope', draft: DRAFT, appVersion: '0.3.0' }, d)).body).toEqual({ status: 'bad-label', field: 'barcode' });
-    expect((await post('/v1/labels', { barcode: '0841234500665', draft: { ...DRAFT, rows: [] }, appVersion: '0.3.0' }, d)).res.status).toBe(400);
-    expect((await post('/v1/labels', { barcode: '0841234500665', draft: { ...DRAFT, rows: 'x' }, appVersion: '0.3.0' }, d)).res.status).toBe(400);
-    expect((await post('/v1/labels', { barcode: '0841234500665', draft: DRAFT, appVersion: 'x' }, d)).res.status).toBe(400);
+    expect((await post('/v1/labels', { ...LABEL, barcode: 'nope' }, d)).body).toEqual({ status: 'bad-label', field: 'barcode' });
+    expect((await post('/v1/labels', { ...LABEL, draft: { ...DRAFT, rows: [] } }, d)).res.status).toBe(400);
+    expect((await post('/v1/labels', { ...LABEL, draft: { ...DRAFT, rows: 'x' } }, d)).res.status).toBe(400);
+    expect((await post('/v1/labels', { ...LABEL, appVersion: 'x' }, d)).res.status).toBe(400);
   });
 });
 
