@@ -36,7 +36,7 @@ export default function DeleteData() {
         </Text>
         {failed ? (
           <Text style={[type.body, styles.text, { color: colors.bad }]} accessibilityRole="alert">
-            Couldn&apos;t delete. Nothing was removed, so try again.
+            Couldn&apos;t finish deleting. Try again.
           </Text>
         ) : null}
       </View>

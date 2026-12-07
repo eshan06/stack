@@ -144,6 +144,10 @@ With a free Apple ID the app stops opening after 7 days; run step 5 again to ren
 | `POST /v1/label-text` | Sorts the text read from two label photos into fields with a language model (OpenAI, behind a small reader interface); text only, never a photo; at most 6 a minute from one connection |
 | `POST /v1/labels` | Stores a checked label as a submission (the latest 20 per barcode), with the date, app version and a keyed one-way hash of the sender's address; served to others only once two separate submitters agree on its caffeine, blend and banned-stimulant results |
 
+The ten-label check (`worker/test/tenLabels.test.ts`) replays recorded on-device text and recorded model answers for ten DSLD pre-workouts through `POST /v1/label-text` and pins how many amounts and ingredients were read right.
+It makes no network calls.
+`npm run labels:live` in `worker/` runs the same comparison against the live model and DSLD; it needs `OPENAI_API_KEY` (environment or `.dev.vars`) and is never part of `npm test` or CI.
+
 Each source's records are kept as fetched, in their own table.
 Open Food Facts data is never merged with the others and always travels with its attribution.
 Every app user reaches Open Food Facts through the API, so the API keeps to its limit of 15 product reads a minute for everyone together, and answers "busy, try again in N seconds" past it.

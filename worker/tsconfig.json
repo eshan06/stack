@@ -12,5 +12,5 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["src", "test", "vitest.config.ts", "../src/core/*.ts"]
+  "include": ["src", "test", "live", "vitest.config.ts", "vitest.live.config.ts", "../src/core/*.ts"]
 }

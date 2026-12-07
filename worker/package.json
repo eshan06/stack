@@ -8,6 +8,7 @@
     "db:migrate:local": "wrangler d1 migrations apply stack --local",
     "deploy": "wrangler deploy",
     "test": "vitest run",
+    "labels:live": "vitest run --config vitest.live.config.ts",
     "typecheck": "wrangler types --include-env=false && tsc --noEmit"
   },
   "devDependencies": {

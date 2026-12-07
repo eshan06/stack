@@ -1,0 +1,41 @@
+{
+  "model": "gpt-6-luna",
+  "recordedAt": "2026-12-07T06:10:27.342Z",
+  "response": {
+    "object": "response",
+    "model": "gpt-6-luna",
+    "status": "completed",
+    "output": [
+      {
+        "content": [
+          {
+            "annotations": [],
+            "logprobs": [],
+            "text": "{\"name\":\"GHOST LEGEND\u00ae\",\"brand\":\"GHOST\",\"servingLabel\":\"1 Scoop (21.5g)\",\"servingG\":21.5,\"rows\":[{\"name\":\"Calories\",\"amount\":10,\"unit\":\"kcal\",\"blend\":false,\"members\":[]},{\"name\":\"Total Carbohydrate\",\"amount\":2,\"unit\":\"g\",\"blend\":false,\"members\":[]},{\"name\":\"Total Sugars\",\"amount\":0,\"unit\":\"g\",\"blend\":false,\"members\":[]},{\"name\":\"Includes Added Sugars\",\"amount\":0,\"unit\":\"g\",\"blend\":false,\"members\":[]},{\"name\":\"Vitamin C (as Ascorbic Acid) (PureWay-C\u2122)\",\"amount\":135,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"Choline (from VitaCholine\u00ae Choline L(+) Bitartrate)\",\"amount\":400,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"L-Citrulline (Vegan Fermented)\",\"amount\":6000,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"Beta-Alanine\",\"amount\":3200,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"Betaine Anhydrous\",\"amount\":2500,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"Senactiv\u00ae\",\"amount\":100,\"unit\":\"mg\",\"blend\":true,\"members\":[{\"name\":\"Panax notoginseng Root extract\",\"amount\":null,\"unit\":null},{\"name\":\"Rosa canina Fruit extract\",\"amount\":null,\"unit\":null}]},{\"name\":\"L-Tyrosine (Vegan Fermented)\",\"amount\":2000,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"Taurine\",\"amount\":1000,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"VitaCholine\u00ae Choline L(+) Bitartrate\",\"amount\":1000,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"Natural Caffeine\",\"amount\":300,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"PureWay-C\u2122 (Ascorbic Acid and Citrus Bioflavonoids)\",\"amount\":195,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"Theobromine\",\"amount\":100,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"NeuroFactor\u2122 Coffee (Coffea arabica) Fruit extract\",\"amount\":100,\"unit\":\"mg\",\"blend\":false,\"members\":[]},{\"name\":\"AstraGin\u00ae\",\"amount\":50,\"unit\":\"mg\",\"blend\":true,\"members\":[{\"name\":\"Astragalus membranaceus Root extract\",\"amount\":null,\"unit\":null},{\"name\":\"Panax notoginseng Root extract\",\"amount\":null,\"unit\":null}]}],\"otherIngredients\":\"Natural and Artificial Flavor, Malic Acid, Citric Acid, Silicon Dioxide, Calcium Silicate, Sucralose, Tartaric Acid, Spirulina Extract (for color).\",\"statements\":[\"MANUFACTURED FOR GHOST LLC 1700 S Pavilion Center Drive, Suite 640, Las Vegas, NV 89135, U.S.A.\",\"1-844-GHOST-88 (446-7888)\"],\"unsure\":[]}",
+            "type": "output_text"
+          }
+        ],
+        "phase": "final_answer",
+        "role": "assistant",
+        "status": "completed",
+        "type": "message"
+      }
+    ],
+    "usage": {
+      "input_tokens": 980,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 684,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 1664
+    }
+  }
+}
