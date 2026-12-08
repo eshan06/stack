@@ -51,7 +51,7 @@ export function Toast({ message, bottom, testID = 'toast' }: { message: (ToastMe
         <Text style={type.rowTitle} numberOfLines={1}>
           {message.title}
         </Text>
-        <Text style={[type.secondary, styles.tabular]} numberOfLines={1}>
+        <Text style={[type.secondary, styles.tabular]} numberOfLines={2}>
           {message.detail}
         </Text>
       </View>

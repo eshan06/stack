@@ -8,6 +8,7 @@
  *   1-week         four products this week, two saved: Progress's "One week in"
  *   3-weeks        three weeks, the first one thin (hollow point)
  *   20-weeks       twenty weeks with a gap, a swap and stack changes
+ *   swap-day       a bar scanned the day before today and swapped today: Home's strip counts the swap on the scan's day
  *   method-change  the 20 weeks, with rules v1.2 first seen five days ago: a tick on Gains
  */
 import { catalogProduct, catalogSupplement, type Catalog, type CatalogEntry } from '../core/catalog';
@@ -18,7 +19,7 @@ import type { Mode, ProductRef, StackAction } from '../core/stack';
 import { addDays, localDay, weekOf, type Day } from '../core/weeks';
 import { makeScanLog, type LogDb, type ProductEntry, type ScanEntry, type ScanLog } from './scanLog';
 
-export const SEEDS = ['empty', '1-week', '3-weeks', '20-weeks', 'method-change'] as const;
+export const SEEDS = ['empty', '1-week', '3-weeks', '20-weeks', 'method-change', 'swap-day'] as const;
 export type SeedName = (typeof SEEDS)[number];
 
 export function isSeedName(name: string): name is SeedName {
@@ -163,6 +164,24 @@ export function seedPlan(name: SeedName, ctx: Ctx): SeedEvent[] {
     });
     events.push(stack(four[0], when(4), 'add', ctx.offset), stack(four[1], when(5), 'add', ctx.offset));
     return events.sort((a, b) => a.at - b.at);
+  }
+
+  if (name === 'swap-day') {
+    const bars = items.filter((e) => e.category === 'bar');
+    const clean = (e: CatalogEntry) => scanOf(e, ctx, latest).scan.clean ?? 0;
+    const low = [...bars].sort((a, b) => clean(a) - clean(b))[0];
+    const best = [...bars].sort((a, b) => clean(b) - clean(a))[0];
+    if (!low || !best || low.code === best.code) return [];
+    const sunday = at(thisWeek, 0, 0, ctx.offset);
+    // The scan the day before today; on a Sunday that is last week, so both go on Sunday, hours apart.
+    let scanned = today === thisWeek ? Math.max(sunday, ctx.now - 3 * 60 * MINUTE) : at(addDays(today, -1), 16, 30, ctx.offset);
+    if (today === thisWeek && scanned === sunday) scanned = sunday + Math.floor((ctx.now - sunday) / 2);
+    const swapped = Math.max(scanned + 1, ctx.now - MINUTE);
+    return [
+      { kind: 'rules', at: scanned - MINUTE, offset: ctx.offset, version: latest },
+      { kind: 'scan', at: scanned, offset: ctx.offset, ...scanOf(low, ctx, latest) },
+      { kind: 'swap', at: swapped, offset: ctx.offset, from: low.code, to: best.code },
+    ].filter((e) => e.at <= ctx.now) as SeedEvent[];
   }
 
   const weeks = name === '3-weeks' ? 3 : 20;

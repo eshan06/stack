@@ -107,7 +107,7 @@ describe('seed plans', () => {
 });
 
 describe('the numbers .maestro/progress.yaml and the hand checks expect', () => {
-  const expected: Record<Exclude<SeedName, 'empty'>, { week: object; stack: object }> = {
+  const expected: Record<Exclude<SeedName, 'empty' | 'swap-day'>, { week: object; stack: object }> = {
     '1-week': { week: { n: 4, clean: 84, nGains: 4, gains: 88 }, stack: { n: 2, clean: 94, nGains: 2, gains: 99 } },
     '3-weeks': { week: { n: 6, clean: 91, nGains: 5, gains: 77 }, stack: { n: 3, clean: 88, nGains: 3, gains: 90 } },
     '20-weeks': { week: { n: 7, clean: 90, nGains: 7, gains: 58 }, stack: { n: 4, clean: 89, nGains: 4, gains: 76 } },
@@ -186,11 +186,41 @@ describe('the log view for Home', () => {
   });
 });
 
+describe('swap-day', () => {
+  const swapDay = (now: number) => seeded('swap-day', now);
+
+  it('counts a swap made today on the day of the scan, the day before', async () => {
+    const { view, history } = await swapDay(NOW);
+    expect(history.swaps).toHaveLength(1);
+    expect(view.today).toBe('2026-12-12');
+    const scanDay = view.days.find((d) => d.day === '2026-12-11')!;
+    const swapTarget = CATALOG.products.find((e) => e.code === history.swaps[0].to)!;
+    // The strip shows the swap target's score on the scan's day, none on today, and the week agrees.
+    expect(scanDay.average).toMatchObject({ n: 1 });
+    expect(view.days.find((d) => d.day === view.today)!.average).toBeNull();
+    const week = view.progress.weeks[view.progress.weeks.length - 1];
+    expect(week.average).toEqual(scanDay.average);
+    expect(view.titleFor({ code: swapTarget.code, mode: 'food' })).toContain(swapTarget.name);
+  });
+
+  it('puts both on Sunday, hours apart, when today is Sunday', async () => {
+    // Sunday Dec 13, 2026, 6 PM in New York.
+    const now = Date.UTC(2026, 11, 13, 23, 0);
+    const { view, history } = await swapDay(now);
+    expect(view.today).toBe('2026-12-13');
+    const day = view.days.find((d) => d.day === '2026-12-13')!;
+    expect(day.average).toMatchObject({ n: 1 });
+    expect(history.scans).toHaveLength(1);
+    expect(history.swaps[0].at - history.scans[0].at).toBeGreaterThanOrEqual(60 * 60_000);
+    expect(view.progress.weeks[view.progress.weeks.length - 1].average).toEqual(day.average);
+  });
+});
+
 describe('this week in a seed', () => {
   it('has scans and stays in the past just after midnight on a Sunday', async () => {
     // Sunday Dec 13, 2026, 12:03 AM in New York: three minutes into the week.
     const now = Date.UTC(2026, 11, 13, 5, 3);
-    for (const name of SEEDS.filter((n) => n !== 'empty')) {
+    for (const name of SEEDS.filter((n) => n !== 'empty' && n !== 'swap-day')) {
       const ctx = { catalog: CATALOG, rules: RULES, avoid: EMPTY_AVOID_LIST, now, offset: NY };
       for (const e of seedPlan(name, ctx)) expect(e.at).toBeLessThanOrEqual(now);
       const { view } = await seeded(name, now);
