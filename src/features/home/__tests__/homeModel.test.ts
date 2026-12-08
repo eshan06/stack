@@ -1,7 +1,7 @@
 import type { Progress, WeekPoint } from '../../../core/progress';
 import { averageOf, EMPTY_AVERAGE } from '../../../core/stack';
 import { colors } from '../../../ui/theme';
-import { countLabel, moodFor, SCORE_FADE, sparkPoints, sparkValues, START_FADE, weekDelta, weekDeltaSpoken } from '../homeModel';
+import { countLabel, moodFor, SCORE_FADE, sparkEndsThisWeek, sparkPoints, sparkValues, START_FADE, weekDelta, weekDeltaSpoken } from '../homeModel';
 
 /** A week whose products all score `clean`, `n` of them; n 0 is a week with no scans. */
 function week(clean: number, n: number, i: number): WeekPoint {
@@ -53,6 +53,12 @@ describe('the sparkline', () => {
   it('takes the last eight weeks that have a Clean score, skipping empty weeks', () => {
     const p = progress([60, 3], [61, 3], [0, 0], [62, 3], [63, 3], [64, 3], [65, 3], [66, 3], [67, 3], [68, 3], [0, 0]);
     expect(sparkValues(p)).toEqual([61, 62, 63, 64, 65, 66, 67, 68]);
+  });
+
+  it('highlights the last point only when this week has a Clean score', () => {
+    expect(sparkEndsThisWeek(progress([60, 3], [62, 3]))).toBe(true);
+    expect(sparkEndsThisWeek(progress([60, 3], [62, 3], [0, 0]))).toBe(false);
+    expect(sparkEndsThisWeek(progress())).toBe(false);
   });
 
   it('places points as the board does: 4 px in, 2 points of headroom', () => {

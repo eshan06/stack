@@ -21,7 +21,7 @@ import { colors, fonts, tint, type, unbounded } from '../../ui/theme';
 import type { StackEntry } from '../../data/logView';
 import { scoreColor } from '../stack/parts';
 import { formOf, leavesSomeOut, products, ringKind } from '../stack/stackCopy';
-import { moodFor, SCORE_FADE, sparkPoints, sparkValues, START_FADE, weekDelta, type DeltaTone } from './homeModel';
+import { moodFor, SCORE_FADE, sparkEndsThisWeek, sparkPoints, sparkValues, START_FADE, weekDelta, type DeltaTone } from './homeModel';
 
 /** The boards' placeholder grey: the "?" with no score, the sparkline's past weeks. */
 const DIM = '#55575D';
@@ -236,7 +236,7 @@ export function WeekCard({
               </>
             )}
           </View>
-          <Sparkline values={spark} />
+          <Sparkline values={spark} highlightLast={sparkEndsThisWeek(progress)} />
         </View>
       ) : null}
       <WeekStrip days={days} today={today} />
@@ -257,18 +257,18 @@ function WeekLine({ delta, n }: { delta: { text: string; tone: DeltaTone }; n: n
 
 const SPARK = { width: 96, height: 34 } as const;
 
-/** The last eight weeks with scans: past weeks in grey, this one (the last point) in its band's colour. */
-function Sparkline({ values }: { values: number[] }) {
+/** The last eight weeks with scans: past weeks in grey, this one (the last point, when it has a Clean score) in its band's colour. */
+function Sparkline({ values, highlightLast }: { values: number[]; highlightLast: boolean }) {
   const points = sparkPoints(values, SPARK.width, SPARK.height);
   if (points.length === 0) return null;
   const last = points[points.length - 1];
   return (
     <Svg width={SPARK.width} height={SPARK.height} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <Path d={`M${points.map((p) => `${p.x} ${p.y}`).join(' L')}`} fill="none" stroke={DIM} strokeWidth={2} strokeLinejoin="round" />
-      {points.slice(0, -1).map((p, i) => (
+      {(highlightLast ? points.slice(0, -1) : points).map((p, i) => (
         <Circle key={i} cx={p.x} cy={p.y} r={2.2} fill={DIM} />
       ))}
-      <Circle cx={last.x} cy={last.y} r={4.5} fill={scoreColor(values[values.length - 1])} />
+      {highlightLast ? <Circle cx={last.x} cy={last.y} r={4.5} fill={scoreColor(values[values.length - 1])} /> : null}
     </Svg>
   );
 }

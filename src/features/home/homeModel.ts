@@ -62,6 +62,12 @@ export function sparkValues(progress: Progress): number[] {
   return progress.weeks.flatMap((w) => (w.average.clean === null ? [] : [w.average.clean])).slice(-SPARK_WEEKS);
 }
 
+/** Whether the sparkline's last point is this week: only when this week has a Clean score. */
+export function sparkEndsThisWeek(progress: Progress): boolean {
+  const current = progress.weeks[progress.weeks.length - 1];
+  return !!current && current.average.clean !== null;
+}
+
 /**
  * The sparkline's points in a `width` by `height` box, as the board draws them: 4 px in from every
  * edge, and 2 points of headroom above the highest week and below the lowest so a flat run sits
