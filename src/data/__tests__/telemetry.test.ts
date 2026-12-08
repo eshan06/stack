@@ -1,4 +1,7 @@
-import { createTelemetry, type AnalyticsClient, type TelemetryDeps } from '../telemetry';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+import { KEYS } from '../storage';
+import { createTelemetry, forgetAnalyticsId, type AnalyticsClient, type TelemetryDeps } from '../telemetry';
 
 const SCAN = { name: 'scan', props: { mode: 'food', found: true } } as const;
 
@@ -41,7 +44,7 @@ function fakes(saved: boolean | null = null, keys = { analytics: true, crashes: 
           return { start: () => void log.push('crashes start'), stop: async () => void log.push('crashes stop') };
         }
       : null,
-    forgetAnalyticsId: async () => void log.push('analytics id forgotten'),
+    forgetAnalyticsId,
     readChoice: async () => choice,
     saveChoice: async (on) => {
       choice = on;
@@ -144,7 +147,14 @@ describe('share usage and crash reports', () => {
     expect(f.loads()).toEqual({ analytics: 0, crashes: 0 });
   });
 
-  it('delete my data keeps an opt-out and still makes a new random ID', async () => {
+  it('delete my data keeps an opt-out, loads nothing and erases what PostHog saved', async () => {
+    await AsyncStorage.clear();
+    await AsyncStorage.multiSet([
+      ['.posthog-rn-phc_test.json', '{"anonymousId":"old"}'],
+      ['.posthog-rn.json', '{"anonymousId":"older"}'],
+      ['.posthog-rn-logs-phc_test.json', '{}'],
+      [KEYS.avoidList, '[]'],
+    ]);
     const f = fakes(false);
     const t = createTelemetry(f.deps);
     await t.start();
@@ -153,8 +163,9 @@ describe('share usage and crash reports', () => {
     expect(t.sharing()).toBe(false);
     expect(f.saved()).toBe(false);
     expect(f.sent).toEqual([]);
-    expect(f.log).toEqual(['analytics id forgotten']);
+    expect(f.log).toEqual([]);
     expect(f.loads()).toEqual({ analytics: 0, crashes: 0 });
+    expect(await AsyncStorage.getAllKeys()).toEqual([KEYS.avoidList]);
   });
 
   it('delete my data while on resets the ID of the running library and stays on', async () => {

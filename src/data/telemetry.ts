@@ -115,7 +115,7 @@ export function createTelemetry(deps: TelemetryDeps) {
       } else {
         analyticsLive = false;
         early = null;
-        if (resetPending && deps.analytics) {
+        if (resetPending) {
           if (client) client.reset();
           else await deps.forgetAnalyticsId();
           resetPending = false;
@@ -200,12 +200,19 @@ const version = Constants.expoConfig?.version ?? 'unknown';
 const posthogKey = process.env.EXPO_PUBLIC_POSTHOG_KEY?.trim();
 const sentryDsn = process.env.EXPO_PUBLIC_SENTRY_DSN?.trim();
 
+/** Everything PostHog saved (its random ID included), which lives in AsyncStorage as `.posthog-rn...` keys. */
+export async function forgetAnalyticsId(): Promise<void> {
+  const stored = await AsyncStorage.getAllKeys();
+  await remove(...stored.filter((k) => k.startsWith('.posthog-rn')));
+}
+
 const telemetry = createTelemetry({
   analytics: posthogKey
     ? async () => {
         const { PostHog, PostHogPersistedProperty } = await import('posthog-react-native');
         const client = new PostHog(posthogKey, {
           host: process.env.EXPO_PUBLIC_POSTHOG_HOST?.trim() || 'https://us.i.posthog.com',
+          customStorage: AsyncStorage,
           personProfiles: 'never',
           disableGeoip: true,
           captureAppLifecycleEvents: true,
@@ -242,10 +249,7 @@ const telemetry = createTelemetry({
         };
       }
     : null,
-  forgetAnalyticsId: async () => {
-    const stored = await AsyncStorage.getAllKeys();
-    await remove(...stored.filter((k) => /posthog/i.test(k)));
-  },
+  forgetAnalyticsId,
   readChoice: async () => {
     const saved = await readJson<{ share?: unknown }>(KEYS.telemetry);
     return typeof saved?.share === 'boolean' ? saved.share : null;
