@@ -130,4 +130,8 @@ name: Label photo reads a label and checks it
 - assertVisible:
     id: check-blend
     text: "Proprietary blend. .*"
+# The sources line sits at the bottom of the result, below the fold on a small phone.
+- scrollUntilVisible:
+    element: "Label data: the photos you just took, as you checked them."
+    direction: DOWN
 - assertVisible: "Label data: the photos you just took, as you checked them."
