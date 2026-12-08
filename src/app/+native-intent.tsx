@@ -1,15 +1,22 @@
 /**
- * Rewrites the test and share link stack://lookup/<barcode>[?mode=supplement] to the scanner,
- * /?code=<barcode>, before the router sees it. Going straight there means one screen change
- * instead of two: a stop-over screen that redirected at once started its fade, then got replaced
- * in the middle of it, and the native transition kept reporting progress to views that were
- * already gone (iOS logged "Sending `onAnimatedValueUpdate` with no listeners registered").
+ * Rewrites two links before the router sees them, so neither needs a stop-over screen:
+ * - the test and share link stack://lookup/<barcode>[?mode=supplement] goes to the scanner,
+ *   /scan?code=<barcode>;
+ * - the development seed link stack://seed/<name> goes to Home, /?seed=<name>.
+ * A stop-over screen that redirected at once started its transition, then got replaced in the
+ * middle of it, and the native transition kept reporting progress to views that were already
+ * gone (iOS logged "Sending `onAnimatedValueUpdate` with no listeners registered").
  */
 import { lookupLinkPath } from '../core/lookupLink';
+import { seedLinkPath } from '../core/seedLink';
+import { whenIdle } from '../core/transitions';
 
-export function redirectSystemPath({ path }: { path: string; initial: boolean }): string {
+/** A link that arrives while a screen transition runs is applied once it has ended. */
+export async function redirectSystemPath({ path }: { path: string; initial: boolean }): Promise<string> {
   try {
-    return lookupLinkPath(path) ?? path;
+    const target = lookupLinkPath(path) ?? seedLinkPath(path);
+    if (target === null) return path;
+    return await whenIdle(() => target);
   } catch {
     return path;
   }

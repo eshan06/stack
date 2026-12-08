@@ -14,9 +14,9 @@ import { formatBarcode, normalizeBarcode } from '../../core/barcode';
 import { addCaffeine, amountText, listsNoCaffeine, parseAmount, rowNote, setRowAmount, setServing, setText, unsureNote } from '../../core/draftEdit';
 import { draftToLabel, type LabelDraft } from '../../core/labelDraft';
 import { computeSafety } from '../../core/safety';
-import { supplementTitle } from '../../core/supplement';
+import { labelKey, newLocalId, supplementTitle } from '../../core/supplement';
 import { APP_VERSION, contributeLabel } from '../../data/api';
-import { PHOTO_KEY, useAppState } from '../../data/AppState';
+import { useAppState } from '../../data/AppState';
 import { scanLog } from '../../data/scanLogStore';
 import { recordScan, supplementRecord } from '../../data/scanRecords';
 import { deletePhotos } from '../../features/label/photos';
@@ -172,7 +172,8 @@ export default function CheckWhatIRead() {
     if (!draft || saving) return;
     const confirmed: LabelDraft = { ...draft, unsure: [] };
     const date = new Date().toISOString().slice(0, 10);
-    const label = draftToLabel(code, confirmed, date);
+    const drafted = draftToLabel(code, confirmed, date);
+    const label = code ? drafted : { ...drafted, localId: newLocalId() };
     const card = computeSafety(label, rules.safety);
     if (!card) {
       setRefused('Add at least one line from the facts panel.');
@@ -184,15 +185,10 @@ export default function CheckWhatIRead() {
       const shared = await contributeLabel({ barcode: code, draft: confirmed, appVersion: APP_VERSION });
       void log?.event('label-shared', { outcome: shared }).catch(() => {});
     }
-    const key = code ?? PHOTO_KEY;
-    rememberSupplement({
-      key,
-      label,
-      own: true,
-      at: Date.now(),
-      source: { id: 'label-photo', name: 'Your label photos', url: null, license: 'Facts from the label', fetchedAt: new Date().toISOString() },
-    });
-    await recordScan(log, supplementRecord(label, 'label-photo', card, rules, avoidList));
+    const key = labelKey(label)!;
+    const source = { id: 'label-photo', name: 'Your label photos', url: null, license: 'Facts from the label', fetchedAt: new Date().toISOString() } as const;
+    rememberSupplement({ key, label, own: true, at: Date.now(), source });
+    await recordScan(log, supplementRecord(label, source, card, rules, avoidList));
     saved.current = true;
     if (photos) deletePhotos(photos.panel, photos.ingredients);
     setPendingLabel(null);

@@ -14,7 +14,7 @@ import {
 } from '../../core/candidates';
 import type { Product } from '../../core/product';
 import { findFoodSwaps, findPreworkoutSwaps, type Swaps } from '../../core/swaps';
-import { supplementTitle, type SupplementLabel } from '../../core/supplement';
+import { labelKey, supplementTitle, type SupplementLabel } from '../../core/supplement';
 import { fetchCandidates } from '../../data/api';
 import { makeCandidateCache } from './candidateCache';
 import { useAppState } from '../../data/AppState';
@@ -68,7 +68,7 @@ export function useSwaps(kind: SwapSubject, key: string | undefined): SwapsView 
     }
     const label = subject as SupplementLabel;
     const swaps = findPreworkoutSwaps(label, catalog, rules, today, avoidList);
-    return swaps ? { swaps, yourName: supplementTitle(label), fromCode: label.code } : null;
+    return swaps ? { swaps, yourName: supplementTitle(label), fromCode: labelKey(label) } : null;
   }, [kind, subject, catalog, rules, avoidList]);
 
   const path = priced ? candidatesPath(priced.swaps) : null;

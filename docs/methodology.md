@@ -335,6 +335,35 @@ Sources:
 - [FDA: dietary supplement ingredients](https://www.fda.gov/food/dietary-supplements/information-select-dietary-supplement-ingredients-and-other-substances), Ephedrine alkaloids · current as of May 1, 2026
 - [DoD: prohibited ingredients](https://www.opss.org/dod-prohibited-dietary-supplement-ingredients), Updated Nov 12, 2026 · opss.org
 
+## Your stack and your weeks
+
+### Stack score
+
+The average Clean score of the products in your stack, each once.
+The Gains average takes only the products that have a Gains score.
+
+### This week
+
+The average Clean score of every product you scanned this week, Sunday to Saturday, each counted once.
+A product you swapped away from that week counts as the swap.
+
+### The chart
+
+One point a week.
+A week with fewer than 3 products, and this week so far, is drawn hollow, and the change from last week shows only when both weeks have at least 3.
+A week with no scans is a gap, not a zero.
+The dashed line is your stack score at the end of each week.
+
+### When the rules change
+
+Every past week is worked out again under the rules and avoid list in use now, so weeks compare fairly.
+A tick marks the day this phone first used a change that moved that score.
+
+### Not a health score
+
+These numbers rate labels, not you.
+Averages round half up.
+
 ## Where the data comes from
 
 - **[USDA FoodData Central](https://fdc.nal.usda.gov)**: Packaged foods, from labels brands send in.

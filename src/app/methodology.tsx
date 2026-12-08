@@ -85,6 +85,22 @@ export default function Methodology() {
         ))}
       </Card>
 
+      <View
+        onLayout={(e) => {
+          if (at === 'weeks') scrollRef.current?.scrollTo({ y: e.nativeEvent.layout.y - 8, animated: false });
+        }}
+      >
+        <Text style={[type.label, styles.section]}>{method.weeks.label.toUpperCase()}</Text>
+        <Card style={styles.card}>
+          {method.weeks.items.map((w, i) => (
+            <View key={w.title} style={[styles.changeRow, i > 0 && styles.divider]} testID={`method-week-${i}`}>
+              <Text style={type.rowTitle}>{w.title}</Text>
+              <Text style={[type.secondary, styles.dataBody]}>{w.body}</Text>
+            </View>
+          ))}
+        </Card>
+      </View>
+
       <Text style={[type.label, styles.section]}>READING A SCORE</Text>
       <Card style={styles.card}>
         {method.bands.map((b, i) => (

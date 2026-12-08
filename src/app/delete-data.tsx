@@ -31,7 +31,7 @@ export default function DeleteData() {
           Delete everything?
         </Text>
         <Text style={[type.body, styles.text]}>
-          Your avoid list, settings and scan history go. Labels you shared stay, with no name on them. There&apos;s no
+          Your stack, scan history, avoid list and settings go. Labels you shared stay, with no name on them. There&apos;s no
           account, so there&apos;s no copy to bring back.
         </Text>
         {failed ? (

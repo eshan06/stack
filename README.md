@@ -7,7 +7,7 @@ Point your phone at a protein bar or a tub of protein and get two scores from it
 
 "stack" is a working name.
 
-This is milestone 4: swaps ranked by price per gram of protein, on top of supplement mode, safety checks and label photos.
+This is milestone 5: your stack, the products you take saved on the phone, with a stack score, a weekly score and a Progress chart, on top of swaps, supplement mode, safety checks and label photos.
 Every rule is data with an evidence grade and a source, the method is public and versioned, and 100 real products pin both scores, plus 50 supplement labels pin the safety checks.
 The app is one Expo app for iPhone and Android; a small API (a Cloudflare Worker, in `worker/`) looks products up and serves the rules.
 There is no paywall and no account.
@@ -34,9 +34,19 @@ There is no paywall and no account.
   Store links are plain links: no affiliate program is set up, and Amazon is never a store.
   Tapping a store button records a "swap made" in the scan history on the phone, never a purchase.
 - **How we score:** the whole method in the app, rule by rule, with its version and change log.
+- **Home:** this week's score above a week strip, your stack score with the one swap that would raise it most ("fix this first"), and your recent scans.
+- **Your stack:** "Add to stack" on any result, or a pick from your scans, saves a product on the phone.
+  The stack score is the average Clean score of what is in it; Gains is shown beside it.
+  Swipe a product to remove it; every save and remove can be undone and is kept in the scan log, so the score's history can be drawn.
+- **Weekly score:** the average Clean score of the products you scanned that week (Sunday to Saturday, in the phone's time zone then), each counted once; a product you swapped away from counts as its swap.
+  A week of fewer than 3 products is drawn hollow, and a week with no scans is a gap.
+- **Progress:** this week and your stack side by side, a Clean or Gains chart of every week (12 weeks or All) with the stack score as a step line behind it, and every week, which opens the products it averaged.
+  Past weeks are worked out again under today's rules and avoid list; a rules change that moved a score marks the day with a tick and a note.
+- **Scan history:** every scan, newest first, by day.
+- **Share card:** your stack score and its products as an image, for Instagram Stories or the share sheet (see "Instagram Stories" below).
 - **Report a problem:** sends the barcode, app and rules versions and your note; nothing about you.
-- **Your data:** the avoid list, settings and scan history stay on the phone, and "Delete my data" removes them.
-  The scan history is a SQLite file on the phone (`src/data/scanLog.ts`); no screen shows it yet.
+- **Your data:** your stack, scan history, avoid list and settings stay on the phone, and "Delete my data" removes them.
+  The scan log is a SQLite file on the phone (`src/data/scanLog.ts`).
 
 The method, with every rule, number and source, is in [docs/methodology.md](docs/methodology.md).
 The 100 hand-scored products, with worked examples, are in [docs/golden-set.md](docs/golden-set.md).
@@ -137,6 +147,20 @@ With a free Apple ID the app stops opening after 7 days; run step 5 again to ren
 1. On the phone, turn on Developer options (tap Build number seven times in Settings, About phone), then turn on USB debugging.
 2. Plug the phone in and accept the "Allow USB debugging" prompt.
 3. Run `EXPO_PUBLIC_API_URL=http://my-mac.local:8787 npx expo run:android --device` and pick your phone.
+
+### Instagram Stories
+
+The share card goes to Instagram Stories only when the app is built with a Meta app ID, which Instagram asks for as `source_application`:
+
+```sh
+EXPO_PUBLIC_META_APP_ID=<your Meta app ID> npx expo run:ios --device
+```
+
+Create the ID at [developers.facebook.com](https://developers.facebook.com/apps): a Meta app of any type, with no products added, gives an App ID.
+It is public (it is in the app), but it is not committed here.
+Without it, or without Instagram on the phone, the button reads "Share image" and opens the system share sheet, which can also post to Instagram.
+With it and Instagram installed, the button reads "Share to Stories" and opens Instagram's story editor with the card as a sticker on the app's dark background.
+Only iOS is built: on Android, React Native's share sheet carries the text but not the image, so sharing there is left for the Android work.
 
 ## Swaps catalog
 
@@ -251,12 +275,23 @@ The Maestro flows in `.maestro/` need [Maestro](https://docs.maestro.dev) and a 
 - `avoid-list.yaml` reads a bar's Clean score, picks Seed oils in the avoid list, and checks that only your own score drops by 5.
 - `supplement-checks.yaml` opens a pre-workout by test link in Supplement mode, checks its safety checks, and opens a check's sheet with its source links.
 - `label-photo.yaml` reaches Not found yet in Supplement mode, picks the two sample photos, reads them on the simulator, checks the label and gets its safety checks; start the API with `--var LABEL_READER:fixture` for it.
-- `delete-my-data.yaml` checks that Delete my data empties the scan history.
+- `delete-my-data.yaml` saves a supplement to the stack, then checks that Delete my data empties the scan log and the stack.
+- `stack.yaml` removes a product from the Stack tab and undoes it, saves one from the picker, and removes and saves one from its result, checking the stack score and the stack events each time.
+- `progress.yaml` checks Progress against seeded logs of 1 week, 3 weeks and 20 weeks, and one with a rules change: the header numbers, the change from last week, the chart's points and the method note.
 - `swaps.yaml` opens a low-scoring bar's swaps, a priced pick and its store, then a pick with no price yet from See all and its web search, and checks that each writes one "swap made"; it needs the no-price candidates loaded (`npm run candidates:load:local` in `worker/`).
+
+`stack.yaml` and `progress.yaml` need no API: they start from seeded logs, which a development build opens with `stack://seed/<name>` (`empty`, `1-week`, `3-weeks`, `20-weeks`, `method-change` or `swap-day`; see `src/data/seed.ts`).
+A seed replaces the scan log on the simulator, so it is also the quickest way to look at Home, Progress and the stack by hand:
+
+```sh
+xcrun simctl openurl booted stack://seed/20-weeks
+```
+
+Release builds have no seed link.
 
 Maestro needs Java 17 or later; with Homebrew, `brew install openjdk@21` and set `JAVA_HOME` to its `libexec/openjdk.jdk/Contents/Home`.
 
-There is no Android SDK on the machine these were written on, so the flows have run on iOS only, and the Android text reader (ML Kit) is untested.
+There is no Android SDK on the machine these were written on, so the flows have run on iOS only, and the Android text reader (ML Kit) and Android sharing are untested.
 
 ## Project layout
 
@@ -264,11 +299,12 @@ There is no Android SDK on the machine these were written on, so the flows have 
 |---|---|
 | `rules/rules.json` | Every scoring rule, as data |
 | `src/core/` | Pure TypeScript shared with the API: barcodes, products, the rules and their checks, Gains, Clean, the method page, USDA, DSLD and Open Food Facts parsing |
-| `src/app/` | Screens, one file per route (Expo Router): Scan, Result, Supplement result, a safety check's detail, Label photo, Check what I read, How this score works, a rule's detail, Swaps, a swap pick, See all, Report, Profile, Avoid list, How we score, Delete my data |
+| `src/app/` | Screens, one file per route (Expo Router): the Home, Stack and Swaps tabs (`(tabs)/`), Progress, Scan history, Add a product, the share card, Scan, Result, Supplement result, a safety check's detail, Label photo, Check what I read, How this score works, a rule's detail, Swaps, a swap pick, See all, Report, Profile, Avoid list, How we score, Delete my data |
 | `catalog/catalog.json` | The swap catalog: 100 products with their labels and hand-checked store prices |
-| `src/features/` | Parts of the Scan, Result, label-photo and Swaps screens |
-| `src/data/` | The API client and what the phone keeps: rules, avoid list, recent lookups, the scan log |
+| `src/features/` | Parts of the Home, Stack, Progress, share, Scan, Result, label-photo and Swaps screens |
+| `src/data/` | The API client and what the phone keeps: rules, avoid list, recent lookups, the scan log and the view of it the screens share, and the seeded logs |
 | `modules/label-text/` | Reads text in a photo on the phone: Apple Vision on iOS, ML Kit on Android |
+| `modules/story-share/` | Hands the share card to Instagram Stories on iOS |
 | `src/ui/` | Buddy Dark tokens, the mascot, icons and shared components |
 | `assets/fonts/` | Manrope without its symbol ligatures, so "(c)" and "->" stay as written; `scripts/strip-symbol-ligatures.py` makes them (needs fontTools) |
 | `worker/` | The API: routes, upstream sources, the shared read budget, D1 migrations and tests; `worker/scripts/` builds the no-price candidates and USDA's bulk data, and lists stale prices |

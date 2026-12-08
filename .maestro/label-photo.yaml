@@ -21,10 +21,15 @@ name: Label photo reads a label and checks it
     text: "Open"
     optional: true
 - extendedWaitUntil:
-    visible:
-      id: snap-the-label
+    visible: "Never seen this one."
     timeout: 20000
-- assertVisible: "Never seen this one."
+# The button starts below the fold on a small phone, so scroll to it before asserting.
+- scrollUntilVisible:
+    element:
+      id: snap-the-label
+    direction: DOWN
+- assertVisible:
+    id: snap-the-label
 - tapOn:
     id: snap-the-label
 
@@ -125,4 +130,8 @@ name: Label photo reads a label and checks it
 - assertVisible:
     id: check-blend
     text: "Proprietary blend. .*"
+# The sources line sits at the bottom of the result, below the fold on a small phone.
+- scrollUntilVisible:
+    element: "Label data: the photos you just took, as you checked them."
+    direction: DOWN
 - assertVisible: "Label data: the photos you just took, as you checked them."

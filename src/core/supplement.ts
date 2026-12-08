@@ -40,6 +40,8 @@ export type LabelSource =
 export type SupplementLabel = {
   /** Canonical barcode, or null for a label scored once without one. */
   code: string | null;
+  /** Assigned once when a label read from photos without a barcode is first saved. */
+  localId?: string;
   name: string | null;
   brand: string | null;
   /** The serving as printed, such as "1 scoop (28.7 g)". */
@@ -55,6 +57,16 @@ export type SupplementLabel = {
   statements: LabelStatement[];
   source: LabelSource;
 };
+
+/** What a label is kept under: its barcode, else the id given when it was saved; null for neither. */
+export function labelKey(label: Pick<SupplementLabel, 'code' | 'localId'>): string | null {
+  return label.code ?? label.localId ?? null;
+}
+
+/** A fresh id for a label read from photos without a barcode. */
+export function newLocalId(): string {
+  return `photo-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+}
 
 /** Units as one short form. */
 export function normalizeUnit(unit: string | undefined | null): string | null {

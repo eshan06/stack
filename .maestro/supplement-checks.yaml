@@ -53,6 +53,10 @@ name: Supplement mode shows the safety checks and their sources
 - assertVisible:
     id: source-0
     text: "FDA: how much caffeine is too much.*"
+- scrollUntilVisible:
+    element:
+      id: sheet-close
+    direction: UP
 - tapOn:
     id: sheet-close
 

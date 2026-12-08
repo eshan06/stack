@@ -67,7 +67,7 @@ export default function ReportProblem() {
         <Text style={[type.body, styles.empty]}>
           Scan the product first. Its result has a link to report it, with the barcode filled in.
         </Text>
-        <PillButton label="Back to scanning" onPress={() => router.dismissTo('/')} style={styles.emptyButton} />
+        <PillButton label="Back to scanning" onPress={() => router.dismissTo('/scan')} style={styles.emptyButton} />
       </Sheet>
     );
   }

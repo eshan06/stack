@@ -23,6 +23,8 @@ name: Making a swap writes a swap-made event
       id: find-swap
     timeout: 20000
 - assertVisible: "Find me a better bar"
+# The first tap must not land during the result screen's push transition.
+- waitForAnimationToEnd
 - tapOn:
     id: find-swap
 - extendedWaitUntil:
@@ -53,14 +55,14 @@ name: Making a swap writes a swap-made event
       id: store-button
     timeout: 10000
 
-# Back in the app, the scan log has the swap.
+# Back in the app, the scan log has the swap. A fresh launch opens Home, which has Profile.
 - launchApp
 - tapOn:
     id: open-profile
 - extendedWaitUntil:
     visible:
       id: scan-log-probe
-      text: "scan log .* 1 swaps"
+      text: "scan log .* 1 swaps .*"
     timeout: 5000
 
 # A pick with no price yet: from See all, its detail, then "Search for it".
@@ -74,6 +76,7 @@ name: Making a swap writes a swap-made event
     visible:
       id: find-swap
     timeout: 20000
+- waitForAnimationToEnd
 - tapOn:
     id: find-swap
 - extendedWaitUntil:
@@ -115,5 +118,5 @@ name: Making a swap writes a swap-made event
 - extendedWaitUntil:
     visible:
       id: scan-log-probe
-      text: "scan log .* 2 swaps"
+      text: "scan log .* 2 swaps .*"
     timeout: 5000

@@ -36,10 +36,10 @@ describe('format and migrations', () => {
 
   it('upgrades a log one step at a time and keeps what it holds', async () => {
     const db = nodeDb();
-    // A phone still on format 1.
+    // A phone still on format 1, with a scan the milestone 3 app wrote.
     db.raw.exec(MIGRATIONS[0]);
     db.raw.exec("INSERT INTO meta (key, value) VALUES ('format', '1')");
-    await makeScanLog(db).logScan(SCAN, PRODUCT);
+    db.raw.exec("INSERT INTO scans (code, mode, scanned_at, source, clean, gains, rules_version) VALUES ('0842595133387', 'supplement', 1000, 'dsld', 95, NULL, '1.1.0')");
     const result = await migrate(db);
     expect(result).toEqual({ from: 1, to: FORMAT_VERSION });
     expect((await makeScanLog(db).count()).scans).toBe(1);
@@ -52,11 +52,26 @@ describe('format and migrations', () => {
     db.raw.exec("INSERT INTO events (name, at, data_json) VALUES ('label-read', 1, NULL)");
     const before = (await db.all<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'swaps'")).length;
     expect(before).toBe(0);
-    expect(await migrate(db)).toEqual({ from: 1, to: 2 });
+    expect(await migrate(db)).toEqual({ from: 1, to: FORMAT_VERSION });
     const log = makeScanLog(db, () => 1000);
     expect(await log.swapMade('748927055726', '753656709222')).toBe(true);
     expect(await log.count()).toMatchObject({ events: 1, swaps: 1 });
-    expect(await db.all("SELECT value FROM meta WHERE key = 'format'")).toEqual([{ value: '2' }]);
+    expect(await db.all("SELECT value FROM meta WHERE key = 'format'")).toEqual([{ value: String(FORMAT_VERSION) }]);
+  });
+
+  it('adds the stack and UTC offsets to a format 2 log (milestone 5), reading older rows with the phone zone offset', async () => {
+    const db = nodeDb();
+    db.raw.exec(MIGRATIONS[0]);
+    db.raw.exec(MIGRATIONS[1]);
+    db.raw.exec("INSERT INTO meta (key, value) VALUES ('format', '2')");
+    db.raw.exec("INSERT INTO scans (code, mode, scanned_at, source, clean, gains, rules_version) VALUES ('748927055726', 'food', 5000, 'usda', 37, 71, '1.2.0')");
+    db.raw.exec("INSERT INTO swaps (from_code, to_code, at, day) VALUES ('748927055726', '753656709222', 6000, '1970-01-01')");
+    expect(await migrate(db)).toEqual({ from: 2, to: 3 });
+    const log = makeScanLog(db, { now: () => 7000, offsetOf: () => -300 });
+    const history = await log.history();
+    expect(history.scans).toEqual([expect.objectContaining({ code: '748927055726', at: 5000, offset: -300 })]);
+    expect(history.swaps).toEqual([{ from: '748927055726', to: '753656709222', at: 6000, offset: -300 }]);
+    expect(history.stackEvents).toEqual([]);
   });
 
   it('leaves a log from a newer app alone', async () => {
@@ -85,13 +100,13 @@ describe('the log', () => {
     await log.rulesSeen('1.1.0');
     await log.rulesSeen('1.1.0');
     await log.event('label-read', { rows: 12 });
-    expect(await log.count()).toEqual({ scans: 2, products: 1, rules_seen: 1, events: 1, swaps: 0, meta: 1 });
+    expect(await log.count()).toEqual({ scans: 2, products: 1, rules_seen: 1, events: 1, swaps: 0, stack_events: 0, meta: 1 });
     const [latest] = await log.recentScans();
     expect(latest).toMatchObject({ code: SCAN.code, clean: 90, safety: { passed: 3, total: 5 }, at: 1001 });
     expect(await db.all('SELECT name FROM products')).toEqual([{ name: 'C4 Original Watermelon' }]);
   });
 
-  it('empties every table on "Delete my data", meta included, and the log opens again afterwards', async () => {
+  it('empties every table on "Delete my data", keeps the format version, and the log opens again afterwards', async () => {
     const db = nodeDb();
     await migrate(db);
     const log = makeScanLog(db);
@@ -99,12 +114,23 @@ describe('the log', () => {
     await log.rulesSeen('1.1.0');
     await log.event('label-shared');
     await log.swapMade('748927055726', '753656709222');
+    await log.stackChange({ code: SCAN.code, mode: 'supplement' }, 'add');
     await log.deleteAll();
-    expect(await log.count()).toEqual({ scans: 0, products: 0, rules_seen: 0, events: 0, swaps: 0, meta: 0 });
-    expect(await migrate(db)).toEqual({ from: 0, to: FORMAT_VERSION });
+    expect(await log.count()).toEqual({ scans: 0, products: 0, rules_seen: 0, events: 0, swaps: 0, stack_events: 0, meta: 1 });
+    expect(await db.all('SELECT key FROM meta')).toEqual([{ key: 'format' }]);
+    // The next launch opens it as it is: adding a column again would fail.
+    expect(await migrate(db)).toEqual({ from: FORMAT_VERSION, to: FORMAT_VERSION });
     await log.logScan(SCAN, PRODUCT);
     expect((await log.recentScans())[0]).toMatchObject({ code: SCAN.code });
-    expect((await log.count()).meta).toBe(1);
+  });
+
+  it('opens a log a milestone 4 app emptied with "Delete my data" (no format version, format 2 tables)', async () => {
+    const db = nodeDb();
+    db.raw.exec(MIGRATIONS[0]);
+    db.raw.exec(MIGRATIONS[1]);
+    expect(await migrate(db)).toEqual({ from: 0, to: FORMAT_VERSION });
+    await makeScanLog(db).stackChange({ code: SCAN.code, mode: 'supplement' }, 'add');
+    expect((await makeScanLog(db).history()).stackEvents).toHaveLength(1);
   });
 
   it('records the rules version of a scan made after "Delete my data" in the same session', async () => {
@@ -129,7 +155,7 @@ describe('the log', () => {
     } as LogDb;
     const log = makeScanLog(slow);
     await Promise.all([log.logScan(SCAN, PRODUCT), log.rulesSeen('1.1.0'), log.logScan({ ...SCAN, clean: 80 }, PRODUCT), log.event('label-read')]);
-    expect(await log.count()).toEqual({ scans: 2, products: 1, rules_seen: 1, events: 1, swaps: 0, meta: 1 });
+    expect(await log.count()).toEqual({ scans: 2, products: 1, rules_seen: 1, events: 1, swaps: 0, stack_events: 0, meta: 1 });
   });
 
   it('keeps going after a failed call', async () => {
@@ -177,5 +203,82 @@ describe('swaps made', () => {
   it('uses the local calendar date', () => {
     expect(localDay(new Date(2026, 0, 5, 23, 59).getTime())).toBe('2026-01-05');
     expect(localDay(new Date(2026, 0, 6, 0, 1).getTime())).toBe('2026-01-06');
+  });
+});
+
+describe('the saved stack', () => {
+  const BAR = { code: '748927055726', mode: 'food' as const };
+  const PRE = { code: '0842595133387', mode: 'supplement' as const };
+
+  it('writes one event per add or remove, with the time and the UTC offset it was made at', async () => {
+    const db = nodeDb();
+    await migrate(db);
+    let t = 1000;
+    const log = makeScanLog(db, { now: () => t++, offsetOf: () => -300 });
+    expect(await log.stackChange(BAR, 'add')).toBe(1);
+    expect(await log.stackChange(PRE, 'add')).toBe(2);
+    expect(await log.stackChange(BAR, 'remove')).toBe(3);
+    const { stackEvents } = await log.history();
+    expect(stackEvents).toEqual([
+      { id: 1, ...BAR, action: 'add', at: 1000, offset: -300 },
+      { id: 2, ...PRE, action: 'add', at: 1001, offset: -300 },
+      { id: 3, ...BAR, action: 'remove', at: 1002, offset: -300 },
+    ]);
+  });
+
+  it('writes nothing when the stack already is that way', async () => {
+    const db = nodeDb();
+    await migrate(db);
+    const log = makeScanLog(db);
+    expect(await log.stackChange(BAR, 'remove')).toBeNull();
+    await log.stackChange(BAR, 'add');
+    expect(await log.stackChange(BAR, 'add')).toBeNull();
+    // The same barcode as a supplement is another product.
+    expect(await log.stackChange({ ...BAR, mode: 'supplement' }, 'add')).not.toBeNull();
+    expect((await log.count()).stack_events).toBe(2);
+  });
+
+  it('undoes an add or a remove by deleting its event, so the history reads as if it never happened', async () => {
+    const db = nodeDb();
+    await migrate(db);
+    const log = makeScanLog(db);
+    await log.stackChange(BAR, 'add');
+    const removed = await log.stackChange(BAR, 'remove');
+    await log.undoStackEvent(removed!);
+    expect((await log.history()).stackEvents.map((e) => e.action)).toEqual(['add']);
+    // After the undo the product is in the stack, so removing it again writes an event.
+    expect(await log.stackChange(BAR, 'remove')).not.toBeNull();
+  });
+
+  it('tells its listener after every write, and not after a read', async () => {
+    const db = nodeDb();
+    await migrate(db);
+    const onChange = jest.fn();
+    const log = makeScanLog(db, { onChange });
+    await log.logScan(SCAN, PRODUCT);
+    await log.swapMade('748927055726', '753656709222');
+    const id = await log.stackChange(BAR, 'add');
+    await log.undoStackEvent(id!);
+    await log.history();
+    await log.count();
+    expect(onChange).toHaveBeenCalledTimes(4);
+    await log.deleteAll();
+    expect(onChange).toHaveBeenCalledTimes(5);
+  });
+
+  it('reads the whole history: scans with their offsets, products with their labels, rules versions oldest first', async () => {
+    const db = nodeDb();
+    await migrate(db);
+    let t = 1000;
+    const log = makeScanLog(db, { now: () => t++, offsetOf: () => 60 });
+    await log.rulesSeen('1.1.0');
+    await log.logScan({ ...SCAN, rulesVersion: '1.2.0' }, PRODUCT);
+    const history = await log.history();
+    expect(history.scans).toEqual([expect.objectContaining({ id: 1, code: SCAN.code, mode: 'supplement', at: 1001, offset: 60, clean: 95 })]);
+    expect(history.products).toEqual([{ ...PRODUCT, sourceInfo: null, savedAt: 1001 }]);
+    expect(history.rulesSeen).toEqual([
+      { version: '1.1.0', at: 1000 },
+      { version: '1.2.0', at: 1001 },
+    ]);
   });
 });

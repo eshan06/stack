@@ -29,10 +29,12 @@ name: Avoid list changes only your own Clean score
 - evalScript: ${output.standard = Number(maestro.copiedText.match(/\d+/)[0])}
 - evalScript: ${output.yours = output.standard - 5}
 
-# Turn on Seed oils.
-# The food result's bottom pill finds a swap now; its back button returns to the scanner.
+# Turn on Seed oils, from Profile on Home.
+# A result's back button returns to the scanner, and the scanner closes to Home.
 - tapOn:
     id: back
+- tapOn:
+    id: close-scanner
 - tapOn:
     id: open-profile
 - tapOn:
@@ -56,6 +58,10 @@ name: Avoid list changes only your own Clean score
 - assertVisible:
     id: clean-score
     text: "Your Clean score ${output.yours} out of 100. Standard score ${output.standard}."
+- scrollUntilVisible:
+    element:
+      id: row-C10
+    direction: DOWN
 - assertVisible:
     id: row-C10
     text: "Seed oils, on your avoid list\\..*minus 5 points"

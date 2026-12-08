@@ -31,7 +31,7 @@ export default function Profile() {
         ].join(', ');
 
   return (
-    <Page title="Profile" back="Back to scanner" testID="profile">
+    <Page title="Profile" back="Back" testID="profile">
       <ScanLogProbe />
       <Card style={styles.intro}>
         <View style={styles.introRow}>

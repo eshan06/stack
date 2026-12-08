@@ -22,7 +22,7 @@ name: Test link shows the right Gains score
 - assertVisible:
     id: gains-score
     text: "Gains 85"
-# The food result's bottom pill finds a swap now; its back button returns to the scanner.
+# A result's back button returns to the scanner.
 - tapOn:
     id: back
 

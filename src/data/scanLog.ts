@@ -1,22 +1,32 @@
 /**
  * The scan log: what this phone looked up and what it showed, kept on the phone in SQLite and
- * nowhere else. No screen shows it yet; it is the history later milestones read.
+ * nowhere else. Home, the stack, Progress and Scan history are all read from it.
  *
- *   scans       one row per result shown: barcode, mode, scores and safety passes, rules version
- *   products    the last label or product seen for each barcode, as shown
- *   rules_seen  each rules version this phone has used, and when it first did
- *   events      app events worth keeping, such as a label photo read or shared
- *   swaps       each swap made: a store button tapped for a pick, from one barcode to another;
- *               one row per pair a day, since we cannot see purchases, only the intent
- *   meta        the format version
+ *   scans         one row per result shown: barcode, mode, scores and safety passes, rules version
+ *   products      the last label or product seen for each barcode, as shown
+ *   rules_seen    each rules version this phone has used, and when it first did
+ *   events        app events worth keeping, such as a label photo read or shared
+ *   swaps         each swap made: a store button tapped for a pick, from one barcode to another;
+ *                 one row per pair a day, since we cannot see purchases, only the intent
+ *   stack_events  each product added to or removed from the saved stack, so the stack on any
+ *                 past day, and so the stack score's history, can be rebuilt
+ *   meta          the format version
+ *
+ * Times are UTC milliseconds. Scans, swaps and stack events also keep the phone's UTC offset
+ * at that moment (minutes east of UTC), so each stays in the week it was made in after travel
+ * or a daylight saving change (see core/weeks.ts).
  *
  * The format is versioned: MIGRATIONS[n] takes a database from format n to n + 1, and a
  * database from a newer app is left alone rather than damaged. "Delete my data" empties every
- * table, meta included; the next open migrates the empty log again.
+ * table and keeps only the format version, which describes the empty tables that remain: a
+ * migration that adds a column cannot run twice on the same table.
  *
  * One connection serves every call, and a transaction is several statements, so the log runs
  * its calls one at a time: no call can land inside another's transaction.
  */
+
+import type { Mode, ProductRef, StackAction, StackEvent } from '../core/stack';
+import { offsetAt } from '../core/weeks';
 
 /** The slice of a SQLite connection the log needs; expo-sqlite in the app, node:sqlite in tests. */
 export interface LogDb {
@@ -25,7 +35,7 @@ export interface LogDb {
   all<T>(sql: string, ...params: (string | number | null)[]): Promise<T[]>;
 }
 
-export const TABLES = ['scans', 'products', 'rules_seen', 'events', 'swaps', 'meta'] as const;
+export const TABLES = ['scans', 'products', 'rules_seen', 'events', 'swaps', 'stack_events', 'meta'] as const;
 
 /** MIGRATIONS[n] upgrades format n to n + 1. Never edit a shipped step: add one. */
 export const MIGRATIONS: readonly string[] = [
@@ -69,6 +79,21 @@ export const MIGRATIONS: readonly string[] = [
      day TEXT NOT NULL
    );
    CREATE INDEX IF NOT EXISTS swaps_by_day ON swaps (day, to_code);`,
+  // Format 3 (milestone 5): the saved stack, the UTC offset each scan and swap was made at, and
+  // each product's data source in full, so a saved product opens again after a restart. Rows
+  // from before have no offset; they are read with the offset the phone's zone gives that moment.
+  `ALTER TABLE scans ADD COLUMN utc_offset INTEGER;
+   ALTER TABLE swaps ADD COLUMN utc_offset INTEGER;
+   ALTER TABLE products ADD COLUMN source_json TEXT;
+   CREATE TABLE IF NOT EXISTS stack_events (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     code TEXT NOT NULL,
+     mode TEXT NOT NULL CHECK (mode IN ('food', 'supplement')),
+     action TEXT NOT NULL CHECK (action IN ('add', 'remove')),
+     at INTEGER NOT NULL,
+     utc_offset INTEGER NOT NULL
+   );
+   CREATE INDEX IF NOT EXISTS stack_events_by_product ON stack_events (code, mode, at);`,
 ];
 
 export const FORMAT_VERSION = MIGRATIONS.length;
@@ -103,7 +128,7 @@ export async function migrate(db: LogDb): Promise<MigrateResult> {
 
 export type ScanEntry = {
   code: string;
-  mode: 'food' | 'supplement';
+  mode: Mode;
   source: string | null;
   clean: number | null;
   gains: number | null;
@@ -113,12 +138,14 @@ export type ScanEntry = {
 
 export type ProductEntry = {
   code: string;
-  mode: 'food' | 'supplement';
+  mode: Mode;
   name: string | null;
   brand: string | null;
   source: string;
   /** The product or label as the result screen showed it. */
   data: unknown;
+  /** Where the data came from, in full (name, link, license), as the result screen showed it. */
+  sourceInfo?: unknown;
 };
 
 export type SwapMade = { from: string | null; to: string; at: number };
@@ -130,13 +157,52 @@ export function localDay(ms: number): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
-export function makeScanLog(db: LogDb, now: () => number = Date.now) {
+/** One scan as the history screens read it: the scan row with its offset, never missing. */
+export type ScanRow = ScanEntry & { id: number; at: number; offset: number };
+
+export type SwapRow = { from: string | null; to: string; at: number; offset: number };
+
+/** A stored product; `sourceInfo` is null for one stored before milestone 5. */
+export type ProductRow = ProductEntry & { sourceInfo: unknown; savedAt: number };
+
+export type RulesSeen = { version: string; at: number };
+
+/** Everything the stack, Progress and Scan history need, read in one turn. */
+export type LogHistory = {
+  scans: ScanRow[];
+  swaps: SwapRow[];
+  stackEvents: StackEvent[];
+  products: ProductRow[];
+  /** Oldest first. */
+  rulesSeen: RulesSeen[];
+};
+
+export type LogOptions = {
+  now?: () => number;
+  /** The phone's UTC offset at a moment, in minutes east of UTC. */
+  offsetOf?: (ms: number) => number;
+  /** Called after every write, so screens showing the log can read it again. */
+  onChange?: () => void;
+};
+
+export function makeScanLog(db: LogDb, nowOrOptions: (() => number) | LogOptions = {}) {
+  const options: LogOptions = typeof nowOrOptions === 'function' ? { now: nowOrOptions } : nowOrOptions;
+  const now = options.now ?? Date.now;
+  const offsetOf = options.offsetOf ?? offsetAt;
+  const changed = () => options.onChange?.();
+
   let tail: Promise<unknown> = Promise.resolve();
   const inTurn = <T,>(work: () => Promise<T>): Promise<T> => {
     const result = tail.then(work);
     tail = result.catch(() => {});
     return result;
   };
+  /** A write: runs in turn, then tells whoever listens that the log changed. */
+  const writing = <T,>(work: () => Promise<T>): Promise<T> =>
+    inTurn(work).then((value) => {
+      changed();
+      return value;
+    });
 
   async function inTransaction(work: () => Promise<void>): Promise<void> {
     await db.exec('BEGIN');
@@ -149,13 +215,18 @@ export function makeScanLog(db: LogDb, now: () => number = Date.now) {
     }
   }
 
+  const offsetFor = (value: unknown, at: number) => (value === null || value === undefined ? offsetOf(at) : Number(value));
+
   return {
+    /** Runs `work` alone, in turn with every other call, as a write: for a caller that holds the same connection. */
+    exclusive: <T,>(work: () => Promise<T>): Promise<T> => writing(work),
+
     logScan: (scan: ScanEntry, product: ProductEntry): Promise<void> =>
-      inTurn(async () => {
+      writing(async () => {
         const at = now();
         await inTransaction(async () => {
           await db.run(
-            'INSERT INTO scans (code, mode, scanned_at, source, clean, gains, safety_passed, safety_total, rules_version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            'INSERT INTO scans (code, mode, scanned_at, source, clean, gains, safety_passed, safety_total, rules_version, utc_offset) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             scan.code,
             scan.mode,
             at,
@@ -165,12 +236,13 @@ export function makeScanLog(db: LogDb, now: () => number = Date.now) {
             scan.safety?.passed ?? null,
             scan.safety?.total ?? null,
             scan.rulesVersion,
+            offsetOf(at),
           );
           await db.run('INSERT INTO rules_seen (version, first_seen_at) VALUES (?, ?) ON CONFLICT (version) DO NOTHING', scan.rulesVersion, at);
           await db.run(
-            `INSERT INTO products (code, mode, name, brand, source, data_json, saved_at) VALUES (?, ?, ?, ?, ?, ?, ?)
+            `INSERT INTO products (code, mode, name, brand, source, data_json, saved_at, source_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
              ON CONFLICT (code, mode) DO UPDATE SET name = excluded.name, brand = excluded.brand, source = excluded.source,
-               data_json = excluded.data_json, saved_at = excluded.saved_at`,
+               data_json = excluded.data_json, saved_at = excluded.saved_at, source_json = excluded.source_json`,
             product.code,
             product.mode,
             product.name,
@@ -178,6 +250,7 @@ export function makeScanLog(db: LogDb, now: () => number = Date.now) {
             product.source,
             JSON.stringify(product.data),
             at,
+            product.sourceInfo === undefined ? null : JSON.stringify(product.sourceInfo),
           );
         });
       }),
@@ -193,12 +266,12 @@ export function makeScanLog(db: LogDb, now: () => number = Date.now) {
      * a label read from photos without a barcode. Resolves true when a row was written.
      */
     swapMade: (from: string | null, to: string): Promise<boolean> =>
-      inTurn(async () => {
+      writing(async () => {
         const at = now();
         const day = localDay(at);
         const seen = await db.all<{ n: number }>('SELECT COUNT(*) AS n FROM swaps WHERE from_code IS ? AND to_code = ? AND day = ?', from, to, day);
         if (seen[0].n > 0) return false;
-        await db.run('INSERT INTO swaps (from_code, to_code, at, day) VALUES (?, ?, ?, ?)', from, to, at, day);
+        await db.run('INSERT INTO swaps (from_code, to_code, at, day, utc_offset) VALUES (?, ?, ?, ?, ?)', from, to, at, day, offsetOf(at));
         return true;
       }),
 
@@ -211,6 +284,80 @@ export function makeScanLog(db: LogDb, now: () => number = Date.now) {
         return rows.map((r) => ({ from: r.from_code === null ? null : String(r.from_code), to: String(r.to_code), at: Number(r.at) }));
       }),
 
+    /**
+     * Adds a product to the stack or removes it, as one event. Resolves the event's id, which
+     * Undo hands back to `undoStackEvent`, or null when the stack already was that way.
+     */
+    stackChange: (product: ProductRef, action: StackAction): Promise<number | null> =>
+      writing(async () => {
+        const last = await db.all<{ action: string }>(
+          'SELECT action FROM stack_events WHERE code = ? AND mode = ? ORDER BY at DESC, id DESC LIMIT 1',
+          product.code,
+          product.mode,
+        );
+        const isIn = last.length > 0 && last[0].action === 'add';
+        if (isIn === (action === 'add')) return null;
+        const at = now();
+        await db.run(
+          'INSERT INTO stack_events (code, mode, action, at, utc_offset) VALUES (?, ?, ?, ?, ?)',
+          product.code,
+          product.mode,
+          action,
+          at,
+          offsetOf(at),
+        );
+        const row = await db.all<{ id: number }>('SELECT last_insert_rowid() AS id');
+        return Number(row[0].id);
+      }),
+
+    /** Undo: the event is deleted, so the history reads as if it never happened. */
+    undoStackEvent: (id: number): Promise<void> => writing(() => db.run('DELETE FROM stack_events WHERE id = ?', id)),
+
+    history: (): Promise<LogHistory> =>
+      inTurn(async () => {
+        const scans = await db.all<Record<string, string | number | null>>('SELECT * FROM scans ORDER BY scanned_at, id');
+        const swaps = await db.all<Record<string, string | number | null>>('SELECT * FROM swaps ORDER BY at, id');
+        const stack = await db.all<Record<string, string | number | null>>('SELECT * FROM stack_events ORDER BY at, id');
+        const products = await db.all<Record<string, string | number | null>>('SELECT * FROM products');
+        const seen = await db.all<{ version: string; first_seen_at: number }>('SELECT version, first_seen_at FROM rules_seen ORDER BY first_seen_at');
+        return {
+          scans: scans.map((r) => ({ ...scanEntry(r), id: Number(r.id), at: Number(r.scanned_at), offset: offsetFor(r.utc_offset, Number(r.scanned_at)) })),
+          swaps: swaps.map((r) => ({
+            from: r.from_code === null ? null : String(r.from_code),
+            to: String(r.to_code),
+            at: Number(r.at),
+            offset: offsetFor(r.utc_offset, Number(r.at)),
+          })),
+          stackEvents: stack.map((r) => ({
+            id: Number(r.id),
+            code: String(r.code),
+            mode: r.mode as Mode,
+            action: r.action as StackAction,
+            at: Number(r.at),
+            offset: Number(r.utc_offset),
+          })),
+          products: products.flatMap((r) => {
+            try {
+              return [
+                {
+                  code: String(r.code),
+                  mode: r.mode as Mode,
+                  name: r.name === null ? null : String(r.name),
+                  brand: r.brand === null ? null : String(r.brand),
+                  source: String(r.source),
+                  data: JSON.parse(String(r.data_json)) as unknown,
+                  sourceInfo: r.source_json === null || r.source_json === undefined ? null : (JSON.parse(String(r.source_json)) as unknown),
+                  savedAt: Number(r.saved_at),
+                },
+              ];
+            } catch {
+              return [];
+            }
+          }),
+          rulesSeen: seen.map((r) => ({ version: String(r.version), at: Number(r.first_seen_at) })),
+        };
+      }),
+
     count: (): Promise<Record<(typeof TABLES)[number], number>> =>
       inTurn(async () => {
         const out = {} as Record<(typeof TABLES)[number], number>;
@@ -221,26 +368,29 @@ export function makeScanLog(db: LogDb, now: () => number = Date.now) {
     recentScans: (limit = 50): Promise<(ScanEntry & { at: number })[]> =>
       inTurn(async () => {
         const rows = await db.all<Record<string, string | number | null>>('SELECT * FROM scans ORDER BY scanned_at DESC, id DESC LIMIT ?', limit);
-        return rows.map((r) => ({
-          code: String(r.code),
-          mode: r.mode as 'food' | 'supplement',
-          source: r.source === null ? null : String(r.source),
-          clean: r.clean === null ? null : Number(r.clean),
-          gains: r.gains === null ? null : Number(r.gains),
-          safety: r.safety_passed === null ? null : { passed: Number(r.safety_passed), total: Number(r.safety_total) },
-          rulesVersion: String(r.rules_version),
-          at: Number(r.scanned_at),
-        }));
+        return rows.map((r) => ({ ...scanEntry(r), at: Number(r.scanned_at) }));
       }),
 
-    /** "Delete my data": every table emptied, meta too; the next open migrates the empty log again. */
+    /** "Delete my data": every table emptied; meta keeps only the format version of the tables. */
     deleteAll: (): Promise<void> =>
-      inTurn(() =>
+      writing(() =>
         inTransaction(async () => {
-          for (const t of TABLES) await db.exec(`DELETE FROM ${t}`);
-          await db.exec("DELETE FROM sqlite_sequence WHERE name IN ('scans', 'events', 'swaps')");
+          for (const t of TABLES) await db.exec(t === 'meta' ? "DELETE FROM meta WHERE key <> 'format'" : `DELETE FROM ${t}`);
+          await db.exec("DELETE FROM sqlite_sequence WHERE name IN ('scans', 'events', 'swaps', 'stack_events')");
         }),
       ),
+  };
+}
+
+function scanEntry(r: Record<string, string | number | null>): ScanEntry {
+  return {
+    code: String(r.code),
+    mode: r.mode as Mode,
+    source: r.source === null ? null : String(r.source),
+    clean: r.clean === null ? null : Number(r.clean),
+    gains: r.gains === null ? null : Number(r.gains),
+    safety: r.safety_passed === null ? null : { passed: Number(r.safety_passed), total: Number(r.safety_total) },
+    rulesVersion: String(r.rules_version),
   };
 }
 

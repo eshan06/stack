@@ -1,0 +1,30 @@
+# Replaces the scan log with a seeded one (src/data/seed.ts) and waits for Home.
+# Development builds only: release builds have no seed link.
+appId: app.stackscan.stack
+---
+- openLink: ${LINK}
+# iOS asks before an app opens its own link.
+- extendedWaitUntil:
+    visible: "Open"
+    timeout: 4000
+    optional: true
+- tapOn:
+    text: "Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: home
+    timeout: 15000
+# Home covers itself while it writes the seed (src/features/home/useSeedLink.ts). The cover can
+# come and go before Maestro looks, so seeing it is optional; it being gone is not.
+- extendedWaitUntil:
+    visible:
+      id: seeding
+    timeout: 3000
+    optional: true
+- extendedWaitUntil:
+    notVisible:
+      id: seeding
+    timeout: 20000
+- assertNotVisible:
+    id: seed-failed
