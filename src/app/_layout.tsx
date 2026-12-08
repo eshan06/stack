@@ -5,6 +5,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, type ReactNode } from 'react';
 
+import { transitionEnded, transitionStarted } from '../core/transitions';
 import { AppStateProvider, useAppState } from '../data/AppState';
 import { LogStateProvider } from '../data/LogState';
 import { colors } from '../ui/theme';
@@ -37,6 +38,7 @@ export default function RootLayout() {
         <StatusBar style="light" />
         <WhenReady fontsReady={fontsReady}>
           <Stack
+            screenListeners={{ transitionStart: transitionStarted, transitionEnd: transitionEnded }}
             screenOptions={{
               headerShown: false,
               contentStyle: { backgroundColor: colors.background },

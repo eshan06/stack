@@ -123,6 +123,10 @@ describe('the count beside a stack score', () => {
     expect(stackHeadLine(avg(5, 78), 5)).toBe('5 products in your stack');
   });
 
+  it('never reads "0 products in your stack" for an empty stack', () => {
+    expect(stackHeadLine(avg(0, null), 0)).toBe('Your stack is empty');
+  });
+
   it('says how many products it averages when some in the stack have no Clean score', () => {
     expect(leavesSomeOut(avg(3, 88), 4)).toBe(true);
     expect(stackCardLabel(avg(3, 88), 4)).toBe('STACK SCORE');

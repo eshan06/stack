@@ -9,10 +9,15 @@
  */
 import { lookupLinkPath } from '../core/lookupLink';
 import { seedLinkPath } from '../core/seedLink';
+import { whenTransitionsEnd } from '../core/transitions';
 
-export function redirectSystemPath({ path }: { path: string; initial: boolean }): string {
+/** A link that arrives while a screen transition runs is applied once it has ended. */
+export async function redirectSystemPath({ path }: { path: string; initial: boolean }): Promise<string> {
   try {
-    return lookupLinkPath(path) ?? seedLinkPath(path) ?? path;
+    const target = lookupLinkPath(path) ?? seedLinkPath(path);
+    if (target === null) return path;
+    await whenTransitionsEnd();
+    return target;
   } catch {
     return path;
   }
