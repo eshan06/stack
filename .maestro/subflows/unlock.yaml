@@ -1,0 +1,17 @@
+# Skips Welcome, onboarding and the paywall: the development link stack://dev/open stands in for
+# an active plan (src/data/devPass.ts), then waits for Home. Development builds only.
+appId: app.stackscan.stack
+---
+- openLink: stack://dev/open
+# iOS asks before an app opens its own link.
+- extendedWaitUntil:
+    visible: "Open"
+    timeout: 4000
+    optional: true
+- tapOn:
+    text: "Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: home
+    timeout: 15000

@@ -10,6 +10,14 @@
 
 /** A transition that never reports its end (its screen was removed) is forgotten after this long. */
 export const TRANSITION_TIMEOUT_MS = 1500;
+/**
+ * The native stack reports a transition a frame or more after the navigation that starts it. So
+ * after each action the next one waits this long for that report, and once it comes, for the
+ * transition's end: a purchase that replaces the paywall and then opens the gate must not change
+ * the stack in the middle of the fade it just started.
+ */
+export const SETTLE_MS = 500;
+const SETTLING = '(settling)';
 
 const running = new Map<string, ReturnType<typeof setTimeout>>();
 let waiters: (() => void)[] = [];
@@ -24,6 +32,11 @@ function release(): void {
 
 /** `key` is the screen's route key, so a repeated start for one screen is never counted twice. */
 export function transitionStarted(key: string = 'unknown'): void {
+  const settling = running.get(SETTLING);
+  if (settling) {
+    clearTimeout(settling);
+    running.delete(SETTLING);
+  }
   const old = running.get(key);
   if (old) clearTimeout(old);
   running.set(
@@ -39,14 +52,38 @@ export function transitionEnded(key: string = 'unknown'): void {
   release();
 }
 
+/**
+ * Resolves once the app is active, so nothing navigates under a system sheet such as the App
+ * Store's purchase confirmation: a transition started there can be cut short as the sheet goes,
+ * which also swallows the next tap. The app installs the real wait (src/data/appActive.ts); core
+ * stays free of React Native.
+ */
+let untilActive: () => Promise<void> = () => Promise.resolve();
+
+export function waitForActiveWith(wait: () => Promise<void>): void {
+  untilActive = wait;
+}
+
 function idle(): Promise<void> {
   if (running.size === 0) return Promise.resolve();
   return new Promise((resolve) => waiters.push(resolve));
 }
 
-/** Runs `action` once no transition is running. Requests run one after another, in order. */
+/**
+ * Runs `action` once the app is active and no transition is running. Requests run one after another, in order, each
+ * after the transition the one before it started (or SETTLE_MS, if it started none).
+ */
 export function whenIdle<T>(action: () => T): Promise<T> {
-  const run = tail.then(idle).then(action);
+  const run = tail
+    .then(() => untilActive())
+    .then(idle)
+    .then(action)
+    .finally(() => {
+      running.set(
+        SETTLING,
+        setTimeout(() => transitionEnded(SETTLING), SETTLE_MS),
+      );
+    });
   tail = run.catch(() => {});
   return run;
 }
@@ -57,4 +94,5 @@ export function resetTransitions(): void {
   running.clear();
   waiters = [];
   tail = Promise.resolve();
+  untilActive = () => Promise.resolve();
 }

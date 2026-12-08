@@ -257,6 +257,57 @@ Deploying is a separate step, taken by the project owner; nothing in this reposi
 
 To turn Open Food Facts off in an emergency, set `OFF_READS_PER_MINUTE` to `0` and deploy; lookups it would have answered say "busy" instead.
 
+## Subscriptions
+
+stack is a paid app with a hard paywall: after Welcome and the onboarding questions, the paywall shows, and the app opens once a plan is active.
+There are two plans, Yearly at $29.99 with a 3-day free trial and Monthly at $9.99 with none.
+The app never hard-codes a price: every price, the trial and its length come from the store.
+
+| Plan | Product ID | Price | Free trial |
+|---|---|---|---|
+| Yearly | `stack.pro.yearly` | $29.99 a year | 3 days, for new subscribers only |
+| Monthly | `stack.pro.monthly` | $9.99 a month | none |
+
+The trial reminder is one local notification, scheduled on the phone the day before the first charge, so it needs no server and no push certificate.
+
+### Try it locally
+
+Debug builds on the iOS Simulator sell the plans through local StoreKit testing, from `store/Stack.storekit`, with no Apple Developer account, App Store Connect or RevenueCat.
+`npm run ios` sets this up (`plugins/withLocalStoreKit.js`); purchases, cancelling and the trial running out happen on the simulator only, and nothing is charged.
+Development builds also take these links (`src/data/devPass.ts`), which tests use:
+
+| Link | What it does |
+|---|---|
+| `stack://dev/open` | Skips Welcome, onboarding and the paywall, as if a plan were active |
+| `stack://dev/trial`, `stack://dev/ended` | A running trial; a trial that lapsed yesterday |
+| `stack://dev/fresh` | Forgets every local test purchase and the onboarding answers |
+| `stack://dev/cancel`, `stack://dev/expire` | Cancels the local test subscription; makes it run out now |
+
+`launchApp: clearState: true` in Maestro reinstalls the app, which also clears the local test purchases, so a flow cannot test a restore that finds a plan.
+To check one by hand, buy a plan, then delete only the app's saved data (its `RCTAsyncLocalStorage_V1` folder in the simulator's data container) and tap Restore a purchase on Welcome.
+
+### Going live: accounts to set up
+
+Release builds need these, set up by the project owner; none of their keys are committed.
+
+1. **Apple Developer Program and App Store Connect.**
+   Enroll, create the app with bundle ID `app.stackscan.stack`, and accept the Paid Apps agreement (with tax and banking) in Business.
+   Under Subscriptions, create one subscription group with the two products above, using exactly those product IDs.
+   Give Yearly an introductory offer: free, 3 days, for new subscribers.
+   Add each product's display name, description and review screenshot (the paywall), and submit them with the first build.
+   Use a Sandbox tester (Users and Access, Sandbox) to buy on a real phone before release; TestFlight purchases are free sandbox purchases too.
+2. **RevenueCat.**
+   Create a project and an iOS app with the bundle ID and an App Store Connect API key (or the in-app purchase key) so it can read purchases.
+   Import the two products, create the entitlement `pro` and attach both, and make the `current` offering hold Yearly as its Annual package and Monthly as its Monthly package.
+   Build with the public iOS SDK key in `EXPO_PUBLIC_REVENUECAT_IOS_KEY`; with it set, the app sells through RevenueCat instead of StoreKit directly (`src/data/purchases/`).
+3. **PostHog** (anonymous beta metrics): create a project and build with `EXPO_PUBLIC_POSTHOG_KEY` (and `EXPO_PUBLIC_POSTHOG_HOST` if not PostHog US).
+4. **Sentry** (crash reports): create a React Native project and build with `EXPO_PUBLIC_SENTRY_DSN`; set `SENTRY_ORG`, `SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN` in the build environment so symbols upload and crash reports are readable.
+   Without a key, analytics and crash reporting are off, and their libraries are never loaded; people can also turn both off in Privacy.
+5. **The API's public pages.**
+   Deploy the API (see "Deploying the API"); `/privacy`, `/terms` and `/methodology` are the privacy policy, terms of use and scoring method the App Store listing links to, with the same words the app shows (`src/core/legal.ts`).
+6. **App Store listing.**
+   Fill in App Privacy to match the privacy policy (no data linked to the person; anonymous usage data and crash data, both not used for tracking, only in builds with those keys), set the age rating, and give the privacy policy and terms URLs from step 5.
+
 ## Test
 
 ```sh
@@ -270,7 +321,8 @@ npm run e2e:ios        # Maestro, on the iOS Simulator
 ```
 
 GitHub Actions runs the typecheck, lint and Jest for the app, and the typecheck and tests for the API, on every pull request (`.github/workflows/ci.yml`).
-The Maestro flows in `.maestro/` need [Maestro](https://docs.maestro.dev) and a Java runtime, the app installed on a booted simulator, and the API running with a network connection behind it:
+The Maestro flows in `.maestro/` need [Maestro](https://docs.maestro.dev) and a Java runtime, a development build installed on a booted simulator, and the API running with a network connection behind it.
+Each flow but `onboarding.yaml` and `subscription.yaml` skips the paywall with `stack://dev/open` (`.maestro/subflows/unlock.yaml`).
 - `test-link-score.yaml` opens two products by test link and checks their Gains scores.
 - `avoid-list.yaml` reads a bar's Clean score, picks Seed oils in the avoid list, and checks that only your own score drops by 5.
 - `supplement-checks.yaml` opens a pre-workout by test link in Supplement mode, checks its safety checks, and opens a check's sheet with its source links.
@@ -278,6 +330,9 @@ The Maestro flows in `.maestro/` need [Maestro](https://docs.maestro.dev) and a 
 - `delete-my-data.yaml` saves a supplement to the stack, then checks that Delete my data empties the scan log and the stack.
 - `stack.yaml` removes a product from the Stack tab and undoes it, saves one from the picker, and removes and saves one from its result, checking the stack score and the stack events each time.
 - `progress.yaml` checks Progress against seeded logs of 1 week, 3 weeks and 20 weeks, and one with a rules change: the header numbers, the change from last week, the chart's points and the method note.
+- `onboarding.yaml` walks Welcome, the demo scan, what you take, avoid and are after, and the estimate, then buys the yearly trial with local StoreKit testing and answers the reminder ask, checking Home's "Start your stack".
+- `subscription.yaml` follows a subscription's life with local StoreKit testing: a trial, Subscription, a cancellation, the trial running out, a paid plan from the ended paywall, and Restore after a reinstall.
+- `legal.yaml` opens Privacy and Terms and their detail pages from Profile, then from the paywall before buying.
 - `swaps.yaml` opens a low-scoring bar's swaps, a priced pick and its store, then a pick with no price yet from See all and its web search, and checks that each writes one "swap made"; it needs the no-price candidates loaded (`npm run candidates:load:local` in `worker/`).
 
 `stack.yaml` and `progress.yaml` need no API: they start from seeded logs, which a development build opens with `stack://seed/<name>` (`empty`, `1-week`, `3-weeks`, `20-weeks`, `method-change` or `swap-day`; see `src/data/seed.ts`).

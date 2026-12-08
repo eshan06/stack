@@ -1,0 +1,188 @@
+# A subscription's life through local StoreKit testing: a trial bought on the paywall, the
+# Subscription screen, a cancellation, the trial running out, a paid plan bought from the
+# "Your free trial is up" paywall, and Restore on Welcome after the app is reinstalled.
+# Development builds on the simulator only (stack://dev/fresh, /cancel and /expire act on the
+# local test purchases).
+# iOS ignores touches while a screen fades in, and waitForAnimationToEnd can return before
+# the fade ends, so taps that move to the next screen tap again if nothing changed.
+appId: app.stackscan.stack
+name: Subscription, cancel, lapse and restore
+---
+- launchApp:
+    clearState: true
+    permissions:
+      camera: allow
+      notifications: deny
+- runFlow:
+    file: subflows/link.yaml
+    env:
+      LINK: stack://dev/fresh
+- extendedWaitUntil:
+    visible:
+      id: welcome
+    timeout: 15000
+# The launch intro takes taps while it plays and is hidden from the accessibility tree, so tap
+# until onboarding opens.
+- repeat:
+    while:
+      notVisible:
+        id: onboarding-scan
+    times: 3
+    commands:
+      - tapOn:
+          id: get-started
+      - waitForAnimationToEnd:
+          timeout: 3000
+# Each step waits for its screen and its fade: until the fade ends, the last screen's Next is
+# still there.
+- extendedWaitUntil:
+    visible:
+      id: onboarding-scan
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn:
+    id: next
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible:
+      id: onboarding-take
+    timeout: 10000
+- tapOn:
+    id: kind-bar
+- waitForAnimationToEnd
+- tapOn:
+    id: next
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible:
+      id: onboarding-avoid
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn:
+    id: next
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible:
+      id: onboarding-goal
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn:
+    id: next
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible:
+      id: onboarding-estimate
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn:
+    id: next
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible:
+      id: subscribe
+    timeout: 15000
+- tapOn:
+    id: subscribe
+- runFlow: subflows/buy.yaml
+- extendedWaitUntil:
+    visible:
+      id: reminder-ask
+    timeout: 15000
+- tapOn:
+    id: not-now
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible:
+      id: home
+    timeout: 15000
+
+# Profile's card and Subscription describe the trial.
+- tapOn:
+    id: open-profile
+- assertVisible: "Free trial, until .*"
+- tapOn:
+    id: open-subscription
+- assertVisible:
+    id: subscription-status
+    text: "free trial\\..*"
+- assertVisible: "First charge"
+- assertVisible:
+    id: reminder-toggle
+
+# Cancelled: no charge, no reminder.
+- runFlow:
+    file: subflows/link.yaml
+    env:
+      LINK: stack://dev/cancel
+- extendedWaitUntil:
+    visible:
+      id: home
+    timeout: 15000
+- tapOn:
+    id: open-profile
+- tapOn:
+    id: open-subscription
+- extendedWaitUntil:
+    visible:
+      id: subscription-status
+      text: "trial, cancelled\\..*"
+    timeout: 10000
+- assertVisible: "Ends"
+- assertNotVisible:
+    id: reminder-toggle
+
+# The trial runs out: the paywall comes back, without the free trial.
+- runFlow:
+    file: subflows/link.yaml
+    env:
+      LINK: stack://dev/expire
+- extendedWaitUntil:
+    visible:
+      id: paywall-ended
+    timeout: 15000
+- assertVisible: "Your free trial is up."
+- assertVisible: "Subscribe for \\$29\\.99 a year"
+- assertNotVisible:
+    id: trial-timeline
+- tapOn:
+    id: subscribe
+- runFlow: subflows/buy.yaml
+# A paid plan skips the reminder ask.
+- extendedWaitUntil:
+    visible:
+      id: home
+    timeout: 15000
+- tapOn:
+    id: open-profile
+- tapOn:
+    id: open-subscription
+- assertVisible:
+    id: subscription-status
+    text: "active\\. Yearly plan\\..*"
+
+# A reinstall: clearState also wipes the local StoreKit test purchases, so Restore on Welcome
+# finds nothing here and says so. (A restore that finds the plan is checked by hand, by deleting
+# only the app's saved data; see the README's Subscriptions section.)
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: welcome
+    timeout: 15000
+- tapOn:
+    id: restore
+# Local StoreKit testing may stand in for the App Store sign-in a restore asks for. The answer
+# comes in a toast that soon goes, so wait for whichever shows first.
+- extendedWaitUntil:
+    visible: "(Nothing to restore|Sign in with Apple Account)"
+    timeout: 15000
+- runFlow:
+    when:
+      visible: "Sign in with Apple Account"
+    commands:
+      - tapOn: "OK"
+- extendedWaitUntil:
+    visible: "Nothing to restore"
+    timeout: 15000
+- assertVisible:
+    id: welcome

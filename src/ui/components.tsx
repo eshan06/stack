@@ -8,6 +8,7 @@ import {
   type LayoutChangeEvent,
   type StyleProp,
   type TextLayoutEvent,
+  type TextStyle,
   type ViewStyle,
 } from 'react-native';
 
@@ -141,8 +142,9 @@ export function PillButton({
 /**
  * A pill's label. It never truncates: large text wraps it onto more lines, centred. A label on
  * one line keeps the plain layout, since centring it moves the glyphs by a fraction of a pixel.
+ * `textStyle` sizes a smaller pill's label, such as Home's 48 px card pill.
  */
-function PillLabel({ label, color }: { label: string; color: string }) {
+export function PillLabel({ label, color, textStyle }: { label: string; color: string; textStyle?: StyleProp<TextStyle> }) {
   const [wrapped, setWrapped] = useState(false);
   const onTextLayout = useCallback((e: TextLayoutEvent) => {
     const next = e.nativeEvent.lines.length > 1;
@@ -150,7 +152,7 @@ function PillLabel({ label, color }: { label: string; color: string }) {
   }, []);
   return (
     <Text
-      style={[type.button, styles.pillLabel, { color }, wrapped && styles.pillLabelWrapped]}
+      style={[type.button, textStyle, styles.pillLabel, { color }, wrapped && styles.pillLabelWrapped]}
       maxFontSizeMultiplier={PILL_MAX_FONT_SCALE}
       onTextLayout={onTextLayout}
     >

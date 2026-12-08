@@ -10,6 +10,7 @@ name: Progress shows the right points, header and note
     clearState: true
     permissions:
       camera: allow
+- runFlow: subflows/unlock.yaml
 
 # One week in: no line yet, and no change from last week.
 - runFlow:

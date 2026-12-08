@@ -9,6 +9,7 @@
  *   GET  /v1/supplements/:barcode  a Supplement Facts label from NIH DSLD or a checked label photo
  *   POST /v1/label-text          sort the text read from two label photos into fields
  *   POST /v1/labels              save a checked label for the next person
+ *   GET  /privacy, /terms, /methodology  the public pages the App Store listing links to
  *   GET  /                       name and rules version
  */
 import { normalizeBarcode } from '../../src/core/barcode';
@@ -16,6 +17,7 @@ import type { Deps, Env, Fetch } from './env';
 import { error, json } from './http';
 import { parseContribution, parseLabelText, readLabel, saveContribution } from './labels';
 import { lookup } from './lookup';
+import { isPagePath, renderPage } from './pages';
 import { parseReport, saveReport } from './reports';
 import { parseCandidateQuery, rescoreCandidates, serveCandidates } from './candidates';
 import { CATALOG_BODY, CATALOG_ETAG } from './catalog';
@@ -36,6 +38,14 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
 
   if (path === '/' && request.method === 'GET') {
     return json({ name: 'stack-api', rulesVersion: RULES.version });
+  }
+
+  if (isPagePath(path)) {
+    if (request.method !== 'GET' && request.method !== 'HEAD') return error(405, 'method-not-allowed');
+    // The words change only with a deploy, so a copy may be kept for an hour.
+    return new Response(request.method === 'HEAD' ? null : renderPage(path, RULES), {
+      headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=3600' },
+    });
   }
 
   if (path === '/v1/rules') {

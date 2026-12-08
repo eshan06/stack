@@ -8,6 +8,7 @@ name: Delete my data empties the scan log
     clearState: true
     permissions:
       camera: allow
+- runFlow: subflows/unlock.yaml
 
 - openLink: stack://lookup/0842595133387?mode=supplement
 - tapOn:
@@ -37,11 +38,21 @@ name: Delete my data empties the scan log
       text: "scan log 1 scans 1 products .* 1 stack"
     timeout: 5000
 
+# Profile is taller than a small phone: the row is at the bottom.
+- scrollUntilVisible:
+    element:
+      id: delete-data
+    direction: DOWN
 - tapOn:
     id: delete-data
 - assertVisible: "Your stack, scan history, avoid list and settings go.*"
 - tapOn:
     id: confirm-delete
+# The probe is at the top of Profile, which the flow scrolled away from.
+- scrollUntilVisible:
+    element:
+      id: scan-log-probe
+    direction: UP
 - extendedWaitUntil:
     visible:
       id: scan-log-probe
@@ -52,7 +63,7 @@ name: Delete my data empties the scan log
 - tapOn:
     id: back
 - extendedWaitUntil:
-    visible: "No stack yet."
+    visible: "Nothing to judge yet."
     timeout: 5000
 - assertVisible:
     id: open-progress

@@ -9,6 +9,7 @@ name: Save to and remove from the stack
     clearState: true
     permissions:
       camera: allow
+- runFlow: subflows/unlock.yaml
 - runFlow:
     file: subflows/seed.yaml
     env:

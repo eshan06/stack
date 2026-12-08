@@ -13,6 +13,12 @@ export const KEYS = {
   avoidList: 'stack.avoid-list.v1',
   /** Recent lookups, newest first. */
   recent: 'stack.recent.v1',
+  /** Onboarding done, its answers, the last subscription status the store gave, the reminder answer. */
+  access: 'stack.access.v1',
+  /** Development builds only: a stand-in subscription status for tests (src/data/devPass.ts). */
+  devPass: 'stack.dev-pass.v1',
+  /** Privacy, Share usage and crash reports: absent means on, the default (src/data/telemetry.ts). */
+  telemetry: 'stack.telemetry.v1',
 } as const;
 
 export async function readJson<T>(key: string): Promise<T | null> {

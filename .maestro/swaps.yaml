@@ -11,6 +11,7 @@ name: Making a swap writes a swap-made event
     clearState: true
     permissions:
       camera: allow
+- runFlow: subflows/unlock.yaml
 
 # ON Deliciously Whipped Protein Snack: Clean 37, in the bad band.
 - openLink: stack://lookup/0748927055726
@@ -57,8 +58,22 @@ name: Making a swap writes a swap-made event
 
 # Back in the app, the scan log has the swap. A fresh launch opens Home, which has Profile.
 - launchApp
-- tapOn:
-    id: open-profile
+- extendedWaitUntil:
+    visible:
+      id: home
+    timeout: 20000
+# Coming back cold plays the launch intro over Home. It takes taps while it plays and is hidden
+# from the accessibility tree, so tap until Profile opens.
+- repeat:
+    while:
+      notVisible:
+        id: profile
+    times: 3
+    commands:
+      - tapOn:
+          id: open-profile
+      - waitForAnimationToEnd:
+          timeout: 3000
 - extendedWaitUntil:
     visible:
       id: scan-log-probe
@@ -113,8 +128,22 @@ name: Making a swap writes a swap-made event
     timeout: 10000
 
 - launchApp
-- tapOn:
-    id: open-profile
+- extendedWaitUntil:
+    visible:
+      id: home
+    timeout: 20000
+# Coming back cold plays the launch intro over Home. It takes taps while it plays and is hidden
+# from the accessibility tree, so tap until Profile opens.
+- repeat:
+    while:
+      notVisible:
+        id: profile
+    times: 3
+    commands:
+      - tapOn:
+          id: open-profile
+      - waitForAnimationToEnd:
+          timeout: 3000
 - extendedWaitUntil:
     visible:
       id: scan-log-probe

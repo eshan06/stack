@@ -1,5 +1,5 @@
 import { redirectSystemPath } from '../../app/+native-intent';
-import { resetTransitions, transitionEnded, transitionStarted, whenIdle, TRANSITION_TIMEOUT_MS } from '../transitions';
+import { resetTransitions, transitionEnded, transitionStarted, waitForActiveWith, whenIdle, SETTLE_MS, TRANSITION_TIMEOUT_MS } from '../transitions';
 
 afterEach(() => {
   resetTransitions();
@@ -7,7 +7,7 @@ afterEach(() => {
 });
 
 const flush = async () => {
-  for (let i = 0; i < 6; i++) await Promise.resolve();
+  for (let i = 0; i < 20; i++) await Promise.resolve();
 };
 
 describe('navigation during a screen transition', () => {
@@ -65,11 +65,57 @@ describe('navigation during a screen transition', () => {
     jest.advanceTimersByTime(1);
     await flush();
     expect(run).toHaveBeenCalledTimes(1);
-    // The stuck count is gone, so the next request is not delayed.
+    // The stuck count is gone: the next request waits only for the first one to settle.
     const next = jest.fn();
     void whenIdle(next);
+    jest.advanceTimersByTime(SETTLE_MS);
     await flush();
     expect(next).toHaveBeenCalledTimes(1);
+  });
+
+  it('holds the next request until the transition the last one started has ended', async () => {
+    jest.useFakeTimers();
+    const order: string[] = [];
+    // Replacing the paywall with the reminder, then opening the gate (src/app/paywall.tsx).
+    void whenIdle(() => order.push('replace'));
+    const gate = whenIdle(() => order.push('gate'));
+    await flush();
+    expect(order).toEqual(['replace']);
+    // The native stack reports the fade a moment later; the gate waits for its end, not a timer.
+    jest.advanceTimersByTime(SETTLE_MS - 1);
+    transitionStarted('reminder');
+    jest.advanceTimersByTime(SETTLE_MS);
+    await flush();
+    expect(order).toEqual(['replace']);
+    transitionEnded('reminder');
+    await gate;
+    expect(order).toEqual(['replace', 'gate']);
+  });
+
+  it('runs the next request after a short wait when the last one started no transition', async () => {
+    jest.useFakeTimers();
+    const next = jest.fn();
+    void whenIdle(() => undefined);
+    void whenIdle(next);
+    await flush();
+    jest.advanceTimersByTime(SETTLE_MS - 1);
+    await flush();
+    expect(next).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(1);
+    await flush();
+    expect(next).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits for the app to be active again, as when the purchase sheet is closing', async () => {
+    let becomeActive = () => {};
+    waitForActiveWith(() => new Promise<void>((resolve) => (becomeActive = resolve)));
+    const run = jest.fn();
+    const done = whenIdle(run);
+    await flush();
+    expect(run).not.toHaveBeenCalled();
+    becomeActive();
+    await done;
+    expect(run).toHaveBeenCalledTimes(1);
   });
 
   it('keeps a failing action from blocking the ones after it', async () => {

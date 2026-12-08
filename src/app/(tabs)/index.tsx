@@ -1,10 +1,11 @@
 /**
- * Home (handoff Home A; approved boards 1 and 7a): this week's number over the week strip,
- * which opens Progress, the stack card with the swap that helps most, the tiles and the last
- * three scans. Before anything is scanned it explains the stack instead.
+ * Home (approved M6 boards 8 and 8b): the stack score card with the swap that helps most, this
+ * week's card (the change from last week, the last eight weeks and the week strip), which opens
+ * Progress, the count tiles and the last three scans. Before anything is scanned (board 8) this
+ * week's card comes first, then the score card waiting for a first scan and Start your stack.
  */
 import { router } from 'expo-router';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Card, TintIcon } from '../../ui/components';
 import type { IconName } from '../../ui/Icon';
@@ -12,7 +13,9 @@ import { useTabBarSpace } from '../../ui/TabBar';
 import { colors, layout, type } from '../../ui/theme';
 import { rankedSwaps } from '../../data/logView';
 import { useLog } from '../../data/LogState';
-import { EmptyStackCard, StackCard, ThisWeekRow, Tile, WeekStrip } from '../../features/home/HomeParts';
+import { EmptyStackCard, StackCard, Tile, Tiles, WeekCard } from '../../features/home/HomeParts';
+import { countLabel, weekDeltaSpoken } from '../../features/home/homeModel';
+import { StartList, useStartList } from '../../features/home/StartList';
 import { useSeedLink } from '../../features/home/useSeedLink';
 import { useOpenProduct } from '../../features/stack/openProduct';
 import { ListCard, NavFade, PROFILE_BUTTON, ProductRow, SectionHead, TabHeader, useHeaderTop } from '../../features/stack/parts';
@@ -35,50 +38,52 @@ export default function HomeScreen() {
   const hasScans = log.scans.length > 0;
   const fix = rankedSwaps(log.stack)[0] ?? null;
   const recent = log.scans.slice(0, 3);
+  const start = useStartList(log.stack);
   const weekLabel =
     thisWeek && thisWeek.clean !== null
-      ? `This week: ${products(thisWeek.n)} averaged Clean ${thisWeek.clean}. Opens Progress`
+      ? `This week: ${products(thisWeek.n)} averaged Clean ${thisWeek.clean}${weekDeltaSpoken(log.progress)}. Opens Progress`
       : `This week: ${lowerFirst(weekEmptyLine(weekScanned))}. Opens Progress`;
+  const weeks = log.progress.weeks.length;
+
+  const weekCard = (
+    <WeekCard
+      progress={log.progress}
+      days={log.days}
+      today={log.today}
+      hasScans={hasScans}
+      label={weekLabel}
+      onPress={() => router.push('/progress')}
+    />
+  );
+  const scoreCard =
+    log.stack.length > 0 ? (
+      <StackCard
+        average={log.stackScore}
+        size={log.stack.length}
+        line={log.stackScore.clean === null ? null : stackLine(log.stackScore.clean, log.stack)}
+        fix={fix}
+        onSwap={() => router.navigate('/swaps')}
+      />
+    ) : (
+      <EmptyStackCard hasScans={hasScans} onScan={() => router.push('/scan')} onPick={() => router.navigate('/stack')} />
+    );
 
   return (
     <View style={styles.screen} testID="home">
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.content, { paddingTop: top, paddingBottom: bottom }]}>
         <TabHeader date={dateLine(log.today)} title="Your stack" button={PROFILE_BUTTON} />
 
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={weekLabel}
-          onPress={() => router.push('/progress')}
-          disabled={!hasScans}
-          testID="open-progress"
-          style={({ pressed }) => [styles.week, pressed && { opacity: 0.7 }]}
-        >
-          <ThisWeekRow average={thisWeek && thisWeek.n > 0 ? thisWeek : null} scanned={weekScanned} />
-          <View style={styles.strip}>
-            <WeekStrip days={log.days} today={log.today} />
-          </View>
-        </Pressable>
-
-        <View style={styles.card}>
-          {log.stack.length > 0 ? (
-            <StackCard
-              average={log.stackScore}
-              size={log.stack.length}
-              line={log.stackScore.clean === null ? null : stackLine(log.stackScore.clean, log.stack)}
-              fix={fix}
-              onSwap={() => router.navigate('/swaps')}
-            />
-          ) : (
-            <EmptyStackCard hasScans={hasScans} onScan={() => router.push('/scan')} onPick={() => router.navigate('/stack')} />
-          )}
-        </View>
-
         {hasScans ? (
           <>
-            <View style={styles.tiles}>
-              <Tile value={log.history.scans.length} label="Scans" />
-              <Tile value={log.swapsMade} label="Swaps made" />
-              <Tile value={log.progress.weeks.length} label={log.progress.weeks.length === 1 ? 'Week' : 'Weeks'} />
+            <View style={styles.first}>{scoreCard}</View>
+            <View style={styles.weekAfterScore}>{weekCard}</View>
+            {start ? <StartList list={start} style={styles.section} /> : null}
+            <View style={start ? styles.section : styles.tiles}>
+              <Tiles>
+                <Tile icon="barcode" color={colors.good} value={log.history.scans.length} label={countLabel(log.history.scans.length, 'Scan')} />
+                <Tile icon="swaps" color={colors.caution} value={log.swapsMade} label={countLabel(log.swapsMade, 'Swap')} />
+                <Tile icon="chart" color={colors.bad} value={weeks} label={countLabel(weeks, 'Week')} />
+              </Tiles>
             </View>
             <SectionHead
               label="RECENT SCANS"
@@ -107,18 +112,26 @@ export default function HomeScreen() {
           </>
         ) : (
           <>
-            <Text style={[type.label, styles.recentHead]}>HOW IT WORKS</Text>
-            <Card style={styles.list}>
-              {HOW_IT_WORKS.map((row, i) => (
-                <View key={row.title} style={[styles.howRow, i > 0 && styles.divider]}>
-                  <TintIcon icon={row.icon} color={colors.muted} alpha={0.12} size={36} iconSize={18} strokeWidth={2} />
-                  <View style={styles.flex}>
-                    <Text style={type.rowTitle}>{row.title}</Text>
-                    <Text style={type.secondary}>{row.detail}</Text>
-                  </View>
-                </View>
-              ))}
-            </Card>
+            <View style={styles.first}>{weekCard}</View>
+            <View style={styles.scoreAfterWeek}>{scoreCard}</View>
+            {start ? (
+              <StartList list={start} style={styles.startHead} />
+            ) : (
+              <>
+                <Text style={[type.label, styles.startHead]}>HOW IT WORKS</Text>
+                <Card style={styles.list}>
+                  {HOW_IT_WORKS.map((row, i) => (
+                    <View key={row.title} style={[styles.howRow, i > 0 && styles.divider]}>
+                      <TintIcon icon={row.icon} color={colors.muted} alpha={0.12} size={36} iconSize={18} strokeWidth={2} />
+                      <View style={styles.flex}>
+                        <Text style={type.rowTitle}>{row.title}</Text>
+                        <Text style={type.secondary}>{row.detail}</Text>
+                      </View>
+                    </View>
+                  ))}
+                </Card>
+              </>
+            )}
           </>
         )}
       </ScrollView>
@@ -138,15 +151,20 @@ function lowerFirst(line: string): string {
   return line.charAt(0).toLowerCase() + line.slice(1);
 }
 
+// Gaps as the boards set them: 8b puts 18 between the score and week cards and 12 above Recent
+// scans; 8 puts 14 between its cards and above Start your stack. The board's 6 between the week
+// card and the tiles reads as cramped, so the tiles keep their own 10 px gap there instead.
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { paddingHorizontal: layout.side },
   flex: { flex: 1, minWidth: 0 },
-  week: { marginTop: 9 },
-  strip: { marginTop: 8 },
-  card: { marginTop: 16 },
-  tiles: { marginTop: 12, flexDirection: 'row', gap: 10 },
-  recentHead: { marginTop: 20 },
+  first: { marginTop: 9 },
+  weekAfterScore: { marginTop: 18 },
+  scoreAfterWeek: { marginTop: 14 },
+  tiles: { marginTop: 10 },
+  section: { marginTop: 18 },
+  recentHead: { marginTop: 12 },
+  startHead: { marginTop: 14 },
   list: { marginTop: 8, paddingVertical: 0 },
   howRow: { minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   divider: { borderTopWidth: 1, borderTopColor: colors.line },

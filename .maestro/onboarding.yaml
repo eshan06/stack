@@ -1,0 +1,200 @@
+# First run to a free trial (plan M6, D7 A): Welcome, the demo scan (step 1 of 4), what you take,
+# what you avoid and what you are after (steps 2 to 4), the estimate worked out from those
+# answers, the paywall with both plans and the estimate's banner, a real purchase through local StoreKit testing, the reminder ask,
+# and Home with "Start your stack" built from the answers.
+# Development builds on the simulator only: stack://dev/fresh forgets local test purchases.
+# iOS ignores touches while a screen fades in, and waitForAnimationToEnd can return before
+# the fade ends, so taps that move to the next screen tap again if nothing changed.
+appId: app.stackscan.stack
+name: Onboarding to a free trial
+---
+- launchApp:
+    clearState: true
+    permissions:
+      camera: allow
+      notifications: deny
+- runFlow:
+    file: subflows/link.yaml
+    env:
+      LINK: stack://dev/fresh
+- extendedWaitUntil:
+    visible:
+      id: welcome
+    timeout: 15000
+- assertVisible: "I read labels.*"
+# The launch intro takes taps while it plays and is hidden from the accessibility tree, so tap
+# until onboarding opens.
+- repeat:
+    while:
+      notVisible:
+        id: onboarding-scan
+    times: 3
+    commands:
+      - tapOn:
+          id: get-started
+      - waitForAnimationToEnd:
+          timeout: 3000
+
+# "Here's what a scan shows": a real golden-set bar, scored by the app's own engine.
+- extendedWaitUntil:
+    visible:
+      id: demo-card
+    timeout: 10000
+- assertVisible:
+    id: demo-clean
+    text: "Clean score 37 out of 100. Not your daily bar."
+- assertVisible: ".*Gains 71.*"
+- assertVisible: "Step 1 of 4"
+- waitForAnimationToEnd
+- tapOn:
+    id: next
+    retryTapIfNoChange: true
+
+# "What's in your stack?" (step 2 of 4): Next waits for an answer.
+- assertVisible:
+    id: onboarding-take
+- assertVisible: "Step 2 of 4"
+- waitForAnimationToEnd
+- tapOn:
+    id: next
+- assertVisible:
+    id: onboarding-take
+- tapOn:
+    id: kind-powder
+- tapOn:
+    id: kind-bar
+- tapOn:
+    id: kind-preworkout
+- waitForAnimationToEnd
+- tapOn:
+    id: next
+    retryTapIfNoChange: true
+
+# "Anything you avoid?" (step 3 of 4): one pick moves the footer from "None of these" to "Next".
+- assertVisible:
+    id: onboarding-avoid
+- assertVisible: "Step 3 of 4"
+- assertVisible: "None of these"
+- tapOn:
+    id: avoid-C10
+- assertVisible: "Next"
+- tapOn:
+    id: avoid-C8
+- waitForAnimationToEnd
+- tapOn:
+    id: next
+    retryTapIfNoChange: true
+
+# "What are you after?" (step 4 of 4): any goals; "Just the scores" clears them.
+- assertVisible:
+    id: onboarding-goal
+- assertVisible: "Step 4 of 4"
+- tapOn:
+    id: goal-feel
+# On a small phone the last row scrolls up from under the footer.
+- scrollUntilVisible:
+    element:
+      id: goal-none
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: goal-none
+- scrollUntilVisible:
+    element:
+      id: goal-lean
+    direction: UP
+    centerElement: true
+- tapOn:
+    id: goal-lean
+- tapOn:
+    id: goal-energy
+- waitForAnimationToEnd
+- tapOn:
+    id: next
+    retryTapIfNoChange: true
+
+# The estimate, from a typical bar, powder and pre-workout in the catalog against their top
+# swaps (board 5): the goals' facts first, then the avoid list.
+- assertVisible:
+    id: onboarding-estimate
+- assertVisible: "Your kind of stack."
+- assertVisible:
+    id: estimate-by
+    text: "Three swaps by .*"
+- assertVisible:
+    id: estimate-chart
+- assertVisible: "Clean 87 to 92"
+- assertVisible:
+    id: fact-lean
+    text: "80 fewer calories a day.*"
+- assertVisible:
+    id: fact-energy
+    text: "Caffeine back in range.*"
+- assertVisible:
+    id: fact-avoid
+    text: "Seed oils gone.*"
+- assertNotVisible: "Which ones do you have?"
+- waitForAnimationToEnd
+- tapOn:
+    id: next
+    retryTapIfNoChange: true
+
+# The paywall: prices and the free days come from the store, never the app.
+- extendedWaitUntil:
+    visible:
+      id: subscribe
+    timeout: 15000
+- assertVisible:
+    id: paywall
+- assertVisible:
+    id: estimate-chip
+- assertVisible: ".*An estimate: 80 fewer calories a day.*"
+- assertVisible:
+    id: trial-timeline
+- assertVisible: "Start 3-day free trial"
+- assertVisible: ".*\\$29\\.99 a year.*"
+# On a small phone the plans scroll up from under the footer.
+- scrollUntilVisible:
+    element:
+      id: plan-monthly
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: plan-monthly
+- scrollUntilVisible:
+    element:
+      id: monthly-note
+    direction: UP
+- assertVisible:
+    id: monthly-note
+- assertVisible: "Subscribe for \\$9\\.99 a month"
+- tapOn:
+    id: plan-yearly
+- assertVisible: "Start 3-day free trial"
+- tapOn:
+    id: subscribe
+- runFlow: subflows/buy.yaml
+
+# A trial started: the reminder ask, then Home.
+- extendedWaitUntil:
+    visible:
+      id: reminder-ask
+    timeout: 15000
+- assertVisible: "You're in."
+- tapOn:
+    id: not-now
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible:
+      id: home
+    timeout: 15000
+- assertVisible:
+    id: start-list
+- assertVisible:
+    id: start-powder
+- assertVisible:
+    id: start-preworkout
+- assertVisible:
+    id: start-bar
+- assertNotVisible:
+    id: start-shake

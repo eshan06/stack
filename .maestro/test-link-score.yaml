@@ -8,6 +8,7 @@ name: Test link shows the right Gains score
     clearState: true
     permissions:
       camera: allow
+- runFlow: subflows/unlock.yaml
 
 # A protein bar: Quest Coconut Cashew, 20 g protein in 190 kcal.
 - openLink: stack://lookup/0888849000470

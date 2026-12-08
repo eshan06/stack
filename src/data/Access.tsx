@@ -1,0 +1,283 @@
+/**
+ * Getting in (D7 A, a hard paywall after onboarding): which part of the app is open, the two plans
+ * as the store prices them, buying, restoring and the trial reminder. The root layout shows
+ * Welcome, the paywall or the app from `gate` (src/app/_layout.tsx).
+ *
+ * The phone's last known status opens the right screen at once; the store's answer follows and
+ * wins. The store is asked again when the app comes back to the front and whenever it reports
+ * a change (a renewal, a cancellation, a refund).
+ */
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { AppState as RNAppState } from 'react-native';
+
+import type { Goal, Kind } from '../core/onboarding';
+import { planOf, type Entitlement, type PlanKey, type Plans } from '../core/plans';
+import { endedAt, endedKind, FRESH, gateFor, loadAccess, saveAccess, type Gate, type SavedAccess } from './accessStore';
+import { clearDevPass, isLocalStoreAction, loadDevPass, onDevPass, passAccess, type DevPass } from './devPass';
+import { subscriptionStore, type PurchaseResult } from './purchases';
+import { track } from './telemetry';
+import { askPermission, permission, reminderPlan, syncReminder } from './trialReminder';
+
+export type PlansState = { state: 'loading' } | { state: 'ready'; plans: Plans } | { state: 'unavailable' };
+
+type Access = {
+  ready: boolean;
+  gate: Gate;
+  onboarded: boolean;
+  kinds: Kind[];
+  goals: Goal[];
+  entitlement: Entitlement;
+  /** Set when the paywall shows because a trial or plan lapsed. */
+  ended: 'trial' | 'plan' | null;
+  /** When it lapsed, if known. */
+  endedAt: number | null;
+  /** The trial reminder: null until asked. */
+  reminder: boolean | null;
+  plans: PlansState;
+  reloadPlans: () => void;
+  setKinds: (kinds: Kind[]) => void;
+  setGoals: (goals: Goal[]) => void;
+  /** The last onboarding step: from here the app opens on the paywall, not Welcome. */
+  finishOnboarding: () => void;
+  /**
+   * Buys a plan. On success the new status is returned but not yet applied, so the paywall can
+   * move to the reminder ask before the app opens behind it; it then calls `commit`.
+   */
+  purchase: (plan: PlanKey) => Promise<{ result: PurchaseResult; entitlement: Entitlement | null }>;
+  commit: (entitlement: Entitlement) => void;
+  /** Null when the store could not be reached. */
+  restore: (where: 'welcome' | 'paywall' | 'subscription') => Promise<Entitlement | null>;
+  manage: () => Promise<void>;
+  /** Turns the reminder on (asking for notifications the first time) or off; returns the permission. */
+  setReminder: (on: boolean) => Promise<'granted' | 'denied' | 'undetermined'>;
+  /** "Delete my data": forgets the onboarding answers and the reminder answer. */
+  forgetAnswers: () => Promise<void>;
+};
+
+const Context = createContext<Access | null>(null);
+
+export function AccessProvider({ children }: { children: ReactNode }) {
+  const store = useMemo(() => subscriptionStore(), []);
+  const [saved, setSaved] = useState<SavedAccess>(FRESH);
+  const [ready, setReady] = useState(false);
+  const [fresh, setFresh] = useState(false);
+  const [plans, setPlans] = useState<PlansState>({ state: 'loading' });
+  const [now, setNow] = useState(() => Date.now());
+  const devPass = useRef<DevPass | null>(null);
+  // A purchase in flight: the store's own change report must not open the app under the paywall.
+  const holding = useRef(false);
+
+  const update = useCallback((change: (s: SavedAccess) => SavedAccess) => {
+    setSaved((s) => {
+      const next = change(s);
+      void saveAccess(next);
+      return next;
+    });
+  }, []);
+
+  const applyEntitlement = useCallback(
+    (e: Entitlement) => {
+      setFresh(true);
+      setNow(Date.now());
+      update((s) => ({ ...s, entitlement: e, checkedAt: Date.now(), lastActive: e.active ? e : s.lastActive }));
+    },
+    [update],
+  );
+
+  const refresh = useCallback(async () => {
+    if (devPass.current || holding.current) return;
+    try {
+      const e = await store.status();
+      if (!holding.current && !devPass.current) applyEntitlement(e);
+    } catch (err) {
+      console.warn('subscription status unavailable', err);
+      setNow(Date.now());
+    }
+  }, [store, applyEntitlement]);
+
+  const reloadPlans = useCallback(() => {
+    setPlans({ state: 'loading' });
+    store
+      .plans()
+      .then((p) => setPlans(p ? { state: 'ready', plans: p } : { state: 'unavailable' }))
+      .catch((err) => {
+        console.warn('plans unavailable', err);
+        setPlans({ state: 'unavailable' });
+      });
+  }, [store]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const [loaded, pass] = await Promise.all([loadAccess(), __DEV__ ? loadDevPass() : Promise.resolve(null)]);
+      if (cancelled) return;
+      devPass.current = pass;
+      setSaved(pass ? passAccess(pass, loaded, Date.now()) : loaded);
+      setReady(true);
+      reloadPlans();
+      void refresh();
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [refresh, reloadPlans]);
+
+  useEffect(() => store.onChange(() => void refresh().then(reloadPlans)), [store, refresh, reloadPlans]);
+
+  useEffect(() => {
+    const sub = RNAppState.addEventListener('change', (state) => {
+      if (state === 'active') void refresh();
+    });
+    return () => sub.remove();
+  }, [refresh]);
+
+  useEffect(() => {
+    if (!__DEV__) return;
+    return onDevPass((pass) => {
+      const real = isLocalStoreAction(pass);
+      devPass.current = real ? null : pass;
+      setFresh(true);
+      setNow(Date.now());
+      update((s) => passAccess(pass, s, Date.now()));
+      if (real) void refresh().then(reloadPlans);
+    });
+  }, [update, refresh, reloadPlans]);
+
+  // A remembered status that is about to run out re-checks itself at its end date.
+  useEffect(() => {
+    const end = saved.entitlement.active ? saved.entitlement.expiresAt : undefined;
+    if (end === undefined) return;
+    const wait = end - Date.now() + 1000;
+    if (wait <= 0 || wait > 2 ** 31 - 1) return;
+    const timer = setTimeout(() => {
+      setNow(Date.now());
+      void refresh();
+    }, wait);
+    return () => clearTimeout(timer);
+  }, [saved.entitlement, refresh]);
+
+  // Keeps the scheduled reminder in step with the subscription and the person's answer.
+  useEffect(() => {
+    if (!ready || plans.state !== 'ready') return;
+    const key = planOf(saved.entitlement.productId);
+    const product = key ? plans.plans[key] : null;
+    void syncReminder(saved.reminder ? reminderPlan(saved.entitlement, product, Date.now()) : null);
+  }, [ready, plans, saved.entitlement, saved.reminder]);
+
+  const leaveDevPass = useCallback(async () => {
+    if (!devPass.current) return;
+    devPass.current = null;
+    await clearDevPass();
+  }, []);
+
+  const purchase = useCallback(
+    async (plan: PlanKey) => {
+      holding.current = true;
+      const trial = plans.state === 'ready' && plans.plans[plan].trial !== null;
+      let result: PurchaseResult = 'failed';
+      try {
+        result = await store.purchase(plan);
+        if (result !== 'purchased') return { result, entitlement: null };
+        const e = await store.status();
+        await leaveDevPass();
+        return { result, entitlement: e };
+      } catch (err) {
+        console.warn('purchase failed', err);
+        return { result, entitlement: null };
+      } finally {
+        track({ name: 'purchase', props: { plan, result, trial } });
+        if (result !== 'purchased') holding.current = false;
+      }
+    },
+    [store, plans, leaveDevPass],
+  );
+
+  const commit = useCallback(
+    (e: Entitlement) => {
+      holding.current = false;
+      applyEntitlement(e);
+      reloadPlans();
+    },
+    [applyEntitlement, reloadPlans],
+  );
+
+  const restore = useCallback(
+    async (where: 'welcome' | 'paywall' | 'subscription') => {
+      try {
+        const e = await store.restore();
+        track({ name: 'restore', props: { where, active: e.active } });
+        if (e.active) await leaveDevPass();
+        if (!devPass.current) {
+          if (e.active && where === 'welcome') update((s) => ({ ...s, onboarded: true }));
+          applyEntitlement(e);
+        }
+        reloadPlans();
+        return e;
+      } catch (err) {
+        console.warn('restore failed', err);
+        return null;
+      }
+    },
+    [store, update, applyEntitlement, leaveDevPass, reloadPlans],
+  );
+
+  const manage = useCallback(async () => {
+    try {
+      await store.manage();
+    } finally {
+      void refresh();
+    }
+  }, [store, refresh]);
+
+  const setReminder = useCallback(
+    async (on: boolean) => {
+      let status = await permission().catch(() => 'undetermined' as const);
+      if (on && status === 'undetermined') status = await askPermission().catch(() => 'denied' as const);
+      update((s) => ({ ...s, reminder: on }));
+      track({ name: 'trial_reminder', props: { on, permission: status } });
+      return status;
+    },
+    [update],
+  );
+
+  const setKinds = useCallback((kinds: Kind[]) => update((s) => ({ ...s, kinds })), [update]);
+  const setGoals = useCallback((goals: Goal[]) => update((s) => ({ ...s, goals })), [update]);
+  const finishOnboarding = useCallback(() => update((s) => ({ ...s, onboarded: true })), [update]);
+  const forgetAnswers = useCallback(async () => {
+    update((s) => ({ ...s, kinds: [], goals: [], reminder: null }));
+  }, [update]);
+
+  const gate = gateFor(saved, now, fresh);
+  const value = useMemo<Access>(
+    () => ({
+      ready,
+      gate,
+      onboarded: saved.onboarded,
+      kinds: saved.kinds,
+      goals: saved.goals,
+      entitlement: saved.entitlement,
+      ended: endedKind(saved),
+      endedAt: endedAt(saved, now),
+      reminder: saved.reminder,
+      plans,
+      reloadPlans,
+      setKinds,
+      setGoals,
+      finishOnboarding,
+      purchase,
+      commit,
+      restore,
+      manage,
+      setReminder,
+      forgetAnswers,
+    }),
+    [ready, gate, saved, now, plans, reloadPlans, setKinds, setGoals, finishOnboarding, purchase, commit, restore, manage, setReminder, forgetAnswers],
+  );
+  return <Context.Provider value={value}>{children}</Context.Provider>;
+}
+
+export function useAccess(): Access {
+  const value = useContext(Context);
+  if (!value) throw new Error('useAccess needs AccessProvider');
+  return value;
+}

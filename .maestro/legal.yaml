@@ -1,0 +1,68 @@
+# Privacy, terms and disclosures (plan M6): from Profile, and from the paywall before buying.
+appId: app.stackscan.stack
+name: Privacy policy, terms and disclosures
+---
+- launchApp:
+    clearState: true
+    permissions:
+      camera: allow
+- runFlow: subflows/unlock.yaml
+- tapOn:
+    id: open-profile
+- scrollUntilVisible:
+    element:
+      id: open-legal
+    direction: DOWN
+- tapOn:
+    id: open-legal
+- assertVisible:
+    id: legal
+- assertVisible: "Not medical advice"
+- assertVisible: "Scores are never for sale"
+- tapOn:
+    id: open-privacy
+- assertVisible:
+    id: legal-privacy
+- assertVisible: "THE SHORT VERSION"
+- assertVisible:
+    id: share-reports
+- tapOn:
+    id: legal-row-leaves
+- assertVisible:
+    id: legal-what-leaves
+- tapOn:
+    id: back
+- tapOn:
+    id: back
+- tapOn:
+    id: open-terms
+- assertVisible:
+    id: legal-terms
+- tapOn:
+    id: legal-row-scores
+- assertVisible:
+    id: legal-scores
+- tapOn:
+    id: back
+
+# The paywall links to both before anyone pays.
+- runFlow:
+    file: subflows/link.yaml
+    env:
+      LINK: stack://dev/ended
+- extendedWaitUntil:
+    visible:
+      id: paywall-ended
+    timeout: 15000
+- tapOn:
+    id: open-terms
+- assertVisible:
+    id: legal-terms
+- tapOn:
+    id: back
+- assertVisible:
+    id: paywall-ended
+- tapOn:
+    id: open-privacy
+- assertVisible:
+    id: legal-privacy
