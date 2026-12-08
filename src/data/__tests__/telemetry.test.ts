@@ -41,6 +41,7 @@ function fakes(saved: boolean | null = null, keys = { analytics: true, crashes: 
           return { start: () => void log.push('crashes start'), stop: async () => void log.push('crashes stop') };
         }
       : null,
+    forgetAnalyticsId: async () => void log.push('analytics id forgotten'),
     readChoice: async () => choice,
     saveChoice: async (on) => {
       choice = on;
@@ -152,8 +153,8 @@ describe('share usage and crash reports', () => {
     expect(t.sharing()).toBe(false);
     expect(f.saved()).toBe(false);
     expect(f.sent).toEqual([]);
-    expect(f.log).toContain('analytics reset');
-    expect(f.log).not.toContain('analytics in');
+    expect(f.log).toEqual(['analytics id forgotten']);
+    expect(f.loads()).toEqual({ analytics: 0, crashes: 0 });
   });
 
   it('delete my data while on resets the ID of the running library and stays on', async () => {

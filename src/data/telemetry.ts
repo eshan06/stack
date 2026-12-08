@@ -13,6 +13,7 @@
  * off neither library starts at launch. On is the default, as the policy says, and Delete my
  * data keeps the choice and only starts a new random ID.
  */
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import { useSyncExternalStore } from 'react';
 
@@ -49,6 +50,8 @@ export type TelemetryDeps = {
   analytics: (() => Promise<AnalyticsClient>) | null;
   /** Loads the crash reporter, which asks `allowed` before each report; null when the build has no key. */
   crashes: ((allowed: () => boolean) => Promise<CrashReporter>) | null;
+  /** Erases the analytics library's saved random ID without loading the library. */
+  forgetAnalyticsId: () => Promise<void>;
   /** The saved choice; null when none was made. */
   readChoice: () => Promise<boolean | null>;
   /** Saves the choice; null forgets it, back to the default. */
@@ -112,9 +115,9 @@ export function createTelemetry(deps: TelemetryDeps) {
       } else {
         analyticsLive = false;
         early = null;
-        if (resetPending) {
-          client ??= await deps.analytics();
-          client.reset();
+        if (resetPending && deps.analytics) {
+          if (client) client.reset();
+          else await deps.forgetAnalyticsId();
           resetPending = false;
         }
         if (client && !client.optedOut) {
@@ -239,6 +242,10 @@ const telemetry = createTelemetry({
         };
       }
     : null,
+  forgetAnalyticsId: async () => {
+    const stored = await AsyncStorage.getAllKeys();
+    await remove(...stored.filter((k) => /posthog/i.test(k)));
+  },
   readChoice: async () => {
     const saved = await readJson<{ share?: unknown }>(KEYS.telemetry);
     return typeof saved?.share === 'boolean' ? saved.share : null;
