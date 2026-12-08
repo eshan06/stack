@@ -24,6 +24,10 @@ name: Label photo reads a label and checks it
 - extendedWaitUntil:
     visible: "Never seen this one."
     timeout: 20000
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/not-found/.*"
 # The button starts below the fold on a small phone, so scroll to it before asserting.
 - scrollUntilVisible:
     element:

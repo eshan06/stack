@@ -64,9 +64,9 @@ function play(value: SharedValue<number>, track: Track) {
 
 /**
  * The overlay. `onFirstFrame` runs once its first frame (or, when it has already played, nothing)
- * is on screen: the moment to hide the native splash.
+ * is on screen: the moment to hide the native splash. `onDone` runs once, when the overlay is gone.
  */
-export function LaunchIntro({ onFirstFrame }: { onFirstFrame: () => void }) {
+export function LaunchIntro({ onFirstFrame, onDone }: { onFirstFrame: () => void; onDone?: () => void }) {
   const window = useWindowDimensions();
   const [skip] = useState(() => played);
   // Unknown until Reduce Motion answers; the still frame shows meanwhile.
@@ -127,6 +127,13 @@ export function LaunchIntro({ onFirstFrame }: { onFirstFrame: () => void }) {
     ];
     return () => timers.forEach(clearTimeout);
   }, [mode, lidLift, lidTurn, shake, wordRise, wordShown, cover]);
+
+  const doneRef = useRef(false);
+  useEffect(() => {
+    if (phase !== 'done' || doneRef.current) return;
+    doneRef.current = true;
+    onDone?.();
+  }, [phase, onDone]);
 
   // Leaving mid-intro ends it, so coming back lands on the app, not on the rest of the intro.
   useEffect(() => {

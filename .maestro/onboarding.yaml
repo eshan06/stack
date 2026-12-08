@@ -3,8 +3,7 @@
 # answers, the paywall with both plans and the estimate's banner, a real purchase through local StoreKit testing, the reminder ask,
 # and Home with "Start your stack" built from the answers.
 # Development builds on the simulator only: stack://dev/fresh forgets local test purchases.
-# iOS ignores touches while a screen fades in, and waitForAnimationToEnd can return before
-# the fade ends, so taps that move to the next screen tap again if nothing changed.
+# Taps wait for the dev-only app-ready probe (src/ui/ReadyProbe.tsx), which shows once a screen takes touches.
 appId: app.stackscan.stack
 name: Onboarding to a free trial
 ---
@@ -22,18 +21,16 @@ name: Onboarding to a free trial
       id: welcome
     timeout: 15000
 - assertVisible: "I read labels.*"
-# The launch intro takes taps while it plays and is hidden from the accessibility tree, so tap
-# until onboarding opens.
-- repeat:
-    while:
-      notVisible:
-        id: onboarding-scan
-    times: 3
-    commands:
-      - tapOn:
-          id: get-started
-      - waitForAnimationToEnd:
-          timeout: 3000
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/welcome"
+- tapOn:
+    id: get-started
+- extendedWaitUntil:
+    visible:
+      id: onboarding-scan
+    timeout: 10000
 
 # "Here's what a scan shows": a real golden-set bar, scored by the app's own engine.
 - extendedWaitUntil:
@@ -45,16 +42,21 @@ name: Onboarding to a free trial
     text: "Clean score 37 out of 100. Not your daily bar."
 - assertVisible: ".*Gains 71.*"
 - assertVisible: "Step 1 of 4"
-- waitForAnimationToEnd
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/onboarding/scan"
 - tapOn:
     id: next
-    retryTapIfNoChange: true
 
 # "What's in your stack?" (step 2 of 4): Next waits for an answer.
 - assertVisible:
     id: onboarding-take
 - assertVisible: "Step 2 of 4"
-- waitForAnimationToEnd
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/onboarding/take"
 - tapOn:
     id: next
 - assertVisible:
@@ -65,30 +67,34 @@ name: Onboarding to a free trial
     id: kind-bar
 - tapOn:
     id: kind-preworkout
-- waitForAnimationToEnd
 - tapOn:
     id: next
-    retryTapIfNoChange: true
 
 # "Anything you avoid?" (step 3 of 4): one pick moves the footer from "None of these" to "Next".
 - assertVisible:
     id: onboarding-avoid
 - assertVisible: "Step 3 of 4"
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/onboarding/avoid"
 - assertVisible: "None of these"
 - tapOn:
     id: avoid-C10
 - assertVisible: "Next"
 - tapOn:
     id: avoid-C8
-- waitForAnimationToEnd
 - tapOn:
     id: next
-    retryTapIfNoChange: true
 
 # "What are you after?" (step 4 of 4): any goals; "Just the scores" clears them.
 - assertVisible:
     id: onboarding-goal
 - assertVisible: "Step 4 of 4"
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/onboarding/goal"
 - tapOn:
     id: goal-feel
 # On a small phone the last row scrolls up from under the footer.
@@ -108,10 +114,8 @@ name: Onboarding to a free trial
     id: goal-lean
 - tapOn:
     id: goal-energy
-- waitForAnimationToEnd
 - tapOn:
     id: next
-    retryTapIfNoChange: true
 
 # The estimate, from a typical bar, powder and pre-workout in the catalog against their top
 # swaps (board 5): the goals' facts first, then the avoid list.
@@ -134,12 +138,18 @@ name: Onboarding to a free trial
     id: fact-avoid
     text: "Seed oils gone.*"
 - assertNotVisible: "Which ones do you have?"
-- waitForAnimationToEnd
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/onboarding/estimate"
 - tapOn:
     id: next
-    retryTapIfNoChange: true
 
 # The paywall: prices and the free days come from the store, never the app.
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/paywall"
 - extendedWaitUntil:
     visible:
       id: subscribe
@@ -181,9 +191,12 @@ name: Onboarding to a free trial
       id: reminder-ask
     timeout: 15000
 - assertVisible: "You're in."
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/reminder"
 - tapOn:
     id: not-now
-    retryTapIfNoChange: true
 - extendedWaitUntil:
     visible:
       id: home

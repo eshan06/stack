@@ -88,6 +88,19 @@ export function whenIdle<T>(action: () => T): Promise<T> {
   return run;
 }
 
+/**
+ * Resolves once the navigation that just happened has settled: a transition reported within
+ * SETTLE_MS has ended, or SETTLE_MS has passed with none reported. For the dev-only ready probe
+ * (src/ui/ReadyProbe.tsx), which tells the end-to-end flows when a screen takes touches.
+ */
+export function settleAfterNavigation(): Promise<void> {
+  running.set(
+    SETTLING,
+    setTimeout(() => transitionEnded(SETTLING), SETTLE_MS),
+  );
+  return idle();
+}
+
 /** For tests: forget every running transition and waiter. */
 export function resetTransitions(): void {
   for (const timer of running.values()) clearTimeout(timer);

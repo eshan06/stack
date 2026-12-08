@@ -15,6 +15,7 @@ import { LogStateProvider } from '../data/LogState';
 import { startTelemetry } from '../data/telemetry';
 import { REMINDER_URL, showWhileOpen } from '../data/trialReminder';
 import { LaunchIntro } from '../features/launch/LaunchIntro';
+import { ReadyProbe } from '../ui/ReadyProbe';
 import { colors } from '../ui/theme';
 
 void SplashScreen.preventAutoHideAsync();
@@ -182,11 +183,14 @@ function WhenReady({ fontsReady, children }: { fontsReady: boolean; children: Re
   const access = useAccess();
   const show = fontsReady && ready && access.ready;
   const hideSplash = useCallback(() => void SplashScreen.hideAsync(), []);
+  const [introDone, setIntroDone] = useState(false);
+  const onIntroDone = useCallback(() => setIntroDone(true), []);
   if (!show) return null;
   return (
     <>
       {children}
-      <LaunchIntro onFirstFrame={hideSplash} />
+      <LaunchIntro onFirstFrame={hideSplash} onDone={onIntroDone} />
+      <ReadyProbe introDone={introDone} />
     </>
   );
 }

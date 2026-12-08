@@ -1,0 +1,10 @@
+# Waits until the app takes touches on a screen: the launch intro is gone and the navigation to the
+# screen has settled. The development-only probe (src/ui/ReadyProbe.tsx) shows "ready <pathname>".
+# READY is a regex for the pathname, for example "/welcome" or "/result/.*".
+appId: app.stackscan.stack
+---
+- extendedWaitUntil:
+    visible:
+      id: app-ready
+      text: "ready ${READY}"
+    timeout: 15000

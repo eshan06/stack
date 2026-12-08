@@ -1,5 +1,5 @@
 import { redirectSystemPath } from '../../app/+native-intent';
-import { resetTransitions, transitionEnded, transitionStarted, waitForActiveWith, whenIdle, SETTLE_MS, TRANSITION_TIMEOUT_MS } from '../transitions';
+import { resetTransitions, settleAfterNavigation, transitionEnded, transitionStarted, waitForActiveWith, whenIdle, SETTLE_MS, TRANSITION_TIMEOUT_MS } from '../transitions';
 
 afterEach(() => {
   resetTransitions();
@@ -144,5 +144,49 @@ describe('links during a screen transition', () => {
   it('leaves other links alone without waiting', async () => {
     transitionStarted('a');
     await expect(redirectSystemPath({ path: '/profile', initial: false })).resolves.toBe('/profile');
+  });
+});
+
+describe('settling after a navigation', () => {
+  const track = () => {
+    const done = jest.fn();
+    void settleAfterNavigation().then(done);
+    return done;
+  };
+
+  it('resolves after SETTLE_MS when no transition is reported', async () => {
+    jest.useFakeTimers();
+    const done = track();
+    jest.advanceTimersByTime(SETTLE_MS - 1);
+    await flush();
+    expect(done).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(1);
+    await flush();
+    expect(done).toHaveBeenCalledTimes(1);
+  });
+
+  it('stays pending until a transition reported within SETTLE_MS has ended', async () => {
+    jest.useFakeTimers();
+    const done = track();
+    jest.advanceTimersByTime(SETTLE_MS - 1);
+    transitionStarted('next');
+    jest.advanceTimersByTime(SETTLE_MS);
+    await flush();
+    expect(done).not.toHaveBeenCalled();
+    transitionEnded('next');
+    await flush();
+    expect(done).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not resolve while another transition runs', async () => {
+    jest.useFakeTimers();
+    transitionStarted('other');
+    const done = track();
+    jest.advanceTimersByTime(SETTLE_MS);
+    await flush();
+    expect(done).not.toHaveBeenCalled();
+    transitionEnded('other');
+    await flush();
+    expect(done).toHaveBeenCalledTimes(1);
   });
 });
