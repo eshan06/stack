@@ -11,6 +11,7 @@ import { seedPlan } from '../seed';
 
 jest.unmock('../scanLogStore');
 jest.mock('expo-sqlite', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- jest.mock factories cannot use imports
   const { DatabaseSync: Sync } = require('node:sqlite');
   const raw = new Sync(':memory:');
   let inTransaction = false;

@@ -280,7 +280,7 @@ The Maestro flows in `.maestro/` need [Maestro](https://docs.maestro.dev) and a 
 - `progress.yaml` checks Progress against seeded logs of 1 week, 3 weeks and 20 weeks, and one with a rules change: the header numbers, the change from last week, the chart's points and the method note.
 - `swaps.yaml` opens a low-scoring bar's swaps, a priced pick and its store, then a pick with no price yet from See all and its web search, and checks that each writes one "swap made"; it needs the no-price candidates loaded (`npm run candidates:load:local` in `worker/`).
 
-`stack.yaml` and `progress.yaml` need no API: they start from seeded logs, which a development build opens with `stack://seed/<name>` (`empty`, `1-week`, `3-weeks`, `20-weeks` or `method-change`; see `src/data/seed.ts`).
+`stack.yaml` and `progress.yaml` need no API: they start from seeded logs, which a development build opens with `stack://seed/<name>` (`empty`, `1-week`, `3-weeks`, `20-weeks`, `method-change` or `swap-day`; see `src/data/seed.ts`).
 A seed replaces the scan log on the simulator, so it is also the quickest way to look at Home, Progress and the stack by hand:
 
 ```sh
