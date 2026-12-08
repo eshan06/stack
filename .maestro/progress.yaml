@@ -36,7 +36,7 @@ name: Progress shows the right points, header and note
     timeout: 15000
 - assertVisible:
     id: head-stack
-    text: "Stack: Clean 94, Average of 2 products"
+    text: "Stack: Clean 94, 2 products in your stack"
 - assertVisible:
     id: progress-chart
     text: "Clean by week: \\w+ \\d+ 84 so far\\. Stack 94\\. One week in\\. I draw the line after week two\\."
@@ -65,7 +65,7 @@ name: Progress shows the right points, header and note
     timeout: 15000
 - assertVisible:
     id: head-stack
-    text: "Stack: Clean 88, Average of 3 products"
+    text: "Stack: Clean 88, 3 products in your stack"
 - assertVisible:
     id: week-change
     text: "Up 2 from last week."
@@ -101,7 +101,7 @@ name: Progress shows the right points, header and note
     timeout: 15000
 - assertVisible:
     id: head-stack
-    text: "Stack: Clean 89, Average of 4 products"
+    text: "Stack: Clean 89, 4 products in your stack"
 - assertVisible:
     id: week-change
     text: "Up 6 from last week."

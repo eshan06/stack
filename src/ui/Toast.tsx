@@ -48,12 +48,9 @@ export function Toast({ message, bottom, testID = 'toast' }: { message: (ToastMe
     >
       <TintIcon icon={message.icon} color={message.color} alpha={0.18} size={36} iconSize={18} strokeWidth={2.6} />
       <View style={styles.text}>
-        <Text style={type.rowTitle} numberOfLines={1}>
-          {message.title}
-        </Text>
-        <Text style={[type.secondary, styles.tabular]} numberOfLines={2}>
-          {message.detail}
-        </Text>
+        {/* Both lines wrap, never truncate: the detail can run long on a narrow phone or at a large text size. */}
+        <Text style={type.rowTitle}>{message.title}</Text>
+        <Text style={[type.secondary, styles.tabular]}>{message.detail}</Text>
       </View>
       {message.action ? (
         <Pressable

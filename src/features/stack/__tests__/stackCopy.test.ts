@@ -1,7 +1,21 @@
 import { labelSlots, shortVersion } from '../../progress/ProgressChart';
 import { cardTiles } from '../../share/ShareCard';
 import type { StackEntry } from '../../../data/logView';
-import { averageLine, dayHeading, products, ringKind, savedDetail, stackLine, stackScoreAside, weekEmptyLine, whenLine } from '../stackCopy';
+import {
+  averageLine,
+  dayHeading,
+  leavesSomeOut,
+  products,
+  ringKind,
+  savedDetail,
+  stackCardLabel,
+  stackCardNote,
+  stackHeadLine,
+  stackLine,
+  stackScoreAside,
+  weekEmptyLine,
+  whenLine,
+} from '../stackCopy';
 
 const NY = -300;
 
@@ -96,19 +110,51 @@ describe('share card tiles', () => {
   });
 });
 
-describe('saving a product to the stack', () => {
-  it('names the score and how many products it averages, as the Stack tab does', () => {
-    expect(savedDetail({ n: 4, clean: 88, nGains: 4, gains: 70 }, true)).toBe('Stack score 88 · Average of 4 products');
-    expect(savedDetail({ n: 1, clean: 70, nGains: 0, gains: null }, true)).toBe('Stack score 70 · Average of 1 product');
+// Expected words come from the approved boards (1-home: "STACK SCORE · 5 PRODUCTS";
+// 6b: "Stack score 78 · 6 products"; 2a-progress: "5 products in your stack"; 5a-stack:
+// "Average of 4 products") and from Firstmate's decision 010 for stacks with unscored products.
+const avg = (n: number, clean: number | null) => ({ n, clean, nGains: n, gains: clean });
+
+describe('the count beside a stack score', () => {
+  it('is the stack size, worded as on the boards, when every product has a Clean score', () => {
+    expect(stackCardLabel(avg(5, 78), 5)).toBe('STACK SCORE · 5 PRODUCTS');
+    expect(stackCardLabel(avg(1, 78), 1)).toBe('STACK SCORE · 1 PRODUCT');
+    expect(stackCardNote(avg(5, 78), 5)).toBeNull();
+    expect(stackHeadLine(avg(5, 78), 5)).toBe('5 products in your stack');
   });
 
-  it('says so when the product just saved has no Clean score and so is not in the average', () => {
-    expect(savedDetail({ n: 3, clean: 88, nGains: 3, gains: 90 }, false)).toBe('No Clean score · Average of 3 products');
-    expect(savedDetail({ n: 0, clean: null, nGains: 1, gains: 70 }, false)).toBe('No Clean score yet');
+  it('says how many products it averages when some in the stack have no Clean score', () => {
+    expect(leavesSomeOut(avg(3, 88), 4)).toBe(true);
+    expect(stackCardLabel(avg(3, 88), 4)).toBe('STACK SCORE');
+    expect(stackCardNote(avg(3, 88), 4)).toBe('Average of 3 products');
+    expect(stackHeadLine(avg(3, 88), 4)).toBe('Average of 3 products');
   });
 
-  it('uses the same words as the Stack tab for the count', () => {
+  it('has no average to describe when no product has a Clean score', () => {
+    expect(leavesSomeOut(avg(0, null), 2)).toBe(false);
+    expect(stackCardLabel(avg(0, null), 2)).toBe('STACK SCORE');
+    expect(stackCardNote(avg(0, null), 2)).toBeNull();
+    expect(stackHeadLine(avg(0, null), 2)).toBe('2 products in your stack');
+  });
+
+  it('uses the Stack tab\'s words for an average', () => {
     expect(averageLine({ n: 3 })).toBe('Average of 3 products');
+  });
+});
+
+describe('saving a product to the stack', () => {
+  it('names the score and the stack size, as board 6b does', () => {
+    expect(savedDetail(avg(6, 78), true, 6)).toBe('Stack score 78 · 6 products');
+    expect(savedDetail(avg(1, 70), true, 1)).toBe('Stack score 70 · 1 product');
+  });
+
+  it('names the products averaged when the stack holds some with no Clean score', () => {
+    expect(savedDetail(avg(3, 88), true, 4)).toBe('Stack score 88 · Average of 3 products');
+  });
+
+  it('says "No Clean score yet" when the product just saved has none', () => {
+    expect(savedDetail(avg(3, 88), false, 4)).toBe('No Clean score yet');
+    expect(savedDetail(avg(0, null), false, 1)).toBe('No Clean score yet');
   });
 });
 

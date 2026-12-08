@@ -4,7 +4,7 @@
  * three scans. Before anything is scanned it explains the stack instead.
  */
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Card, TintIcon } from '../../ui/components';
 import type { IconName } from '../../ui/Icon';
@@ -13,6 +13,7 @@ import { colors, layout, type } from '../../ui/theme';
 import { rankedSwaps } from '../../data/logView';
 import { useLog } from '../../data/LogState';
 import { EmptyStackCard, StackCard, ThisWeekRow, Tile, WeekStrip } from '../../features/home/HomeParts';
+import { useSeedLink } from '../../features/home/useSeedLink';
 import { useOpenProduct } from '../../features/stack/openProduct';
 import { ListCard, NavFade, PROFILE_BUTTON, ProductRow, SectionHead, TabHeader, useHeaderTop } from '../../features/stack/parts';
 import { dateLine, formOf, modeWord, products, stackLine, weekEmptyLine, whenLine } from '../../features/stack/stackCopy';
@@ -27,6 +28,7 @@ export default function HomeScreen() {
   const top = useHeaderTop();
   const bottom = useTabBarSpace();
   const log = useLog();
+  const seedLink = useSeedLink();
   const openProduct = useOpenProduct();
   const thisWeek = log.progress.weeks[log.progress.weeks.length - 1]?.average ?? null;
   const weekScanned = log.days.some((d) => d.scanned);
@@ -36,7 +38,7 @@ export default function HomeScreen() {
   const weekLabel =
     thisWeek && thisWeek.clean !== null
       ? `This week: ${products(thisWeek.n)} averaged Clean ${thisWeek.clean}. Opens Progress`
-      : `This week: ${weekEmptyLine(weekScanned).toLowerCase()}. Opens Progress`;
+      : `This week: ${lowerFirst(weekEmptyLine(weekScanned))}. Opens Progress`;
 
   return (
     <View style={styles.screen} testID="home">
@@ -61,6 +63,7 @@ export default function HomeScreen() {
           {log.stack.length > 0 ? (
             <StackCard
               average={log.stackScore}
+              size={log.stack.length}
               line={log.stackScore.clean === null ? null : stackLine(log.stackScore.clean, log.stack)}
               fix={fix}
               onSwap={() => router.navigate('/swaps')}
@@ -120,8 +123,19 @@ export default function HomeScreen() {
         )}
       </ScrollView>
       <NavFade />
+      {seedLink.seeding || seedLink.failed ? (
+        // Development builds only: covers Home while a stack://seed link writes the scan log.
+        <View style={styles.seeding} testID={seedLink.failed ? 'seed-failed' : 'seeding'}>
+          {seedLink.failed ? <Text style={[type.secondary, styles.seedFailed]}>Seed failed: {seedLink.failed}</Text> : <ActivityIndicator color={colors.muted} />}
+        </View>
+      ) : null}
     </View>
   );
+}
+
+/** "No Clean score yet" as the middle of a sentence: "no Clean score yet". */
+function lowerFirst(line: string): string {
+  return line.charAt(0).toLowerCase() + line.slice(1);
 }
 
 const styles = StyleSheet.create({
@@ -136,4 +150,6 @@ const styles = StyleSheet.create({
   list: { marginTop: 8, paddingVertical: 0 },
   howRow: { minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   divider: { borderTopWidth: 1, borderTopColor: colors.line },
+  seeding: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background },
+  seedFailed: { padding: 24, textAlign: 'center' },
 });

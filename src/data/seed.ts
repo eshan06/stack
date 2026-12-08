@@ -1,6 +1,6 @@
 /**
  * Seeded scan logs for tests and hand checks, opened by stack://seed/<name> in a development
- * build (src/app/seed/[name].tsx). Each plan is a dated list of what a person did: scans of
+ * build (src/core/seedLink.ts, written on Home by src/features/home/useSeedLink.ts). Each plan is a dated list of what a person did: scans of
  * catalog products, swaps made, stack changes and rules versions first seen. Made-up dates,
  * real products and real scores. Pure, so Jest checks the plans as the app replays them.
  *

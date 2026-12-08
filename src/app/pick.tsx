@@ -63,7 +63,7 @@ export default function PickScreen() {
           }
         : {
             title: 'Saved to your stack',
-            detail: savedDetail(after, mine.clean !== null),
+            detail: savedDetail(after, mine.clean !== null, others.length + 1),
             icon: 'check',
             color: colors.good,
             action,

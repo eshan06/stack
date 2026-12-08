@@ -15,3 +15,16 @@ appId: app.stackscan.stack
     visible:
       id: home
     timeout: 15000
+# Home covers itself while it writes the seed (src/features/home/useSeedLink.ts). The cover can
+# come and go before Maestro looks, so seeing it is optional; it being gone is not.
+- extendedWaitUntil:
+    visible:
+      id: seeding
+    timeout: 3000
+    optional: true
+- extendedWaitUntil:
+    notVisible:
+      id: seeding
+    timeout: 20000
+- assertNotVisible:
+    id: seed-failed

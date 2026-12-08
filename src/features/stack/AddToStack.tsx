@@ -50,7 +50,7 @@ export function AddToStackButton({
     } else {
       onToast({
         title: 'Saved to your stack',
-        detail: savedDetail(after, scores.clean !== null),
+        detail: savedDetail(after, scores.clean !== null, others.length + 1),
         icon: 'check',
         color: colors.good,
         action: undo,

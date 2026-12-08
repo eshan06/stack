@@ -13,7 +13,7 @@ import { Swatch } from '../../ui/Swatch';
 import { colors, fonts, type, unbounded } from '../../ui/theme';
 import type { StackEntry } from '../../data/logView';
 import { scoreColor } from '../stack/parts';
-import { averageLine, formOf, products, ringKind, weekEmptyLine } from '../stack/stackCopy';
+import { formOf, products, ringKind, stackCardLabel, stackCardNote, weekEmptyLine } from '../stack/stackCopy';
 
 /**
  * "THIS WEEK" with "8 products averaged Clean 77", or "No scans yet". A week of scans none of
@@ -62,20 +62,24 @@ export function WeekStrip({ days, today }: { days: { day: Day; average: Average 
 /** The stack card: the score, its line and the mascot, then the swap that helps most. */
 export function StackCard({
   average,
+  size,
   line,
   fix,
   onSwap,
 }: {
   average: Average;
+  /** How many products the stack holds; `average` may leave out those with no Clean score. */
+  size: number;
   line: string | null;
   fix: StackEntry | null;
   onSwap: () => void;
 }) {
+  const note = stackCardNote(average, size);
   return (
     <View style={styles.stackCard} testID="stack-card">
       <View style={styles.stackTop}>
         <View style={styles.flex}>
-          <Text style={type.label}>STACK SCORE</Text>
+          <Text style={type.label}>{stackCardLabel(average, size)}</Text>
           {average.clean === null ? (
             <Text style={[type.secondary, styles.noScore]} testID="stack-no-score">
               No Clean score yet
@@ -88,7 +92,7 @@ export function StackCard({
                 </Text>
                 <Text style={styles.outOf}>/ 100</Text>
               </View>
-              <Text style={[type.secondary, styles.average]}>{averageLine(average)}</Text>
+              {note ? <Text style={[type.secondary, styles.average]}>{note}</Text> : null}
             </>
           )}
           {line ? <Text style={styles.line}>{line}</Text> : null}

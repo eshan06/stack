@@ -74,12 +74,37 @@ export function averageLine(avg: Pick<Average, 'n'>): string {
 }
 
 /**
- * The save toast's second line: "Stack score 88 · Average of 4 products". A product with no
- * Clean score is left out of the average, so it says so ("No Clean score · Average of 3 products").
+ * Whether a stack score averages fewer products than the stack holds: true when some products
+ * have a Clean score and some have none. Only then does a count beside the score say
+ * "Average of N products"; otherwise it is the stack's size, as the approved boards word it.
  */
-export function savedDetail(after: Average, savedHasClean: boolean): string {
-  if (!savedHasClean) return after.clean === null ? 'No Clean score yet' : `No Clean score · ${averageLine(after)}`;
-  return `Stack score ${after.clean} · ${averageLine(after)}`;
+export function leavesSomeOut(avg: Pick<Average, 'n'>, stackSize: number): boolean {
+  return avg.n > 0 && avg.n < stackSize;
+}
+
+/** Home's stack card label: "STACK SCORE · 4 PRODUCTS", or "STACK SCORE" when the count goes under the score. */
+export function stackCardLabel(avg: Pick<Average, 'n' | 'clean'>, stackSize: number): string {
+  return avg.clean === null || leavesSomeOut(avg, stackSize) ? 'STACK SCORE' : `STACK SCORE · ${products(stackSize).toUpperCase()}`;
+}
+
+/** The line under Home's stack score when it leaves products out: "Average of 3 products". */
+export function stackCardNote(avg: Pick<Average, 'n'>, stackSize: number): string | null {
+  return leavesSomeOut(avg, stackSize) ? averageLine(avg) : null;
+}
+
+/** Progress's stack header, Clean side: "4 products in your stack", or "Average of 3 products". */
+export function stackHeadLine(avg: Pick<Average, 'n'>, stackSize: number): string {
+  return leavesSomeOut(avg, stackSize) ? averageLine(avg) : `${products(stackSize)} in your stack`;
+}
+
+/**
+ * The save toast's second line, with `after` the stack's average once saved and `stackSize` its
+ * size: "Stack score 88 · 4 products"; "Stack score 88 · Average of 3 products" when the stack
+ * holds products with no Clean score; "No Clean score yet" when the saved product has none.
+ */
+export function savedDetail(after: Average, savedHasClean: boolean, stackSize: number): string {
+  if (!savedHasClean) return 'No Clean score yet';
+  return `Stack score ${after.clean} · ${leavesSomeOut(after, stackSize) ? averageLine(after) : products(stackSize)}`;
 }
 
 /** Home's week line when no week average shows: scans with no Clean score are still scans. */

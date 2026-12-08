@@ -43,8 +43,6 @@ export default function RootLayout() {
               animation: 'fade',
             }}
           >
-            {/* A stop-over that replaces itself with Home: a fade replaced mid-way keeps reporting progress to gone views. */}
-            <Stack.Screen name="seed/[name]" options={{ animation: 'none' }} />
             {/* Sheets draw over the screen under them and animate themselves. */}
             {SHEETS.map((name) => (
               <Stack.Screen
