@@ -25,6 +25,7 @@ import { Icon } from '../../ui/Icon';
 import { Mascot } from '../../ui/Mascot';
 import { Chevron, PressRow } from '../../ui/parts';
 import { bandColor, colors, fonts, layout, tint, type } from '../../ui/theme';
+import { useLayoutHeight } from '../../ui/useLayoutHeight';
 import { Toast, useToast } from '../../ui/Toast';
 import { TopScrim } from '../../ui/TopScrim';
 
@@ -39,6 +40,8 @@ export default function SupplementResult() {
   const { catalog } = useAppState();
   const leave = useLeaveResult();
   const [toast, showToast] = useToast();
+  // The pill grows when large text wraps its label; the page and the toast stay clear of it.
+  const [pillHeight, onPillLayout] = useLayoutHeight(layout.pillHeight);
   if (!result) return <Redirect href="/" />;
 
   const { entry, clean, card, verdict, personal } = result;
@@ -57,7 +60,7 @@ export default function SupplementResult() {
       <Animated.ScrollView
         onScroll={onScroll}
         scrollEventThrottle={16}
-        contentContainerStyle={{ paddingTop: insets.top + 6, paddingBottom: bottomPad + layout.pillHeight + 32 }}
+        contentContainerStyle={{ paddingTop: insets.top + 6, paddingBottom: bottomPad + pillHeight + 32 }}
         showsVerticalScrollIndicator={false}
       >
         <LinearGradient
@@ -170,13 +173,14 @@ export default function SupplementResult() {
           <PillButton
             label={findLabel('preworkout')}
             onPress={() => router.push({ pathname: '/swaps/[key]', params: { key: entry.key, kind: 'supplement' } })}
+            onLayout={onPillLayout}
             testID="find-swap"
           />
         ) : (
-          <PillButton label="Scan another" onPress={leave.scanAnother} testID="scan-another" />
+          <PillButton label="Scan another" onPress={leave.scanAnother} onLayout={onPillLayout} testID="scan-another" />
         )}
       </LinearGradient>
-      <Toast message={toast} bottom={bottomPad + layout.pillHeight + 12} />
+      <Toast message={toast} bottom={bottomPad + pillHeight + 12} />
     </View>
   );
 }

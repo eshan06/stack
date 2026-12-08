@@ -1,6 +1,15 @@
 /** Small building blocks shared by the screens, sized from the design handoff. */
-import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useCallback, useState, type ReactNode } from 'react';
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  type LayoutChangeEvent,
+  type StyleProp,
+  type TextLayoutEvent,
+  type ViewStyle,
+} from 'react-native';
 
 import { Icon, type IconName } from './Icon';
 import { colors, layout, tint, type } from './theme';
@@ -69,8 +78,17 @@ export function IconButton({
 }
 
 /**
+ * The most a pill label grows with the system text size: twice its 16 pt, which is the first
+ * accessibility size (AX2). Larger settings keep that size, and the label wraps instead.
+ */
+export const PILL_MAX_FONT_SCALE = 2;
+
+/**
  * The primary 56 px pill: Text background, Ink label. `color` changes the fill (Terracotta
  * for "Delete my data"); disabled pills use Surface 2 with a muted label.
+ *
+ * The pill is at least 56 px tall and grows when large text wraps the label, so the whole label
+ * always shows. At the default text size it is one line, exactly 56 px.
  */
 export function PillButton({
   label,
@@ -81,6 +99,7 @@ export function PillButton({
   iconAfter,
   role = 'button',
   style,
+  onLayout,
   testID,
 }: {
   label: string;
@@ -93,11 +112,14 @@ export function PillButton({
   role?: 'button' | 'link';
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
+  /** Reports the pill's size, which grows when large text wraps the label. */
+  onLayout?: (e: LayoutChangeEvent) => void;
   testID?: string;
 }) {
   return (
     <Pressable
       accessibilityRole={role}
+      onLayout={onLayout}
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       onPress={onPress}
@@ -110,8 +132,43 @@ export function PillButton({
       ]}
     >
       {icon ? <Icon name={icon} size={20} color={colors.ink} strokeWidth={2.2} /> : null}
-      <Text style={[type.button, disabled && { color: colors.muted }, styles.tabular]}>{label}</Text>
+      <PillLabel label={label} color={disabled ? colors.muted : colors.ink} />
       {iconAfter ? <Icon name={iconAfter} size={16} color={colors.ink} strokeWidth={2.4} /> : null}
+    </Pressable>
+  );
+}
+
+/**
+ * A pill's label. It never truncates: large text wraps it onto more lines, centred. A label on
+ * one line keeps the plain layout, since centring it moves the glyphs by a fraction of a pixel.
+ */
+function PillLabel({ label, color }: { label: string; color: string }) {
+  const [wrapped, setWrapped] = useState(false);
+  const onTextLayout = useCallback((e: TextLayoutEvent) => {
+    const next = e.nativeEvent.lines.length > 1;
+    setWrapped((prev) => (prev === next ? prev : next));
+  }, []);
+  return (
+    <Text
+      style={[type.button, styles.pillLabel, { color }, wrapped && styles.pillLabelWrapped]}
+      maxFontSizeMultiplier={PILL_MAX_FONT_SCALE}
+      onTextLayout={onTextLayout}
+    >
+      {label}
+    </Text>
+  );
+}
+
+/** A pill with a 1.5 px outline and no fill: the second button of an empty state and Share. */
+export function OutlinePill({ label, onPress, style, testID }: { label: string; onPress: () => void; style?: StyleProp<ViewStyle>; testID?: string }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      testID={testID}
+      style={({ pressed }) => [styles.pill, styles.outline, pressed && { opacity: 0.7 }, style]}
+    >
+      <PillLabel label={label} color={colors.text} />
     </Pressable>
   );
 }
@@ -186,8 +243,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   pill: {
-    height: layout.pillHeight,
+    minHeight: layout.pillHeight,
     paddingHorizontal: 24,
+    // Room above and below a label that large text wraps; a one-line label stays 56 px tall.
+    paddingVertical: 12,
     borderRadius: 999,
     backgroundColor: colors.text,
     flexDirection: 'row',
@@ -195,10 +254,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
   },
+  outline: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: '#45474D' },
+  // Shrinks to the pill's width so a long label wraps rather than running out of it.
+  pillLabel: { flexShrink: 1, fontVariant: ['tabular-nums'] },
+  pillLabelWrapped: { textAlign: 'center' },
   tintIcon: { borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
   card: { backgroundColor: colors.surface, borderRadius: layout.cardRadius, paddingHorizontal: 14, paddingVertical: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   rowDivider: { borderTopWidth: 1, borderTopColor: colors.line },
   rowText: { flex: 1, minWidth: 0 },
-  tabular: { fontVariant: ['tabular-nums'] },
 });

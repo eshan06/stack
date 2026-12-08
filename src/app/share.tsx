@@ -8,12 +8,11 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { captureRef } from 'react-native-view-shot';
 
-import { IconButton, PillButton } from '../ui/components';
+import { IconButton, OutlinePill, PillButton } from '../ui/components';
 import { colors, fonts, layout } from '../ui/theme';
 import { useLog } from '../data/LogState';
 import { ShareCard, type CardHandle } from '../features/share/ShareCard';
 import { challengeFriend, shareCardImage, shareCardToStories, storiesReady } from '../features/share/sharing';
-import { OutlinePill } from '../features/stack/parts';
 
 export default function ShareScreen() {
   const insets = useSafeAreaInsets();

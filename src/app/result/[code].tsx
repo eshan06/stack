@@ -38,6 +38,7 @@ import { Icon } from '../../ui/Icon';
 import { Mascot } from '../../ui/Mascot';
 import { Badge, Chevron, Dot, Points, PressRow } from '../../ui/parts';
 import { bandColor, colors, fonts, layout, tint, type } from '../../ui/theme';
+import { useLayoutHeight } from '../../ui/useLayoutHeight';
 import { TopScrim } from '../../ui/TopScrim';
 
 type RowSpec = {
@@ -94,6 +95,8 @@ export default function ResultScreen() {
   const scored = useScoredProduct(code);
   const leave = useLeaveResult();
   const [toast, showToast] = useToast();
+  // The pill grows when large text wraps its label; the page and the toast stay clear of it.
+  const [pillHeight, onPillLayout] = useLayoutHeight(layout.pillHeight);
   if (!scored) return <Redirect href="/" />;
 
   const { product, source, gains, clean } = scored;
@@ -197,7 +200,7 @@ export default function ResultScreen() {
       <Animated.ScrollView
         onScroll={onScroll}
         scrollEventThrottle={16}
-        contentContainerStyle={{ paddingTop: insets.top + 6, paddingBottom: bottomPad + layout.pillHeight + 32 }}
+        contentContainerStyle={{ paddingTop: insets.top + 6, paddingBottom: bottomPad + pillHeight + 32 }}
         showsVerticalScrollIndicator={false}
       >
         <LinearGradient
@@ -337,13 +340,14 @@ export default function ResultScreen() {
           <PillButton
             label={findLabel(swapCategory)}
             onPress={() => router.push({ pathname: '/swaps/[key]', params: { key: product.code, kind: 'food' } })}
+            onLayout={onPillLayout}
             testID="find-swap"
           />
         ) : (
-          <PillButton label="Scan another" onPress={leave.scanAnother} testID="scan-another" />
+          <PillButton label="Scan another" onPress={leave.scanAnother} onLayout={onPillLayout} testID="scan-another" />
         )}
       </LinearGradient>
-      <Toast message={toast} bottom={bottomPad + layout.pillHeight + 12} />
+      <Toast message={toast} bottom={bottomPad + pillHeight + 12} />
     </View>
   );
 }

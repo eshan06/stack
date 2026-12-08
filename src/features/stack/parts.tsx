@@ -10,7 +10,7 @@ import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } fro
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { bandFor } from '../../core/gains';
-import { IconButton, PillButton } from '../../ui/components';
+import { IconButton, OutlinePill, PillButton } from '../../ui/components';
 import type { IconName } from '../../ui/Icon';
 import { Mascot, type MascotFace } from '../../ui/Mascot';
 import { Chevron } from '../../ui/parts';
@@ -167,20 +167,6 @@ export function SectionHead({
   );
 }
 
-/** A pill with a 1.5 px outline and no fill: the second button of an empty state. */
-export function OutlinePill({ label, onPress, style, testID }: { label: string; onPress: () => void; style?: StyleProp<ViewStyle>; testID?: string }) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      testID={testID}
-      style={({ pressed }) => [styles.outline, pressed && { opacity: 0.7 }, style]}
-    >
-      <Text style={styles.outlineText}>{label}</Text>
-    </Pressable>
-  );
-}
-
 /**
  * An empty screen (boards 7a to 7e): the mascot, a title, one line and up to two buttons, all
  * centred under the header.
@@ -245,8 +231,6 @@ const styles = StyleSheet.create({
   link: { fontFamily: fonts.manrope700, fontSize: 13, color: colors.muted },
   aside: { fontFamily: fonts.manrope600, fontSize: 12, color: colors.muted, fontVariant: ['tabular-nums'] },
   navFade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 130 },
-  outline: { height: layout.pillHeight, borderRadius: 999, borderWidth: 1.5, borderColor: '#45474D', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
-  outlineText: { fontFamily: fonts.manrope800, fontSize: 16, color: colors.text },
   empty: { marginTop: 32, alignItems: 'center' },
   emptyText: { marginTop: 14, paddingHorizontal: 12, alignSelf: 'stretch', alignItems: 'center' },
   emptyTitle: { ...unbounded(22, 26, -0.44), color: colors.text, textAlign: 'center' },

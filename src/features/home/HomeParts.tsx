@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
   swapText: { fontFamily: fonts.manrope800, fontSize: 13, color: colors.ink },
   emptyTitle: { marginTop: 10 },
   emptyBody: { marginTop: 6, lineHeight: 19 },
-  emptyButton: { marginTop: 16, height: 48 },
+  emptyButton: { marginTop: 16, minHeight: 48 },
   tile: { flex: 1, minWidth: 0, borderRadius: 18, paddingVertical: 12, paddingHorizontal: 14, backgroundColor: colors.surface },
   tileValue: { ...unbounded(22, 27, -0.44), color: colors.text, fontVariant: ['tabular-nums'] },
   tileLabel: { marginTop: 4, fontFamily: fonts.manrope700, fontSize: 12, lineHeight: 16, color: colors.muted },
