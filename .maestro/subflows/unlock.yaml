@@ -16,6 +16,6 @@ appId: app.stackscan.stack
       id: home
     timeout: 15000
 - runFlow:
-    file: subflows/ready.yaml
+    file: ready.yaml
     env:
       READY: "/"

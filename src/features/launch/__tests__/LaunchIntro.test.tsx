@@ -7,14 +7,14 @@ import { HANDOVER_MS, handoverAt } from '../launchPlan';
 
 // Reanimated's native side has no implementation under Jest; the overlay's phases are plain React state.
 jest.mock('react-native-reanimated', () => {
-  const { View } = require('react-native');
+  const { View } = jest.requireActual('react-native');
   const to = (v: number) => v;
   return {
     __esModule: true,
     default: { View },
     Easing: { bezier: () => (t: number) => t, linear: (t: number) => t },
     ReduceMotion: { Never: 'never' },
-    useSharedValue: (v: number) => require('react').useRef({ value: v }).current,
+    useSharedValue: (v: number) => jest.requireActual('react').useRef({ value: v }).current,
     useAnimatedStyle: (f: () => object) => f(),
     withDelay: (_: number, v: number) => v,
     withSequence: (...v: number[]) => v[v.length - 1],

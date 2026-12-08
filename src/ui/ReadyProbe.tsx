@@ -12,17 +12,20 @@ import { settleAfterNavigation } from '../core/transitions';
 
 export function ReadyProbe({ introDone }: { introDone: boolean }) {
   const pathname = usePathname();
-  const [ready, setReady] = useState<string | null>(null);
+  // Each pathname change is a new navigation, so A -> B -> A waits for the last settle, not the first.
+  const [nav, setNav] = useState({ pathname, id: 0 });
+  if (nav.pathname !== pathname) setNav({ pathname, id: nav.id + 1 });
+  const [settledId, setSettledId] = useState(-1);
+  const id = nav.id;
   useEffect(() => {
     if (!__DEV__) return;
     let live = true;
-    setReady(null);
-    void settleAfterNavigation().then(() => live && setReady(pathname));
+    void settleAfterNavigation().then(() => live && setSettledId(id));
     return () => {
       live = false;
     };
-  }, [pathname]);
-  if (!__DEV__ || !introDone || ready !== pathname) return null;
+  }, [id]);
+  if (!__DEV__ || !introDone || nav.pathname !== pathname || settledId !== id) return null;
   return (
     <View pointerEvents="none" style={styles.box}>
       <Text testID="app-ready" style={styles.text}>{`ready ${pathname}`}</Text>

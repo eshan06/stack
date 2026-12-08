@@ -44,4 +44,26 @@ describe('ReadyProbe', () => {
     await settle();
     expect(textOf(probe(root.container))).toBe('ready /onboarding/scan');
   });
+
+  it('hides after A -> B -> A until the last settle resolves', async () => {
+    const root = createRoot();
+    const render = () =>
+      act(async () => {
+        root.render(<ReadyProbe introDone />);
+      });
+    const settle = () =>
+      act(async () => {
+        jest.advanceTimersByTime(SETTLE_MS);
+      });
+    await render();
+    await settle();
+    expect(textOf(probe(root.container))).toBe('ready /welcome');
+    mockPath = '/onboarding/scan';
+    await render();
+    mockPath = '/welcome';
+    await render();
+    expect(probe(root.container)).toBeUndefined();
+    await settle();
+    expect(textOf(probe(root.container))).toBe('ready /welcome');
+  });
 });
