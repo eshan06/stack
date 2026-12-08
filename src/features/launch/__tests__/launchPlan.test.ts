@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { Children, Fragment, isValidElement, type ReactNode } from 'react';
 
+import { MascotBody, MascotFaceArt, MascotLid, MascotShadow } from '../../../ui/Mascot';
 import { colors } from '../../../ui/theme';
 import {
   BOARD_CYCLE_MS,
@@ -142,21 +144,28 @@ describe('the splash frame', () => {
     expect(script.viewBox().split(' ').map(Number)).toEqual([SPLASH_VIEWBOX.x, SPLASH_VIEWBOX.y, SPLASH_VIEWBOX.side, SPLASH_VIEWBOX.side]);
   });
 
-  it('draws the splash from the same shapes and colors as Mascot.tsx', () => {
-    const mascot = fs.readFileSync(path.join(ROOT, 'src/ui/Mascot.tsx'), 'utf8');
-    for (const tag of script.MASCOT) {
-      const [, name, geometry] = /^<(\w+) (.*?) (?:fill|stroke)=/.exec(tag) ?? [];
-      expect(mascot).toContain(`<${name[0].toUpperCase()}${name.slice(1)} ${geometry}`);
-    }
-    const shapes = mascot.slice(mascot.indexOf('function DefaultFace'), mascot.indexOf('function SideEyeFace'));
-    expect(shapes.match(/<(Ellipse|Circle|Path) /g)).toHaveLength(8);
-    expect(script.MASCOT).toHaveLength(13);
-    const fills = script.MASCOT.join('');
-    expect(fills).toContain(colors.good);
-    expect(fills).toContain(colors.ink);
-    for (const literal of ['#F4F2EC', '#C9C7C0', '#DEDCD6', 'rgba(0,0,0,0.35)']) {
-      expect(fills).toContain(literal);
-      expect(mascot).toContain(literal);
-    }
+  it('draws the splash from the same shapes and colors as the mascot', () => {
+    // The mascot's parts are plain function components, so calling them gives what they draw.
+    const drawn = [MascotShadow(), MascotLid({ color: colors.good }), MascotBody(), MascotFaceArt({ face: 'default' })].flatMap(shapesOf);
+    expect(drawn).toHaveLength(script.MASCOT.length);
+    script.MASCOT.forEach((tag, i) => {
+      const [, name, attrs] = /^<(\w+) (.*?)\/>$/.exec(tag) ?? [];
+      expect(drawn[i].name.toLowerCase()).toBe(name);
+      for (const [, key, value] of attrs.matchAll(/([\w-]+)="([^"]*)"/g)) {
+        const prop = key.replace(/-(\w)/g, (_, c: string) => c.toUpperCase());
+        expect(String(drawn[i].props[prop])).toBe(value);
+      }
+    });
   });
 });
+
+type Shape = { name: string; props: Record<string, unknown> };
+
+/** The drawn shapes in a React element tree, in order, looking through fragments. */
+function shapesOf(node: ReactNode): Shape[] {
+  if (!isValidElement(node)) return [];
+  const { children, ...props } = node.props as { children?: ReactNode } & Record<string, unknown>;
+  if (node.type === Fragment) return Children.toArray(children).flatMap(shapesOf);
+  const type = node.type as { displayName?: string; name?: string };
+  return [{ name: type.displayName ?? type.name ?? '', props }];
+}

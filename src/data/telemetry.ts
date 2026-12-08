@@ -11,7 +11,7 @@
  * Privacy, "Share usage and crash reports" (board 13b) switches both off: off sends nothing to
  * PostHog or Sentry. The choice is kept on this phone and read before either starts, so with it
  * off neither library starts at launch. On is the default, as the policy says, and Delete my
- * data puts it back to on with a new random ID.
+ * data keeps the choice and only starts a new random ID.
  */
 import Constants from 'expo-constants';
 import { useSyncExternalStore } from 'react';
@@ -112,6 +112,11 @@ export function createTelemetry(deps: TelemetryDeps) {
       } else {
         analyticsLive = false;
         early = null;
+        if (resetPending) {
+          client ??= await deps.analytics();
+          client.reset();
+          resetPending = false;
+        }
         if (client && !client.optedOut) {
           await client.optOut();
           client.dropUnsent();
@@ -180,17 +185,10 @@ export function createTelemetry(deps: TelemetryDeps) {
       return Promise.all([saved, started ? settle() : null]).then(() => undefined);
     },
 
-    /** "Delete my data": back to the default, on, and the next event starts a new random ID. */
+    /** "Delete my data": the next event, or at once if sharing is off, starts a new random ID. The choice stays as it was. */
     reset(): Promise<void> {
-      touched = true;
       resetPending = true;
-      if (!sharing) {
-        sharing = true;
-        holdEvents();
-        notify();
-      }
-      const saved = deps.saveChoice(null).catch((e) => console.warn('could not reset the sharing choice', e));
-      return Promise.all([saved, started ? settle() : null]).then(() => undefined);
+      return started ? settle() : Promise.resolve();
     },
   };
 }
@@ -256,7 +254,7 @@ export function track(event: TelemetryEvent): void {
   telemetry.track(event);
 }
 
-/** "Delete my data": sharing back on, and the next event starts a new random ID, unconnected to the old one. */
+/** "Delete my data": a new random ID, unconnected to the old one. The sharing choice stays as it was. */
 export function resetTelemetry(): void {
   void telemetry.reset();
 }

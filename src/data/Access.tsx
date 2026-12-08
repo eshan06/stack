@@ -14,7 +14,8 @@ import type { Goal, Kind } from '../core/onboarding';
 import { planOf, type Entitlement, type PlanKey, type Plans } from '../core/plans';
 import { endedAt, endedKind, FRESH, gateFor, loadAccess, saveAccess, type Gate, type SavedAccess } from './accessStore';
 import { clearDevPass, isLocalStoreAction, loadDevPass, onDevPass, passAccess, type DevPass } from './devPass';
-import { subscriptionStore, type PurchaseResult } from './purchases';
+import { subscriptionStore } from './purchases';
+import { runPurchase } from './runPurchase';
 import { track } from './telemetry';
 import { askPermission, permission, reminderPlan, syncReminder } from './trialReminder';
 
@@ -174,22 +175,14 @@ export function AccessProvider({ children }: { children: ReactNode }) {
     async (plan: PlanKey) => {
       holding.current = true;
       const trial = plans.state === 'ready' && plans.plans[plan].trial !== null;
-      let result: PurchaseResult = 'failed';
-      try {
-        result = await store.purchase(plan);
-        if (result !== 'purchased') return { result, entitlement: null };
-        const e = await store.status();
-        await leaveDevPass();
-        return { result, entitlement: e };
-      } catch (err) {
-        console.warn('purchase failed', err);
-        return { result, entitlement: null };
-      } finally {
-        track({ name: 'purchase', props: { plan, result, trial } });
-        if (result !== 'purchased') holding.current = false;
-      }
+      const outcome = await runPurchase(store, plan);
+      if (outcome.entitlement) await leaveDevPass();
+      else holding.current = false;
+      track({ name: 'purchase', props: { plan, result: outcome.result, trial } });
+      if (outcome.result === 'purchased' && !outcome.entitlement) void refresh();
+      return outcome;
     },
-    [store, plans, leaveDevPass],
+    [store, plans, leaveDevPass, refresh],
   );
 
   const commit = useCallback(

@@ -75,7 +75,7 @@ export const PRIVACY: LegalDoc = {
       question: 'What stays on this phone?',
       answer: 'Almost everything. Delete my data clears it.',
       paragraphs: [
-        'Your stack, scan history, avoid list, onboarding answers and settings stay on this phone, and nowhere else.',
+        'Your stack, scan history, avoid list and settings stay on this phone. Your onboarding answers do too, except that while sharing is on, one anonymous event lists the product kinds you picked, your avoid list and your goal.',
         'There is no account and no sign-up. We never ask for your name, email, phone number, contacts or location.',
         'Profile, Delete my data clears all of it and starts a new random ID. Deleting the app does the same. Neither cancels a subscription: do that in Settings.',
       ],
@@ -117,7 +117,7 @@ export const PRIVACY: LegalDoc = {
       paragraphs: [
         'While this is on, the app sends anonymous events, such as a scan, whether the product was found and a trial starting, to PostHog, and crash reports to Sentry. They carry a random ID made on this phone, never your name, and are kept for up to 1 year.',
         'We use them only to count what is used and fix what breaks. We never sell them, use them for ads, or track you across other apps and websites.',
-        'It is on until you turn it off, in Profile, Privacy. Off sends nothing to PostHog or Sentry. Delete my data turns it back on, with a new random ID.',
+        'It is on until you turn it off, in Profile, Privacy. Off sends nothing to PostHog or Sentry. Delete my data keeps your choice and only makes a new random ID.',
       ],
     },
     {

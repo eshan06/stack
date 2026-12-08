@@ -143,24 +143,27 @@ describe('share usage and crash reports', () => {
     expect(f.loads()).toEqual({ analytics: 0, crashes: 0 });
   });
 
-  it('delete my data: back to on, the saved choice forgotten, and a new random ID', async () => {
+  it('delete my data keeps an opt-out and still makes a new random ID', async () => {
     const f = fakes(false);
     const t = createTelemetry(f.deps);
     await t.start();
     await t.reset();
     t.track(SCAN);
-    expect(t.sharing()).toBe(true);
-    expect(f.saved()).toBeNull();
-    expect(f.log).toEqual(['crashes start', 'analytics reset']);
-    expect(f.sent).toEqual(['scan']);
+    expect(t.sharing()).toBe(false);
+    expect(f.saved()).toBe(false);
+    expect(f.sent).toEqual([]);
+    expect(f.log).toContain('analytics reset');
+    expect(f.log).not.toContain('analytics in');
   });
 
-  it('delete my data while on resets the ID of the running library', async () => {
+  it('delete my data while on resets the ID of the running library and stays on', async () => {
     const f = fakes();
     const t = createTelemetry(f.deps);
     await t.start();
     await t.reset();
     expect(f.log).toEqual(['crashes start', 'analytics reset']);
+    expect(t.sharing()).toBe(true);
+    expect(f.saved()).toBeNull();
   });
 
   it('tells the switch when the choice changes', async () => {
