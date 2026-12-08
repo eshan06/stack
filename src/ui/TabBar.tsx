@@ -46,12 +46,18 @@ export function TabBar({ state, navigateToTab }: Pick<BottomTabBarProps, 'state'
               accessibilityRole="tab"
               accessibilityLabel={tab.label}
               accessibilityState={{ selected: on }}
+              // As in UIKit's tab bars, the label keeps its size at large text settings and a long
+              // press shows it large instead: the 48 px tab has no room for "Home" at AX sizes.
+              accessibilityShowsLargeContentViewer
+              accessibilityLargeContentTitle={tab.label}
               onPress={() => navigateToTab(route.key)}
               testID={`tab-${tab.id}`}
               style={({ pressed }) => [styles.tab, on && styles.tabOn, pressed && !on && { opacity: 0.7 }]}
             >
               <Icon name={tab.icon} size={20} color={color} />
-              <Text style={[styles.label, { color }]}>{tab.label}</Text>
+              <Text style={[styles.label, { color }]} maxFontSizeMultiplier={1}>
+                {tab.label}
+              </Text>
             </Pressable>
           );
         })}
