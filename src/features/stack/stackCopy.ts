@@ -92,9 +92,9 @@ export function stackCardNote(avg: Pick<Average, 'n'>, stackSize: number): strin
   return leavesSomeOut(avg, stackSize) ? averageLine(avg) : null;
 }
 
-/** Progress's stack header, Clean side: "Your stack is empty", "4 products in your stack", or "Average of 3 products". */
+/** Progress's stack header, Clean side: "No stack yet.", "4 products in your stack", or "Average of 3 products". */
 export function stackHeadLine(avg: Pick<Average, 'n'>, stackSize: number): string {
-  if (stackSize === 0) return 'Your stack is empty';
+  if (stackSize === 0) return 'No stack yet.';
   return leavesSomeOut(avg, stackSize) ? averageLine(avg) : `${products(stackSize)} in your stack`;
 }
 

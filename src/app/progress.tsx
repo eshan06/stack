@@ -65,7 +65,7 @@ function Segments<T extends string>({
 
 function HeadCard({ label, value, word, sub, testID, bare }: { label: string; value: number | null; word: string; sub: string; testID: string; bare?: boolean }) {
   return (
-    <View style={styles.headCard} accessible accessibilityLabel={`${label === 'STACK' ? 'Stack' : 'This week'}: ${value !== null ? `${word} ${value}` : 'none'}, ${sub}`} testID={testID}>
+    <View style={styles.headCard} accessible accessibilityLabel={`${label === 'STACK' ? 'Stack' : 'This week'}: ${value !== null ? `${word} ${value}, ` : bare ? '' : 'none, '}${sub}`} testID={testID}>
       <Text style={type.label}>{label}</Text>
       <View style={styles.headLine}>
         {value !== null ? (
@@ -176,10 +176,10 @@ export default function ProgressScreen() {
               <HeadCard
                 testID="head-stack"
                 label="STACK"
-                bare={kind === 'clean' && log.stack.length === 0}
+                bare={log.stack.length === 0}
                 value={valueFor(log.stackScore, kind)}
                 word={word}
-                sub={kind === 'clean' ? stackHeadLine(log.stackScore, log.stack.length) : `${products(log.stackScore.nGains)} with Gains`}
+                sub={kind === 'clean' || log.stack.length === 0 ? stackHeadLine(log.stackScore, log.stack.length) : `${products(log.stackScore.nGains)} with Gains`}
               />
             </View>
             <View style={styles.change}>

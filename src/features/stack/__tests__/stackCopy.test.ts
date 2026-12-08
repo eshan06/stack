@@ -124,7 +124,7 @@ describe('the count beside a stack score', () => {
   });
 
   it('never reads "0 products in your stack" for an empty stack', () => {
-    expect(stackHeadLine(avg(0, null), 0)).toBe('Your stack is empty');
+    expect(stackHeadLine(avg(0, null), 0)).toBe('No stack yet.');
   });
 
   it('says how many products it averages when some in the stack have no Clean score', () => {
