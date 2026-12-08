@@ -14,7 +14,7 @@ import type { Goal, Kind } from '../core/onboarding';
 import { planOf, type Entitlement, type PlanKey, type Plans } from '../core/plans';
 import { endedAt, endedKind, FRESH, gateFor, loadAccess, saveAccess, type Gate, type SavedAccess } from './accessStore';
 import { clearDevPass, isLocalStoreAction, loadDevPass, onDevPass, passAccess, type DevPass } from './devPass';
-import { subscriptionStore } from './purchases';
+import { subscriptionStore, type PurchaseResult } from './purchases';
 import { runPurchase } from './runPurchase';
 import { track } from './telemetry';
 import { askPermission, permission, reminderPlan, syncReminder } from './trialReminder';

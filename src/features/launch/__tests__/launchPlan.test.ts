@@ -166,6 +166,10 @@ function shapesOf(node: ReactNode): Shape[] {
   if (!isValidElement(node)) return [];
   const { children, ...props } = node.props as { children?: ReactNode } & Record<string, unknown>;
   if (node.type === Fragment) return Children.toArray(children).flatMap(shapesOf);
-  const type = node.type as { displayName?: string; name?: string };
+  const type = node.type as { displayName?: string; name?: string; prototype?: { isReactComponent?: unknown } };
+  // A plain function component (the face art) is not a shape itself; what it returns is.
+  if (typeof node.type === 'function' && !type.prototype?.isReactComponent) {
+    return shapesOf((node.type as (p: unknown) => ReactNode)(node.props));
+  }
   return [{ name: type.displayName ?? type.name ?? '', props }];
 }
