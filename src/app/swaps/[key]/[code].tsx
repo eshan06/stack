@@ -19,6 +19,7 @@ import { useSwaps, type SwapSubject } from '../../../features/swaps/useSwaps';
 import { Card, PillButton } from '../../../ui/components';
 import { Mascot } from '../../../ui/Mascot';
 import { colors, fonts, layout, tint, type, unbounded } from '../../../ui/theme';
+import { useLayoutHeight } from '../../../ui/useLayoutHeight';
 import { TopScrim } from '../../../ui/TopScrim';
 import type { Swaps } from '../../../core/swaps';
 
@@ -76,6 +77,8 @@ export default function SwapPick() {
     const noPrice = view.noPrice.picks.find((p) => p.candidate.code === code);
     return noPrice ? shownNoPrice(noPrice) : null;
   }, [view, code]);
+  // The footer grows when large text wraps the pill and the line under it; the page stays clear.
+  const [footerHeight, onFooterLayout] = useLayoutHeight(0);
 
   if (!view) return <Redirect href="/" />;
   if (!pick) {
@@ -104,7 +107,7 @@ export default function SwapPick() {
         onScroll={onScroll}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingTop: barBottom + 16, paddingBottom: bottomPad + layout.pillHeight + 60, paddingHorizontal: layout.side }}
+        contentContainerStyle={{ paddingTop: barBottom + 16, paddingBottom: Math.max(bottomPad + layout.pillHeight + 60, footerHeight - FOOTER_FADE + 16), paddingHorizontal: layout.side }}
       >
         <LinearGradient
           pointerEvents="none"
@@ -154,6 +157,7 @@ export default function SwapPick() {
         colors={[tint(colors.background, 0), colors.background]}
         locations={[0, 0.36]}
         style={[styles.footer, { paddingBottom: bottomPad }]}
+        onLayout={onFooterLayout}
       >
         {buy?.showPaidLabel ? <PaidLinkLabel testID="paid-link" style={styles.paidLabel} /> : null}
         {buy ? (
@@ -179,6 +183,8 @@ export default function SwapPick() {
   );
 }
 
+/** The footer's fade above its pill. */
+const FOOTER_FADE = 60;
 const WASH_ABOVE = 400;
 const WASH_STOPS = [0, WASH_ABOVE / (WASH_ABOVE + 320), (WASH_ABOVE + 0.55 * 320) / (WASH_ABOVE + 320), 1] as const;
 
@@ -199,6 +205,6 @@ const styles = StyleSheet.create({
   tabular: { fontVariant: ['tabular-nums'] },
   priceDate: { marginTop: 10, borderTopWidth: 1, borderTopColor: colors.line, paddingBottom: 2 },
   drop: { marginTop: 16 },
-  footer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 60, paddingHorizontal: layout.side },
+  footer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: FOOTER_FADE, paddingHorizontal: layout.side },
   footnote: { marginTop: 14 },
 });

@@ -23,6 +23,7 @@ import { deletePhotos } from '../../features/label/photos';
 import { Card, IconButton, PillButton } from '../../ui/components';
 import { Icon } from '../../ui/Icon';
 import { colors, fonts, layout, tint, type } from '../../ui/theme';
+import { useLayoutHeight } from '../../ui/useLayoutHeight';
 import { TopScrim } from '../../ui/TopScrim';
 
 type Field = 'name' | 'serving' | 'ingredients' | 'caffeine' | `row-${number}`;
@@ -155,6 +156,8 @@ export default function CheckWhatIRead() {
   // An amount that couldn't be read keeps its field open, saying so.
   const [amountError, setAmountError] = useState<string | null>(null);
   const saved = useRef(false);
+  // The pill grows when large text wraps its label; the last card stays clear of it.
+  const [pillHeight, onPillLayout] = useLayoutHeight(layout.pillHeight);
   const photos = pendingLabel?.photos;
 
   // Leaving without saving: the photos go.
@@ -215,7 +218,7 @@ export default function CheckWhatIRead() {
       <Animated.ScrollView
         onScroll={onScroll}
         scrollEventThrottle={16}
-        contentContainerStyle={{ paddingTop: insets.top + 6, paddingBottom: Math.max(insets.bottom - 4, 16) + layout.pillHeight + 28, paddingHorizontal: layout.side }}
+        contentContainerStyle={{ paddingTop: insets.top + 6, paddingBottom: Math.max(insets.bottom - 4, 16) + pillHeight + 28, paddingHorizontal: layout.side }}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
@@ -367,6 +370,7 @@ export default function CheckWhatIRead() {
           label={code ? 'Looks right. Save it' : 'Looks right. Check it'}
           disabled={saving || editing !== null}
           onPress={() => void save()}
+          onLayout={onPillLayout}
           testID="save-label"
         />
       </View>
