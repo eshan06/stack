@@ -1,44 +1,60 @@
 /**
- * Tracks the native stack's running screen transitions, so an incoming link can wait for them.
+ * The one place programmatic navigation waits for the native stack.
  * react-native-screens reports a transition's progress through native-driven animated values;
- * a link that navigates in the middle of one leaves those values without listeners (iOS logs
+ * navigating in the middle of one leaves those values without listeners (iOS logs
  * "Sending `onAnimatedValueUpdate` with no listeners registered") and can swallow the next tap.
+ * So deep links, the scanner's push after a lookup and anything else that navigates from an effect
+ * or callback goes through whenIdle(), which runs it once, after the running transitions end,
+ * in the order it was asked.
  */
 
-/** A transition that never reports its end must not hold a link forever. */
+/** A transition that never reports its end (its screen was removed) is forgotten after this long. */
 export const TRANSITION_TIMEOUT_MS = 1500;
 
-let running = 0;
+const running = new Map<string, ReturnType<typeof setTimeout>>();
 let waiters: (() => void)[] = [];
+let tail: Promise<unknown> = Promise.resolve();
 
-export function transitionStarted(): void {
-  running += 1;
-}
-
-export function transitionEnded(): void {
-  running = Math.max(0, running - 1);
-  if (running > 0) return;
+function release(): void {
+  if (running.size > 0) return;
   const ready = waiters;
   waiters = [];
   for (const resolve of ready) resolve();
 }
 
-/** Resolves at once when no transition is running, else when the last one ends (or after the timeout). */
-export function whenTransitionsEnd(timeoutMs: number = TRANSITION_TIMEOUT_MS): Promise<void> {
-  if (running === 0) return Promise.resolve();
-  return new Promise((resolve) => {
-    const done = () => {
-      clearTimeout(timer);
-      waiters = waiters.filter((w) => w !== done);
-      resolve();
-    };
-    const timer = setTimeout(done, timeoutMs);
-    waiters.push(done);
-  });
+/** `key` is the screen's route key, so a repeated start for one screen is never counted twice. */
+export function transitionStarted(key: string = 'unknown'): void {
+  const old = running.get(key);
+  if (old) clearTimeout(old);
+  running.set(
+    key,
+    setTimeout(() => transitionEnded(key), TRANSITION_TIMEOUT_MS),
+  );
+}
+
+export function transitionEnded(key: string = 'unknown'): void {
+  const timer = running.get(key);
+  if (timer) clearTimeout(timer);
+  running.delete(key);
+  release();
+}
+
+function idle(): Promise<void> {
+  if (running.size === 0) return Promise.resolve();
+  return new Promise((resolve) => waiters.push(resolve));
+}
+
+/** Runs `action` once no transition is running. Requests run one after another, in order. */
+export function whenIdle<T>(action: () => T): Promise<T> {
+  const run = tail.then(idle).then(action);
+  tail = run.catch(() => {});
+  return run;
 }
 
 /** For tests: forget every running transition and waiter. */
 export function resetTransitions(): void {
-  running = 0;
+  for (const timer of running.values()) clearTimeout(timer);
+  running.clear();
   waiters = [];
+  tail = Promise.resolve();
 }

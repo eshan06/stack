@@ -58,6 +58,10 @@ name: Avoid list changes only your own Clean score
 - assertVisible:
     id: clean-score
     text: "Your Clean score ${output.yours} out of 100. Standard score ${output.standard}."
+- scrollUntilVisible:
+    element:
+      id: row-C10
+    direction: DOWN
 - assertVisible:
     id: row-C10
     text: "Seed oils, on your avoid list\\..*minus 5 points"

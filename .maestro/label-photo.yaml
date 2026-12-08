@@ -25,6 +25,10 @@ name: Label photo reads a label and checks it
       id: snap-the-label
     timeout: 20000
 - assertVisible: "Never seen this one."
+- scrollUntilVisible:
+    element:
+      id: snap-the-label
+    direction: DOWN
 - tapOn:
     id: snap-the-label
 

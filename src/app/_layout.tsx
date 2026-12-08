@@ -38,13 +38,19 @@ export default function RootLayout() {
         <StatusBar style="light" />
         <WhenReady fontsReady={fontsReady}>
           <Stack
-            screenListeners={{ transitionStart: transitionStarted, transitionEnd: transitionEnded }}
+            screenListeners={{
+              transitionStart: (e) => transitionStarted(e.target),
+              transitionEnd: (e) => transitionEnded(e.target),
+            }}
             screenOptions={{
               headerShown: false,
               contentStyle: { backgroundColor: colors.background },
               animation: 'fade',
             }}
           >
+            {/* Scan and result are full screens; say so, or a modal below them makes them modals. */}
+            <Stack.Screen name="scan" options={{ presentation: 'card' }} />
+            <Stack.Screen name="result/[code]" options={{ presentation: 'card' }} />
             {/* Sheets draw over the screen under them and animate themselves. */}
             {SHEETS.map((name) => (
               <Stack.Screen

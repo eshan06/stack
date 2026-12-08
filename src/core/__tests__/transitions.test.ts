@@ -1,57 +1,102 @@
 import { redirectSystemPath } from '../../app/+native-intent';
-import { resetTransitions, transitionEnded, transitionStarted, whenTransitionsEnd } from '../transitions';
+import { resetTransitions, transitionEnded, transitionStarted, whenIdle, TRANSITION_TIMEOUT_MS } from '../transitions';
 
 afterEach(() => {
   resetTransitions();
   jest.useRealTimers();
 });
 
+const flush = async () => {
+  for (let i = 0; i < 6; i++) await Promise.resolve();
+};
+
+describe('navigation during a screen transition', () => {
+  it('runs at once when nothing is animating', async () => {
+    const run = jest.fn(() => 'ok');
+    await expect(whenIdle(run)).resolves.toBe('ok');
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it('runs after the transition ends, exactly once', async () => {
+    transitionStarted('a');
+    const run = jest.fn();
+    const done = whenIdle(run);
+    await flush();
+    expect(run).not.toHaveBeenCalled();
+    transitionEnded('a');
+    await done;
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it('runs two quick requests in order', async () => {
+    transitionStarted('a');
+    const order: string[] = [];
+    const first = whenIdle(() => order.push('first'));
+    const second = whenIdle(() => order.push('second'));
+    await flush();
+    expect(order).toEqual([]);
+    transitionEnded('a');
+    await Promise.all([first, second]);
+    expect(order).toEqual(['first', 'second']);
+  });
+
+  it('waits for every overlapping transition', async () => {
+    transitionStarted('a');
+    transitionStarted('b');
+    const run = jest.fn();
+    void whenIdle(run);
+    transitionEnded('a');
+    await flush();
+    expect(run).not.toHaveBeenCalled();
+    transitionEnded('b');
+    await flush();
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not count one screen twice, and a transition that never ends cannot hold navigation', async () => {
+    jest.useFakeTimers();
+    transitionStarted('gone');
+    transitionStarted('gone');
+    const run = jest.fn();
+    void whenIdle(run);
+    jest.advanceTimersByTime(TRANSITION_TIMEOUT_MS - 1);
+    await flush();
+    expect(run).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(1);
+    await flush();
+    expect(run).toHaveBeenCalledTimes(1);
+    // The stuck count is gone, so the next request is not delayed.
+    const next = jest.fn();
+    void whenIdle(next);
+    await flush();
+    expect(next).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps a failing action from blocking the ones after it', async () => {
+    await expect(whenIdle(() => { throw new Error('boom'); })).rejects.toThrow('boom');
+    await expect(whenIdle(() => 1)).resolves.toBe(1);
+  });
+});
+
 describe('links during a screen transition', () => {
-  it('applies a link at once when nothing is animating', async () => {
+  it('rewrites a seed link at once when nothing is animating', async () => {
     await expect(redirectSystemPath({ path: 'stack://seed/3-weeks', initial: false })).resolves.toMatch(/^\/\?seed=3-weeks&at=\d+$/);
   });
 
-  it('holds a lookup link until the transition ends, then applies it exactly once', async () => {
-    transitionStarted();
+  it('holds a lookup link until the transition ends, then applies it once', async () => {
+    transitionStarted('a');
     const settled = jest.fn();
     const link = redirectSystemPath({ path: 'stack://lookup/0748927055726', initial: false }).then(settled);
-    await Promise.resolve();
-    await Promise.resolve();
+    await flush();
     expect(settled).not.toHaveBeenCalled();
-    transitionEnded();
+    transitionEnded('a');
     await link;
     expect(settled).toHaveBeenCalledTimes(1);
     expect(settled.mock.calls[0][0]).toMatch(/^\/scan\?code=0748927055726&at=\d+$/);
   });
 
-  it('waits for every overlapping transition', async () => {
-    transitionStarted();
-    transitionStarted();
-    const done = jest.fn();
-    void whenTransitionsEnd().then(done);
-    transitionEnded();
-    await Promise.resolve();
-    expect(done).not.toHaveBeenCalled();
-    transitionEnded();
-    await Promise.resolve();
-    expect(done).toHaveBeenCalledTimes(1);
-  });
-
-  it('does not hold a link forever when a transition never ends', async () => {
-    jest.useFakeTimers();
-    transitionStarted();
-    const done = jest.fn();
-    void whenTransitionsEnd(500).then(done);
-    jest.advanceTimersByTime(499);
-    await Promise.resolve();
-    expect(done).not.toHaveBeenCalled();
-    jest.advanceTimersByTime(1);
-    await Promise.resolve();
-    expect(done).toHaveBeenCalledTimes(1);
-  });
-
   it('leaves other links alone without waiting', async () => {
-    transitionStarted();
+    transitionStarted('a');
     await expect(redirectSystemPath({ path: '/profile', initial: false })).resolves.toBe('/profile');
   });
 });
