@@ -38,6 +38,10 @@ export function Frame({
   const [footerHeight, setFooterHeight] = useState(0);
   const barTop = insets.top + 6;
   const hasBar = !!back || !!step;
+  const contentTop = hasBar && !besideBar ? barTop + layout.iconButton + 16 : barTop;
+  // Solid behind the status bar and the step bar, then a fade down to where the content starts,
+  // so scrolled content never draws through them and the top of the scroll is unchanged.
+  const backing = hasBar && !besideBar ? barTop + layout.iconButton : insets.top;
   return (
     <View style={styles.screen} testID={testID}>
       <ScrollView
@@ -45,12 +49,19 @@ export function Frame({
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           styles.content,
-          { paddingTop: hasBar && !besideBar ? barTop + layout.iconButton + 16 : barTop, paddingBottom: footerHeight + 16 },
+          { paddingTop: contentTop, paddingBottom: footerHeight + 16 },
           contentStyle,
         ]}
       >
         {children}
       </ScrollView>
+      <View pointerEvents="none" style={[styles.topBacking, { height: backing }]} testID="top-backing">
+        <LinearGradient
+          pointerEvents="none"
+          colors={[colors.background, tint(colors.background, 0)]}
+          style={[styles.topFade, { top: backing, height: contentTop - backing }]}
+        />
+      </View>
       {hasBar ? (
         <View style={[styles.bar, { top: barTop }]}>
           {back ? (
@@ -144,6 +155,8 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { flexGrow: 1, paddingHorizontal: layout.side },
   bar: { position: 'absolute', left: layout.side, right: layout.side, flexDirection: 'row', alignItems: 'center', gap: 16 },
+  topBacking: { position: 'absolute', left: 0, right: 0, top: 0, backgroundColor: colors.background },
+  topFade: { position: 'absolute', left: 0, right: 0 },
   barSpacer: { width: layout.iconButton, height: layout.iconButton },
   step: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 16 },
   segments: { flex: 1, flexDirection: 'row', gap: 6 },
