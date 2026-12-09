@@ -9,6 +9,8 @@ name: Onboarding to a free trial
 ---
 - launchApp:
     clearState: true
+    arguments:
+      stackE2E: "1"
     permissions:
       camera: allow
       notifications: deny

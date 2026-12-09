@@ -323,6 +323,7 @@ npm run e2e:ios        # Maestro, on the iOS Simulator
 GitHub Actions runs the typecheck, lint and Jest for the app, and the typecheck and tests for the API, on every pull request (`.github/workflows/ci.yml`).
 The Maestro flows in `.maestro/` need [Maestro](https://docs.maestro.dev) and a Java runtime, a development build installed on a booted simulator, and the API running with a network connection behind it.
 Each flow but `onboarding.yaml` and `subscription.yaml` skips the paywall with `stack://dev/open` (`.maestro/subflows/unlock.yaml`).
+Every flow launches the app with the launch argument `stackE2E` set to `1`, which in a development build keeps React Native's warning notifications off the screen for that session so a tap cannot land on one (`src/data/endToEnd.ts`); warnings still print in the Metro console, and other sessions and release builds are unchanged.
 - `test-link-score.yaml` opens two products by test link and checks their Gains scores.
 - `avoid-list.yaml` reads a bar's Clean score, picks Seed oils in the avoid list, and checks that only your own score drops by 5.
 - `supplement-checks.yaml` opens a pre-workout by test link in Supplement mode, checks its safety checks, and opens a check's sheet with its source links.

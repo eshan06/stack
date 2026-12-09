@@ -1,8 +1,9 @@
 import path from 'path';
 
+import config from '../../metro.config.js';
+
 // Public contract: Metro's resolver blockList decides which files Metro watches and serves.
 // Oracle: the end-to-end folder must be blocked, app code and dependencies must not be.
-const config = require('../../metro.config.js');
 
 function blocked(file: string): boolean {
   const list = config.resolver.blockList;

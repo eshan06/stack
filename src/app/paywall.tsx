@@ -73,7 +73,11 @@ export default function Paywall() {
     const { result, entitlement } = await purchase(plan);
     setBuying(false);
     if (result === 'purchased' && entitlement) {
-      if (entitlement.trial && reminder === null) await whenIdle(() => router.replace('/reminder'));
+      // The reminder ask opens over the paywall, not in its place. Replacing would take the paywall
+      // out of the app while its fade-out still runs, and the native stack then reports that fade's
+      // progress to listeners that are gone ("Sending `onAnimatedValueUpdate` with no listeners
+      // registered"). The gate removes the paywall underneath once the fade has ended.
+      if (entitlement.trial && reminder === null) await whenIdle(() => router.push('/reminder'));
       commit(entitlement);
     } else if (result === 'pending') {
       show({ title: 'Waiting for approval', detail: 'The app opens once the purchase is approved.', icon: 'clock', color: colors.caution });

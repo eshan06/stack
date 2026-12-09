@@ -1,0 +1,97 @@
+import { act } from 'react';
+import { createRoot, type TestInstance } from 'test-renderer';
+
+import { PLAN_IDS, type Entitlement, type StoreProduct } from '../../../core/plans';
+import { resetTransitions } from '../../../core/transitions';
+import Paywall from '../../../app/paywall';
+
+// Public behavior: buying a plan that starts a trial opens the reminder ask, then the plan is
+// committed so the gate opens. Oracle: react-native-screens keeps animating a screen's fade-out
+// after the navigation that removes it, and a screen taken out of the app mid-fade leaves its
+// transition progress with no listeners. The ask must therefore open over the paywall (a push)
+// and never take the paywall out itself; the gate removes it underneath once the fade has ended.
+// Rejects: replacing the paywall with the ask, which is what lost taps on the trial path.
+
+const mockNav = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), navigate: jest.fn(), dismiss: jest.fn(), dismissTo: jest.fn() };
+// Read lazily: the paywall imports expo-router before this file's constants exist.
+jest.mock('expo-router', () => ({
+  get router() {
+    return mockNav;
+  },
+}));
+jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 20, bottom: 0, left: 0, right: 0 }) }));
+jest.mock('expo-linear-gradient', () => ({ LinearGradient: 'LinearGradient' }));
+jest.mock('../../../ui/Mascot', () => ({ Mascot: () => null }));
+jest.mock('../../../ui/Toast', () => ({ Toast: () => null, useToast: () => [null, jest.fn()] }));
+jest.mock('../../../data/telemetry', () => ({ track: jest.fn() }));
+jest.mock('../useEstimate', () => ({ useEstimate: () => null }));
+jest.mock('../useRestore', () => ({ useRestore: () => ({ restore: jest.fn(), restoring: false, toast: null }) }));
+
+const yearly: StoreProduct = {
+  id: PLAN_IDS.yearly,
+  displayPrice: '$29.99',
+  price: 29.99,
+  currency: 'USD',
+  period: { unit: 'year', value: 1 },
+  trial: { unit: 'day', value: 3 },
+};
+const monthly: StoreProduct = { ...yearly, id: PLAN_IDS.monthly, displayPrice: '$9.99', price: 9.99, period: { unit: 'month', value: 1 }, trial: null };
+const trial: Entitlement = { active: true, ever: true, productId: PLAN_IDS.yearly, expiresAt: Date.now() + 3 * 864e5, willRenew: true, trial: true };
+
+const mockOrder: string[] = [];
+const mockAccess = {
+  plans: { state: 'ready', plans: { yearly, monthly } },
+  ended: null,
+  endedAt: null,
+  reminder: null as boolean | null,
+  purchase: jest.fn(async () => ({ result: 'purchased', entitlement: trial })),
+  commit: jest.fn(() => mockOrder.push('commit')),
+  reloadPlans: jest.fn(),
+};
+jest.mock('../../../data/Access', () => ({ useAccess: () => mockAccess }));
+
+async function buy() {
+  const root = createRoot();
+  await act(async () => {
+    root.render(<Paywall />);
+  });
+  const button = root.container.queryAll((n: TestInstance) => n.props.testID === 'subscribe')[0];
+  await act(async () => {
+    // What a tap delivers to the button's view.
+    button.props.onClick({ nativeEvent: {}, persist: () => {} });
+  });
+  // Let the purchase and the queued navigation run.
+  for (let i = 0; i < 5; i++) {
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+  }
+}
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockOrder.length = 0;
+  resetTransitions();
+  mockAccess.reminder = null;
+  mockNav.push.mockImplementation((to: unknown) => mockOrder.push(`push ${String(to)}`));
+});
+
+describe('buying a trial on the paywall', () => {
+  it('opens the reminder ask over the paywall, then commits the plan', async () => {
+    await buy();
+    expect(mockOrder).toEqual(['push /reminder', 'commit']);
+    expect(mockAccess.commit).toHaveBeenCalledWith(trial);
+  });
+
+  it('never takes the paywall out itself', async () => {
+    await buy();
+    for (const leave of [mockNav.replace, mockNav.back, mockNav.dismiss, mockNav.dismissTo, mockNav.navigate]) expect(leave).not.toHaveBeenCalled();
+  });
+
+  it('commits without the ask once the reminder has been answered', async () => {
+    mockAccess.reminder = false;
+    await buy();
+    expect(mockOrder).toEqual(['commit']);
+    expect(mockNav.push).not.toHaveBeenCalled();
+  });
+});

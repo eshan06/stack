@@ -8,6 +8,8 @@ name: Progress shows the right points, header and note
 ---
 - launchApp:
     clearState: true
+    arguments:
+      stackE2E: "1"
     permissions:
       camera: allow
 - runFlow: subflows/unlock.yaml

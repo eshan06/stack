@@ -9,6 +9,8 @@ name: Making a swap writes a swap-made event
 ---
 - launchApp:
     clearState: true
+    arguments:
+      stackE2E: "1"
     permissions:
       camera: allow
 - runFlow: subflows/unlock.yaml
@@ -67,7 +69,9 @@ name: Making a swap writes a swap-made event
     timeout: 10000
 
 # Back in the app, the scan log has the swap. A fresh launch opens Home, which has Profile.
-- launchApp
+- launchApp:
+    arguments:
+      stackE2E: "1"
 - extendedWaitUntil:
     visible:
       id: home
@@ -155,7 +159,9 @@ name: Making a swap writes a swap-made event
       id: search-button
     timeout: 10000
 
-- launchApp
+- launchApp:
+    arguments:
+      stackE2E: "1"
 - extendedWaitUntil:
     visible:
       id: home

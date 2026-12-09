@@ -5,12 +5,14 @@ import { router, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { LogBox, Platform, Settings } from 'react-native';
 
 import { transitionEnded, transitionStarted, waitForActiveWith, whenIdle } from '../core/transitions';
 import { AccessProvider, useAccess } from '../data/Access';
 import { untilAppActive } from '../data/appActive';
 import type { Gate } from '../data/accessStore';
 import { AppStateProvider, useAppState } from '../data/AppState';
+import { quietLogBoxForEndToEnd } from '../data/endToEnd';
 import { LogStateProvider } from '../data/LogState';
 import { startTelemetry } from '../data/telemetry';
 import { REMINDER_URL, showWhileOpen } from '../data/trialReminder';
@@ -18,6 +20,8 @@ import { LaunchIntro } from '../features/launch/LaunchIntro';
 import { ReadyProbe } from '../ui/ReadyProbe';
 import { colors } from '../ui/theme';
 
+// Development builds only: an end-to-end flow's launch argument keeps LogBox off the screen.
+if (__DEV__ && Platform.OS === 'ios') quietLogBoxForEndToEnd(__DEV__, (key) => Settings.get(key), LogBox);
 void SplashScreen.preventAutoHideAsync();
 waitForActiveWith(untilAppActive);
 startTelemetry();

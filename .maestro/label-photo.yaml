@@ -11,6 +11,8 @@ name: Label photo reads a label and checks it
 ---
 - launchApp:
     clearState: true
+    arguments:
+      stackE2E: "1"
     permissions:
       camera: allow
       photos: allow

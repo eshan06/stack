@@ -13,7 +13,7 @@ export const TRANSITION_TIMEOUT_MS = 1500;
 /**
  * The native stack reports a transition a frame or more after the navigation that starts it. So
  * after each action the next one waits this long for that report, and once it comes, for the
- * transition's end: a purchase that replaces the paywall and then opens the gate must not change
+ * transition's end: a purchase that opens the reminder ask and then opens the gate must not change
  * the stack in the middle of the fade it just started.
  */
 export const SETTLE_MS = 500;
