@@ -46,6 +46,8 @@ export type LogView = {
   days: { day: Day; average: Average | null; scanned: boolean }[];
   /** Today on the phone's calendar. */
   today: Day;
+  /** Different products scanned this week: the labels read toward the weekly target. */
+  labelsThisWeek: number;
   /** Newest first. */
   scans: ScanRow[];
   swapsMade: number;
@@ -133,6 +135,8 @@ export function buildLogView(history: LogHistory, ctx: ViewContext): LogView {
   const countedByDay = countWeekByDay(inWeek(history.scans), inWeek(swaps), scoreOf);
   // Scans a label with nothing to score still count as scans: Recent scans lists them.
   const scannedDays = new Set(inWeek(history.scans).map((scan) => localDay(scan.at, scan.offset)));
+  // A label read twice is one label: the same product scanned again this week counts once.
+  const labelsThisWeek = new Set(inWeek(history.scans).map((scan) => productKey(scan))).size;
   const days = daysOfWeek(thisWeek).map((day) => {
     const average = averageOf((countedByDay.get(day) ?? []).map((c) => c.scores));
     return { day, average: average.n > 0 ? average : null, scanned: scannedDays.has(day) };
@@ -145,6 +149,7 @@ export function buildLogView(history: LogHistory, ctx: ViewContext): LogView {
     progress,
     days,
     today,
+    labelsThisWeek,
     scans: [...history.scans].reverse(),
     swapsMade: history.swaps.length,
     titleFor: (ref) => {

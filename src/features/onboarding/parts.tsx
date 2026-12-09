@@ -1,16 +1,16 @@
 /**
- * Tiles and rows for the onboarding questions (approved M6 boards 3a to 4b, onboarding v2 boards
- * 3, 5, 7 and 9) and Home's start list.
+ * Tiles and rows for the onboarding questions (approved commit-version boards 4 to 10) and Home's
+ * start list.
  */
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
-import type { Blocker, Goal, Kind, Workouts } from '../../core/onboarding';
+import type { Blocker, Goal, Kind, WeeklyTarget, Workouts } from '../../core/onboarding';
 import { TintIcon } from '../../ui/components';
 import { Icon, type IconName } from '../../ui/Icon';
 import { Swatch, type SwatchForm } from '../../ui/Swatch';
-import { colors, tint, type } from '../../ui/theme';
+import { colors, fonts, tint, type } from '../../ui/theme';
 
 export const KIND_COPY: Record<Kind, { title: string; detail: string; form: SwatchForm; seed: string }> = {
   powder: { title: 'Protein powder', detail: 'Whey, casein or plant', form: 'tub', seed: 'gold standard whey' },
@@ -22,7 +22,7 @@ export const KIND_COPY: Record<Kind, { title: string; detail: string; form: Swat
 
 type Look = { icon: IconName; color: string; title: string; detail: string };
 
-/** "What are you after?" (board 5). */
+/** "What are you after?" (board 6). */
 export const GOAL_COPY: Record<Goal, Look> = {
   feel: { icon: 'heart', color: colors.good, title: 'Feel better day to day', detail: 'Fewer additives, dyes and sweeteners' },
   lean: { icon: 'target', color: colors.caution, title: 'Look leaner', detail: 'Less added sugar, more protein per calorie' },
@@ -30,16 +30,24 @@ export const GOAL_COPY: Record<Goal, Look> = {
   muscle: { icon: 'dumbbell', color: colors.good, title: 'Recover and build muscle', detail: 'More protein, from better sources' },
 };
 
-/** "How often do you train?" (board 3): each answer, and how many dots its icon has. */
+/** "How often do you train?" (board 4): each answer, and how many dots its icon has. */
 export const WORKOUT_COPY: Record<Workouts, { title: string; detail: string; dots: 1 | 3 | 6; said: string }> = {
   low: { title: '0 to 2 a week', detail: 'Now and then', dots: 1, said: '0 to 2 workouts a week' },
   mid: { title: '3 to 5 a week', detail: 'Most weeks', dots: 3, said: '3 to 5 workouts a week' },
   high: { title: '6 or more', detail: 'Basically live there', dots: 6, said: '6 or more workouts a week' },
 };
 
+/** "How many labels a week?" (board 5): each target, and how hard it is, in a word. */
+export const WEEKLY_COPY: Record<WeeklyTarget, { title: string; detail: string }> = {
+  3: { title: '3 labels a week', detail: 'Casual' },
+  5: { title: '5 labels a week', detail: 'Regular' },
+  10: { title: '10 labels a week', detail: 'Serious' },
+  all: { title: 'Every label I buy', detail: 'No exceptions' },
+};
+
 /**
- * "What's stopping you?" (board 7), what the plan says back to each (board 12), and each one's
- * short name on Building (board 11).
+ * "What's stopping you?" (board 8), what the plan says back to each (board 13), and each one's
+ * short name on Building (board 12) and in the mascot's line.
  */
 export const BLOCKER_COPY: Record<Blocker, { icon: IconName; title: string; detail: string; short: string; color: string; answer: string }> = {
   labels: {
@@ -54,7 +62,7 @@ export const BLOCKER_COPY: Record<Blocker, { icon: IconName; title: string; deta
     icon: 'swaps',
     title: 'Too many products to compare',
     detail: 'Every aisle, every tub, every flavor',
-    short: 'comparing',
+    short: 'choices',
     color: colors.good,
     answer: 'One swap for each, the best I found.',
   },
@@ -70,7 +78,7 @@ export const BLOCKER_COPY: Record<Blocker, { icon: IconName; title: string; deta
     icon: 'shield',
     title: "I don't trust the marketing",
     detail: 'Every brand says it\'s the cleanest',
-    short: 'marketing',
+    short: 'hype',
     color: colors.caution,
     answer: 'I score the label, never the claims on the front.',
   },
@@ -106,7 +114,7 @@ const DOTS: Record<1 | 3 | 6, [number, number][]> = {
   ],
 };
 
-/** A workouts answer's icon (board 3): 1, 3 or 6 dots in a tinted circle, Sage when picked. */
+/** A workouts answer's icon (board 4): 1, 3 or 6 dots in a tinted circle, Sage when picked. */
 export function DotsIcon({ dots, on }: { dots: 1 | 3 | 6; on: boolean }) {
   const color = on ? colors.good : colors.muted;
   return (
@@ -120,7 +128,21 @@ export function DotsIcon({ dots, on }: { dots: 1 | 3 | 6; on: boolean }) {
   );
 }
 
-/** A blocker's icon (board 7): Sand when picked. */
+/**
+ * A weekly target's icon (board 5): its number in a tinted circle, or the barcode for every
+ * label, Sage when picked.
+ */
+export function WeeklyIcon({ target, on }: { target: WeeklyTarget; on: boolean }) {
+  const color = on ? colors.good : colors.muted;
+  if (target === 'all') return <TintIcon icon="barcode" color={color} alpha={on ? 0.16 : 0.12} size={40} iconSize={20} strokeWidth={2} />;
+  return (
+    <View style={[styles.dots, { backgroundColor: tint(color, on ? 0.16 : 0.12) }]}>
+      <Text style={[styles.number, { color }]}>{target}</Text>
+    </View>
+  );
+}
+
+/** A blocker's icon (board 8): Sand when picked. */
 export function BlockerIcon({ blocker, on }: { blocker: Blocker; on: boolean }) {
   return <TintIcon icon={BLOCKER_COPY[blocker].icon} color={on ? colors.caution : colors.muted} alpha={on ? 0.16 : 0.12} size={40} iconSize={20} strokeWidth={2.1} />;
 }
@@ -238,6 +260,7 @@ const styles = StyleSheet.create({
   radio: { width: 26, height: 26, borderRadius: 13 },
   radioOn: { borderWidth: 8, borderColor: colors.good, backgroundColor: colors.background },
   dots: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  number: { fontFamily: fonts.manrope800, fontSize: 15, lineHeight: 20, fontVariant: ['tabular-nums'] },
   // The 2 px edge is always there (clear when off), so ticking never moves the content.
   tile: {
     flexDirection: 'row',

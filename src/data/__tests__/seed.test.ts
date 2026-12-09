@@ -176,6 +176,31 @@ describe('the log view for Home', () => {
     expect(both.stackScore.clean).not.toBeNull();
   });
 
+  it('counts the labels read this week toward the weekly target, a label read twice once, unscorable ones too', async () => {
+    const db = nodeDb();
+    await migrate(db);
+    // Saturday Dec 12, then a week later: last week's scans count for last week only.
+    let clock = Date.UTC(2026, 11, 12, 15, 0);
+    const log = makeScanLog(db, { now: () => clock, offsetOf: () => NY });
+    const read = async (code: string, data: object) => {
+      clock += 1000;
+      await log.logScan(
+        { code, mode: 'food', source: 'off', clean: null, gains: null, safety: null, rulesVersion: RULES.version },
+        { code, mode: 'food', name: code, brand: null, source: 'off', data },
+      );
+    };
+    const view = async () => buildLogView(await log.history(), { rules: RULES, avoid: EMPTY_AVOID_LIST, catalog: CATALOG, now: clock, nowOffset: NY });
+    expect((await view()).labelsThisWeek).toBe(0);
+    await read('2', SCORED_BAR);
+    await read('1', NOTHING_TO_SCORE);
+    await read('2', SCORED_BAR);
+    expect((await view()).labelsThisWeek).toBe(2);
+    clock = Date.UTC(2026, 11, 14, 15, 0);
+    expect((await view()).labelsThisWeek).toBe(0);
+    await read('2', SCORED_BAR);
+    expect((await view()).labelsThisWeek).toBe(1);
+  });
+
   it('names a swap target from the catalog when the log never stored it', async () => {
     const { view, history } = await seeded('20-weeks');
     const swap = history.swaps[0];

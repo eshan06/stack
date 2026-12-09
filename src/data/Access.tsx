@@ -10,7 +10,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState as RNAppState } from 'react-native';
 
-import type { Blocker, Goal, Kind, Workouts } from '../core/onboarding';
+import type { Blocker, Goal, Kind, WeeklyTarget, Workouts } from '../core/onboarding';
 import { planOf, type Entitlement, type PlanKey, type Plans } from '../core/plans';
 import { CLOSED_BETA } from './closedBeta';
 import { endedAt, endedKind, FRESH, gateFor, loadAccess, saveAccess, type Gate, type SavedAccess } from './accessStore';
@@ -29,6 +29,8 @@ type Access = {
   kinds: Kind[];
   goals: Goal[];
   workouts: Workouts | null;
+  /** "How many labels a week?": null until answered. */
+  weekly: WeeklyTarget | null;
   blockers: Blocker[];
   entitlement: Entitlement;
   /** Set when the paywall shows because a trial or plan lapsed. */
@@ -42,6 +44,7 @@ type Access = {
   setKinds: (kinds: Kind[]) => void;
   setGoals: (goals: Goal[]) => void;
   setWorkouts: (workouts: Workouts) => void;
+  setWeekly: (weekly: WeeklyTarget) => void;
   setBlockers: (blockers: Blocker[]) => void;
   /** The last onboarding step: from here the app opens on the paywall, not Welcome. */
   finishOnboarding: () => void;
@@ -248,10 +251,11 @@ export function AccessProvider({ children }: { children: ReactNode }) {
   const setKinds = useCallback((kinds: Kind[]) => update((s) => ({ ...s, kinds })), [update]);
   const setGoals = useCallback((goals: Goal[]) => update((s) => ({ ...s, goals })), [update]);
   const setWorkouts = useCallback((workouts: Workouts) => update((s) => ({ ...s, workouts })), [update]);
+  const setWeekly = useCallback((weekly: WeeklyTarget) => update((s) => ({ ...s, weekly })), [update]);
   const setBlockers = useCallback((blockers: Blocker[]) => update((s) => ({ ...s, blockers })), [update]);
   const finishOnboarding = useCallback(() => update((s) => ({ ...s, onboarded: true })), [update]);
   const forgetAnswers = useCallback(async () => {
-    update((s) => ({ ...s, kinds: [], goals: [], workouts: null, blockers: [], reminder: null }));
+    update((s) => ({ ...s, kinds: [], goals: [], workouts: null, weekly: null, blockers: [], reminder: null }));
   }, [update]);
 
   const skipPaywall = useCallback(() => {
@@ -267,6 +271,7 @@ export function AccessProvider({ children }: { children: ReactNode }) {
       kinds: saved.kinds,
       goals: saved.goals,
       workouts: saved.workouts,
+      weekly: saved.weekly,
       blockers: saved.blockers,
       entitlement: saved.entitlement,
       ended: endedKind(saved),
@@ -277,6 +282,7 @@ export function AccessProvider({ children }: { children: ReactNode }) {
       setKinds,
       setGoals,
       setWorkouts,
+      setWeekly,
       setBlockers,
       finishOnboarding,
       purchase,
@@ -298,6 +304,7 @@ export function AccessProvider({ children }: { children: ReactNode }) {
       setKinds,
       setGoals,
       setWorkouts,
+      setWeekly,
       setBlockers,
       finishOnboarding,
       purchase,

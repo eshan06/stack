@@ -1,7 +1,7 @@
 /**
- * The estimate onboarding builds from the answers (approved onboarding v2 boards 10, 12, 13 and
- * 14a): the chart on "Your stack has great potential", the plan, the result when no goal was
- * picked, and the stack on the paywall's phone.
+ * The estimate onboarding builds from the answers (approved commit-version boards 13, 14 and 16):
+ * the plan's Clean target and swaps, the result when no goal was picked, and the stack on the
+ * paywall's phone.
  *
  * Nobody has scanned anything yet, so the estimate is built from the kinds of product picked
  * ("What's in your stack?"), never from products: for each kind the catalog covers, the typical

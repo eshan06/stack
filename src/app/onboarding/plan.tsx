@@ -1,6 +1,6 @@
 /**
- * Onboarding, "Building your stack" then "Your plan is ready" (approved onboarding v2 boards 11
- * and 12), one route in two phases, so nothing is taken off the stack of screens while it fades.
+ * Onboarding, "Building your stack" then "Your plan is ready" (approved commit-version boards 12
+ * and 13), one route in two phases, so nothing is taken off the stack of screens while it fades.
  *
  * Building: the answers tick off one by one as a bar fills over about 3 seconds, then the plan
  * shows by itself. The estimate behind it was worked out while the questions were read
@@ -8,8 +8,8 @@
  * shows full at once.
  *
  * The plan: the stack's Clean target, then each answer said back with what stack does with it,
- * including what the swaps really save on prices when "Clean stuff costs more" was picked. Back
- * goes to "Your stack has great potential", past Building.
+ * the weekly target first, including what the swaps really save on prices when "Clean stuff
+ * costs more" was picked. Back goes to "stack creates long-term results", past Building.
  */
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -62,7 +62,7 @@ export default function YourPlan() {
   );
 }
 
-// ---------------------------------------------------------------- 11. Building your stack
+// ---------------------------------------------------------------- 12. Building your stack
 
 function Building({ onDone }: { onDone: () => void }) {
   const access = useAccess();
@@ -167,14 +167,14 @@ function BuildRow({ row, first, state }: { row: BuildingRow; first: boolean; sta
   );
 }
 
-// ---------------------------------------------------------------- 12. Your plan is ready
+// ---------------------------------------------------------------- 13. Your plan is ready
 
 const TONE: Record<PlanRow['color'], string> = { good: colors.good, caution: colors.caution, bad: colors.bad, muted: colors.muted };
 
 function Ready({ progress, onNext }: { progress: number; onNext: () => void }) {
   const access = useAccess();
   const estimate = useEstimate();
-  const rows = planRows(access, estimate);
+  const rows = planRows(access, estimate, new Date());
   const target = estimate && estimate.swaps.length > 0 ? estimate : null;
   // A phone as short as an SE (Welcome's rule) tightens the spacing so nothing hides under the footer.
   const small = useWindowDimensions().height < 740;

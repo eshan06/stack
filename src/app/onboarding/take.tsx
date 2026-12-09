@@ -1,8 +1,7 @@
 /**
- * Onboarding, "What's in your stack?" (approved M6 boards 3a and 3b, onboarding v2 board 9),
- * asked last so it leads straight into the estimate. The kinds picked feed the estimate and
- * become Home's "Start your stack" list; "Nothing yet" skips both. The mascot reads down the
- * list, then raises a brow once something is picked.
+ * Onboarding, "What's in your stack?" (approved commit-version board 10), after the worries. The
+ * kinds picked feed the estimate and become Home's "Start your stack" list; "Nothing yet" skips
+ * both. The mascot asks, reading down the list, and says the kinds back as they are picked.
  */
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -10,12 +9,16 @@ import { StyleSheet, View } from 'react-native';
 
 import { KINDS, type Kind } from '../../core/onboarding';
 import { useAccess } from '../../data/Access';
-import { Frame, QuestionHeading } from '../../features/onboarding/Frame';
+import { everySaid, kindsSaid } from '../../features/onboarding/answers';
+import { Frame, Says } from '../../features/onboarding/Frame';
 import { KIND_COPY, KindSwatch, PickTile } from '../../features/onboarding/parts';
 import { useStep } from '../../features/onboarding/useStep';
 import { PillButton, TintIcon } from '../../ui/components';
 import { Mascot } from '../../ui/Mascot';
 import { colors } from '../../ui/theme';
+
+const ASKING = { head: "What's in your stack?", body: "Pick everything you take. I'll line up the swaps, biggest first." };
+const EVERY = everySaid('take', new Date());
 
 export default function WhatYouTake() {
   const { kinds: saved, setKinds } = useAccess();
@@ -42,17 +45,13 @@ export default function WhatYouTake() {
           onPress={() => {
             setKinds(nothing ? [] : KINDS.filter((k) => kinds.includes(k)));
             advance();
-            router.push('/onboarding/potential');
+            router.push('/onboarding/goal');
           }}
           testID="next"
         />
       }
     >
-      <QuestionHeading
-        title="What's in your stack?"
-        body="Pick everything you take. I'll line up the swaps, biggest first."
-        mascot={<Mascot width={70} face={kinds.length > 0 ? 'skeptical' : 'down'} />}
-      />
+      <Says asking={ASKING} said={kindsSaid(kinds, nothing)} every={EVERY} mascot={<Mascot width={70} face="down" />} />
       <View style={styles.tiles}>
         {KINDS.map((k) => (
           <PickTile
@@ -84,6 +83,7 @@ export default function WhatYouTake() {
 }
 
 const styles = StyleSheet.create({
-  tiles: { marginTop: 16, gap: 8 },
+  // The board's tiles start 24 under the bubble, 8 apart; Nothing yet 16 under them.
+  tiles: { marginTop: 24, gap: 8 },
   nothing: { marginTop: 16 },
 });

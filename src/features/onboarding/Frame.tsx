@@ -1,8 +1,8 @@
 /**
  * The frame every first-run screen shares (approved M6 boards 1 to 7 and 11, onboarding v2
- * boards 1 to 16): an optional back button with the step bar, content that scrolls when a small
- * phone needs it, and a footer pinned to the bottom holding the main pill and, under it, an
- * optional text link. The content fades out under the footer.
+ * boards 1 to 16, commit-version boards 2 to 17): an optional back button with the step bar,
+ * content that scrolls when a small phone needs it, and a footer pinned to the bottom holding the
+ * main pill and, under it, an optional text link. The content fades out under the footer.
  */
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState, type ReactNode } from 'react';
@@ -10,7 +10,9 @@ import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type Vie
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IconButton } from '../../ui/components';
-import { colors, fonts, layout, tint, type } from '../../ui/theme';
+import { keepHyphens } from '../../ui/copy';
+import { colors, fonts, layout, tint, type, unbounded } from '../../ui/theme';
+import type { Said } from './answers';
 
 export function Frame({
   back,
@@ -146,19 +148,45 @@ export function Heading({ title, body, center, style }: { title: string; body?: 
 }
 
 /**
- * A question's heading (boards 3a to 4b): the title, kept clear of the mascot's reaction on the
- * right, then the line under it at full width, 72 below the title's top as the boards place it.
+ * A question asked by the mascot (approved commit-version boards 4 to 10): the mascot on the
+ * left, its line in a speech bubble on the right. The line is the question until something is
+ * picked, then the pick said back. `every` is each line the screen can say: laid out unseen
+ * under the one showing, they make the bubble as tall as the tallest on this phone, so the
+ * bubble keeps one size and the answers under it never move under a finger. A shorter line
+ * leaves room at the bubble's foot, never a gap above the answers.
  */
-export function QuestionHeading({ title, body, mascot }: { title: string; body: string; mascot: ReactNode }) {
+export function Says({ asking, said, every, mascot }: { asking: Said; said: Said | null; every: readonly Said[]; mascot: ReactNode }) {
   return (
-    <View>
-      <View style={styles.questionMascot}>{mascot}</View>
-      <View style={styles.questionTitle}>
-        <Text style={type.screenTitle} accessibilityRole="header">
-          {title}
-        </Text>
+    <View style={styles.says}>
+      {[asking, ...every].map((line, i) => (
+        <View
+          key={i}
+          style={[styles.saysLayer, i > 0 && styles.saysOver, styles.unseen]}
+          pointerEvents="none"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
+          <Bubble line={line} />
+        </View>
+      ))}
+      <View style={[styles.saysLayer, styles.saysOver, styles.saysShown]}>
+        <View style={styles.saysMascot}>{mascot}</View>
+        <Bubble line={said ?? asking} testID="says" fill />
       </View>
-      <Text style={[type.body, styles.questionBody]}>{body}</Text>
+    </View>
+  );
+}
+
+function Bubble({ line, testID, fill }: { line: Said; testID?: string; fill?: boolean }) {
+  return (
+    <View style={[styles.bubble, fill && styles.fill]} testID={testID}>
+      <View style={styles.tail} />
+      <Text style={styles.saysHead} accessibilityRole={testID ? 'header' : undefined} testID={testID && `${testID}-head`}>
+        {keepHyphens(line.head)}
+      </Text>
+      <Text style={[type.body, styles.saysBody]} testID={testID && `${testID}-body`}>
+        {keepHyphens(line.body)}
+      </Text>
     </View>
   );
 }
@@ -180,8 +208,20 @@ const styles = StyleSheet.create({
   linkText: { fontFamily: fonts.manrope700, fontSize: 15, color: colors.text },
   body: { marginTop: 10 },
   center: { textAlign: 'center' },
-  // The board's mascot sits 16 from the screen's edge and 8 above the title.
-  questionMascot: { position: 'absolute', right: -4, top: -8 },
-  questionTitle: { marginRight: 96, minHeight: 58 },
-  questionBody: { marginTop: 14 },
+  // The boards' bubble row: the mascot 70 wide, 6 out past the content's edge and 4 down; the
+  // bubble 80 in, padded 14, 16 and 15, its tail a 14 px square turned 45 degrees, 34 down.
+  // Layers side by side, each pulled back over the one before, make the row as tall as the
+  // tallest line it can say.
+  says: { flexDirection: 'row', alignItems: 'flex-start' },
+  saysLayer: { width: '100%', minHeight: 96, paddingLeft: 80 },
+  saysOver: { marginLeft: '-100%' },
+  saysShown: { alignSelf: 'stretch' },
+  unseen: { opacity: 0 },
+  fill: { flexGrow: 1 },
+  saysMascot: { position: 'absolute', left: -6, top: 4 },
+  bubble: { paddingTop: 14, paddingHorizontal: 16, paddingBottom: 15, borderRadius: 20, backgroundColor: colors.surface2 },
+  tail: { position: 'absolute', left: -6, top: 34, width: 14, height: 14, borderRadius: 3, backgroundColor: colors.surface2, transform: [{ rotate: '45deg' }] },
+  // The boards' line heights exactly: 1.25 and 1.45 of the size.
+  saysHead: { ...unbounded(19, 23.75, -0.38), color: colors.text },
+  saysBody: { marginTop: 6, lineHeight: 21.75 },
 });

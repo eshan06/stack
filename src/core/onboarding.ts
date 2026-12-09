@@ -1,10 +1,11 @@
 /**
- * The onboarding questions (approved onboarding v2 boards 3, 5, 7 and 9), and what their answers
- * drive. "How often do you train?" sizes the plan's numbers to training days. "What's in your
- * stack?" picks kinds of product, the same kinds swaps compare; Home lists the ones not in the
- * stack yet as "Start your stack". "What's stopping you?" comes back on the plan, each answer with
- * what stack does about it. The avoid list is no longer asked here; it stays in Profile.
- * No answer rates the person: scores rate products only.
+ * The onboarding questions (approved commit-version boards 4 to 10), and what their answers
+ * drive. "How often do you train?" sizes the plan's numbers to training days. "How many labels a
+ * week?" is the weekly target the person commits to; Home counts this week's labels toward it.
+ * "What's in your stack?" picks kinds of product, the same kinds swaps compare; Home lists the
+ * ones not in the stack yet as "Start your stack". "What's stopping you?" comes back on the plan,
+ * each answer with what stack does about it. The avoid list is no longer asked here; it stays in
+ * Profile. No answer rates the person: scores rate products only.
  */
 import { isPreworkout, type SwapRules } from './catalog';
 import type { Product } from './product';
@@ -19,7 +20,7 @@ export function isKind(value: unknown): value is Kind {
 }
 
 /**
- * "What are you after?" (approved M6 board 4b): any of four goals, or none for "Just the scores".
+ * "What are you after?" (board 6): any of four goals, or none for "Just the scores".
  * Each goal only chooses which label facts the estimate puts first; none predicts a body change.
  */
 export const GOALS = ['feel', 'lean', 'energy', 'muscle'] as const;
@@ -29,7 +30,7 @@ export function isGoal(value: unknown): value is Goal {
   return typeof value === 'string' && (GOALS as readonly string[]).includes(value);
 }
 
-/** "How often do you train?" (board 3): one of three, in workouts a week. */
+/** "How often do you train?" (board 4): one of three, in workouts a week. */
 export const WORKOUTS = ['low', 'mid', 'high'] as const;
 export type Workouts = (typeof WORKOUTS)[number];
 
@@ -50,7 +51,19 @@ export function perYear(perTrainingDay: number, workouts: Workouts): number {
   return Math.round(perTrainingDay * trainingDaysAYear(workouts) * 100) / 100;
 }
 
-/** "What's stopping you?" (board 7): any of five. */
+/**
+ * "How many labels a week?" (board 5): one of four, the labels a week the person means to read.
+ * A number is a target Home counts this week's labels toward; "all" is every label they buy, with
+ * no number to reach.
+ */
+export const WEEKLY_TARGETS = [3, 5, 10, 'all'] as const;
+export type WeeklyTarget = (typeof WEEKLY_TARGETS)[number];
+
+export function isWeeklyTarget(value: unknown): value is WeeklyTarget {
+  return (WEEKLY_TARGETS as readonly unknown[]).includes(value);
+}
+
+/** "What's stopping you?" (board 8): any of five. */
 export const BLOCKERS = ['labels', 'compare', 'price', 'trust', 'time'] as const;
 export type Blocker = (typeof BLOCKERS)[number];
 
@@ -59,19 +72,20 @@ export function isBlocker(value: unknown): value is Blocker {
 }
 
 /**
- * Onboarding's screens, Welcome first and the result last (approved onboarding v2 boards 1 to
- * 13), as analytics names them. Each shows with the step bar except Welcome and Building.
+ * Onboarding's screens, Welcome first and the result last, in the approved commit-version order
+ * (boards 2, 3, 4, 5, 8, 10, 6, 7, 12, 13 and 14), as analytics names them. Each shows with the
+ * step bar except Welcome and Building. Save your progress (board 15) comes after the result,
+ * right before the paywall, once the sign-in work adds it.
  */
 export const ONBOARDING_STEPS = [
   'welcome',
   'scan',
   'workouts',
+  'weekly',
+  'stopping',
+  'take',
   'goal',
   'long-term',
-  'stopping',
-  'versus',
-  'take',
-  'potential',
   'building',
   'plan',
   'result',
@@ -81,7 +95,7 @@ export type OnboardingStep = (typeof ONBOARDING_STEPS)[number];
 /** The screens with the step bar, in order: the bar fills to a screen's place among them. */
 export const BAR_STEPS: readonly OnboardingStep[] = ONBOARDING_STEPS.filter((s) => s !== 'welcome' && s !== 'building');
 
-/** How full the step bar is on a screen, from 0 to 1: a tenth more on each of the ten. */
+/** How full the step bar is on a screen, from 0 to 1: an equal share more on each screen that has it. */
 export function barFill(step: OnboardingStep): number {
   const at = BAR_STEPS.indexOf(step);
   return at < 0 ? 0 : (at + 1) / BAR_STEPS.length;

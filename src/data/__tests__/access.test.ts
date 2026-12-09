@@ -66,6 +66,16 @@ describe('saved access', () => {
     expect(parseSavedAccess({ ...saved, workouts: 'high' }).workouts).toBe('high');
   });
 
+  it('keeps the weekly target they committed to, and reads an older save or junk as not asked', async () => {
+    const saved = { ...FRESH, onboarded: true, weekly: 5 as const };
+    await saveAccess(saved);
+    expect(await loadAccess()).toEqual(saved);
+    expect(parseSavedAccess({ ...saved, weekly: 'all' }).weekly).toBe('all');
+    expect(parseSavedAccess({ onboarded: true }).weekly).toBeNull();
+    expect(parseSavedAccess({ onboarded: true, weekly: '5' }).weekly).toBeNull();
+    expect(parseSavedAccess({ onboarded: true, weekly: 7 }).weekly).toBeNull();
+  });
+
   it('remembers a beta skip across launches, and reads anything else as not skipped', async () => {
     const saved = { ...FRESH, onboarded: true, betaSkipped: true };
     await saveAccess(saved);

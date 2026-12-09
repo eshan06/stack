@@ -1,6 +1,6 @@
-# Walks onboarding from Welcome to the paywall with the fewest taps: 3 to 5 workouts a week, no
-# goal, prices as the blocker and protein bars. onboarding.yaml checks each screen; this only
-# moves through them. Each step waits for its screen to take touches.
+# Walks onboarding from Welcome to the paywall with the fewest taps: 3 to 5 workouts a week, 5
+# labels a week, prices as the blocker, protein bars and no goal. onboarding.yaml checks each
+# screen; this only moves through them. Each step waits for its screen to take touches.
 appId: app.stackscan.stack
 ---
 - extendedWaitUntil:
@@ -37,22 +37,14 @@ appId: app.stackscan.stack
     id: next
 - extendedWaitUntil:
     visible:
-      id: onboarding-goal
+      id: onboarding-weekly
     timeout: 10000
 - runFlow:
     file: ready.yaml
     env:
-      READY: "/onboarding/goal"
+      READY: "/onboarding/weekly"
 - tapOn:
-    id: next
-- extendedWaitUntil:
-    visible:
-      id: onboarding-long-term
-    timeout: 10000
-- runFlow:
-    file: ready.yaml
-    env:
-      READY: "/onboarding/long-term"
+    id: weekly-5
 - tapOn:
     id: next
 - extendedWaitUntil:
@@ -69,16 +61,6 @@ appId: app.stackscan.stack
     id: next
 - extendedWaitUntil:
     visible:
-      id: onboarding-versus
-    timeout: 10000
-- runFlow:
-    file: ready.yaml
-    env:
-      READY: "/onboarding/versus"
-- tapOn:
-    id: next
-- extendedWaitUntil:
-    visible:
       id: onboarding-take
     timeout: 10000
 - runFlow:
@@ -91,12 +73,22 @@ appId: app.stackscan.stack
     id: next
 - extendedWaitUntil:
     visible:
-      id: onboarding-potential
+      id: onboarding-goal
     timeout: 10000
 - runFlow:
     file: ready.yaml
     env:
-      READY: "/onboarding/potential"
+      READY: "/onboarding/goal"
+- tapOn:
+    id: next
+- extendedWaitUntil:
+    visible:
+      id: onboarding-long-term
+    timeout: 10000
+- runFlow:
+    file: ready.yaml
+    env:
+      READY: "/onboarding/long-term"
 - tapOn:
     id: next
 # Building fills its bar for about 3 seconds, then the plan shows by itself.

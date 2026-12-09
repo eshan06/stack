@@ -1,14 +1,12 @@
 /**
- * Onboarding's two drawings: the two-line "with stack vs on your own" chart (approved onboarding
- * v2 board 6) and the stack's own Clean path (board 10). Both are drawn on a 318 wide board and
- * scale down on a narrower phone. Still: nothing draws in.
+ * Onboarding's drawing: the two-line "with stack vs on your own" chart (approved onboarding v2
+ * board 6, commit-version board 7), drawn on a 318 wide board and scaled down on a narrower
+ * phone. Still: nothing draws in.
  */
 import { useWindowDimensions } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
 
-import { bandFor } from '../../core/gains';
-import { shortDate } from '../../core/plans';
-import { bandColor, colors, fonts } from '../../ui/theme';
+import { colors, fonts } from '../../ui/theme';
 
 const W = 318;
 
@@ -110,108 +108,5 @@ export function TwoLineChart({
         {labels[1]}
       </SvgText>
     </Svg>
-  );
-}
-
-/** The board's x for each point when there are four; other counts space evenly between the ends. */
-const POTENTIAL_XS = [22, 112, 202, 290];
-
-function potentialXs(n: number): number[] {
-  if (n === POTENTIAL_XS.length) return POTENTIAL_XS;
-  if (n === 1) return [POTENTIAL_XS[0]];
-  const first = POTENTIAL_XS[0];
-  const last = POTENTIAL_XS[POTENTIAL_XS.length - 1];
-  return Array.from({ length: n }, (_, i) => Math.round(first + ((last - first) * i) / (n - 1)));
-}
-
-const band = (v: number) => bandColor[bandFor(v)];
-
-/**
- * The stack's estimated Clean score today and after each weekly swap (board 10), the last point
- * a Sage check. `dates[0]` is today: the estimate always starts there.
- */
-export function PotentialChart({ path, dates }: { path: readonly number[]; dates: readonly number[] }) {
-  const width = useChartWidth();
-  const h = 176;
-  const base = 146;
-  // The board's 80 to 94 for a path from 86 to 91: 6 under the lowest point, 3 over the highest.
-  const lo = Math.min(...path) - 6;
-  const hi = Math.max(...path) + 3;
-  const xs = potentialXs(path.length);
-  const pts = path.map((v, i) => [xs[i], round1(26 + ((hi - v) / (hi - lo)) * 104)] as const);
-  const d = smoothPath(pts);
-  const area = `${d} L${xs[xs.length - 1]} ${base} L${xs[0]} ${base} Z`;
-  const labels = dates.map((t, i) => (i === 0 ? 'Today' : shortDate(t)));
-  const last = path.length - 1;
-
-  return (
-    <Svg
-      width={width}
-      height={(width * h) / W}
-      viewBox={`0 0 ${W} ${h}`}
-      accessible
-      accessibilityRole="image"
-      accessibilityLabel={`Your stack's estimated Clean score: ${labels.map((l, i) => `${l} ${path[i]}`).join(', ')}`}
-      testID="potential-chart"
-    >
-      <Defs>
-        <LinearGradient id="potential-area" x1="0" x2="0" y1="0" y2="1">
-          <Stop offset="0" stopColor={colors.good} stopOpacity={0.24} />
-          <Stop offset="1" stopColor={colors.good} stopOpacity={0} />
-        </LinearGradient>
-      </Defs>
-      <Path d={`M0 ${base} H${W}`} stroke={colors.line} strokeWidth={1.5} />
-      <Path d={area} fill="url(#potential-area)" />
-      <Path d={d} fill="none" stroke={colors.good} strokeWidth={4} strokeLinecap="round" />
-      {pts.map(([x, y], i) => {
-        const v = path[i];
-        const first = i === 0;
-        const end = i === last && i > 0;
-        return (
-          <PotentialPoint key={i} x={x} y={y} v={v} first={first} end={end} label={labels[i]} />
-        );
-      })}
-    </Svg>
-  );
-}
-
-function PotentialPoint({ x, y, v, first, end, label }: { x: number; y: number; v: number; first: boolean; end: boolean; label: string }) {
-  const strong = first || end;
-  return (
-    <>
-      {end ? (
-        <>
-          <Circle cx={x} cy={y} r={14} fill={colors.good} stroke={colors.surface} strokeWidth={3} />
-          <Path
-            d={`M${x - 5} ${y} l3.5 3.5 l6.5 -7`}
-            fill="none"
-            stroke={colors.background}
-            strokeWidth={2.8}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <SvgText x={x} y={y - 22} textAnchor="middle" fontFamily={fonts.manrope800} fontSize={14} fill={colors.good}>
-            {String(v)}
-          </SvgText>
-        </>
-      ) : (
-        <>
-          <Circle cx={x} cy={y} r={first ? 6 : 5} fill={colors.surface} stroke={first ? colors.text : band(v)} strokeWidth={2.5} />
-          <SvgText x={x} y={y - 14} textAnchor="middle" fontFamily={fonts.manrope800} fontSize={13} fill={first ? colors.text : colors.muted}>
-            {String(v)}
-          </SvgText>
-        </>
-      )}
-      <SvgText
-        x={first ? x - 10 : end ? x + 12 : x}
-        y={172}
-        textAnchor={first ? 'start' : end ? 'end' : 'middle'}
-        fontFamily={strong ? fonts.manrope800 : fonts.manrope700}
-        fontSize={12}
-        fill={strong ? colors.text : colors.muted}
-      >
-        {label}
-      </SvgText>
-    </>
   );
 }

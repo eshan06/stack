@@ -19,13 +19,13 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import { useSyncExternalStore } from 'react';
 
-import type { OnboardingStep } from '../core/onboarding';
+import type { OnboardingStep, WeeklyTarget } from '../core/onboarding';
 import { KEYS, readJson, remove, writeJson } from './storage';
 
 export type TelemetryEvent =
   | { name: 'scan'; props: { mode: 'food' | 'supplement'; found: boolean; source?: string; why?: 'not-found' | 'incomplete' | 'unscorable' } }
   | { name: 'onboarding_step'; props: { step: OnboardingStep; action: 'shown' | 'advanced' } }
-  | { name: 'onboarding_answers'; props: { workouts: string | null; goals: string[]; blockers: string[]; kinds: string[] } }
+  | { name: 'onboarding_answers'; props: { workouts: string | null; weekly: WeeklyTarget | null; goals: string[]; blockers: string[]; kinds: string[] } }
   | { name: 'paywall_viewed'; props: { variant: 'first' | 'ended'; trial: boolean } }
   | { name: 'paywall_skipped_beta'; props: { variant: 'first' | 'ended' } }
   | { name: 'purchase'; props: { plan: 'yearly' | 'monthly'; result: string; trial: boolean } }

@@ -4,6 +4,7 @@ import {
   BLOCKERS,
   isBlocker,
   isKind,
+  isWeeklyTarget,
   isWorkouts,
   kindOf,
   ONBOARDING_STEPS,
@@ -11,6 +12,7 @@ import {
   showStartList,
   startList,
   trainingDaysAYear,
+  WEEKLY_TARGETS,
   WORKOUTS,
 } from '../onboarding';
 
@@ -69,11 +71,20 @@ describe('onboarding v2 answers and steps', () => {
     expect([isBlocker('price'), isBlocker('money'), isBlocker(3)]).toEqual([true, false, false]);
   });
 
-  it('fills the step bar a tenth more on each of the ten screens that have it', () => {
-    expect(BAR_STEPS).toEqual(['scan', 'workouts', 'goal', 'long-term', 'stopping', 'versus', 'take', 'potential', 'plan', 'result']);
-    expect(BAR_STEPS.map(barFill)).toEqual([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1]);
+  it('knows the weekly targets for labels, a number or every label', () => {
+    expect(WEEKLY_TARGETS).toEqual([3, 5, 10, 'all']);
+    expect([isWeeklyTarget(5), isWeeklyTarget('all'), isWeeklyTarget(4), isWeeklyTarget('5'), isWeeklyTarget(null)]).toEqual([true, true, false, false, false]);
+  });
+
+  it('asks in the approved commit-version order, with no proof screen between the questions', () => {
+    expect(ONBOARDING_STEPS).toEqual(['welcome', 'scan', 'workouts', 'weekly', 'stopping', 'take', 'goal', 'long-term', 'building', 'plan', 'result']);
+  });
+
+  it('fills the step bar an equal share more on each of the nine screens that have it', () => {
+    expect(BAR_STEPS).toEqual(['scan', 'workouts', 'weekly', 'stopping', 'take', 'goal', 'long-term', 'plan', 'result']);
+    expect(BAR_STEPS.map((s) => Math.round(barFill(s) * 900) / 100)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(barFill('result')).toBe(1);
     // Welcome and Building have no step bar.
     expect([barFill('welcome'), barFill('building')]).toEqual([0, 0]);
-    expect(ONBOARDING_STEPS).toHaveLength(12);
   });
 });

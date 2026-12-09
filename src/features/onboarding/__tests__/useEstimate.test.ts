@@ -8,11 +8,11 @@ import { forgetTypicalPairs, typicalPairs, warmNextKind } from '../useEstimate';
 jest.mock('../../../data/Access', () => ({ useAccess: () => ({}) }));
 jest.mock('../../../data/AppState', () => ({ useAppState: () => ({}) }));
 
-// Public behavior: by the time "Your stack has great potential" shows, its estimate is ready,
-// because each question before it worked out one kind of product while it was read. Oracle:
-// finding a kind's typical product scores that kind's whole catalog, so it is done once per
-// kind for the same catalog, rules, avoid list and day. Rejects: working every kind out on the
-// screen that shows the chart, which stalls its fade in on a phone.
+// Public behavior: by the time the plan shows, its estimate is ready, because each screen before
+// "What's in your stack?" worked out one kind of product while it was read. Oracle: finding a
+// kind's typical product scores that kind's whole catalog, so it is done once per kind for the
+// same catalog, rules, avoid list and day. Rejects: working every kind out on the screen that
+// shows the plan, which stalls its fade in on a phone.
 
 const parsed = parseCatalog(catalogJson);
 if (!parsed.ok) throw new Error('catalog/catalog.json is invalid');

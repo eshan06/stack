@@ -1,7 +1,8 @@
 /**
- * Home (approved M6 boards 8 and 8b): the stack score card with the swap that helps most, this
- * week's card (the change from last week, the last eight weeks and the week strip), which opens
- * Progress, the count tiles and the last three scans. Before anything is scanned (board 8) this
+ * Home (approved M6 boards 8 and 8b, commit-version board 18): the stack score card with the swap
+ * that helps most, this week's card (the labels read toward the weekly target, the change from
+ * last week, the last eight weeks and the week strip), which opens Progress, the count tiles and
+ * the last three scans. Before anything is scanned (board 8) this
  * week's card comes first, then the score card waiting for a first scan and Start your stack.
  */
 import { router } from 'expo-router';
@@ -11,10 +12,11 @@ import { Card, TintIcon } from '../../ui/components';
 import type { IconName } from '../../ui/Icon';
 import { useTabBarSpace } from '../../ui/TabBar';
 import { colors, layout, type } from '../../ui/theme';
+import { useAccess } from '../../data/Access';
 import { rankedSwaps } from '../../data/logView';
 import { useLog } from '../../data/LogState';
 import { EmptyStackCard, StackCard, Tile, Tiles, WeekCard } from '../../features/home/HomeParts';
-import { countLabel, weekDeltaSpoken } from '../../features/home/homeModel';
+import { countLabel, weekDeltaSpoken, weekTarget } from '../../features/home/homeModel';
 import { StartList, useStartList } from '../../features/home/StartList';
 import { useSeedLink } from '../../features/home/useSeedLink';
 import { useOpenProduct } from '../../features/stack/openProduct';
@@ -31,6 +33,7 @@ export default function HomeScreen() {
   const top = useHeaderTop();
   const bottom = useTabBarSpace();
   const log = useLog();
+  const { weekly } = useAccess();
   const seedLink = useSeedLink();
   const openProduct = useOpenProduct();
   const thisWeek = log.progress.weeks[log.progress.weeks.length - 1]?.average ?? null;
@@ -39,10 +42,11 @@ export default function HomeScreen() {
   const fix = rankedSwaps(log.stack)[0] ?? null;
   const recent = log.scans.slice(0, 3);
   const start = useStartList(log.stack);
+  const target = weekTarget(log.labelsThisWeek, weekly);
   const weekLabel =
     thisWeek && thisWeek.clean !== null
-      ? `This week: ${products(thisWeek.n)} averaged Clean ${thisWeek.clean}${weekDeltaSpoken(log.progress)}. Opens Progress`
-      : `This week: ${lowerFirst(weekEmptyLine(weekScanned))}. Opens Progress`;
+      ? `This week: ${target ? `${target.spoken}, ` : ''}${products(thisWeek.n)} averaged Clean ${thisWeek.clean}${weekDeltaSpoken(log.progress)}. Opens Progress`
+      : `This week: ${target ? `${target.spoken}, ` : ''}${lowerFirst(weekEmptyLine(weekScanned))}. Opens Progress`;
   const weeks = log.progress.weeks.length;
 
   const weekCard = (
@@ -51,6 +55,7 @@ export default function HomeScreen() {
       days={log.days}
       today={log.today}
       hasScans={hasScans}
+      target={target}
       label={weekLabel}
       onPress={() => router.push('/progress')}
     />
