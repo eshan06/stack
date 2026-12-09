@@ -10,7 +10,12 @@
  * - the placeholder guard: a public release build stops here while src/core/placeholders.json
  *   still holds made-up numbers and claims, so they can never ship publicly by accident;
  * - the closed beta flag, `extra.closedBeta`, true only with STACK_BETA=1, so the paywall's
- *   temporary "Skip for now (beta)" (src/data/closedBeta.ts) is never in a public release.
+ *   temporary "Skip for now (beta)" (src/data/closedBeta.ts) is never in a public release;
+ * - the Test Store guard: any iOS build in a Release configuration, TestFlight included, stops
+ *   here when EXPO_PUBLIC_REVENUECAT_IOS_KEY is RevenueCat's Test Store key, which crashes a
+ *   release build on purpose;
+ * - the build number, `ios.buildNumber`, from STACK_BUILD_NUMBER, which scripts/testflight.sh
+ *   sets to a new number for every upload.
  */
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
@@ -25,14 +30,19 @@ export function isClosedBeta(env: BuildEnv): boolean {
 }
 
 /**
- * A public release: an iOS build in a Release configuration that does not say it is the closed
- * beta (STACK_BETA=1). Xcode, `expo run:ios --configuration Release` and EAS Build all set
- * CONFIGURATION, and expo-constants loads this file in every iOS build; a configuration counts as
- * a release the way expo-constants decides it, when its name does not contain "Debug".
+ * An iOS build in a Release configuration, public or the closed beta. Xcode, `expo run:ios
+ * --configuration Release` and EAS Build all set CONFIGURATION, and expo-constants loads this file
+ * in every iOS build; a configuration counts as a release the way expo-constants decides it, when
+ * its name does not contain "Debug".
  */
-export function isPublicRelease(env: BuildEnv): boolean {
+export function isReleaseBuild(env: BuildEnv): boolean {
   const configuration = env.CONFIGURATION;
-  return !!configuration && !configuration.includes('Debug') && !isClosedBeta(env);
+  return !!configuration && !configuration.includes('Debug');
+}
+
+/** A public release: a release build that does not say it is the closed beta (STACK_BETA=1). */
+export function isPublicRelease(env: BuildEnv): boolean {
+  return isReleaseBuild(env) && !isClosedBeta(env);
 }
 
 /** Why this build must stop, or null when it may go on: a public release with placeholders still in. */
@@ -45,8 +55,22 @@ export function placeholderBlock(env: BuildEnv, names: readonly string[] = Objec
   );
 }
 
+/**
+ * Why this build must stop, or null when it may go on: a release build with RevenueCat's Test
+ * Store key (prefix `test_`). RevenueCat's SDK shows an alert and then crashes on purpose in any
+ * build compiled without DEBUG, TestFlight included; release builds take the App Store key (`appl_`).
+ */
+export function testStoreBlock(env: BuildEnv): string | null {
+  if (!isReleaseBuild(env) || !env.EXPO_PUBLIC_REVENUECAT_IOS_KEY?.trim().startsWith('test_')) return null;
+  return (
+    `stack: this is a release build (CONFIGURATION=${env.CONFIGURATION}), and EXPO_PUBLIC_REVENUECAT_IOS_KEY is ` +
+    "RevenueCat's Test Store key, which crashes release builds and TestFlight on purpose. " +
+    "Build with the App Store key (it starts with appl_) instead (README, \"TestFlight\")."
+  );
+}
+
 export default ({ config }: ConfigContext): ExpoConfig => {
-  const blocked = placeholderBlock(process.env);
+  const blocked = placeholderBlock(process.env) ?? testStoreBlock(process.env);
   if (blocked) throw new Error(blocked);
   const plugins = [
     ...(config.plugins ?? []),
@@ -61,5 +85,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   }
   // Always set here, from the environment alone, so nothing else can turn the beta's skip on: a
   // public release is by definition not the closed beta, and gets false.
-  return { ...(config as ExpoConfig), plugins, extra: { ...config.extra, closedBeta: isClosedBeta(process.env) } };
+  const buildNumber = process.env.STACK_BUILD_NUMBER?.trim();
+  const ios = buildNumber ? { ...config.ios, buildNumber } : config.ios;
+  return { ...(config as ExpoConfig), ios, plugins, extra: { ...config.extra, closedBeta: isClosedBeta(process.env) } };
 };
