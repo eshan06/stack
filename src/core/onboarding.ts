@@ -45,6 +45,11 @@ export function trainingDaysAYear(workouts: Workouts): number {
   return TRAINING_DAYS[workouts] * 52;
 }
 
+/** A per-training-day figure (one serving of each kind) over a year of the answer's training days, to the cent. */
+export function perYear(perTrainingDay: number, workouts: Workouts): number {
+  return Math.round(perTrainingDay * trainingDaysAYear(workouts) * 100) / 100;
+}
+
 /** "What's stopping you?" (board 7): any of five. */
 export const BLOCKERS = ['labels', 'compare', 'price', 'trust', 'time'] as const;
 export type Blocker = (typeof BLOCKERS)[number];

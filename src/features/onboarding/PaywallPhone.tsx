@@ -13,7 +13,8 @@ import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { numberWord, type Estimate } from '../../core/estimate';
-import type { Kind } from '../../core/onboarding';
+import { perYear, type Kind } from '../../core/onboarding';
+import { useAccess } from '../../data/Access';
 import { useLog } from '../../data/LogState';
 import { rankedSwaps } from '../../data/logView';
 import { Card } from '../../ui/components';
@@ -36,6 +37,7 @@ type PreviewRow = { key: string; lead: ReactNode; title: string; detail: string;
 
 export function PaywallPhone({ estimate, height }: { estimate: Estimate | null; height: number }) {
   const log = useLog();
+  const { workouts } = useAccess();
   const real = log.stack.length > 0;
   const swaps = estimate?.swaps ?? [];
 
@@ -76,10 +78,10 @@ export function PaywallPhone({ estimate, height }: { estimate: Estimate | null; 
       key: s.kind,
       lead: <KindSwatch kind={s.kind as Kind} />,
       title: KIND_COPY[s.kind as Kind].title,
-      detail: `Clean ${s.from} to ${s.to}${s.saving >= 0.01 ? ` · ${dollars(s.saving)} less` : ''}`,
+      detail: `Clean ${s.from} to ${s.to}${s.saving >= 0.01 && workouts ? ` · ${dollars(perYear(s.saving, workouts))} less a year` : ''}`,
       gain: s.to - s.from,
     }));
-    note = estimate.saving >= 0.01 ? `${dollars(estimate.saving)} less a training day` : null;
+    note = estimate.saving >= 0.01 && workouts ? `${dollars(perYear(estimate.saving, workouts))} less a year` : null;
   } else {
     card = <EmptyStackCard hasScans={log.scans.length > 0} onScan={() => {}} onPick={() => {}} />;
   }

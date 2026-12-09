@@ -230,7 +230,7 @@ name: Onboarding to a free trial
     direction: DOWN
 - assertVisible:
     id: plan-price
-    text: "Clean stuff costs more. Not these: \\$3\\.30 less a training day."
+    text: "Clean stuff costs more. Not these: \\$686\\.40 less a year."
 - runFlow:
     file: subflows/ready.yaml
     env:

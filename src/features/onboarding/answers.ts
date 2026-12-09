@@ -5,7 +5,7 @@
  */
 import type { Estimate } from '../../core/estimate';
 import { numberWord } from '../../core/estimate';
-import { BLOCKERS, GOALS, trainingDaysAYear, type Blocker, type Goal, type Kind, type Workouts } from '../../core/onboarding';
+import { BLOCKERS, GOALS, perYear, trainingDaysAYear, type Blocker, type Goal, type Kind, type Workouts } from '../../core/onboarding';
 import { PLACEHOLDERS } from '../../core/placeholders';
 import { shortDate } from '../../core/plans';
 import type { IconName } from '../../ui/Icon';
@@ -118,7 +118,7 @@ export function planRows(a: Answers, estimate: Pick<Estimate, 'swaps' | 'saving'
       icon: c.icon,
       color: BLOCKER_TONE[b],
       said: c.title,
-      does: b === 'price' && saves ? `Not these: ${dollars(estimate.saving)} less a training day.` : c.answer,
+      does: b === 'price' && saves && a.workouts ? `Not these: ${dollars(perYear(estimate.saving, a.workouts))} less a year.` : c.answer,
     });
   }
   return rows;

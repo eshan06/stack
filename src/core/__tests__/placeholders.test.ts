@@ -1,5 +1,4 @@
 import appConfig, { isPublicRelease, placeholderBlock } from '../../../app.config';
-import values from '../placeholders.json';
 import { PLACEHOLDER_NAMES, PLACEHOLDERS } from '../placeholders';
 
 // Public behavior: the made-up numbers onboarding shows during the closed beta can never ship in
@@ -10,9 +9,13 @@ import { PLACEHOLDER_NAMES, PLACEHOLDERS } from '../placeholders';
 const config = { name: 'stack', slug: 'stack', plugins: [] };
 
 describe('the placeholder module', () => {
-  it('holds every made-up number in one file, read back unchanged', () => {
-    expect(PLACEHOLDERS).toEqual(values);
-    expect(PLACEHOLDER_NAMES).toEqual(Object.keys(values));
+  it('holds what the proof screens draw: two five-point charts each, a multiplier and a positive target', () => {
+    for (const chart of [PLACEHOLDERS.longTermWithStack, PLACEHOLDERS.longTermOnYourOwn, PLACEHOLDERS.liftsWithStack, PLACEHOLDERS.liftsOnYourOwn]) {
+      expect(chart).toHaveLength(5);
+      for (const v of chart) expect(Number.isFinite(v)).toBe(true);
+    }
+    expect(PLACEHOLDERS.swapMultiplier).toBeGreaterThan(1);
+    expect(PLACEHOLDERS.resultTargetWeeks).toBeGreaterThan(0);
   });
 
   it('holds nothing in a public release build', () => {
