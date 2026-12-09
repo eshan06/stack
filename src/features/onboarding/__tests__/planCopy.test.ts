@@ -57,19 +57,21 @@ describe('the paywall words', () => {
 describe('Subscription and Profile', () => {
   it('describes a running trial', () => {
     expect(statusFor(trial, yearly, NOW)).toMatchObject({ badge: 'FREE TRIAL', head: 'Free until Dec 17.', line: "Then $29.99 a year. You haven't been charged." });
-    expect(profileLines(trial, yearly, NOW)).toEqual({ title: 'Free trial, until Dec 17', detail: 'Then $29.99 a year. No account, no sign-up.' });
+    expect(profileLines(trial, yearly, NOW)).toEqual({ title: 'Free trial, until Dec 17', detail: 'Then $29.99 a year.' });
   });
 
   it('describes a cancelled trial', () => {
     const off = { ...trial, willRenew: false };
     expect(statusFor(off, yearly, NOW)).toMatchObject({ badge: 'TRIAL, CANCELLED', line: "Then it ends. You won't be charged." });
-    expect(profileLines(off, yearly, NOW).detail).toBe('Cancelled, so no charge. No account, no sign-up.');
+    expect(profileLines(off, yearly, NOW).detail).toBe('Cancelled, so no charge.');
   });
 
   it('describes a paid plan, renewing or not', () => {
     const paid = { active: true, ever: true, productId: PLAN_IDS.monthly, expiresAt: new Date(2027, 0, 14).getTime(), willRenew: true, trial: false };
     expect(statusFor(paid, monthly, NOW)).toMatchObject({ badge: 'ACTIVE', head: 'Monthly plan.', line: 'Renews Jan 14, 2027 at $9.99.' });
     expect(statusFor({ ...paid, willRenew: false }, monthly, NOW)).toMatchObject({ badge: 'CANCELLED', head: 'Yours until Jan 14, 2027.' });
+    expect(profileLines(paid, monthly, NOW)).toEqual({ title: 'Monthly plan', detail: 'Renews Jan 14, 2027.' });
+    expect(profileLines({ ...paid, willRenew: false }, monthly, NOW)).toEqual({ title: 'Monthly plan, until Jan 14, 2027', detail: "It won't renew." });
   });
 });
 

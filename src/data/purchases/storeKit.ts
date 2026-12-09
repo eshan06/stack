@@ -52,5 +52,7 @@ export function storeKitStore(): SubscriptionStore | null {
       const sub = native.addListener('onChange', listener);
       return () => sub.remove();
     },
+    // StoreKit ties purchases to the Apple Account, not to ours.
+    async identify() {},
   };
 }

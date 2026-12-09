@@ -10,6 +10,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState as RNAppState } from 'react-native';
 
+import type { BackupAnswers } from '../core/backup';
 import type { Blocker, Goal, Kind, WeeklyTarget, Workouts } from '../core/onboarding';
 import { planOf, type Entitlement, type PlanKey, type Plans } from '../core/plans';
 import { CLOSED_BETA } from './closedBeta';
@@ -68,6 +69,10 @@ type Access = {
    * without a plan, a trial or a trial reminder. Does nothing outside a closed beta build.
    */
   skipPaywall: () => void;
+  /** Sets the onboarding answers from a backup (src/data/account/). */
+  restoreAnswers: (answers: BackupAnswers) => void;
+  /** Ties the subscription to the signed-in account, or to no one on sign-out, then asks the store again. */
+  identify: (accountId: string | null) => Promise<void>;
 };
 
 const Context = createContext<Access | null>(null);
@@ -257,6 +262,21 @@ export function AccessProvider({ children }: { children: ReactNode }) {
   const forgetAnswers = useCallback(async () => {
     update((s) => ({ ...s, kinds: [], goals: [], workouts: null, weekly: null, blockers: [], reminder: null }));
   }, [update]);
+  const restoreAnswers = useCallback(
+    (a: BackupAnswers) => update((s) => ({ ...s, kinds: a.kinds, goals: a.goals, workouts: a.workouts, weekly: a.weekly, blockers: a.blockers })),
+    [update],
+  );
+  const identify = useCallback(
+    async (accountId: string | null) => {
+      try {
+        await store.identify(accountId);
+      } catch (err) {
+        console.warn('subscription account not changed', err);
+      }
+      await refresh();
+    },
+    [store, refresh],
+  );
 
   const skipPaywall = useCallback(() => {
     if (CLOSED_BETA) update((s) => ({ ...s, betaSkipped: true }));
@@ -293,6 +313,8 @@ export function AccessProvider({ children }: { children: ReactNode }) {
       forgetAnswers,
       closedBeta: CLOSED_BETA,
       skipPaywall,
+      restoreAnswers,
+      identify,
     }),
     [
       ready,
@@ -314,6 +336,8 @@ export function AccessProvider({ children }: { children: ReactNode }) {
       setReminder,
       forgetAnswers,
       skipPaywall,
+      restoreAnswers,
+      identify,
     ],
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;

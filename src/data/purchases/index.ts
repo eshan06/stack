@@ -21,6 +21,7 @@ const NONE: SubscriptionStore = {
   restore: async () => NO_ENTITLEMENT,
   manage: async () => {},
   onChange: () => () => {},
+  identify: async () => {},
 };
 
 let chosen: SubscriptionStore | null = null;

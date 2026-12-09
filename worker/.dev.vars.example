@@ -7,3 +7,12 @@ OPENAI_API_KEY=
 # Key for the one-way hash that tells label submitters apart (POST /v1/labels). Without it that
 # route answers 503. Any long random string; deployed, set it with `wrangler secret put SUBMITTER_SECRET`.
 SUBMITTER_SECRET=local-development-only
+# Accounts. ACCOUNT_TEST_MODE=1 signs in with stand-in Apple and Google tokens made by this server
+# (POST /v1/account/test-identity), for development builds and Maestro; never set it when deployed.
+# To try the real providers locally instead, leave it empty and fill in the Apple and Google values.
+ACCOUNT_TEST_MODE=1
+ACCOUNT_SECRET=local-development-only
+APPLE_TEAM_ID=
+APPLE_KEY_ID=
+APPLE_SIGN_IN_KEY=
+GOOGLE_IOS_CLIENT_ID=

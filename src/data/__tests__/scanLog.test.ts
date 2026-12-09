@@ -282,3 +282,69 @@ describe('the saved stack', () => {
     ]);
   });
 });
+
+describe('the backup (accounts)', () => {
+  const STACK_BAR = { code: '0850027880037', mode: 'food' as const };
+
+  async function filled() {
+    const db = nodeDb();
+    await migrate(db);
+    let t = 1000;
+    const log = makeScanLog(db, { now: () => t++, offsetOf: () => -300 });
+    await log.rulesSeen('1.2.0');
+    await log.logScan(SCAN, PRODUCT);
+    await log.swapMade('748927055726', '753656709222');
+    await log.stackChange(STACK_BAR, 'add');
+    await log.event('label-read', { code: SCAN.code });
+    return { db, log };
+  }
+
+  it('exports every row a backup keeps, and another phone writes them back the same', async () => {
+    const { log } = await filled();
+    const exported = await log.exportLog();
+    expect(exported.scans).toEqual([expect.objectContaining({ code: SCAN.code, offset: -300, safetyPassed: 3, safetyTotal: 5, rulesVersion: '1.1.0' })]);
+    expect(exported.products).toEqual([expect.objectContaining({ code: PRODUCT.code, name: 'C4 Original', data: PRODUCT.data })]);
+    expect(exported.swaps).toEqual([expect.objectContaining({ from: '748927055726', to: '753656709222', offset: -300 })]);
+    expect(exported.stackEvents).toEqual([expect.objectContaining({ code: STACK_BAR.code, action: 'add', offset: -300 })]);
+    expect(exported.events).toEqual([expect.objectContaining({ name: 'label-read', data: { code: SCAN.code } })]);
+    expect(exported.rulesSeen.map((r) => r.version)).toEqual(['1.2.0', '1.1.0']);
+
+    const other = nodeDb();
+    await migrate(other);
+    const otherLog = makeScanLog(other);
+    await otherLog.replaceLog(exported);
+    expect(await otherLog.exportLog()).toEqual(exported);
+    expect((await otherLog.history()).scans).toHaveLength(1);
+  });
+
+  it('replaces what was there, all or nothing', async () => {
+    const { log } = await filled();
+    const before = await log.exportLog();
+    const bad = { ...before, scans: [{ ...before.scans[0], code: null as unknown as string }] };
+    await expect(log.replaceLog(bad)).rejects.toThrow();
+    expect(await log.exportLog()).toEqual(before);
+    await log.replaceLog({ scans: [], products: [], rulesSeen: [], swaps: [], stackEvents: [], events: [] });
+    expect(await log.count()).toMatchObject({ scans: 0, products: 0, swaps: 0, stack_events: 0, events: 0 });
+  });
+
+  it('merges a backup in one turn, so a scan made meanwhile is never lost, and says it changed', async () => {
+    const { db, log } = await filled();
+    const onChange = jest.fn();
+    const watched = makeScanLog(db, { onChange, now: () => 5000 });
+    const incoming = { ...(await log.exportLog()), scans: [] };
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const merging = watched.mergeLog((mine) => ({ ...mine, events: [...mine.events, { name: 'restored', at: 4000, data: null }] }));
+    // A scan that comes in while the merge runs waits for it, then lands on top of it.
+    const scanning = gate.then(() => watched.logScan({ ...SCAN, code: '000000000001' }, { ...PRODUCT, code: '000000000001' }));
+    release();
+    const merged = await merging;
+    await scanning;
+    expect(merged.events.map((e) => e.name)).toEqual(['label-read', 'restored']);
+    const after = await watched.exportLog();
+    expect(after.scans.map((s) => s.code)).toEqual([SCAN.code, '000000000001']);
+    expect(after.events.map((e) => e.name)).toEqual(['label-read', 'restored']);
+    expect(incoming.scans).toEqual([]);
+    expect(onChange).toHaveBeenCalledTimes(2);
+  });
+});

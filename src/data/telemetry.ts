@@ -3,7 +3,7 @@
  * has its key: EXPO_PUBLIC_POSTHOG_KEY (with EXPO_PUBLIC_POSTHOG_HOST, default PostHog US) and
  * EXPO_PUBLIC_SENTRY_DSN. Without a key each is a no-op, and its library is never loaded.
  *
- * Nothing here names a person: no account exists, events carry a random ID the library makes,
+ * Nothing here names a person: events carry a random ID the library makes, never an account's,
  * no person profiles are made, IP addresses are not turned into places, and there is no
  * autocapture or session replay. Events are the beta's numbers (plan M6, "Tested by"): scans
  * per user per week, the not-found rate, onboarding, trial starts and subscriptions, and in the
@@ -30,7 +30,9 @@ export type TelemetryEvent =
   | { name: 'paywall_skipped_beta'; props: { variant: 'first' | 'ended' } }
   | { name: 'purchase'; props: { plan: 'yearly' | 'monthly'; result: string; trial: boolean } }
   | { name: 'restore'; props: { where: 'welcome' | 'paywall' | 'subscription'; active: boolean } }
-  | { name: 'trial_reminder'; props: { on: boolean; permission: string } };
+  | { name: 'trial_reminder'; props: { on: boolean; permission: string } }
+  /** Signing in, out or deleting the account: the provider and the outcome, never an id. */
+  | { name: 'account'; props: { action: 'sign-in' | 'sign-out' | 'delete'; provider: 'apple' | 'google'; where?: 'onboarding' | 'profile' | 'welcome'; result: string } };
 
 type Props = Record<string, unknown>;
 

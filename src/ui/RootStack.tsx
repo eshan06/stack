@@ -19,7 +19,8 @@ import { homeOf, setDrawnGate } from './drawnGate';
 import { colors } from './theme';
 
 /** Sheets draw over the screen under them and animate themselves. */
-const SHEETS = ['how/[code]', 'rule/[id]', 'check/[id]', 'report', 'delete-data'];
+const SHEETS = ['how/[code]', 'rule/[id]', 'check/[id]', 'report', 'delete-data', 'sign-in', 'sign-out', 'delete-account'];
+const SHEET_OPTIONS = { presentation: 'transparentModal', animation: 'none', contentStyle: { backgroundColor: 'transparent' } } as const;
 /** The app itself: open once a plan is active. */
 const APP = [
   'avoid-list',
@@ -38,6 +39,7 @@ const APP = [
   'swaps/[key]/all',
   'swaps/[key]/[code]',
   'subscription',
+  'account',
 ];
 /** Before onboarding is done. */
 const ONBOARDING = [
@@ -51,7 +53,14 @@ const ONBOARDING = [
   'onboarding/long-term',
   'onboarding/plan',
   'onboarding/result',
+  'onboarding/save',
+  // A new phone, from Welcome's sign-in: until Welcome back's Continue finishes onboarding.
+  'restoring',
+  'welcome-back',
+  'nothing-saved',
 ];
+/** Onboarding's sheets: Welcome's sign-in. */
+const ONBOARDING_SHEETS = ['onboarding/sign-in'];
 /** Open whatever the gate says: the reminder ask comes as a trial starts, and the paywall links here. */
 const ANYTIME = ['reminder', 'legal/index', 'legal/privacy', 'legal/terms', 'legal/what-leaves', 'legal/scores', 'legal/[topic]'];
 
@@ -81,11 +90,7 @@ export const GatedStack = memo(function GatedStack({ gate }: { gate: Gate }) {
         <Stack.Screen name="scan" options={{ presentation: 'card' }} />
         <Stack.Screen name="result/[code]" options={{ presentation: 'card' }} />
         {SHEETS.map((name) => (
-          <Stack.Screen
-            key={name}
-            name={name}
-            options={{ presentation: 'transparentModal', animation: 'none', contentStyle: { backgroundColor: 'transparent' } }}
-          />
+          <Stack.Screen key={name} name={name} options={SHEET_OPTIONS} />
         ))}
         {APP.map((name) => (
           <Stack.Screen key={name} name={name} />
@@ -94,6 +99,9 @@ export const GatedStack = memo(function GatedStack({ gate }: { gate: Gate }) {
       <Stack.Protected guard={gate === 'welcome'} redirectTo={home}>
         {ONBOARDING.map((name) => (
           <Stack.Screen key={name} name={name} />
+        ))}
+        {ONBOARDING_SHEETS.map((name) => (
+          <Stack.Screen key={name} name={name} options={SHEET_OPTIONS} />
         ))}
       </Stack.Protected>
       <Stack.Protected guard={gate !== 'open'} redirectTo={home}>

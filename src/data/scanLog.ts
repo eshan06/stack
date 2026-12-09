@@ -1,6 +1,7 @@
 /**
- * The scan log: what this phone looked up and what it showed, kept on the phone in SQLite and
- * nowhere else. Home, the stack, Progress and Scan history are all read from it.
+ * The scan log: what this phone looked up and what it showed, kept on the phone in SQLite, and
+ * backed up for someone who signs in (src/data/account/). Home, the stack, Progress and Scan
+ * history are all read from it.
  *
  *   scans         one row per result shown: barcode, mode, scores and safety passes, rules version
  *   products      the last label or product seen for each barcode, as shown
@@ -25,6 +26,7 @@
  * its calls one at a time: no call can land inside another's transaction.
  */
 
+import type { BackupLog } from '../core/backup';
 import type { Mode, ProductRef, StackAction, StackEvent } from '../core/stack';
 import { offsetAt } from '../core/weeks';
 
@@ -372,14 +374,143 @@ export function makeScanLog(db: LogDb, nowOrOptions: (() => number) | LogOptions
       }),
 
     /** "Delete my data": every table emptied; meta keeps only the format version of the tables. */
-    deleteAll: (): Promise<void> =>
-      writing(() =>
-        inTransaction(async () => {
-          for (const t of TABLES) await db.exec(t === 'meta' ? "DELETE FROM meta WHERE key <> 'format'" : `DELETE FROM ${t}`);
-          await db.exec("DELETE FROM sqlite_sequence WHERE name IN ('scans', 'events', 'swaps', 'stack_events')");
-        }),
-      ),
+    deleteAll: (): Promise<void> => writing(() => inTransaction(emptyTables)),
+
+    /** Every row a backup keeps (core/backup.ts), read in one turn. */
+    exportLog: (): Promise<BackupLog> => inTurn(readLog),
+
+    /** Replaces every row with a backup's, in one transaction: nothing changes if any row fails to write. */
+    replaceLog: (log: BackupLog): Promise<void> => writing(() => inTransaction(() => writeLog(log))),
+
+    /**
+     * Reads every row, lets `merge` say what the log should hold instead, and writes that, all in
+     * one turn, so no scan or stack change made meanwhile can be lost: taking in a backup.
+     */
+    mergeLog: (merge: (mine: BackupLog) => BackupLog): Promise<BackupLog> =>
+      writing(async () => {
+        const next = merge(await readLog());
+        await inTransaction(() => writeLog(next));
+        return next;
+      }),
   };
+
+  async function emptyTables(): Promise<void> {
+    for (const t of TABLES) await db.exec(t === 'meta' ? "DELETE FROM meta WHERE key <> 'format'" : `DELETE FROM ${t}`);
+    await db.exec("DELETE FROM sqlite_sequence WHERE name IN ('scans', 'events', 'swaps', 'stack_events')");
+  }
+
+  async function readLog(): Promise<BackupLog> {
+    type Row = Record<string, string | number | null>;
+    const json = (v: string | number | null | undefined): unknown => {
+      if (v === null || v === undefined) return null;
+      try {
+        return JSON.parse(String(v)) as unknown;
+      } catch {
+        return null;
+      }
+    };
+    const scans = await db.all<Row>('SELECT * FROM scans ORDER BY scanned_at, id');
+    const products = await db.all<Row>('SELECT * FROM products');
+    const seen = await db.all<Row>('SELECT version, first_seen_at FROM rules_seen ORDER BY first_seen_at');
+    const swaps = await db.all<Row>('SELECT * FROM swaps ORDER BY at, id');
+    const stack = await db.all<Row>('SELECT * FROM stack_events ORDER BY at, id');
+    const events = await db.all<Row>('SELECT * FROM events ORDER BY at, id');
+    return {
+      scans: scans.map((r) => {
+        const e = scanEntry(r);
+        const at = Number(r.scanned_at);
+        return {
+          code: e.code,
+          mode: e.mode,
+          at,
+          offset: offsetFor(r.utc_offset, at),
+          source: e.source,
+          clean: e.clean,
+          gains: e.gains,
+          safetyPassed: e.safety?.passed ?? null,
+          safetyTotal: e.safety?.total ?? null,
+          rulesVersion: e.rulesVersion,
+        };
+      }),
+      products: products.flatMap((r) => {
+        const data = json(r.data_json);
+        if (data === null) return [];
+        return [
+          {
+            code: String(r.code),
+            mode: r.mode as Mode,
+            name: r.name === null ? null : String(r.name),
+            brand: r.brand === null ? null : String(r.brand),
+            source: String(r.source),
+            data,
+            sourceInfo: json(r.source_json),
+            savedAt: Number(r.saved_at),
+          },
+        ];
+      }),
+      rulesSeen: seen.map((r) => ({ version: String(r.version), at: Number(r.first_seen_at) })),
+      swaps: swaps.map((r) => ({
+        from: r.from_code === null ? null : String(r.from_code),
+        to: String(r.to_code),
+        at: Number(r.at),
+        day: String(r.day),
+        offset: offsetFor(r.utc_offset, Number(r.at)),
+      })),
+      stackEvents: stack.map((r) => ({
+        code: String(r.code),
+        mode: r.mode as Mode,
+        action: r.action as StackAction,
+        at: Number(r.at),
+        offset: Number(r.utc_offset),
+      })),
+      events: events.map((r) => ({ name: String(r.name), at: Number(r.at), data: json(r.data_json) })),
+    };
+  }
+
+  /** Empties every table, then writes the backup's rows. Run inside a transaction. */
+  async function writeLog(log: BackupLog): Promise<void> {
+    await emptyTables();
+    for (const s of log.scans) {
+      await db.run(
+        'INSERT INTO scans (code, mode, scanned_at, source, clean, gains, safety_passed, safety_total, rules_version, utc_offset) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        s.code,
+        s.mode,
+        s.at,
+        s.source,
+        s.clean,
+        s.gains,
+        s.safetyPassed,
+        s.safetyTotal,
+        s.rulesVersion,
+        s.offset,
+      );
+    }
+    for (const p of log.products) {
+      await db.run(
+        'INSERT INTO products (code, mode, name, brand, source, data_json, saved_at, source_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (code, mode) DO NOTHING',
+        p.code,
+        p.mode,
+        p.name,
+        p.brand,
+        p.source,
+        JSON.stringify(p.data),
+        p.savedAt,
+        p.sourceInfo === null || p.sourceInfo === undefined ? null : JSON.stringify(p.sourceInfo),
+      );
+    }
+    for (const r of log.rulesSeen) {
+      await db.run('INSERT INTO rules_seen (version, first_seen_at) VALUES (?, ?) ON CONFLICT (version) DO NOTHING', r.version, r.at);
+    }
+    for (const w of log.swaps) {
+      await db.run('INSERT INTO swaps (from_code, to_code, at, day, utc_offset) VALUES (?, ?, ?, ?, ?)', w.from, w.to, w.at, w.day, w.offset);
+    }
+    for (const e of log.stackEvents) {
+      await db.run('INSERT INTO stack_events (code, mode, action, at, utc_offset) VALUES (?, ?, ?, ?, ?)', e.code, e.mode, e.action, e.at, e.offset);
+    }
+    for (const e of log.events) {
+      await db.run('INSERT INTO events (name, at, data_json) VALUES (?, ?, ?)', e.name, e.at, e.data === null ? null : JSON.stringify(e.data));
+    }
+  }
 }
 
 function scanEntry(r: Record<string, string | number | null>): ScanEntry {

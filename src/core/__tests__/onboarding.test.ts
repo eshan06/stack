@@ -76,14 +76,16 @@ describe('onboarding v2 answers and steps', () => {
     expect([isWeeklyTarget(5), isWeeklyTarget('all'), isWeeklyTarget(4), isWeeklyTarget('5'), isWeeklyTarget(null)]).toEqual([true, true, false, false, false]);
   });
 
-  it('asks in the approved commit-version order, with no proof screen between the questions', () => {
-    expect(ONBOARDING_STEPS).toEqual(['welcome', 'scan', 'workouts', 'weekly', 'stopping', 'take', 'goal', 'long-term', 'building', 'plan', 'result']);
+  it('asks in the approved commit-version order, with no proof screen between the questions, and Save your progress last', () => {
+    expect(ONBOARDING_STEPS).toEqual(['welcome', 'scan', 'workouts', 'weekly', 'stopping', 'take', 'goal', 'long-term', 'building', 'plan', 'result', 'save']);
   });
 
-  it('fills the step bar an equal share more on each of the nine screens that have it', () => {
-    expect(BAR_STEPS).toEqual(['scan', 'workouts', 'weekly', 'stopping', 'take', 'goal', 'long-term', 'plan', 'result']);
-    expect(BAR_STEPS.map((s) => Math.round(barFill(s) * 900) / 100)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-    expect(barFill('result')).toBe(1);
+  it('fills the step bar an equal share more on each of the ten screens that have it', () => {
+    expect(BAR_STEPS).toEqual(['scan', 'workouts', 'weekly', 'stopping', 'take', 'goal', 'long-term', 'plan', 'result', 'save']);
+    expect(BAR_STEPS.map((s) => Math.round(barFill(s) * 1000) / 100)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    // The result stops just short of full, since Save your progress follows it.
+    expect(barFill('result')).toBeCloseTo(9 / 10);
+    expect(barFill('save')).toBe(1);
     // Welcome and Building have no step bar.
     expect([barFill('welcome'), barFill('building')]).toEqual([0, 0]);
   });

@@ -216,13 +216,19 @@ export function Row({
   first,
   height = 52,
   style,
+  testID,
 }: {
   children: ReactNode;
   first?: boolean;
   height?: number;
   style?: StyleProp<ViewStyle>;
+  testID?: string;
 }) {
-  return <View style={[styles.row, { minHeight: height }, !first && styles.rowDivider, style]}>{children}</View>;
+  return (
+    <View style={[styles.row, { minHeight: height }, !first && styles.rowDivider, style]} testID={testID}>
+      {children}
+    </View>
+  );
 }
 
 /** Row title over a muted second line. */

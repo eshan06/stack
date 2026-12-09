@@ -1,24 +1,33 @@
-/** Delete my data (approved design 6b): one confirm, since there is no account to restore from. */
+/**
+ * Delete my data (approved design 6b; signed in, approved accounts board 13): one confirm. It
+ * deletes only this phone's copy. Signed in, it also signs out first, after sending any change
+ * not yet backed up, so the empty phone never backs itself up over the account's copy.
+ */
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { useAccess } from '../data/Access';
+import { useAccount } from '../data/account/Account';
 import { useAppState } from '../data/AppState';
 import { resetTelemetry } from '../data/telemetry';
 import { PillButton, TintIcon } from '../ui/components';
-import { Sheet } from '../ui/Sheet';
-import { colors, fonts, type, unbounded } from '../ui/theme';
+import { Sheet, SheetLink } from '../ui/Sheet';
+import { colors, type, unbounded } from '../ui/theme';
 import { nav } from '../ui/nav';
 
 export default function DeleteData() {
   const { deleteAll } = useAppState();
   const { forgetAnswers } = useAccess();
+  const account = useAccount();
+  // Kept from when the sheet opened, so the words don't change as it signs out.
+  const [signedIn] = useState(account.status === 'signed-in');
   const [deleting, setDeleting] = useState(false);
   const [failed, setFailed] = useState(false);
   const confirm = async () => {
     setDeleting(true);
     setFailed(false);
     try {
+      if (account.status === 'signed-in') await account.signOut();
       await deleteAll();
       await forgetAnswers();
       resetTelemetry();
@@ -32,12 +41,13 @@ export default function DeleteData() {
     <Sheet label="Delete my data" testID="delete-sheet">
       <View style={styles.body}>
         <TintIcon icon="trash" color={colors.bad} alpha={0.16} size={52} iconSize={24} strokeWidth={2} />
-        <Text style={styles.title} accessibilityRole="header">
-          Delete everything?
+        <Text style={[styles.title, signedIn && styles.titleSignedIn]} accessibilityRole="header">
+          {signedIn ? 'Delete everything on this phone?' : 'Delete everything?'}
         </Text>
-        <Text style={[type.body, styles.text]}>
-          Your stack, scan history, avoid list and settings go. Labels you shared stay, with no name on them, and your plan
-          stays with your Apple Account. There&apos;s no account here, so there&apos;s no copy to bring back.
+        <Text style={[type.body, styles.text, signedIn && styles.textSignedIn]}>
+          {signedIn
+            ? "Your stack, scan history, avoid list and settings go from this phone, and you're signed out. Your backup stays, so signing in brings it back."
+            : "Your stack, scan history, avoid list and settings go. Labels you shared stay, with no name on them, and your plan stays with your Apple Account. You're not signed in, so nothing here is backed up."}
         </Text>
         {failed ? (
           <Text style={[type.body, styles.text, { color: colors.bad }]} accessibilityRole="alert">
@@ -53,9 +63,7 @@ export default function DeleteData() {
         style={styles.pill}
         testID="confirm-delete"
       />
-      <Pressable accessibilityRole="button" onPress={() => nav.back()} style={styles.keep} testID="keep-data">
-        <Text style={styles.keepText}>Keep it</Text>
-      </Pressable>
+      <SheetLink label="Keep it" onPress={() => nav.back()} testID="keep-data" />
     </Sheet>
   );
 }
@@ -70,7 +78,9 @@ const styles = StyleSheet.create({
   },
   // Narrower than the sheet so the two lines break evenly, as in the design.
   text: { marginTop: 8, maxWidth: 310, textAlign: 'center' },
+  // Signed in (accounts board 13), the title and the text break where the board's balanced ones
+  // do; React Native has no balanced wrapping, so each keeps that column width.
+  titleSignedIn: { maxWidth: 240 },
+  textSignedIn: { maxWidth: 252 },
   pill: { marginTop: 28 },
-  keep: { marginTop: 6, alignSelf: 'center', paddingHorizontal: 16, paddingVertical: 10 },
-  keepText: { fontFamily: fonts.manrope700, fontSize: 15, lineHeight: 24, color: colors.text },
 });

@@ -24,8 +24,11 @@ name: Privacy policy, terms and disclosures
 - assertVisible:
     id: legal-privacy
 - assertVisible: "THE SHORT VERSION"
-- assertVisible:
-    id: share-reports
+# The switch sits under the questions, below the fold on a small phone.
+- scrollUntilVisible:
+    element:
+      id: share-reports
+    direction: DOWN
 - tapOn:
     id: legal-row-leaves
 - assertVisible:

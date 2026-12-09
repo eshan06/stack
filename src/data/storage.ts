@@ -1,6 +1,7 @@
 /**
- * Everything the app keeps lives on this phone, in AsyncStorage, under these keys. There is
- * no account and no copy anywhere else.
+ * What the app keeps on this phone, in AsyncStorage, under these keys (the scan log is in SQLite,
+ * src/data/scanLogStore.ts). Someone who signs in also keeps a backup with the API
+ * (src/data/account/); the session that signs the phone in is in the Keychain, not here.
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -19,6 +20,8 @@ export const KEYS = {
   devPass: 'stack.dev-pass.v1',
   /** Privacy, Share usage and crash reports: absent means on, the default (src/data/telemetry.ts). */
   telemetry: 'stack.telemetry.v1',
+  /** The signed-in account and its backup's revision; absent when signed out (src/data/account/accountStore.ts). */
+  account: 'stack.account.v1',
 } as const;
 
 export async function readJson<T>(key: string): Promise<T | null> {

@@ -10,7 +10,7 @@ Point your phone at a protein bar or a tub of protein and get two scores from it
 This is milestone 6 with the commit-version onboarding: a hard paywall, an onboarding that builds a plan from your answers, and a closed beta, on top of your stack, the products you take saved on the phone, with a stack score, a weekly score and a Progress chart, on top of swaps, supplement mode, safety checks and label photos.
 Every rule is data with an evidence grade and a source, the method is public and versioned, and 100 real products pin both scores, plus 50 supplement labels pin the safety checks.
 The app is one Expo app for iPhone and Android; a small API (a Cloudflare Worker, in `worker/`) looks products up and serves the rules.
-There is a hard paywall (see "Subscriptions") and no account.
+There is a hard paywall (see "Subscriptions"), and an optional account, with Apple or Google, that backs the stack up so it comes back on a new phone (see "Accounts").
 
 ## What it does
 
@@ -45,12 +45,14 @@ There is a hard paywall (see "Subscriptions") and no account.
 - **Scan history:** every scan, newest first, by day.
 - **Share card:** your stack score and its products as an image, for Instagram Stories or the share sheet (see "Instagram Stories" below).
 - **Report a problem:** sends the barcode, app and rules versions and your note; nothing about you.
-- **Onboarding:** a real scan first, then one-tap questions asked by the mascot in a speech bubble (how often you train, how many labels a week, what stops you, what you take, what you are after), each pick said back, then a plan built from the answers, with your stack's Clean target worked out from the catalog, before the paywall.
+- **Onboarding:** a real scan first, then one-tap questions asked by the mascot in a speech bubble (how often you train, how many labels a week, what stops you, what you take, what you are after), each pick said back, then a plan built from the answers, with your stack's Clean target worked out from the catalog, then Save your progress, before the paywall.
   The weekly target is the commitment: it comes back on the plan and the result, and Home counts this week's labels toward it.
-  The answers stay on the phone, and Delete my data forgets them.
+  The answers stay on the phone, and in the backup for someone who signs in, and Delete my data forgets them.
   Some of its numbers and claims are made up for the closed beta (see "Placeholder numbers").
 - **Your data:** your stack, scan history, avoid list and settings stay on the phone, and "Delete my data" removes them.
   The scan log is a SQLite file on the phone (`src/data/scanLog.ts`).
+- **Save your progress:** after the result and before the paywall, and later from Profile, Sign in with Apple or Google backs all of that up, a moment after each change.
+  Signing in is never required; on a new phone, Welcome's "Already have an account? Sign in" brings the stack back (see "Accounts").
 
 The method, with every rule, number and source, is in [docs/methodology.md](docs/methodology.md).
 The 100 hand-scored products, with worked examples, are in [docs/golden-set.md](docs/golden-set.md).
@@ -138,6 +140,7 @@ If iOS asks whether stack may find devices on your local network, allow it.
 2. Run `npx expo prebuild --platform ios`, then open `ios/stack.xcworkspace` in Xcode.
 3. In Xcode, select the `stack` target, open Signing & Capabilities, tick "Automatically manage signing" and pick your Team.
    A free Apple ID works: add it under Xcode, Settings, Accounts, and it shows up as a "Personal Team".
+   A Personal Team cannot sign in with Apple, so start the prebuild and run commands with `STACK_PERSONAL_TEAM=1` (see "Accounts").
 4. If Xcode says the bundle identifier is taken, change `ios.bundleIdentifier` in `app.json` to something unique to you (for example `com.yourname.stack`), then run `npx expo prebuild --platform ios --clean` and go back to step 3.
 5. Run `EXPO_PUBLIC_API_URL=http://my-mac.local:8787 npx expo run:ios --device` and pick your iPhone.
    For a build that runs without Metro, add `--configuration Release`; it still needs the API.
@@ -223,6 +226,11 @@ The 2026-10-29 release has 428,603 barcodes, 397 MB in D1 (table and index); loa
 | `GET /v1/supplements/:barcode` | Supplement mode: the label as Supplement Facts from DSLD, else one someone photographed and checked; at most 30 a minute from one connection |
 | `POST /v1/label-text` | Sorts the text read from two label photos into fields with a language model (OpenAI, behind a small reader interface); text only, never a photo; at most 6 a minute from one connection |
 | `POST /v1/labels` | Stores a checked label as a submission (the latest 20 per barcode), with the date, app version and a keyed one-way hash of the sender's address; served to others only once two separate submitters agree on its caffeine, blend and banned-stimulant results |
+| `POST /v1/account/sign-in` | Checks an Apple or Google identity token (signature, audience, issuer, expiry and nonce) and answers a session; makes the account unless the app asks only to find one; at most 10 a minute from one connection |
+| `GET /v1/account` | The signed-in account and its backup's revision |
+| `GET /v1/account/backup`, `PUT /v1/account/backup` | The backup: read it, or save it on top of the revision it names (409 when another phone saved first) |
+| `POST /v1/account/sign-out` | Ends this phone's session |
+| `DELETE /v1/account` | Deletes the account, its backup and its sessions, and revokes the Sign in with Apple |
 
 The ten-label check (`worker/test/tenLabels.test.ts`) replays recorded on-device text and recorded model answers for ten DSLD pre-workouts through `POST /v1/label-text` and pins how many amounts and ingredients were read right.
 It makes no network calls.
@@ -255,8 +263,10 @@ Deploying is a separate step, taken by the project owner; nothing in this reposi
    On the free plan, skip `usda:load:remote`: a food barcode not yet cached is then asked of USDA's API, which allows 1,000 requests an hour for one key.
    The no-price candidates fit the free plan: loading a build from the 2026-10-29 USDA and 2026-01-10 DSLD releases wrote 3,086 rows (12,347 row writes with their indexes, of 100,000 a day) and left the database at 7.6 MB.
 6. Store the keys as secrets, never in a file: `npx wrangler secret put USDA_API_KEY`, then `npx wrangler secret put OPENAI_API_KEY` for label photos, and `npx wrangler secret put SUBMITTER_SECRET` (any long random string) so shared labels can tell submitters apart; without it `POST /v1/labels` answers 503.
+   For accounts (see "Accounts"), also `ACCOUNT_SECRET` (any long random string, which seals Apple's tokens in the database), `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_SIGN_IN_KEY` (the whole `.p8` file) and `GOOGLE_IOS_CLIENT_ID`; without them, signing in with that provider answers 503.
+   Never set `ACCOUNT_TEST_MODE` in production: it signs anyone in as anyone.
 7. In `wrangler.jsonc`, check that `OFF_USER_AGENT` names the app's version and a way to reach the project, as Open Food Facts asks: `stack/0.4.0 (https://github.com/eshan06/stack)`.
-8. Check the three rate limits in `wrangler.jsonc`: `REPORT_LIMITER` allows 5 reports or shared labels a minute, `LOOKUP_LIMITER` allows 30 product or supplement lookups a minute, and `LABEL_LIMITER` allows 6 label reads a minute, each from one connection.
+8. Check the five rate limits in `wrangler.jsonc`: `REPORT_LIMITER` allows 5 reports or shared labels a minute, `LOOKUP_LIMITER` allows 30 product or supplement lookups a minute, `LABEL_LIMITER` allows 6 label reads a minute and `SIGN_IN_LIMITER` 10 sign-ins a minute, each from one connection, and `ACCOUNT_LIMITER` allows 60 account calls a minute for one account.
    All are declared there, so deploying creates them; give each a `namespace_id` that no other Worker on your account uses.
    Never set `LABEL_READER` in production: it is for local testing only.
 9. Deploy: `npm run deploy`.
@@ -294,7 +304,7 @@ Development builds also take these links (`src/data/devPass.ts`), which tests us
 `launchApp: clearState: true` in Maestro reinstalls the app, which also clears the local test purchases, so a flow cannot test a restore that finds a plan.
 To check one by hand, buy a plan, then delete only the app's saved data (its `RCTAsyncLocalStorage_V1` folder in the simulator's data container) and tap Restore a purchase on Welcome.
 
-### Going live: accounts to set up
+### Going live: services to set up
 
 Release builds need these, set up by the project owner; none of their keys are committed.
 
@@ -311,12 +321,49 @@ Release builds need these, set up by the project owner; none of their keys are c
 3. **PostHog** (anonymous beta metrics): create a project and build with `EXPO_PUBLIC_POSTHOG_KEY` (and `EXPO_PUBLIC_POSTHOG_HOST` if not PostHog US).
 4. **Sentry** (crash reports): create a React Native project and build with `EXPO_PUBLIC_SENTRY_DSN`; set `SENTRY_ORG`, `SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN` in the build environment so symbols upload and crash reports are readable.
    Without a key, analytics and crash reporting are off, and their libraries are never loaded; people can also turn both off in Privacy.
-5. **The API's public pages.**
+5. **Sign in with Apple and Google** (see "Accounts" for what each is for).
+   In the Apple Developer account, turn on the Sign in with Apple capability for the App ID `app.stackscan.stack`, and create a Sign in with Apple key (Keys, with Sign in with Apple enabled for that App ID); note its key ID and the team ID, and download the `.p8` once.
+   In Google Cloud, create an OAuth client of type iOS for the bundle ID `app.stackscan.stack`, and set up its OAuth consent screen with only the `openid` scope, the API's address as its home page, and its `/privacy` and `/terms` pages.
+   Give the API the five secrets in "Deploying the API", step 6, and build the app with `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` set to the Google client's ID.
+   A Release build stops without it, closed beta (TestFlight) builds included, so a tester never meets a Sign in with Google that cannot work.
+6. **The API's public pages.**
    Deploy the API (see "Deploying the API"); `/privacy`, `/terms` and `/methodology` are the privacy policy, terms of use and scoring method the App Store listing links to, with the same words the app shows (`src/core/legal.ts`).
-6. **App Store listing.**
-   Fill in App Privacy to match the privacy policy (no data linked to the person; anonymous usage data and crash data, both not used for tracking, only in builds with those keys), set the age rating, and give the privacy policy and terms URLs from step 5.
-7. **Placeholder numbers.**
+   Its address itself, `/`, gives a browser a short home page, the one Google's consent screen links to, with links to both; the app and other API clients still get the API's name and rules version as JSON.
+7. **App Store listing.**
+   Fill in App Privacy to match the privacy policy and `ios.privacyManifests` in `app.json`: linked to the person, for app functionality and only for those who sign in, a User ID, Other User Content (the backup) and Purchase History; not linked, anonymous usage data and crash data, only in builds with those keys; none used for tracking.
+   Set the age rating, and give the privacy policy and terms URLs from step 6.
+8. **Placeholder numbers.**
    Replace every one with a real number before the first public release (see "Placeholder numbers"); until then a Release build stops.
+
+## Accounts
+
+Signing in is optional, with Apple or Google only: no email and password.
+It backs up the scan log (the stack, scan history, swaps and Progress), the avoid list and the onboarding answers (`src/core/backup.ts`), so they come back on a new phone or after a reinstall.
+Label photos are never backed up, and neither is the subscription, which Apple keeps; RevenueCat logs in with the account's ID, so the plan follows it.
+
+- **Where:** Save your progress, after the result and before the paywall, as Cal AI places it; Profile's Account row for someone who skipped; and Welcome's "Already have an account? Sign in", which finds an account but never makes one.
+- **The API** stores an account ID from Apple or Google (their `sub`), never a name, email address or password, and the backup, gzipped, in D1 (`worker/src/accounts.ts`, migration `0005_accounts.sql`).
+  It checks each identity token against Apple's or Google's published keys, with its audience, issuer, expiry and a single-use nonce.
+  Sessions are random tokens in the phone's Keychain; the API keeps only their SHA-256, and they last 180 days from the last use.
+- **Backups** go up a moment after each change, at launch and when the app comes back to the front, each on top of the revision the phone last saw; when another phone saved first, the two merge row by row and nothing is lost (`src/data/account/`).
+  A phone with nothing on it never makes an account's first backup.
+- **Sign out** keeps everything on the phone and stops backing up.
+  **Delete account** deletes the account, its backup and its sessions at once, revokes the Sign in with Apple through Apple's revoke endpoint (retried by the cron until Apple answers), and signs out; the phone keeps its copy until Delete my data.
+  Delete my data while signed in signs out first, so the empty phone never overwrites the backup.
+
+### Try it locally
+
+Real sign-in needs the Apple key and Google client in "Going live: services to set up", step 5.
+Without them, development builds sign in through the API's local test mode, which stands in for Apple's and Google's sheets and is checked the same way:
+
+1. Keep `ACCOUNT_TEST_MODE=1` and `ACCOUNT_SECRET` in `worker/.dev.vars` (as in `.dev.vars.example`), and run `npm run db:migrate:local` for the accounts tables.
+2. In a development build, the Apple and Google buttons then sign in as the test person "tester".
+   Open `stack://dev/account/<name>` (lowercase letters, digits and dashes) to sign in as someone else, for example a second phone's owner.
+   The Maestro flows set it with the launch argument `stackTestPerson` instead, which takes precedence and needs no link.
+3. To try the real sheets in a development build instead, build with `EXPO_PUBLIC_SIGN_IN=live` and `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`.
+
+Release builds never contain the test mode: it is required only inside `__DEV__` (`src/data/account/providers.ts`), so Metro leaves it out of a release bundle, and the API answers its route only with `ACCOUNT_TEST_MODE=1`.
+A free Personal Team cannot have the Sign in with Apple capability: build for your own iPhone with `STACK_PERSONAL_TEAM=1` in front of the command, which leaves it out (the test mode still signs in).
 
 ## Placeholder numbers
 
@@ -343,7 +390,8 @@ Until the Paid Apps agreement, banking and tax are active in App Store Connect, 
 It opens the app without a plan, a trial or a trial reminder, on every paywall (after onboarding and when a trial or plan ends), and the phone remembers it for that install while the build stays the closed beta.
 Each skip records `paywall_skipped_beta`, so the beta still shows how many skip against how many buy.
 A public release cannot have it: without `STACK_BETA=1` the flag is false, and `src/core/__tests__/placeholders.test.ts` checks that.
-To try it, start Metro with `STACK_BETA=1 npx expo start`, and run its flow with `npm run e2e:ios:beta`.
+To try it, build and start the development app with `STACK_BETA=1 npx expo run:ios`, then run its flow with `npm run e2e:ios:beta`.
+The app reads the flag from the config built into it, so a build made without `STACK_BETA=1` never shows the skip, even with Metro started with it.
 Remove it once the store sells plans in TestFlight.
 
 ## TestFlight
@@ -356,12 +404,14 @@ Run it from a commit with no changes, with these in the environment:
 |---|---|
 | `EXPO_PUBLIC_API_URL` | The deployed API, `https://...` |
 | `EXPO_PUBLIC_REVENUECAT_IOS_KEY` | RevenueCat's App Store key (`appl_...`) |
+| `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` | Google's iOS client for Sign in with Google (see "Accounts") |
 | `EXPO_PUBLIC_SENTRY_DSN` | Optional: crash reports |
 | `EXPO_PUBLIC_POSTHOG_KEY`, `EXPO_PUBLIC_POSTHOG_HOST` | Optional: anonymous beta metrics |
 | `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` | Optional: readable crash reports (see "Going live") |
 
 The script sets `STACK_BETA=1`, so every build it makes is the closed beta, and gives each upload a new build number (`STACK_BUILD_NUMBER`, the UTC date and time, such as `202612091530`); the version is `version` in `app.json`.
 Any Release build stops with RevenueCat's Test Store key (`test_...`), because RevenueCat's SDK crashes release builds that use it, TestFlight included.
+It also stops without `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`, and Sign in with Apple needs that capability on the App ID, which automatic signing adds.
 `scripts/testflight.sh --no-upload` builds and signs only, leaving the `.ipa` in `ios/build`.
 The app declares no non-exempt encryption (`ios.config.usesNonExemptEncryption`), so App Store Connect does not ask about export compliance.
 Once App Store Connect has processed the build, it shows under TestFlight, ready for internal testers.
@@ -389,9 +439,10 @@ The flows run with React Native's warning notifications on, as any development s
 - `delete-my-data.yaml` saves a supplement to the stack, then checks that Delete my data empties the scan log and the stack.
 - `stack.yaml` removes a product from the Stack tab and undoes it, saves one from the picker, and removes and saves one from its result, checking the stack score and the stack events each time.
 - `progress.yaml` checks Progress against seeded logs of 1 week, 3 weeks and 20 weeks, and one with a rules change: the header numbers, the change from last week, the chart's points and the method note.
-- `onboarding.yaml` walks Welcome, the demo scan, every question with the mascot saying each pick back, the long-term charts, Building, the plan and the result, then switches the paywall to Monthly and back, buys the yearly trial with local StoreKit testing and answers the reminder ask, checking Home's weekly label count and "Start your stack".
+- `onboarding.yaml` walks Welcome, the demo scan, every question with the mascot saying each pick back, the long-term charts, Building, the plan and the result, skips Save your progress, then switches the paywall to Monthly and back, buys the yearly trial with local StoreKit testing and answers the reminder ask, checking Home's weekly label count and "Start your stack".
   `subscription.yaml` goes through onboarding the quick way (`.maestro/subflows/onboard.yaml`).
 - `subscription.yaml` follows a subscription's life with local StoreKit testing: a trial, Subscription, a cancellation, the trial running out, a paid plan from the ended paywall, and Restore after a reinstall.
+- `accounts.yaml` signs in with Apple on Save your progress through the API's test mode, checks the backup on Profile and Account, signs out, then on a reinstall finds nothing for Google and brings the stack back with Apple, deletes the account and checks that nothing comes back; start the API with `ACCOUNT_TEST_MODE=1` (see "Accounts").
 - `legal.yaml` opens Privacy and Terms and their detail pages from Profile, then from the paywall before buying.
 - `swaps.yaml` opens a low-scoring bar's swaps, a priced pick and its store, then a pick with no price yet from See all and its web search, and checks that each writes one "swap made"; it needs the no-price candidates loaded (`npm run candidates:load:local` in `worker/`).
 
@@ -414,10 +465,10 @@ There is no Android SDK on the machine these were written on, so the flows have 
 |---|---|
 | `rules/rules.json` | Every scoring rule, as data |
 | `src/core/` | Pure TypeScript shared with the API: barcodes, products, the rules and their checks, Gains, Clean, the method page, USDA, DSLD and Open Food Facts parsing |
-| `src/app/` | Screens, one file per route (Expo Router): the Home, Stack and Swaps tabs (`(tabs)/`), Progress, Scan history, Add a product, the share card, Scan, Result, Supplement result, a safety check's detail, Label photo, Check what I read, How this score works, a rule's detail, Swaps, a swap pick, See all, Report, Profile, Avoid list, How we score, Delete my data |
+| `src/app/` | Screens, one file per route (Expo Router): the Home, Stack and Swaps tabs (`(tabs)/`), Progress, Scan history, Add a product, the share card, Scan, Result, Supplement result, a safety check's detail, Label photo, Check what I read, How this score works, a rule's detail, Swaps, a swap pick, See all, Report, Profile, Avoid list, How we score, Delete my data, onboarding with Save your progress, the sign-in sheets, Account, Sign out, Delete account, Bringing your stack back, Welcome back and Nothing saved yet |
 | `catalog/catalog.json` | The swap catalog: 100 products with their labels and hand-checked store prices |
 | `src/features/` | Parts of the Home, Stack, Progress, share, Scan, Result, label-photo and Swaps screens |
-| `src/data/` | The API client and what the phone keeps: rules, avoid list, recent lookups, the scan log and the view of it the screens share, and the seeded logs |
+| `src/data/` | The API client and what the phone keeps: rules, avoid list, recent lookups, the scan log and the view of it the screens share, the seeded logs, and the optional account and its backup (`src/data/account/`) |
 | `modules/label-text/` | Reads text in a photo on the phone: Apple Vision on iOS, ML Kit on Android |
 | `modules/story-share/` | Hands the share card to Instagram Stories on iOS |
 | `src/ui/` | Buddy Dark tokens, the mascot, icons and shared components |

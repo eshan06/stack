@@ -10,19 +10,27 @@
  *   POST /v1/label-text          sort the text read from two label photos into fields
  *   POST /v1/labels              save a checked label for the next person
  *   GET  /privacy, /terms, /methodology  the public pages the App Store listing links to
- *   GET  /                       name and rules version
+ *   /v1/account/...              the optional account: sign-in, backup, sign-out, deletion (accounts.ts)
+ *   GET  /                       a browser (Accept: text/html) gets the home page; others the name
+ *                                and rules version
  */
 import { normalizeBarcode } from '../../src/core/barcode';
+import { handleAccount, isAccountPath, tidyAccounts } from './accounts';
 import type { Deps, Env, Fetch } from './env';
 import { error, json } from './http';
 import { parseContribution, parseLabelText, readLabel, saveContribution } from './labels';
 import { lookup } from './lookup';
-import { isPagePath, renderPage } from './pages';
+import { isPagePath, renderHome, renderPage } from './pages';
 import { parseReport, saveReport } from './reports';
 import { parseCandidateQuery, rescoreCandidates, serveCandidates } from './candidates';
 import { CATALOG_BODY, CATALOG_ETAG } from './catalog';
 import { RULES, RULES_BODY, RULES_ETAG } from './rules';
 import { lookupSupplement } from './supplements';
+
+/** A browser asks for HTML; the app and other API clients do not. */
+function wantsHtml(request: Request): boolean {
+  return (request.headers.get('accept') ?? '').toLowerCase().includes('text/html');
+}
 
 async function limited(limiter: RateLimit | undefined, request: Request): Promise<boolean> {
   if (!limiter) return false;
@@ -37,7 +45,13 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
   const path = url.pathname.replace(/\/+$/, '') || '/';
 
   if (path === '/' && request.method === 'GET') {
-    return json({ name: 'stack-api', rulesVersion: RULES.version });
+    // One address, two answers, so a cache must keep them apart by Accept.
+    if (wantsHtml(request)) {
+      return new Response(renderHome(), {
+        headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=3600', vary: 'Accept' },
+      });
+    }
+    return json({ name: 'stack-api', rulesVersion: RULES.version }, { headers: { vary: 'Accept' } });
   }
 
   if (isPagePath(path)) {
@@ -153,6 +167,8 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
     return saved ? json({ status: 'saved' }, { status: 201 }) : error(503, 'labels-unavailable');
   }
 
+  if (isAccountPath(path)) return handleAccount(request, path, deps);
+
   if (path === '/v1/reports') {
     if (request.method !== 'POST') return error(405, 'method-not-allowed');
     const limiter = deps.env.REPORT_LIMITER;
@@ -179,9 +195,11 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
 export function makeWorker(outbound: Fetch = (input, init) => fetch(input, init)): ExportedHandler<Env> {
   return {
     fetch: (request, env) => handle(request, { env, fetch: outbound, now: () => Date.now() }),
-    // Every minute: score stored candidates again after a rules change (one row read when none need it).
+    // Every minute: score stored candidates again after a rules change (one row read when none need
+    // it), forget expired sessions and sign-in nonces, and retry revoking deleted Apple sign-ins.
     scheduled: async (_controller, env) => {
       await rescoreCandidates(env.DB, RULES);
+      await tidyAccounts(env, { fetch: outbound }, Date.now());
     },
   };
 }

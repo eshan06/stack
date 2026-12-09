@@ -19,11 +19,14 @@ export function Page({
   back,
   children,
   scrollRef,
+  overlay,
   testID,
 }: {
   title: string;
   back: string;
   children: ReactNode;
+  /** Drawn over the page, above the bar and the bottom fade: a toast. */
+  overlay?: ReactNode;
   /** To scroll the page from outside, to a section measured with onLayout. */
   scrollRef?: AnimatedRef<Animated.ScrollView> | RefObject<Animated.ScrollView | null>;
   testID?: string;
@@ -61,6 +64,7 @@ export function Page({
         locations={[0, 0.85]}
         style={styles.bottomFade}
       />
+      {overlay}
     </View>
   );
 }

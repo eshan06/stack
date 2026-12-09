@@ -92,5 +92,13 @@ export function revenueCatStore(apiKey: string): SubscriptionStore {
         Purchases.removeCustomerInfoUpdateListener(wrapped);
       };
     },
+    async identify(accountId) {
+      if (accountId) {
+        await Purchases.logIn(accountId);
+      } else if (!(await Purchases.isAnonymous())) {
+        // Logging out an anonymous user is an error in RevenueCat; there is no one to log out.
+        await Purchases.logOut();
+      }
+    },
   };
 }
