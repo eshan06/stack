@@ -30,6 +30,16 @@ function release(): void {
   for (const resolve of ready) resolve();
 }
 
+/** Starts the settle window, replacing a pending one so its older timer cannot end the new window early. */
+function startSettling(): void {
+  const old = running.get(SETTLING);
+  if (old) clearTimeout(old);
+  running.set(
+    SETTLING,
+    setTimeout(() => transitionEnded(SETTLING), SETTLE_MS),
+  );
+}
+
 /** `key` is the screen's route key, so a repeated start for one screen is never counted twice. */
 export function transitionStarted(key: string = 'unknown'): void {
   const settling = running.get(SETTLING);
@@ -79,10 +89,7 @@ export function whenIdle<T>(action: () => T): Promise<T> {
     .then(idle)
     .then(action)
     .finally(() => {
-      running.set(
-        SETTLING,
-        setTimeout(() => transitionEnded(SETTLING), SETTLE_MS),
-      );
+      startSettling();
     });
   tail = run.catch(() => {});
   return run;
@@ -94,10 +101,7 @@ export function whenIdle<T>(action: () => T): Promise<T> {
  * (src/ui/ReadyProbe.tsx), which tells the end-to-end flows when a screen takes touches.
  */
 export function settleAfterNavigation(): Promise<void> {
-  running.set(
-    SETTLING,
-    setTimeout(() => transitionEnded(SETTLING), SETTLE_MS),
-  );
+  startSettling();
   return idle();
 }
 

@@ -189,4 +189,19 @@ describe('settling after a navigation', () => {
     await flush();
     expect(done).toHaveBeenCalledTimes(1);
   });
+
+  it('restarts the settle window when a second one starts inside the first', async () => {
+    jest.useFakeTimers();
+    const probe = jest.fn();
+    await whenIdle(() => {});
+    jest.advanceTimersByTime(300);
+    void settleAfterNavigation();
+    void whenIdle(probe);
+    jest.advanceTimersByTime(SETTLE_MS - 1);
+    await flush();
+    expect(probe).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(1);
+    await flush();
+    expect(probe).toHaveBeenCalledTimes(1);
+  });
 });
