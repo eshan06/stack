@@ -41,7 +41,7 @@ describe('Your plan is ready', () => {
       { key: 'workouts', said: '3 to 5 workouts a week', does: 'Sized to 208 training days a year.' },
       { key: 'goals', said: 'Look leaner, build muscle', does: 'Sugar and protein flagged on every label.' },
       { key: 'kinds', said: 'Bars, powder and pre-workout', does: 'Three swaps lined up, the biggest first.' },
-      { key: 'price', said: 'Clean stuff costs more', does: 'Not these: $686.40 less a year.' },
+      { key: 'price', said: 'Clean stuff costs more', does: 'Not these: $686 less a year.' },
       { key: 'labels', said: 'Labels are hard to read', does: 'One score, one line. I read the rest.' },
     ]);
   });
@@ -49,9 +49,9 @@ describe('Your plan is ready', () => {
   it('sizes the saving to the training days: 2, 4 and 6 a week make 104, 208 and 312 days of $3.30', () => {
     const price = (w: 'low' | 'mid' | 'high') => planRows({ ...BOARD, workouts: w }, ESTIMATE).find((r) => r.key === 'price')?.does;
     expect([price('low'), price('mid'), price('high')]).toEqual([
-      'Not these: $343.20 less a year.',
-      'Not these: $686.40 less a year.',
-      'Not these: $1029.60 less a year.',
+      'Not these: $343 less a year.',
+      'Not these: $686 less a year.',
+      'Not these: $1,030 less a year.',
     ]);
     const days = (w: 'low' | 'mid' | 'high') => planRows({ ...BOARD, workouts: w }, ESTIMATE)[0].does;
     expect([days('low'), days('high')]).toEqual(['Sized to 104 training days a year.', 'Sized to 312 training days a year.']);

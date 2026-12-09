@@ -37,6 +37,9 @@ const inOrder = <T extends string>(order: readonly T[], picked: readonly T[]) =>
 /** "$3.30" */
 export const dollars = (n: number) => `$${n.toFixed(2)}`;
 
+/** Whole dollars, thousands grouped by hand (no Intl on Hermes): "$1,030" */
+export const dollarsAYear = (n: number) => `$${String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`;
+
 // ---------------------------------------------------------------- 11. Building your stack
 
 /** `now` and `done` replace the detail while the row is being worked on and once it is ticked. */
@@ -118,7 +121,7 @@ export function planRows(a: Answers, estimate: Pick<Estimate, 'swaps' | 'saving'
       icon: c.icon,
       color: BLOCKER_TONE[b],
       said: c.title,
-      does: b === 'price' && saves && a.workouts ? `Not these: ${dollars(perYear(estimate.saving, a.workouts))} less a year.` : c.answer,
+      does: b === 'price' && saves && a.workouts ? `Not these: ${dollarsAYear(perYear(estimate.saving, a.workouts))} less a year.` : c.answer,
     });
   }
   return rows;
