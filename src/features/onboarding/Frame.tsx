@@ -1,8 +1,8 @@
 /**
- * The frame every first-run screen shares (approved M6 boards 1 to 7 and 11): an optional back
- * button with the step bar, content that scrolls when a small phone needs it, and a footer
- * pinned to the bottom holding the main pill and, under it, an optional text link. The content
- * fades out under the footer.
+ * The frame every first-run screen shares (approved M6 boards 1 to 7 and 11, onboarding v2
+ * boards 1 to 16): an optional back button with the step bar, content that scrolls when a small
+ * phone needs it, and a footer pinned to the bottom holding the main pill and, under it, an
+ * optional text link. The content fades out under the footer.
  */
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState, type ReactNode } from 'react';
@@ -14,30 +14,37 @@ import { colors, fonts, layout, tint, type } from '../../ui/theme';
 
 export function Frame({
   back,
-  step,
+  progress,
   children,
   footer,
   overlay,
   testID,
   contentStyle,
   besideBar = false,
+  topRight,
+  onFooterHeight,
 }: {
   back?: { label: string; onPress: () => void };
-  /** "1 of 2" with its bar. */
-  step?: { at: number; of: number };
+  /** How far through onboarding this screen is, from 0 to 1, as one continuous bar. */
+  progress?: number;
   children: ReactNode;
-  footer: ReactNode;
+  /** The pinned pill and its link; Building (onboarding v2 board 11) has none. */
+  footer?: ReactNode;
   /** Drawn over everything, such as a toast. */
   overlay?: ReactNode;
   testID?: string;
   contentStyle?: StyleProp<ViewStyle>;
   /** Content starts level with the back button, for a centered top that clears it (board 5). */
   besideBar?: boolean;
+  /** A text button at the top right, level with where the back button would be: the paywall's Restore. */
+  topRight?: ReactNode;
+  /** The pinned footer's height as it lays out, for content sized to the space above it (the paywall's phone). */
+  onFooterHeight?: (height: number) => void;
 }) {
   const insets = useSafeAreaInsets();
   const [footerHeight, setFooterHeight] = useState(0);
   const barTop = insets.top + 6;
-  const hasBar = !!back || !!step;
+  const hasBar = !!back || progress !== undefined;
   const contentTop = hasBar && !besideBar ? barTop + layout.iconButton + 16 : barTop;
   // Solid behind the status bar and the step bar, then a fade down to where the content starts,
   // so scrolled content never draws through them and the top of the scroll is unchanged.
@@ -69,38 +76,43 @@ export function Frame({
           ) : (
             <View style={styles.barSpacer} />
           )}
-          {step ? <StepBar at={step.at} of={step.of} /> : null}
+          {progress !== undefined ? <StepBar fill={progress} /> : null}
         </View>
       ) : null}
-      <View
-        style={[styles.footer, { paddingBottom: Math.max(insets.bottom - 4, 16) }]}
-        onLayout={(e) => setFooterHeight(e.nativeEvent.layout.height)}
-      >
-        <LinearGradient pointerEvents="none" colors={[tint(colors.background, 0), colors.background]} style={styles.fade} />
-        {footer}
-      </View>
+      {topRight ? <View style={[styles.topRight, { top: barTop }]}>{topRight}</View> : null}
+      {footer ? (
+        <View
+          style={[styles.footer, { paddingBottom: Math.max(insets.bottom - 4, 16) }]}
+          onLayout={(e) => {
+            setFooterHeight(e.nativeEvent.layout.height);
+            onFooterHeight?.(e.nativeEvent.layout.height);
+          }}
+        >
+          <LinearGradient pointerEvents="none" colors={[tint(colors.background, 0), colors.background]} style={styles.fade} />
+          {footer}
+        </View>
+      ) : null}
       {overlay}
     </View>
   );
 }
 
-function StepBar({ at, of }: { at: number; of: number }) {
+/**
+ * One continuous bar (onboarding v2): no "N of 10", since a count that long reads as a chore,
+ * while the bar still shows the way through moving.
+ */
+function StepBar({ fill }: { fill: number }) {
+  const pct = Math.round(Math.min(1, Math.max(0, fill)) * 100);
   return (
     <View
       style={styles.step}
       accessible
       accessibilityRole="progressbar"
-      accessibilityLabel={`Step ${at} of ${of}`}
-      accessibilityValue={{ min: 1, max: of, now: at }}
+      accessibilityLabel="Setup progress"
+      accessibilityValue={{ min: 0, max: 100, now: pct }}
+      testID="step-bar"
     >
-      <View style={styles.segments}>
-        {Array.from({ length: of }, (_, i) => (
-          <View key={i} style={[styles.segment, { backgroundColor: i < at ? colors.good : colors.line }]} />
-        ))}
-      </View>
-      <Text style={[type.secondary, styles.tabular]}>
-        {at} of {of}
-      </Text>
+      <View style={[styles.stepFill, { width: `${pct}%` }]} />
     </View>
   );
 }
@@ -158,10 +170,10 @@ const styles = StyleSheet.create({
   topBacking: { position: 'absolute', left: 0, right: 0, top: 0, backgroundColor: colors.background },
   topFade: { position: 'absolute', left: 0, right: 0 },
   barSpacer: { width: layout.iconButton, height: layout.iconButton },
-  step: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 16 },
-  segments: { flex: 1, flexDirection: 'row', gap: 6 },
-  segment: { flex: 1, height: 5, borderRadius: 999 },
-  tabular: { fontVariant: ['tabular-nums'] },
+  // The board's bar: 6 tall, rounded, 4 short of the right edge.
+  step: { flex: 1, height: 6, marginRight: 4, borderRadius: 999, backgroundColor: colors.line, overflow: 'hidden' },
+  stepFill: { height: '100%', borderRadius: 999, backgroundColor: colors.good },
+  topRight: { position: 'absolute', right: layout.side, height: layout.iconButton, justifyContent: 'center' },
   footer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: layout.side, backgroundColor: colors.background },
   fade: { position: 'absolute', left: 0, right: 0, top: -32, height: 32 },
   link: { marginTop: 18, height: 24, alignSelf: 'center', justifyContent: 'center' },

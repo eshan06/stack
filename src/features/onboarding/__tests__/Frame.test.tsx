@@ -24,7 +24,7 @@ describe('Frame top backing', () => {
 
   it('draws a solid backing over the scroll, covering the status bar and the step bar', async () => {
     const c = await render(
-      <Frame testID="screen" step={{ at: 1, of: 2 }} footer={footer}>
+      <Frame testID="screen" progress={0.5} footer={footer}>
         <Text>content</Text>
       </Frame>,
     );
@@ -44,7 +44,7 @@ describe('Frame top backing', () => {
 
   it('starts the content exactly where the backing fade ends, so the top of the scroll is unchanged', async () => {
     const c = await render(
-      <Frame testID="screen" step={{ at: 1, of: 2 }} footer={footer}>
+      <Frame testID="screen" progress={0.5} footer={footer}>
         <Text>content</Text>
       </Frame>,
     );
@@ -67,5 +67,42 @@ describe('Frame top backing', () => {
     const padding = flat(scroll.props.contentContainerStyle).paddingTop as number;
     expect(backing.height).toBe(20);
     expect(backing.height as number).toBeLessThanOrEqual(padding);
+  });
+});
+
+describe('Frame step bar', () => {
+  it('is one continuous bar filled to the screen\'s place, with no step count', async () => {
+    const c = await render(
+      <Frame testID="screen" progress={0.3} footer={<Text>footer</Text>}>
+        <Text>content</Text>
+      </Frame>,
+    );
+    const bar = find(c, 'step-bar');
+    expect(bar.props.accessibilityRole).toBe('progressbar');
+    expect(bar.props.accessibilityValue).toEqual({ min: 0, max: 100, now: 30 });
+    const fill = bar.children.filter((k): k is TestInstance => typeof k !== 'string')[0];
+    expect(flat(fill.props.style)).toMatchObject({ width: '30%', backgroundColor: colors.good });
+    // No "3 of 10" anywhere.
+    expect(c.queryAll((n) => n.type === 'Text' && /\bof\b/.test(String(n.children.join(''))))).toHaveLength(0);
+  });
+
+  it('lays out with no footer, as Building does, and reports the footer height when there is one', async () => {
+    const heights: number[] = [];
+    const bare = await render(
+      <Frame testID="screen">
+        <Text>content</Text>
+      </Frame>,
+    );
+    expect(find(bare, 'screen')).toBeTruthy();
+    const c = await render(
+      <Frame testID="screen" footer={<Text>footer</Text>} onFooterHeight={(h) => heights.push(h)}>
+        <Text>content</Text>
+      </Frame>,
+    );
+    const footer = c.queryAll((n) => typeof n.props.onLayout === 'function')[0];
+    await act(async () => {
+      footer.props.onLayout({ nativeEvent: { layout: { x: 0, y: 0, width: 390, height: 252 } } });
+    });
+    expect(heights).toEqual([252]);
   });
 });

@@ -1,6 +1,6 @@
 import { PLAN_IDS, type StoreProduct } from '../../../core/plans';
 import { reminderPlan } from '../../../data/trialReminder';
-import { ctaLabel, finePrint, monthlyNote, profileLines, statusFor } from '../planCopy';
+import { assureLine, disclosure, priceLine, profileLines, statusFor, switchLabel } from '../planCopy';
 
 const yearly: StoreProduct = {
   id: PLAN_IDS.yearly,
@@ -17,22 +17,40 @@ const END = new Date(2026, 11, 17, 9).getTime();
 const trial = { active: true, ever: true, productId: PLAN_IDS.yearly, expiresAt: END, willRenew: true, trial: true };
 
 describe('the paywall words', () => {
-  it('names the trial on the button when there is one, else the price', () => {
-    expect(ctaLabel(yearly, yearly.trial)).toBe('Start 3-day free trial');
-    expect(ctaLabel(monthly, null)).toBe('Subscribe for $9.99 a month');
+  it('says over Continue whether anything is due now', () => {
+    expect(assureLine(yearly.trial, false)).toEqual({ text: 'No payment due now', icon: 'check' });
+    expect(assureLine(null, false)).toEqual({ text: 'Billed today, no free trial', icon: 'card' });
+    expect(assureLine(null, true)).toEqual({ text: 'Your stack and scans are still here', icon: 'check' });
+    // A store that still offers this Apple Account a trial after a lapse: the trial line wins.
+    expect(assureLine(yearly.trial, true).text).toBe('No payment due now');
   });
 
-  it('puts the billed price and when it is charged above the button', () => {
-    expect(finePrint(yearly, yearly.trial, NOW)).toBe(
-      'No payment now. Then $29.99 a year from Dec 17. Cancel in Settings a day before it renews.',
+  it('makes the billed amount the bold price, its monthly share second', () => {
+    expect(priceLine(yearly, 'yearly')).toEqual({ before: 'Just ', bold: '$29.99 per year', after: ' ($2.50/mo)' });
+    expect(priceLine(monthly, 'monthly')).toEqual({ before: '', bold: '$9.99 per month', after: ', billed monthly' });
+    const quarterly: StoreProduct = { ...monthly, period: { unit: 'month', value: 3 } };
+    expect(priceLine(quarterly, 'monthly')).toEqual({ before: '', bold: '$9.99 every 3 months', after: ', billed every 3 months' });
+  });
+
+  it('offers the other plan as one small link, saying what changes with it', () => {
+    expect(switchLabel(monthly, 'monthly', yearly)).toBe('Or $9.99 a month, no free trial');
+    expect(switchLabel(yearly, 'yearly', monthly)).toBe('Or $29.99 a year with 3 days free');
+    // After a lapse there is usually no trial on either: just the price.
+    const lapsedYearly = { ...yearly, trial: null };
+    expect(switchLabel(monthly, 'monthly', lapsedYearly)).toBe('Or $9.99 a month');
+    expect(switchLabel(lapsedYearly, 'yearly', monthly)).toBe('Or $29.99 a year');
+  });
+
+  it('puts the trial, the first charge, renewal and how to cancel in the small print', () => {
+    expect(disclosure(yearly, NOW)).toBe(
+      '3 days free, then $29.99 a year from Dec 17. Renews automatically until you cancel. Cancel any time in Settings, at least a day before it renews.',
     );
-    expect(finePrint(monthly, null, NOW)).toBe('Billed $9.99 today, then every month until you cancel. Cancel in Settings at least a day before it renews.');
-  });
-
-  it('says beside Monthly that the trial comes with Yearly only', () => {
-    expect(monthlyNote({ unit: 'day', value: 3 })).toBe('The 3 free days come with Yearly only.');
-    expect(monthlyNote({ unit: 'week', value: 1 })).toBe('The free week comes with Yearly only.');
-    expect(monthlyNote({ unit: 'month', value: 1 })).toBe('The free 1 month comes with Yearly only.');
+    expect(disclosure(monthly, NOW)).toBe(
+      'Billed $9.99 today, then every month until you cancel. Renews automatically. Cancel any time in Settings, at least a day before it renews.',
+    );
+    expect(disclosure({ ...yearly, trial: null }, NOW)).toBe(
+      'Billed $29.99 today, then every year until you cancel. Renews automatically. Cancel any time in Settings, at least a day before it renews.',
+    );
   });
 });
 

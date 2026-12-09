@@ -1,60 +1,52 @@
 /**
- * The hard paywall (D7 A; approved M6 boards 6a, 6b and 11). No close button: the app opens once
- * a plan is active. Every price, the trial and its length come from the store. The amount
- * billed is the largest price on screen, and the terms sit right above the button, as Apple's
- * guideline 3.1.2 asks; Restore, Terms and Privacy are always one tap away.
+ * The hard paywall (D7 A; approved onboarding v2 boards 14a, 14b and 16). No close button: the
+ * app opens once a plan is active. Every price, the trial and its length come from the store.
  *
- * Shown first after onboarding, with the estimate from the onboarding answers as a banner, and
- * again in place of the app when a trial or plan lapses (`ended`), then without the estimate, the
- * timeline or the benefits, and with whatever trial the store still offers this Apple Account
- * (usually none). Every block sits 16 px from the next, as on the boards.
+ * Shown first after onboarding: Restore at the top right, the title, a phone with their stack's
+ * Home (PaywallPhone), then Continue, which starts the yearly plan's free trial. The amount billed
+ * is the boldest price, its monthly share follows it in brackets, and Monthly is one small link
+ * that swaps the lines in place (Apple's guideline 3.1.2); the terms sit under it in small type,
+ * with Terms and Privacy at the bottom.
+ *
+ * Shown again in place of the app when a trial or plan lapses (`ended`), with the same layout,
+ * their real Home on the phone, and whatever trial the store still offers this Apple Account
+ * (usually none).
  */
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { LinearGradient } from 'expo-linear-gradient';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import { ActivityIndicator, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
-import {
-  perMonth,
-  perPeriod,
-  reminderAt,
-  shortDate,
-  trialEnd,
-  trialNoun,
-  yearlySaving,
-  type PlanKey,
-  type Plans,
-} from '../core/plans';
+import type { PlanKey } from '../core/plans';
 import { whenIdle } from '../core/transitions';
 import { useAccess } from '../data/Access';
 import { track } from '../data/telemetry';
 import { Frame } from '../features/onboarding/Frame';
-import { ctaLabel, finePrint, monthlyNote } from '../features/onboarding/planCopy';
+import { PaywallPhone } from '../features/onboarding/PaywallPhone';
+import { assureLine, disclosure, priceLine, switchLabel } from '../features/onboarding/planCopy';
 import { useEstimate } from '../features/onboarding/useEstimate';
 import { useRestore } from '../features/onboarding/useRestore';
 import { Card, PillButton, TintIcon } from '../ui/components';
-import { Icon, type IconName } from '../ui/Icon';
-import { Mascot } from '../ui/Mascot';
+import { Icon } from '../ui/Icon';
 import { Toast, useToast } from '../ui/Toast';
-import { colors, fonts, tint, type, unbounded } from '../ui/theme';
+import { colors, fonts, type, unbounded } from '../ui/theme';
 
-const BENEFITS: { text: string; icon: IconName; color: string }[] = [
-  { text: 'Unlimited food and supplement scans', icon: 'barcode', color: colors.good },
-  { text: 'Five safety checks on supplements', icon: 'shieldCheck', color: colors.bad },
-  { text: 'Swaps ranked by price per gram', icon: 'swaps', color: colors.caution },
-  { text: 'Your stack score and weekly Progress', icon: 'chart', color: colors.good },
-];
-/** The space between the paywall's blocks (boards 6a, 6b and 11). */
-const GAP = 16;
+/** The phone's height on the board; shorter on a phone with less room above the footer. */
+const PHONE_H = 372;
+const PHONE_MIN = 180;
+/** The phone's faded bottom ends this far above the footer's first line. */
+const PHONE_GAP = 12;
 
 export default function Paywall() {
-  const { plans, ended, endedAt, reminder, purchase, commit, reloadPlans } = useAccess();
+  const { plans, ended, reminder, purchase, commit, reloadPlans } = useAccess();
+  const estimate = useEstimate();
+  const { height: screenH } = useWindowDimensions();
   const [plan, setPlan] = useState<PlanKey>('yearly');
   const [buying, setBuying] = useState(false);
   const [toast, show] = useToast();
   const restore = useRestore('paywall');
   const [now] = useState(() => Date.now());
+  const [footerH, setFooterH] = useState(0);
+  const [phoneY, setPhoneY] = useState(0);
   const ready = plans.state === 'ready' ? plans.plans : null;
   const viewed = useRef(false);
 
@@ -65,7 +57,8 @@ export default function Paywall() {
   }, [plans.state, ended, ready]);
 
   const product = ready ? ready[plan] : null;
-  const trial = product?.trial ?? null;
+  const otherPlan: PlanKey = plan === 'yearly' ? 'monthly' : 'yearly';
+  const other = ready ? ready[otherPlan] : null;
 
   const buy = async () => {
     if (!product || buying) return;
@@ -86,23 +79,57 @@ export default function Paywall() {
     }
   };
 
+  const assure = product ? assureLine(product.trial, !!ended) : null;
+  const price = product ? priceLine(product, plan) : null;
+
   const footer = (
     <>
-      {product && !ended ? <Text style={styles.fine}>{finePrint(product, trial, now)}</Text> : null}
+      {plans.state === 'loading' ? (
+        <View style={styles.assure} accessible accessibilityLabel="Loading plans">
+          <ActivityIndicator color={colors.muted} />
+        </View>
+      ) : null}
+      {assure ? (
+        <View style={styles.assure} accessible testID="paywall-assure">
+          <Icon name={assure.icon} size={18} color={assure.icon === 'check' ? colors.good : colors.muted} strokeWidth={assure.icon === 'check' ? 3 : 2.2} />
+          <Text style={styles.assureText}>{assure.text}</Text>
+        </View>
+      ) : null}
       {plans.state === 'unavailable' ? (
         <PillButton label="Try again" onPress={reloadPlans} testID="retry-plans" />
       ) : (
         <PillButton
-          label={!product ? 'Loading plans' : buying ? 'One moment' : ctaLabel(product, trial)}
+          label={!product ? 'Loading plans' : buying ? 'One moment' : 'Continue'}
           disabled={!product || buying}
           onPress={() => void buy()}
           testID="subscribe"
         />
       )}
-      <View style={styles.links}>
-        <Pressable accessibilityRole="button" onPress={restore.restore} disabled={restore.restoring} hitSlop={8} testID="restore">
-          <Text style={styles.link}>{restore.restoring ? 'Restoring' : 'Restore'}</Text>
+      {price ? (
+        <Text style={styles.price} testID="paywall-price">
+          {price.before}
+          <Text style={styles.priceBold}>{price.bold}</Text>
+          {price.after}
+        </Text>
+      ) : null}
+      {product && other ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setPlan(otherPlan)}
+          disabled={buying}
+          hitSlop={8}
+          style={({ pressed }) => [styles.switch, pressed && { opacity: 0.6 }]}
+          testID={`plan-${otherPlan}`}
+        >
+          <Text style={styles.switchText}>{switchLabel(other, otherPlan, product)}</Text>
         </Pressable>
+      ) : null}
+      {product ? (
+        <Text style={styles.disclosure} lineBreakStrategyIOS="push-out" testID="paywall-disclosure">
+          {disclosure(product, now)}
+        </Text>
+      ) : null}
+      <View style={styles.links}>
         <Pressable accessibilityRole="link" onPress={() => router.push('/legal/terms')} hitSlop={8} testID="open-terms">
           <Text style={styles.link}>Terms</Text>
         </Pressable>
@@ -113,16 +140,46 @@ export default function Paywall() {
     </>
   );
 
+  const restoreButton = (
+    <Pressable
+      accessibilityRole="button"
+      onPress={restore.restore}
+      disabled={restore.restoring}
+      hitSlop={10}
+      style={({ pressed }) => (pressed || restore.restoring) && { opacity: 0.6 }}
+      testID="restore"
+    >
+      <Text style={styles.restore}>{restore.restoring ? 'Restoring' : 'Restore'}</Text>
+    </Pressable>
+  );
+
+  // The phone fills the room between the title and the footer, as on the board, and never less than PHONE_MIN.
+  const room = footerH > 0 && phoneY > 0 ? screenH - footerH - phoneY - PHONE_GAP : PHONE_H;
+  const phoneH = Math.max(PHONE_MIN, Math.min(PHONE_H, Math.round(room)));
+
   return (
-    <Frame testID={ended ? 'paywall-ended' : 'paywall'} footer={footer} overlay={<Toast message={toast ?? restore.toast} bottom={restore.toastBottom + 40} />}>
-      {ended ? <EndedHead kind={ended} at={endedAt} /> : <FirstHead />}
-      {ended ? null : <EstimateChip />}
-      {ended ? null : <Benefits />}
-      {plans.state === 'loading' ? (
-        <View style={styles.loading} accessibilityLabel="Loading plans">
-          <ActivityIndicator color={colors.muted} />
+    <Frame
+      testID={ended ? 'paywall-ended' : 'paywall'}
+      topRight={restoreButton}
+      footer={footer}
+      onFooterHeight={setFooterH}
+      overlay={<Toast message={toast ?? restore.toast} bottom={restore.toastBottom + 40} />}
+    >
+      {ended ? (
+        <View style={styles.head}>
+          <Text style={styles.title} accessibilityRole="header">
+            {ended === 'trial' ? 'Your free trial is up.' : 'Your plan has ended.'}
+          </Text>
+          <Text style={[type.body, styles.sub]}>Unlock stack to keep your swaps going.</Text>
         </View>
-      ) : plans.state === 'unavailable' ? (
+      ) : (
+        <View style={styles.head}>
+          <Text style={styles.title} accessibilityRole="header">
+            {'Unlock stack to\nstop paying for junk.'}
+          </Text>
+        </View>
+      )}
+      {plans.state === 'unavailable' ? (
         <Card style={styles.unavailable}>
           <View style={styles.infoRow} testID="plans-unavailable">
             <TintIcon icon="cloudOff" color={colors.caution} alpha={0.16} size={36} iconSize={18} strokeWidth={2} />
@@ -132,247 +189,51 @@ export default function Paywall() {
             </View>
           </View>
         </Card>
-      ) : ready ? (
-        <>
-          <Middle plans={ready} plan={plan} now={now} />
-          <PlanCards plans={ready} plan={plan} onPick={setPlan} />
-          {/* With no benefits or timeline above them, the terms sit right under the plans (board 11). */}
-          {ended && product ? <Text style={[styles.fine, styles.endedFine]}>{finePrint(product, trial, now)}</Text> : null}
-        </>
       ) : null}
+      <View style={ended ? styles.phoneEnded : styles.phoneFirst} onLayout={(e) => setPhoneY(e.nativeEvent.layout.y)}>
+        <PaywallPhone estimate={estimate} height={phoneH} />
+      </View>
     </Frame>
-  );
-}
-
-function FirstHead() {
-  return (
-    <View style={styles.firstHead}>
-      <Text style={[styles.title, styles.text]} accessibilityRole="header">
-        Stop paying for junk.
-      </Text>
-      <View style={styles.headMascot}>
-        <Mascot width={92} pose="tilt" />
-      </View>
-    </View>
-  );
-}
-
-function EndedHead({ kind, at }: { kind: 'trial' | 'plan'; at: number | null }) {
-  return (
-    <View style={styles.endedHead}>
-      <Mascot width={112} face="flat" />
-      <Text style={[styles.title, styles.center, styles.endedTitle]} accessibilityRole="header">
-        {kind === 'trial' ? 'Your free trial is up.' : 'Your plan has ended.'}
-      </Text>
-      <Text style={[type.body, styles.center, styles.endedSub]}>
-        {at !== null ? `It ended ${shortDate(at)}. ` : ''}Your stack, scans and avoid list are all still here. Pick a plan to
-        keep scanning.
-      </Text>
-    </View>
-  );
-}
-
-/** The estimate from onboarding (board 5), carried onto the paywall as one banner. */
-function EstimateChip() {
-  const estimate = useEstimate();
-  if (!estimate || estimate.path.length < 2) return null;
-  const first = estimate.path[0];
-  const last = estimate.path[estimate.path.length - 1];
-  const head = `Clean ${first} to ${last} by ${shortDate(estimate.dates[estimate.dates.length - 1])}`;
-  return (
-    <View style={styles.chip} accessible accessibilityLabel={`${head}. ${estimate.chip}`} testID="estimate-chip">
-      <Svg width={54} height={24} viewBox="0 0 54 24">
-        <Path d="M2 19 C10 19 12 10 20 10 S32 7 36 6 S48 4 52 4" fill="none" stroke={colors.good} strokeWidth={3} strokeLinecap="round" />
-      </Svg>
-      <View style={styles.text}>
-        <Text style={styles.chipHead}>{head}</Text>
-        <Text style={styles.chipLine} numberOfLines={1}>
-          {estimate.chip}
-        </Text>
-      </View>
-    </View>
-  );
-}
-
-function Benefits() {
-  return (
-    <View style={styles.benefits}>
-      {BENEFITS.map((b) => (
-        <View key={b.text} style={styles.benefit}>
-          <TintIcon icon={b.icon} color={b.color} alpha={0.16} size={28} iconSize={15} strokeWidth={2.4} />
-          <Text style={styles.benefitText}>{b.text}</Text>
-        </View>
-      ))}
-    </View>
-  );
-}
-
-/** Yearly with a trial: the dated timeline. Monthly beside a yearly trial: why there is none. */
-function Middle({ plans, plan, now }: { plans: Plans; plan: PlanKey; now: number }) {
-  const yearlyTrial = plans.yearly.trial;
-  if (plan === 'yearly' && yearlyTrial) {
-    const end = trialEnd(now, yearlyTrial);
-    const steps: { date: string; what: string; align: 'flex-start' | 'center' | 'flex-end'; icon: IconName; color: string }[] = [
-      { date: 'Today', what: 'Full access', align: 'flex-start', icon: 'check', color: colors.good },
-      { date: shortDate(reminderAt(end)), what: 'Reminder', align: 'center', icon: 'bell', color: colors.caution },
-      { date: shortDate(end), what: `First ${plans.yearly.displayPrice}`, align: 'flex-end', icon: 'card', color: colors.text },
-    ];
-    return (
-      <View
-        style={styles.timeline}
-        accessible
-        accessibilityLabel={`Today, full access. ${steps[1].date}, a reminder. ${steps[2].date}, the first ${plans.yearly.displayPrice}.`}
-        testID="trial-timeline"
-      >
-        <View style={styles.track} />
-        <LinearGradient
-          colors={[colors.good, colors.caution, tint(colors.caution, 0)]}
-          locations={[0, 0.5, 1]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 0 }}
-          style={styles.track}
-        />
-        <View style={styles.steps}>
-          {steps.map((s, i) => (
-            <View key={s.what} style={[styles.stepCol, { alignItems: s.align }]}>
-              <View style={[styles.stepDot, { backgroundColor: i === 0 ? s.color : colors.surface2 }]}>
-                <Icon name={s.icon} size={14} color={i === 0 ? colors.ink : s.color} strokeWidth={2.6} />
-              </View>
-              <Text style={styles.stepDate}>{s.date}</Text>
-              <Text style={styles.stepWhat}>{s.what}</Text>
-            </View>
-          ))}
-        </View>
-      </View>
-    );
-  }
-  if (plan === 'monthly' && yearlyTrial) {
-    return (
-      <View style={[styles.timeline, styles.infoRow]} testID="monthly-note">
-        <TintIcon icon="card" color={colors.muted} alpha={0.12} size={36} iconSize={18} strokeWidth={2} />
-        <View style={styles.text}>
-          <Text style={type.rowTitle}>Monthly starts today</Text>
-          <Text style={[type.secondary, styles.detail]}>{monthlyNote(yearlyTrial)}</Text>
-        </View>
-      </View>
-    );
-  }
-  return null;
-}
-
-function PlanCards({ plans, plan, onPick }: { plans: Plans; plan: PlanKey; onPick: (p: PlanKey) => void }) {
-  const save = yearlySaving(plans);
-  const month = perMonth(plans.yearly);
-  return (
-    <View accessibilityRole="radiogroup" accessibilityLabel="Plans" style={styles.plans}>
-      <PlanCard
-        on={plan === 'yearly'}
-        onPress={() => onPick('yearly')}
-        name="Yearly"
-        sub={plans.yearly.trial ? `${trialNoun(plans.yearly.trial)} free` : 'Billed yearly'}
-        price={`${plans.yearly.displayPrice} ${perPeriod(plans.yearly.period)}`}
-        per={month ? `${month} a month` : null}
-        badge={save ? `SAVE ${save}%` : null}
-        testID="plan-yearly"
-      />
-      <PlanCard
-        on={plan === 'monthly'}
-        onPress={() => onPick('monthly')}
-        name="Monthly"
-        sub={plans.monthly.trial ? `${trialNoun(plans.monthly.trial)} free` : 'No free trial'}
-        price={`${plans.monthly.displayPrice} ${perPeriod(plans.monthly.period)}`}
-        per="Billed monthly"
-        testID="plan-monthly"
-      />
-    </View>
-  );
-}
-
-function PlanCard({
-  on,
-  onPress,
-  name,
-  sub,
-  price,
-  per,
-  badge,
-  testID,
-}: {
-  on: boolean;
-  onPress: () => void;
-  name: string;
-  sub: string;
-  price: string;
-  per: string | null;
-  badge?: string | null;
-  testID: string;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="radio"
-      accessibilityState={{ checked: on }}
-      accessibilityLabel={[name, badge?.toLowerCase(), sub, price, per].filter(Boolean).join('. ')}
-      onPress={onPress}
-      testID={testID}
-      style={({ pressed }) => [styles.plan, on ? styles.planOn : styles.planOff, pressed && { opacity: 0.85 }]}
-    >
-      {badge ? (
-        <View style={styles.badge}>
-          <Text style={styles.badgeText}>{badge}</Text>
-        </View>
-      ) : null}
-      <View>
-        <Text style={styles.planName}>{name}</Text>
-        <Text style={[type.secondary, styles.detail]}>{sub}</Text>
-      </View>
-      <View style={styles.planRight}>
-        <Text style={styles.planPrice}>{price}</Text>
-        {per ? <Text style={[type.secondary, styles.detail, styles.tabular]}>{per}</Text> : null}
-      </View>
-    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   text: { flex: 1, minWidth: 0 },
-  center: { textAlign: 'center' },
-  title: { ...unbounded(28, 31, -0.56), color: colors.text },
-  firstHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 16, marginTop: 4, minHeight: 92 },
-  headMascot: { marginTop: -14, marginRight: -2 },
-  endedHead: { alignItems: 'center', marginTop: 55, marginBottom: 62 },
-  endedFine: { marginTop: 18, marginBottom: 0 },
-  endedSub: { marginTop: 10, paddingHorizontal: 8 },
-  endedTitle: { marginTop: 18, ...unbounded(26, 30, -0.52) },
-  chip: { marginTop: 0, minHeight: 52, borderRadius: 16, paddingVertical: 8, paddingHorizontal: 14, backgroundColor: tint(colors.good, 0.12), flexDirection: 'row', alignItems: 'center', gap: 12 },
-  chipHead: { fontFamily: fonts.manrope800, fontSize: 14, lineHeight: 19, color: colors.good, fontVariant: ['tabular-nums'] },
-  chipLine: { fontFamily: fonts.manrope600, fontSize: 13, lineHeight: 18, color: '#C9C8C3', fontVariant: ['tabular-nums'] },
-  benefits: { marginTop: GAP, gap: 6, paddingHorizontal: 4 },
-  benefit: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 28 },
-  benefitText: { flex: 1, fontFamily: fonts.manrope700, fontSize: 15, lineHeight: 20, color: colors.text },
-  loading: { height: 220, alignItems: 'center', justifyContent: 'center' },
-  unavailable: { marginTop: GAP },
+  // The board's title is 92 down and 28 in from each side; the phone 26 under a two-line title.
+  head: { marginTop: 39, marginHorizontal: 8 },
+  // The first paywall's title breaks where the board's balanced one does: "Unlock stack to / stop paying for junk."
+  title: { ...unbounded(26, 30, -0.52), color: colors.text, textAlign: 'center' },
+  sub: { marginTop: 8, textAlign: 'center' },
+  phoneFirst: { marginTop: 26 },
+  phoneEnded: { marginTop: 48 },
+  // The board's Restore reads 58 down, level with the top of a step bar's back button, so it sits 7 above the bar's middle.
+  restore: { fontFamily: fonts.manrope700, fontSize: 15, lineHeight: 20, color: colors.muted, transform: [{ translateY: -7 }] },
+  unavailable: { marginTop: 16 },
   infoRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   detail: { marginTop: 2 },
-  timeline: { marginTop: GAP, minHeight: 97, borderRadius: 18, backgroundColor: colors.surface, paddingVertical: 14, paddingHorizontal: 16, justifyContent: 'center' },
-  track: { position: 'absolute', left: 29, right: 29, top: 26, height: 3, borderRadius: 999, backgroundColor: colors.line },
-  steps: { flexDirection: 'row', justifyContent: 'space-between' },
-  stepCol: { flex: 1 },
-  // A 4 px ring of the card's colour cuts the track around each dot.
-  stepDot: { width: 34, height: 34, margin: -4, borderRadius: 999, borderWidth: 4, borderColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  stepDate: { marginTop: 8, fontFamily: fonts.manrope800, fontSize: 13, lineHeight: 18, color: colors.text, fontVariant: ['tabular-nums'] },
-  stepWhat: { fontFamily: fonts.manrope600, fontSize: 12, lineHeight: 16, color: colors.muted },
-  // The badge rides 11 px above the first card, so the gap above the cards counts from it.
-  plans: { marginTop: GAP + 11, gap: 10 },
-  plan: { minHeight: 68, borderRadius: 18, paddingVertical: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  planOn: { backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.text },
-  planOff: { borderWidth: 1.5, borderColor: colors.line },
-  badge: { position: 'absolute', left: 14, top: -11, height: 22, paddingHorizontal: 9, borderRadius: 999, backgroundColor: colors.good, justifyContent: 'center' },
-  badgeText: { fontFamily: fonts.manrope800, fontSize: 11, letterSpacing: 0.66, color: colors.ink },
-  planName: { fontFamily: fonts.manrope800, fontSize: 16, lineHeight: 21, color: colors.text },
-  planRight: { alignItems: 'flex-end' },
-  planPrice: { fontFamily: fonts.manrope800, fontSize: 17, lineHeight: 22, color: colors.text, fontVariant: ['tabular-nums'] },
-  tabular: { fontVariant: ['tabular-nums'] },
-  fine: { marginBottom: 20, paddingHorizontal: 4, textAlign: 'center', fontFamily: fonts.manrope600, fontSize: 13, lineHeight: 19, color: colors.muted, fontVariant: ['tabular-nums'] },
+  assure: { height: 24, marginBottom: 12, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8 },
+  assureText: { fontFamily: fonts.manrope800, fontSize: 16, color: colors.text },
+  price: { marginTop: 12, textAlign: 'center', fontFamily: fonts.manrope600, fontSize: 15, lineHeight: 20, color: colors.muted, fontVariant: ['tabular-nums'] },
+  priceBold: { fontFamily: fonts.manrope800, color: colors.text },
+  switch: { marginTop: 8, alignSelf: 'center' },
+  switchText: {
+    fontFamily: fonts.manrope700,
+    fontSize: 14,
+    lineHeight: 20,
+    color: colors.soft,
+    textDecorationLine: 'underline',
+    fontVariant: ['tabular-nums'],
+  },
+  disclosure: {
+    marginTop: 16,
+    paddingHorizontal: 8,
+    textAlign: 'center',
+    fontFamily: fonts.manrope600,
+    fontSize: 12,
+    lineHeight: 17,
+    color: '#8E8F94',
+    fontVariant: ['tabular-nums'],
+  },
   links: { marginTop: 14, height: 24, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 22 },
   link: { fontFamily: fonts.manrope700, fontSize: 13, color: colors.muted },
 });

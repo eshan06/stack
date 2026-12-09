@@ -104,5 +104,5 @@ const styles = StyleSheet.create({
   dotText: { marginTop: -5 },
   chip: { height: 22, paddingHorizontal: 8, borderRadius: 999, backgroundColor: colors.surface2, justifyContent: 'center' },
   // The board's chip text, a step brighter than Muted so it reads on Surface 2.
-  chipText: { fontFamily: fonts.manrope700, fontSize: 12, color: '#D9D8D4' },
+  chipText: { fontFamily: fonts.manrope700, fontSize: 12, color: colors.soft },
 });

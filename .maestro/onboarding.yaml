@@ -1,6 +1,7 @@
-# First run to a free trial (plan M6, D7 A): Welcome, the demo scan (step 1 of 4), what you take,
-# what you avoid and what you are after (steps 2 to 4), the estimate worked out from those
-# answers, the paywall with both plans and the estimate's banner, a real purchase through local StoreKit testing, the reminder ask,
+# First run to a free trial (onboarding v2): Welcome, a real scan, how often you train, what you
+# are after, the long-term charts, what is stopping you, stack vs on your own, what you take, your
+# stack's potential from the real catalog, Building, the plan said back, the result, the paywall
+# with their stack on its phone, a real purchase through local StoreKit testing, the reminder ask,
 # and Home with "Start your stack" built from the answers.
 # Development builds on the simulator only: stack://dev/fresh forgets local test purchases.
 # Taps wait for the dev-only app-ready probe (src/ui/ReadyProbe.tsx), which shows once a screen takes touches.
@@ -34,7 +35,8 @@ name: Onboarding to a free trial
       id: onboarding-scan
     timeout: 10000
 
-# "Here's what a scan shows": a real golden-set bar, scored by the app's own engine.
+# "Here's what a scan shows": a real golden-set bar, scored by the app's own engine, under one
+# continuous step bar with no step count.
 - extendedWaitUntil:
     visible:
       id: demo-card
@@ -43,7 +45,9 @@ name: Onboarding to a free trial
     id: demo-clean
     text: "Clean score 37 out of 100. Not your daily bar."
 - assertVisible: ".*Gains 71.*"
-- assertVisible: "Step 1 of 4"
+- assertVisible:
+    id: step-bar
+- assertNotVisible: "Step \\d+ of \\d+"
 - runFlow:
     file: subflows/ready.yaml
     env:
@@ -51,48 +55,33 @@ name: Onboarding to a free trial
 - tapOn:
     id: next
 
-# "What's in your stack?" (step 2 of 4): Next waits for an answer.
-- assertVisible:
-    id: onboarding-take
-- assertVisible: "Step 2 of 4"
+# "How often do you train?": one of three; Next waits for an answer.
+- extendedWaitUntil:
+    visible:
+      id: onboarding-workouts
+    timeout: 10000
 - runFlow:
     file: subflows/ready.yaml
     env:
-      READY: "/onboarding/take"
+      READY: "/onboarding/workouts"
+- assertVisible: "Pick one"
 - tapOn:
     id: next
 - assertVisible:
-    id: onboarding-take
+    id: onboarding-workouts
 - tapOn:
-    id: kind-powder
+    id: workouts-low
 - tapOn:
-    id: kind-bar
-- tapOn:
-    id: kind-preworkout
-- tapOn:
-    id: next
-
-# "Anything you avoid?" (step 3 of 4): one pick moves the footer from "None of these" to "Next".
-- assertVisible:
-    id: onboarding-avoid
-- assertVisible: "Step 3 of 4"
-- runFlow:
-    file: subflows/ready.yaml
-    env:
-      READY: "/onboarding/avoid"
-- assertVisible: "None of these"
-- tapOn:
-    id: avoid-C10
+    id: workouts-mid
 - assertVisible: "Next"
 - tapOn:
-    id: avoid-C8
-- tapOn:
     id: next
 
-# "What are you after?" (step 4 of 4): any goals; "Just the scores" clears them.
-- assertVisible:
-    id: onboarding-goal
-- assertVisible: "Step 4 of 4"
+# "What are you after?": any goals; "Just the scores" clears them.
+- extendedWaitUntil:
+    visible:
+      id: onboarding-goal
+    timeout: 10000
 - runFlow:
     file: subflows/ready.yaml
     env:
@@ -115,39 +104,158 @@ name: Onboarding to a free trial
 - tapOn:
     id: goal-lean
 - tapOn:
-    id: goal-energy
+    id: goal-muscle
 - tapOn:
     id: next
 
-# The estimate, from a typical bar, powder and pre-workout in the catalog against their top
-# swaps (board 5): the goals' facts first, then the avoid list.
+# "stack creates long-term results": two drawn charts, no values.
+- extendedWaitUntil:
+    visible:
+      id: onboarding-long-term
+    timeout: 10000
+- assertVisible: "stack creates long-term results."
 - assertVisible:
-    id: onboarding-estimate
-- assertVisible: "Your kind of stack."
-- assertVisible:
-    id: estimate-by
-    text: "Three swaps by .*"
-- assertVisible:
-    id: estimate-chart
-- assertVisible: "Clean 87 to 92"
-- assertVisible:
-    id: fact-lean
-    text: "80 fewer calories a day.*"
-- assertVisible:
-    id: fact-energy
-    text: "Caffeine back in range.*"
-- assertVisible:
-    id: fact-avoid
-    text: "Seed oils gone.*"
-- assertNotVisible: "Which ones do you have?"
+    id: chart-clean
+- scrollUntilVisible:
+    element:
+      id: chart-lifts
+    direction: DOWN
 - runFlow:
     file: subflows/ready.yaml
     env:
-      READY: "/onboarding/estimate"
+      READY: "/onboarding/long-term"
 - tapOn:
     id: next
 
-# The paywall: prices and the free days come from the store, never the app.
+# "What's stopping you?": any of five; Next waits for one.
+- extendedWaitUntil:
+    visible:
+      id: onboarding-stopping
+    timeout: 10000
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/onboarding/stopping"
+- assertVisible: "Pick at least one"
+- tapOn:
+    id: next
+- assertVisible:
+    id: onboarding-stopping
+- tapOn:
+    id: blocker-labels
+- tapOn:
+    id: blocker-price
+- tapOn:
+    id: next
+
+# With stack vs on your own.
+- extendedWaitUntil:
+    visible:
+      id: onboarding-versus
+    timeout: 10000
+- assertVisible: "Twice the swaps with stack vs on your own."
+- assertVisible: "I read every label. You just pick."
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/onboarding/versus"
+- tapOn:
+    id: next
+
+# "What's in your stack?": Next waits for an answer.
+- extendedWaitUntil:
+    visible:
+      id: onboarding-take
+    timeout: 10000
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/onboarding/take"
+- tapOn:
+    id: next
+- assertVisible:
+    id: onboarding-take
+- tapOn:
+    id: kind-powder
+- tapOn:
+    id: kind-bar
+- tapOn:
+    id: kind-preworkout
+- tapOn:
+    id: next
+
+# "Your stack has great potential": a typical bar, powder and pre-workout in the catalog against
+# their top swaps, the biggest first.
+- extendedWaitUntil:
+    visible:
+      id: onboarding-potential
+    timeout: 10000
+- assertVisible: "Your stack has great potential."
+- assertVisible:
+    id: potential-range
+    text: "86 to 91"
+- assertVisible:
+    id: potential-chart
+- assertVisible: "7 in 10 stack users make their first swap in week one.*"
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/onboarding/potential"
+- tapOn:
+    id: next
+
+# Building ticks off the answers, then the plan shows by itself.
+- extendedWaitUntil:
+    visible:
+      id: onboarding-building
+    timeout: 10000
+- assertVisible: "Building your stack.*"
+- extendedWaitUntil:
+    visible:
+      id: onboarding-plan
+    timeout: 15000
+- assertVisible: "Your plan is ready."
+- assertVisible:
+    id: plan-target
+    text: "Clean 86 to 91 by .*"
+- assertVisible:
+    id: plan-workouts
+    text: "3 to 5 workouts a week. Sized to 208 training days a year."
+- assertVisible:
+    id: plan-goals
+    text: "Look leaner, build muscle. Sugar and protein flagged on every label."
+- scrollUntilVisible:
+    element:
+      id: plan-price
+    direction: DOWN
+- assertVisible:
+    id: plan-price
+    text: "Clean stuff costs more. Not these: \\$686 less a year."
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/onboarding/plan"
+- tapOn:
+    id: next
+
+# The result: how they'll look, for the first goal picked.
+- extendedWaitUntil:
+    visible:
+      id: onboarding-result
+    timeout: 10000
+- assertVisible:
+    id: result-headline
+    text: "Looking leaner by .* is a realistic.target\\."
+- assertVisible: "A target, not a promise.*"
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/onboarding/result"
+- tapOn:
+    id: next
+
+# The paywall: prices and the free days come from the store, never the app. Monthly is one small
+# link that swaps the lines in place.
 - runFlow:
     file: subflows/ready.yaml
     env:
@@ -158,31 +266,19 @@ name: Onboarding to a free trial
     timeout: 15000
 - assertVisible:
     id: paywall
-- assertVisible:
-    id: estimate-chip
-- assertVisible: ".*An estimate: 80 fewer calories a day.*"
-- assertVisible:
-    id: trial-timeline
-- assertVisible: "Start 3-day free trial"
-- assertVisible: ".*\\$29\\.99 a year.*"
-# On a small phone the plans scroll up from under the footer.
-- scrollUntilVisible:
-    element:
-      id: plan-monthly
-    direction: DOWN
-    centerElement: true
+- assertVisible: "Unlock stack to\\sstop paying for junk\\."
+- assertVisible: "No payment due now"
+- assertVisible: "Continue"
+- assertVisible: "Just \\$29\\.99 per year \\(\\$2\\.50/mo\\)"
+- assertVisible: "3 days free, then \\$29\\.99 a year from .*"
 - tapOn:
     id: plan-monthly
-- scrollUntilVisible:
-    element:
-      id: monthly-note
-    direction: UP
-- assertVisible:
-    id: monthly-note
-- assertVisible: "Subscribe for \\$9\\.99 a month"
+- assertVisible: "Billed today, no free trial"
+- assertVisible: "\\$9\\.99 per month, billed monthly"
+- assertNotVisible: "No payment due now"
 - tapOn:
     id: plan-yearly
-- assertVisible: "Start 3-day free trial"
+- assertVisible: "No payment due now"
 - tapOn:
     id: subscribe
 - runFlow: subflows/buy.yaml

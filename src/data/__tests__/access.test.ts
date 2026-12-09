@@ -47,6 +47,14 @@ describe('saved access', () => {
     expect(await loadAccess()).toEqual(FRESH);
     expect(parseSavedAccess('nope')).toEqual(FRESH);
     expect(parseSavedAccess({ onboarded: 'yes', kinds: ['bar', 'bar', 'x'], goals: ['lean', 'x', 'lean'], reminder: 1 })).toEqual({ ...FRESH, kinds: ['bar'], goals: ['lean'] });
+    expect(parseSavedAccess({ workouts: 'sometimes', blockers: ['price', 'x', 'price', 'labels'] })).toEqual({ ...FRESH, blockers: ['price', 'labels'] });
+  });
+
+  it('keeps how often they train and what stops them, as onboarding v2 asks', async () => {
+    const saved = { ...FRESH, onboarded: true, workouts: 'mid' as const, blockers: ['labels' as const, 'price' as const] };
+    await saveAccess(saved);
+    expect(await loadAccess()).toEqual(saved);
+    expect(parseSavedAccess({ ...saved, workouts: 'high' }).workouts).toBe('high');
   });
 
   it('never reads an inactive status as active', () => {

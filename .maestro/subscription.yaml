@@ -18,77 +18,7 @@ name: Subscription, cancel, lapse and restore
     file: subflows/link.yaml
     env:
       LINK: stack://dev/fresh
-- extendedWaitUntil:
-    visible:
-      id: welcome
-    timeout: 15000
-- runFlow:
-    file: subflows/ready.yaml
-    env:
-      READY: "/welcome"
-- tapOn:
-    id: get-started
-# Each step waits for its screen to take touches.
-- extendedWaitUntil:
-    visible:
-      id: onboarding-scan
-    timeout: 10000
-- runFlow:
-    file: subflows/ready.yaml
-    env:
-      READY: "/onboarding/scan"
-- tapOn:
-    id: next
-- extendedWaitUntil:
-    visible:
-      id: onboarding-take
-    timeout: 10000
-- runFlow:
-    file: subflows/ready.yaml
-    env:
-      READY: "/onboarding/take"
-- tapOn:
-    id: kind-bar
-- tapOn:
-    id: next
-- extendedWaitUntil:
-    visible:
-      id: onboarding-avoid
-    timeout: 10000
-- runFlow:
-    file: subflows/ready.yaml
-    env:
-      READY: "/onboarding/avoid"
-- tapOn:
-    id: next
-- extendedWaitUntil:
-    visible:
-      id: onboarding-goal
-    timeout: 10000
-- runFlow:
-    file: subflows/ready.yaml
-    env:
-      READY: "/onboarding/goal"
-- tapOn:
-    id: next
-- extendedWaitUntil:
-    visible:
-      id: onboarding-estimate
-    timeout: 10000
-- runFlow:
-    file: subflows/ready.yaml
-    env:
-      READY: "/onboarding/estimate"
-- tapOn:
-    id: next
-- extendedWaitUntil:
-    visible:
-      id: subscribe
-    timeout: 15000
-- runFlow:
-    file: subflows/ready.yaml
-    env:
-      READY: "/paywall"
+- runFlow: subflows/onboard.yaml
 - tapOn:
     id: subscribe
 - runFlow: subflows/buy.yaml
@@ -168,9 +98,15 @@ name: Subscription, cancel, lapse and restore
       id: paywall-ended
     timeout: 15000
 - assertVisible: "Your free trial is up."
-- assertVisible: "Subscribe for \\$29\\.99 a year"
-- assertNotVisible:
-    id: trial-timeline
+- assertVisible: "Your stack and scans are still here"
+- assertNotVisible: "No payment due now"
+- assertVisible: "Just \\$29\\.99 per year \\(\\$2\\.50/mo\\)"
+- assertVisible: "Or \\$9\\.99 a month"
+- assertVisible: "Billed \\$29\\.99 today, then every year until you cancel\\..*"
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/paywall"
 - tapOn:
     id: subscribe
 - runFlow: subflows/buy.yaml

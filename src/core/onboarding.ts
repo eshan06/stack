@@ -1,7 +1,9 @@
 /**
- * The onboarding questions (approved M6 boards 3, 4 and 4b), and what their answers drive.
- * "What's in your stack?" picks kinds of product, the same kinds swaps compare; Home lists the
- * ones not in the stack yet as "Start your stack". "Anything you avoid?" sets the avoid list.
+ * The onboarding questions (approved onboarding v2 boards 3, 5, 7 and 9), and what their answers
+ * drive. "How often do you train?" sizes the plan's numbers to training days. "What's in your
+ * stack?" picks kinds of product, the same kinds swaps compare; Home lists the ones not in the
+ * stack yet as "Start your stack". "What's stopping you?" comes back on the plan, each answer with
+ * what stack does about it. The avoid list is no longer asked here; it stays in Profile.
  * No answer rates the person: scores rate products only.
  */
 import { isPreworkout, type SwapRules } from './catalog';
@@ -25,6 +27,64 @@ export type Goal = (typeof GOALS)[number];
 
 export function isGoal(value: unknown): value is Goal {
   return typeof value === 'string' && (GOALS as readonly string[]).includes(value);
+}
+
+/** "How often do you train?" (board 3): one of three, in workouts a week. */
+export const WORKOUTS = ['low', 'mid', 'high'] as const;
+export type Workouts = (typeof WORKOUTS)[number];
+
+export function isWorkouts(value: unknown): value is Workouts {
+  return typeof value === 'string' && (WORKOUTS as readonly string[]).includes(value);
+}
+
+/** The training days a week each answer counts as: 0 to 2 as 2, 3 to 5 as 4, 6 or more as 6. */
+export const TRAINING_DAYS: Record<Workouts, number> = { low: 2, mid: 4, high: 6 };
+
+/** Training days a year, at 52 weeks: the plan's numbers are per training day, times this. */
+export function trainingDaysAYear(workouts: Workouts): number {
+  return TRAINING_DAYS[workouts] * 52;
+}
+
+/** A per-training-day figure (one serving of each kind) over a year of the answer's training days, to the cent. */
+export function perYear(perTrainingDay: number, workouts: Workouts): number {
+  return Math.round(perTrainingDay * trainingDaysAYear(workouts) * 100) / 100;
+}
+
+/** "What's stopping you?" (board 7): any of five. */
+export const BLOCKERS = ['labels', 'compare', 'price', 'trust', 'time'] as const;
+export type Blocker = (typeof BLOCKERS)[number];
+
+export function isBlocker(value: unknown): value is Blocker {
+  return typeof value === 'string' && (BLOCKERS as readonly string[]).includes(value);
+}
+
+/**
+ * Onboarding's screens, Welcome first and the result last (approved onboarding v2 boards 1 to
+ * 13), as analytics names them. Each shows with the step bar except Welcome and Building.
+ */
+export const ONBOARDING_STEPS = [
+  'welcome',
+  'scan',
+  'workouts',
+  'goal',
+  'long-term',
+  'stopping',
+  'versus',
+  'take',
+  'potential',
+  'building',
+  'plan',
+  'result',
+] as const;
+export type OnboardingStep = (typeof ONBOARDING_STEPS)[number];
+
+/** The screens with the step bar, in order: the bar fills to a screen's place among them. */
+export const BAR_STEPS: readonly OnboardingStep[] = ONBOARDING_STEPS.filter((s) => s !== 'welcome' && s !== 'building');
+
+/** How full the step bar is on a screen, from 0 to 1: a tenth more on each of the ten. */
+export function barFill(step: OnboardingStep): number {
+  const at = BAR_STEPS.indexOf(step);
+  return at < 0 ? 0 : (at + 1) / BAR_STEPS.length;
 }
 
 /** The kind a stack product counts as, or null for a food that is none of them. */

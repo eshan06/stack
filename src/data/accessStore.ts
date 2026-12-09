@@ -3,7 +3,7 @@
  * last subscription status the store gave, so the right first screen shows at once, even offline.
  * The store's own answer always wins once it arrives.
  */
-import { isGoal, isKind, type Goal, type Kind } from '../core/onboarding';
+import { isBlocker, isGoal, isKind, isWorkouts, type Blocker, type Goal, type Kind, type Workouts } from '../core/onboarding';
 import type { Entitlement } from '../core/plans';
 import { NO_ENTITLEMENT } from '../core/plans';
 import { KEYS, readJson, writeJson } from './storage';
@@ -14,6 +14,10 @@ export type SavedAccess = {
   kinds: Kind[];
   /** "What are you after?" answers; empty for "Just the scores". */
   goals: Goal[];
+  /** "How often do you train?": null until answered. */
+  workouts: Workouts | null;
+  /** "What's stopping you?" answers. */
+  blockers: Blocker[];
   /** The store's last answer, and when it gave it. */
   entitlement: Entitlement;
   checkedAt: number | null;
@@ -23,7 +27,17 @@ export type SavedAccess = {
   reminder: boolean | null;
 };
 
-export const FRESH: SavedAccess = { onboarded: false, kinds: [], goals: [], entitlement: NO_ENTITLEMENT, checkedAt: null, lastActive: null, reminder: null };
+export const FRESH: SavedAccess = {
+  onboarded: false,
+  kinds: [],
+  goals: [],
+  workouts: null,
+  blockers: [],
+  entitlement: NO_ENTITLEMENT,
+  checkedAt: null,
+  lastActive: null,
+  reminder: null,
+};
 
 /** Offline, a subscription the store last called active counts for this long past its end date. */
 export const OFFLINE_GRACE_MS = 3 * 24 * 60 * 60 * 1000;
@@ -64,11 +78,14 @@ export function parseSavedAccess(raw: unknown): SavedAccess {
   const s = raw as Record<string, unknown>;
   const kinds = Array.isArray(s.kinds) ? [...new Set(s.kinds.filter(isKind))] : [];
   const goals = Array.isArray(s.goals) ? [...new Set(s.goals.filter(isGoal))] : [];
+  const blockers = Array.isArray(s.blockers) ? [...new Set(s.blockers.filter(isBlocker))] : [];
   const lastActive = s.lastActive ? entitlementFrom(s.lastActive) : null;
   return {
     onboarded: s.onboarded === true,
     kinds,
     goals,
+    workouts: isWorkouts(s.workouts) ? s.workouts : null,
+    blockers,
     entitlement: entitlementFrom(s.entitlement),
     checkedAt: typeof s.checkedAt === 'number' ? s.checkedAt : null,
     lastActive: lastActive?.active ? lastActive : null,

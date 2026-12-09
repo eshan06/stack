@@ -35,5 +35,5 @@ const styles = StyleSheet.create({
   app: { fontFamily: fonts.manrope800, fontSize: 15, lineHeight: 20, color: colors.text },
   when: { fontSize: 12 },
   title: { marginTop: 2, fontFamily: fonts.manrope800, fontSize: 14, lineHeight: 20, color: colors.text },
-  body: { fontFamily: fonts.manrope600, fontSize: 14, lineHeight: 20, color: '#D9D8D4' },
+  body: { fontFamily: fonts.manrope600, fontSize: 14, lineHeight: 20, color: colors.soft },
 });

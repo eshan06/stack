@@ -7,7 +7,7 @@ Point your phone at a protein bar or a tub of protein and get two scores from it
 
 "stack" is a working name.
 
-This is milestone 6: a hard paywall, onboarding and a closed beta, on top of your stack, the products you take saved on the phone, with a stack score, a weekly score and a Progress chart, on top of swaps, supplement mode, safety checks and label photos.
+This is milestone 6 with onboarding v2: a hard paywall, an onboarding that builds a plan from your answers, and a closed beta, on top of your stack, the products you take saved on the phone, with a stack score, a weekly score and a Progress chart, on top of swaps, supplement mode, safety checks and label photos.
 Every rule is data with an evidence grade and a source, the method is public and versioned, and 100 real products pin both scores, plus 50 supplement labels pin the safety checks.
 The app is one Expo app for iPhone and Android; a small API (a Cloudflare Worker, in `worker/`) looks products up and serves the rules.
 There is a hard paywall (see "Subscriptions") and no account.
@@ -45,6 +45,9 @@ There is a hard paywall (see "Subscriptions") and no account.
 - **Scan history:** every scan, newest first, by day.
 - **Share card:** your stack score and its products as an image, for Instagram Stories or the share sheet (see "Instagram Stories" below).
 - **Report a problem:** sends the barcode, app and rules versions and your note; nothing about you.
+- **Onboarding:** a real scan first, then one-tap questions (how often you train, what you are after, what stops you, what you take) between proof screens, then a plan built from the answers, with your stack's Clean target worked out from the catalog, before the paywall.
+  The answers stay on the phone, and Delete my data forgets them.
+  Some of its numbers and claims are made up for the closed beta (see "Placeholder numbers").
 - **Your data:** your stack, scan history, avoid list and settings stay on the phone, and "Delete my data" removes them.
   The scan log is a SQLite file on the phone (`src/data/scanLog.ts`).
 
@@ -137,6 +140,7 @@ If iOS asks whether stack may find devices on your local network, allow it.
 4. If Xcode says the bundle identifier is taken, change `ios.bundleIdentifier` in `app.json` to something unique to you (for example `com.yourname.stack`), then run `npx expo prebuild --platform ios --clean` and go back to step 3.
 5. Run `EXPO_PUBLIC_API_URL=http://my-mac.local:8787 npx expo run:ios --device` and pick your iPhone.
    For a build that runs without Metro, add `--configuration Release`; it still needs the API.
+   A Release build stops while the placeholder numbers are in; for the closed beta, start the command with `STACK_BETA=1` (see "Placeholder numbers").
 6. The first time, the iPhone refuses to open an app from a new developer.
    Trust it under Settings, General, VPN & Device Management, then open stack.
 
@@ -307,6 +311,28 @@ Release builds need these, set up by the project owner; none of their keys are c
    Deploy the API (see "Deploying the API"); `/privacy`, `/terms` and `/methodology` are the privacy policy, terms of use and scoring method the App Store listing links to, with the same words the app shows (`src/core/legal.ts`).
 6. **App Store listing.**
    Fill in App Privacy to match the privacy policy (no data linked to the person; anonymous usage data and crash data, both not used for tracking, only in builds with those keys), set the age rating, and give the privacy policy and terms URLs from step 5.
+7. **Placeholder numbers.**
+   Replace every one with a real number before the first public release (see "Placeholder numbers"); until then a Release build stops.
+
+## Placeholder numbers
+
+Onboarding's proof screens show numbers and claims that are made up for the closed beta, as asked, until the beta measures real ones.
+They must all be replaced, or their screens rewritten without them, before a public release.
+Every one is in one file, `src/core/placeholders.json`, and `src/core/placeholders.ts` says where each is shown:
+
+| Placeholder | Where |
+|---|---|
+| `longTermTitle`, `longTermWithStack`, `longTermOnYourOwn`, `liftsWithStack`, `liftsOnYourOwn` | "stack creates long-term results": the title and the four drawn curves |
+| `versusTitle`, `swapMultiplier`, `versusNote` | "With stack vs on your own": the title, the 2x bar and the 12,400 users |
+| `firstWeekShare`, `firstWeekClaim` | "Your stack has great potential": "7 in 10 stack users make their first swap in week one" |
+| `resultTargetWeeks` | The result: the target date for looking or feeling the part, 12 weeks out |
+
+Everything else onboarding shows is real: the typical products, the stack's Clean path and the swaps' prices come from the catalog and the app's own engine (`src/core/estimate.ts`).
+
+A public release cannot ship them by accident.
+`app.config.ts` stops any iOS build in a Release configuration while `src/core/placeholders.json` has an entry, naming them, and `src/core/__tests__/placeholders.test.ts` fails when run with that build's environment.
+Closed beta builds (TestFlight) say so with `STACK_BETA=1` in the build environment, which lets them through.
+To go public, delete each entry once its screen uses a real number, until the file is `{}`.
 
 ## Test
 
@@ -331,7 +357,8 @@ Every flow launches the app with the launch argument `stackE2E` set to `1`, whic
 - `delete-my-data.yaml` saves a supplement to the stack, then checks that Delete my data empties the scan log and the stack.
 - `stack.yaml` removes a product from the Stack tab and undoes it, saves one from the picker, and removes and saves one from its result, checking the stack score and the stack events each time.
 - `progress.yaml` checks Progress against seeded logs of 1 week, 3 weeks and 20 weeks, and one with a rules change: the header numbers, the change from last week, the chart's points and the method note.
-- `onboarding.yaml` walks Welcome, the demo scan, what you take, avoid and are after, and the estimate, then buys the yearly trial with local StoreKit testing and answers the reminder ask, checking Home's "Start your stack".
+- `onboarding.yaml` walks Welcome, the demo scan, every question and proof screen, the potential chart from the catalog, Building, the plan and the result, then switches the paywall to Monthly and back, buys the yearly trial with local StoreKit testing and answers the reminder ask, checking Home's "Start your stack".
+  `subscription.yaml` goes through onboarding the quick way (`.maestro/subflows/onboard.yaml`).
 - `subscription.yaml` follows a subscription's life with local StoreKit testing: a trial, Subscription, a cancellation, the trial running out, a paid plan from the ended paywall, and Restore after a reinstall.
 - `legal.yaml` opens Privacy and Terms and their detail pages from Profile, then from the paywall before buying.
 - `swaps.yaml` opens a low-scoring bar's swaps, a priced pick and its store, then a pick with no price yet from See all and its web search, and checks that each writes one "swap made"; it needs the no-price candidates loaded (`npm run candidates:load:local` in `worker/`).

@@ -1,19 +1,18 @@
 /**
- * Onboarding question 3, "What are you after?" (approved M6 board 4b, step 4 of 4). Any of four
+ * Onboarding, "What are you after?" (approved M6 board 4b, onboarding v2 board 5). Any of four
  * goals, each saying what stack looks for on a label for it; "Just the scores" clears them. The
- * goals only choose which label facts the estimate puts first.
+ * first goal picked, in list order, sets the result's headline, and every goal picked is said
+ * back on the plan.
  */
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { GOALS, type Goal } from '../../core/onboarding';
-import { whenIdle } from '../../core/transitions';
 import { useAccess } from '../../data/Access';
-import { track } from '../../data/telemetry';
 import { Frame, QuestionHeading } from '../../features/onboarding/Frame';
-import { GOAL_COPY, PickTile, STEPS } from '../../features/onboarding/parts';
-import { useWarmEstimate } from '../../features/onboarding/useEstimate';
+import { GOAL_COPY, PickTile } from '../../features/onboarding/parts';
+import { useStep } from '../../features/onboarding/useStep';
 import { PillButton, TintIcon } from '../../ui/components';
 import { Mascot } from '../../ui/Mascot';
 import { colors } from '../../ui/theme';
@@ -22,15 +21,7 @@ export default function WhatYouAreAfter() {
   const { goals: saved, setGoals } = useAccess();
   const [goals, setPicked] = useState<Goal[]>(saved);
   const [scoresOnly, setScoresOnly] = useState(false);
-  const warm = useWarmEstimate();
-
-  useEffect(() => {
-    track({ name: 'onboarding_step', props: { step: 'goal' } });
-    // The typical products take a moment to find; do it while the question is read.
-    void whenIdle(warm);
-    // Once, on arrival: the answers before this step are final.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const { progress, advance } = useStep('goal');
 
   const toggle = (g: Goal) => {
     setScoresOnly(false);
@@ -41,13 +32,14 @@ export default function WhatYouAreAfter() {
     <Frame
       testID="onboarding-goal"
       back={{ label: 'Back', onPress: () => router.back() }}
-      step={{ at: 4, of: STEPS }}
+      progress={progress}
       footer={
         <PillButton
-          label="See my estimate"
+          label="Next"
           onPress={() => {
             setGoals(scoresOnly ? [] : GOALS.filter((g) => goals.includes(g)));
-            router.push('/onboarding/estimate');
+            advance();
+            router.push('/onboarding/long-term');
           }}
           testID="next"
         />

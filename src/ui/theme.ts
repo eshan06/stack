@@ -10,6 +10,8 @@ export const colors = {
   line: '#37393E',
   text: '#F2F1EE',
   muted: '#A7A8AD',
+  /** Text a step softer than text and brighter than muted: a chart's claim, a chip, a preview's body. */
+  soft: '#D9D8D4',
   good: '#84C2A0',
   caution: '#D8B46A',
   bad: '#E0805F',

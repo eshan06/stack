@@ -1,14 +1,16 @@
-/** Tiles and rows for the onboarding questions (approved M6 boards 3a to 4b) and Home's start list. */
+/**
+ * Tiles and rows for the onboarding questions (approved M6 boards 3a to 4b, onboarding v2 boards
+ * 3, 5, 7 and 9) and Home's start list.
+ */
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Svg, { Circle } from 'react-native-svg';
 
-import type { Goal, Kind } from '../../core/onboarding';
+import type { Blocker, Goal, Kind, Workouts } from '../../core/onboarding';
+import { TintIcon } from '../../ui/components';
 import { Icon, type IconName } from '../../ui/Icon';
 import { Swatch, type SwatchForm } from '../../ui/Swatch';
 import { colors, tint, type } from '../../ui/theme';
-
-/** Onboarding's steps after Welcome: the scan, what you take, what you avoid, what you are after. */
-export const STEPS = 4;
 
 export const KIND_COPY: Record<Kind, { title: string; detail: string; form: SwatchForm; seed: string }> = {
   powder: { title: 'Protein powder', detail: 'Whey, casein or plant', form: 'tub', seed: 'gold standard whey' },
@@ -18,25 +20,109 @@ export const KIND_COPY: Record<Kind, { title: string; detail: string; form: Swat
   other: { title: 'Other supplements', detail: 'Creatine, aminos, vitamins', form: 'tub', seed: 'creatine' },
 };
 
-type Look = { icon: IconName; color: string; title: string; detail: string; tag: string };
+type Look = { icon: IconName; color: string; title: string; detail: string };
 
-/** "What are you after?" (board 4b), and each goal's tag on the estimate (board 5). */
+/** "What are you after?" (board 5). */
 export const GOAL_COPY: Record<Goal, Look> = {
-  feel: { icon: 'heart', color: colors.good, title: 'Feel better day to day', detail: 'Fewer additives, dyes and sweeteners', tag: 'Feel better' },
-  lean: { icon: 'target', color: colors.caution, title: 'Look leaner', detail: 'Less added sugar, more protein per calorie', tag: 'Look leaner' },
-  energy: { icon: 'flash', color: colors.bad, title: 'More energy to train', detail: 'Pre-workouts that pass the safety checks', tag: 'More energy' },
-  muscle: { icon: 'dumbbell', color: colors.good, title: 'Recover and build muscle', detail: 'More protein, from better sources', tag: 'Build muscle' },
+  feel: { icon: 'heart', color: colors.good, title: 'Feel better day to day', detail: 'Fewer additives, dyes and sweeteners' },
+  lean: { icon: 'target', color: colors.caution, title: 'Look leaner', detail: 'Less added sugar, more protein per calorie' },
+  energy: { icon: 'flash', color: colors.bad, title: 'More energy to train', detail: 'Pre-workouts that pass the safety checks' },
+  muscle: { icon: 'dumbbell', color: colors.good, title: 'Recover and build muscle', detail: 'More protein, from better sources' },
 };
 
-/** The estimate's row for the avoid list, and for anything no goal covers. */
-export const FACT_LOOK: Record<'avoid' | 'other', Pick<Look, 'icon' | 'color' | 'tag'>> = {
-  avoid: { icon: 'ban', color: colors.good, tag: 'Avoid list' },
-  other: { icon: 'check', color: colors.good, tag: 'Also better' },
+/** "How often do you train?" (board 3): each answer, and how many dots its icon has. */
+export const WORKOUT_COPY: Record<Workouts, { title: string; detail: string; dots: 1 | 3 | 6; said: string }> = {
+  low: { title: '0 to 2 a week', detail: 'Now and then', dots: 1, said: '0 to 2 workouts a week' },
+  mid: { title: '3 to 5 a week', detail: 'Most weeks', dots: 3, said: '3 to 5 workouts a week' },
+  high: { title: '6 or more', detail: 'Basically live there', dots: 6, said: '6 or more workouts a week' },
+};
+
+/**
+ * "What's stopping you?" (board 7), what the plan says back to each (board 12), and each one's
+ * short name on Building (board 11).
+ */
+export const BLOCKER_COPY: Record<Blocker, { icon: IconName; title: string; detail: string; short: string; color: string; answer: string }> = {
+  labels: {
+    icon: 'page',
+    title: 'Labels are hard to read',
+    detail: 'Half of it is unpronounceable',
+    short: 'labels',
+    color: colors.muted,
+    answer: 'One score, one line. I read the rest.',
+  },
+  compare: {
+    icon: 'swaps',
+    title: 'Too many products to compare',
+    detail: 'Every aisle, every tub, every flavor',
+    short: 'comparing',
+    color: colors.good,
+    answer: 'One swap for each, the best I found.',
+  },
+  price: {
+    icon: 'coin',
+    title: 'Clean stuff costs more',
+    detail: 'Or it looks that way',
+    short: 'prices',
+    color: colors.bad,
+    answer: 'Every swap shows its price per serving.',
+  },
+  trust: {
+    icon: 'shield',
+    title: "I don't trust the marketing",
+    detail: 'Every brand says it\'s the cleanest',
+    short: 'marketing',
+    color: colors.caution,
+    answer: 'I score the label, never the claims on the front.',
+  },
+  time: {
+    icon: 'timer',
+    title: 'No time to research',
+    detail: "I'd rather be lifting",
+    short: 'time',
+    color: colors.muted,
+    answer: 'One scan, a second each.',
+  },
 };
 
 export function KindSwatch({ kind }: { kind: Kind }) {
   const k = KIND_COPY[kind];
   return <Swatch seed={k.seed} form={k.form} size="small" />;
+}
+
+const DOTS: Record<1 | 3 | 6, [number, number][]> = {
+  1: [[12, 12]],
+  3: [
+    [12, 7],
+    [7, 16],
+    [17, 16],
+  ],
+  6: [
+    [7, 6],
+    [17, 6],
+    [7, 12],
+    [17, 12],
+    [7, 18],
+    [17, 18],
+  ],
+};
+
+/** A workouts answer's icon (board 3): 1, 3 or 6 dots in a tinted circle, Sage when picked. */
+export function DotsIcon({ dots, on }: { dots: 1 | 3 | 6; on: boolean }) {
+  const color = on ? colors.good : colors.muted;
+  return (
+    <View style={[styles.dots, { backgroundColor: tint(color, on ? 0.16 : 0.12) }]}>
+      <Svg width={22} height={22} viewBox="0 0 24 24">
+        {DOTS[dots].map(([cx, cy]) => (
+          <Circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={dots === 6 ? 2.2 : 2.6} fill={color} />
+        ))}
+      </Svg>
+    </View>
+  );
+}
+
+/** A blocker's icon (board 7): Sand when picked. */
+export function BlockerIcon({ blocker, on }: { blocker: Blocker; on: boolean }) {
+  return <TintIcon icon={BLOCKER_COPY[blocker].icon} color={on ? colors.caution : colors.muted} alpha={on ? 0.16 : 0.12} size={40} iconSize={20} strokeWidth={2.1} />;
 }
 
 /** The 26 px tick box: Sage with an Ink tick when picked, an outline when not. */
@@ -48,6 +134,11 @@ export function CheckBox({ on }: { on: boolean }) {
   ) : (
     <View style={[styles.box, styles.boxOff]} />
   );
+}
+
+/** The 26 px radio (board 3): an 8 px Sage ring around the background when picked, an outline when not. */
+export function RadioDot({ on }: { on: boolean }) {
+  return <View style={[styles.radio, on ? styles.radioOn : styles.boxOff]} />;
 }
 
 /** A row you tick: its lead, title and detail, and the box on the right. */
@@ -95,7 +186,8 @@ export function CheckRow({
 
 /**
  * A tile you tick (boards 3a to 4b): its own rounded card, lit Sage with a 2 px Sage edge and a
- * ticked box when picked. Still: the tap only changes the state.
+ * ticked box when picked. Still: the tap only changes the state. A radio tile (board 3) is one of
+ * a group where only one is picked.
  */
 export function PickTile({
   lead,
@@ -104,6 +196,7 @@ export function PickTile({
   on,
   onPress,
   height = 60,
+  radio = false,
   testID,
 }: {
   lead: ReactNode;
@@ -112,12 +205,13 @@ export function PickTile({
   on: boolean;
   onPress: () => void;
   height?: number;
+  radio?: boolean;
   testID?: string;
 }) {
   return (
     <Pressable
-      accessibilityRole="checkbox"
-      accessibilityState={{ checked: on }}
+      accessibilityRole={radio ? 'radio' : 'checkbox'}
+      accessibilityState={radio ? { selected: on } : { checked: on }}
       accessibilityLabel={`${title}. ${detail}`}
       onPress={onPress}
       testID={testID}
@@ -128,7 +222,7 @@ export function PickTile({
         <Text style={type.rowTitle}>{title}</Text>
         <Text style={[type.secondary, styles.detail]}>{detail}</Text>
       </View>
-      <CheckBox on={on} />
+      {radio ? <RadioDot on={on} /> : <CheckBox on={on} />}
     </Pressable>
   );
 }
@@ -141,6 +235,9 @@ const styles = StyleSheet.create({
   box: { width: 26, height: 26, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   boxOn: { backgroundColor: colors.good },
   boxOff: { borderWidth: 1.5, borderColor: '#55575D' },
+  radio: { width: 26, height: 26, borderRadius: 13 },
+  radioOn: { borderWidth: 8, borderColor: colors.good, backgroundColor: colors.background },
+  dots: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   // The 2 px edge is always there (clear when off), so ticking never moves the content.
   tile: {
     flexDirection: 'row',

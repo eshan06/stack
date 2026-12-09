@@ -33,7 +33,7 @@ export default function Profile() {
   const changes = picked.length + switchedOff.length;
   const avoidDetail =
     changes === 0
-      ? 'Nothing picked yet'
+      ? 'Pick what you stay away from'
       : [
           ...picked.map((r) => r.avoid?.title ?? r.title),
           ...switchedOff.map((r) => `${r.avoid?.title ?? r.title} off`),
@@ -60,7 +60,7 @@ export default function Profile() {
           icon="ban"
           title="Avoid list"
           detail={avoidDetail}
-          value={changes ? `${changes} on` : undefined}
+          value={changes ? `${changes} on` : 'None'}
           onPress={() => router.push('/avoid-list')}
           testID="open-avoid-list"
         />
