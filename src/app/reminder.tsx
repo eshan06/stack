@@ -7,7 +7,7 @@
  * Subscription, the check-in in Profile.
  */
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { CHECKIN_TITLE, nextCheckins } from '../core/checkin';
 import { longDate, planOf, reminderAt, shortDate } from '../core/plans';
@@ -23,6 +23,7 @@ import { Icon } from '../ui/Icon';
 import { Mascot } from '../ui/Mascot';
 import { colors, type } from '../ui/theme';
 import { nav } from '../ui/nav';
+import { Text } from '../ui/Text';
 
 export default function ReminderAsk() {
   const { entitlement, plans, setReminder, setCheckin } = useAccess();
@@ -84,7 +85,7 @@ export default function ReminderAsk() {
         label={`The monthly check-in, first on ${dayDate(firstCheckin)}`}
         testID="checkin-preview"
       />
-      <Text style={[type.secondary, styles.note]}>
+      <Text kind="body" style={[type.secondary, styles.note]}>
         {/* A no-break space keeps "4 weeks" on one line. */}
         {end ? `The reminder on ${shortDate(reminderAt(end))}, then one check-in every 4\u00A0weeks.` : 'One check-in every 4\u00A0weeks.'} Turn either off in Profile.
       </Text>

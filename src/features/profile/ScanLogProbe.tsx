@@ -7,9 +7,10 @@
  */
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { AppState, StyleSheet, Text } from 'react-native';
+import { AppState, StyleSheet } from 'react-native';
 
 import { scanLog } from '../../data/scanLogStore';
+import { Text } from '../../ui/Text';
 
 export function ScanLogProbe() {
   const [text, setText] = useState('scan log loading');
@@ -33,7 +34,7 @@ export function ScanLogProbe() {
   );
   if (!__DEV__) return null;
   return (
-    <Text style={styles.probe} testID="scan-log-probe">
+    <Text kind="body" style={styles.probe} testID="scan-log-probe">
       {text}
     </Text>
   );

@@ -6,7 +6,7 @@
  * footer swaps the product that helps most, or opens Stack.
  */
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useAppState } from '../data/AppState';
 import { rankedSwaps } from '../data/logView';
@@ -18,10 +18,12 @@ import { useOpenProduct, useOpenSwaps } from '../features/stack/openProduct';
 import { ListCard, ProductRow, scoreColor, SectionHead } from '../features/stack/parts';
 import { formOf, leavesSomeOut, products, stackLine, weekEmptyLine } from '../features/stack/stackCopy';
 import { PillButton } from '../ui/components';
+import { keepTogether } from '../ui/copy';
 import { Chevron, Dot } from '../ui/parts';
 import { Sheet, SheetHead } from '../ui/Sheet';
 import { colors, fonts, layout, type, unbounded } from '../ui/theme';
 import { nav } from '../ui/nav';
+import { Text } from '../ui/Text';
 
 /** The boards' placeholder grey, as Home uses it for a week with no Clean score. */
 const DIM = '#55575D';
@@ -98,21 +100,21 @@ export default function StackScoreSheet() {
       {clean !== null ? (
         <View style={styles.scoreCard} accessible accessibilityLabel={`Stack score ${clean} out of 100.`}>
           <View style={styles.scoreRow}>
-            <Text style={[styles.bigScore, { color: scoreColor(clean) }]} testID="pane-score">
+            <Text kind="score" style={[styles.bigScore, { color: scoreColor(clean) }]} testID="pane-score">
               {clean}
             </Text>
-            <Text style={styles.outOf}>/ 100</Text>
+            <Text kind="body" style={styles.outOf}>/ 100</Text>
           </View>
           <View style={styles.meter}>
             <BandMeter score={clean} />
           </View>
           <View style={styles.scoreLine}>
             {fix ? (
-              <Text style={styles.lineText} testID="pane-swap-line">
-                Swap {shortName(fix.title)} and it lands on <Text style={styles.lands}>{clean + fix.swap.gain}</Text>.
+              <Text kind="body" style={styles.lineText} testID="pane-swap-line">
+                Swap {shortName(fix.title)} and it lands on <Text kind="title" style={styles.lands}>{clean + fix.swap.gain}</Text>.
               </Text>
             ) : (
-              <Text style={styles.lineText}>{stackLine(clean, log.stack)}</Text>
+              <Text kind="body" style={styles.lineText}>{stackLine(clean, log.stack)}</Text>
             )}
           </View>
         </View>
@@ -133,13 +135,13 @@ export default function StackScoreSheet() {
               style={({ pressed }) => [styles.tile, pressed && { opacity: 0.7 }]}
             >
               <View style={styles.tileHead}>
-                <Text style={type.label}>THIS WEEK</Text>
+                <Text kind="label" style={type.label}>THIS WEEK</Text>
                 <Chevron />
               </View>
               {week && week.clean !== null ? (
                 <>
-                  <Text style={[styles.tileValue, { color: scoreColor(week.clean) }]}>Clean {week.clean}</Text>
-                  <Text
+                  <Text kind="title" style={[styles.tileValue, { color: scoreColor(week.clean) }]}>Clean {week.clean}</Text>
+                  <Text kind="body"
                     style={[
                       styles.tileDetail,
                       {
@@ -153,8 +155,8 @@ export default function StackScoreSheet() {
                 </>
               ) : (
                 <>
-                  <Text style={[styles.tileValue, { color: DIM }]}>Clean ?</Text>
-                  <Text style={styles.tileDetail}>{weekEmptyLine(log.days.some((d) => d.scanned))}</Text>
+                  <Text kind="title" style={[styles.tileValue, { color: DIM }]}>Clean ?</Text>
+                  <Text kind="body" style={styles.tileDetail}>{weekEmptyLine(log.days.some((d) => d.scanned))}</Text>
                 </>
               )}
             </Pressable>
@@ -192,9 +194,9 @@ export default function StackScoreSheet() {
                   >
                     <Dot color={colors.caution} size={8} />
                     <View style={styles.flex}>
-                      <Text style={type.rowTitle}>{flag.rule.title}</Text>
-                      <Text style={type.secondary}>
-                        In {flag.products} of {products(size)} · {flag.found.join(', ')}
+                      <Text kind="body" style={type.rowTitle}>{flag.rule.title}</Text>
+                      <Text kind="body" style={type.secondary}>
+                        {keepTogether(`In ${flag.products} of ${products(size)} · ${flag.found.join(', ')}`)}
                       </Text>
                     </View>
                   </View>
@@ -234,21 +236,21 @@ export default function StackScoreSheet() {
 function Tile({ label, value, color = colors.text, detail, testID }: { label: string; value: string; color?: string; detail: string; testID: string }) {
   return (
     <View style={styles.tile} accessible accessibilityLabel={`${label.toLowerCase()}: ${value}. ${detail}`} testID={testID}>
-      <Text style={type.label}>{label}</Text>
-      <Text style={[styles.tileValue, { color }]}>{value}</Text>
-      <Text style={styles.tileDetail}>{detail}</Text>
+      <Text kind="label" style={type.label}>{label}</Text>
+      <Text kind="title" style={[styles.tileValue, { color }]}>{value}</Text>
+      <Text kind="body" style={styles.tileDetail}>{detail}</Text>
     </View>
   );
 }
 
 function PullLine({ row }: { row: PaneRow }) {
-  if (row.clean === null || row.pull === null) return <Text style={type.secondary}>No Clean score · not in the average</Text>;
+  if (row.clean === null || row.pull === null) return <Text kind="body" style={type.secondary}>No Clean score · not in the average</Text>;
   const up = row.pull >= 0;
   return (
-    <Text style={[type.secondary, styles.tabular]} numberOfLines={1}>
-      <Text style={[styles.strong, { color: scoreColor(row.clean) }]}>Clean {row.clean}</Text>
+    <Text kind="body" style={[type.secondary, styles.tabular]} lines={1}>
+      <Text kind="body" style={[styles.strong, { color: scoreColor(row.clean) }]}>Clean {row.clean}</Text>
       {' · '}
-      <Text style={[styles.strong, { color: up ? colors.good : colors.bad }]}>{pullText(row.pull)}</Text> on the average
+      <Text kind="body" style={[styles.strong, { color: up ? colors.good : colors.bad }]}>{pullText(row.pull)}</Text> on the average
     </Text>
   );
 }

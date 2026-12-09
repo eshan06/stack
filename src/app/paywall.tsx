@@ -20,7 +20,7 @@
  * agreements are in place. Never in a public release.
  */
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import type { PlanKey } from '../core/plans';
 import { useAccess } from '../data/Access';
@@ -36,6 +36,7 @@ import { Icon } from '../ui/Icon';
 import { Toast, useToast } from '../ui/Toast';
 import { colors, fonts, type, unbounded } from '../ui/theme';
 import { nav } from '../ui/nav';
+import { Text } from '../ui/Text';
 
 /** The phone's height on the board; shorter on a phone with less room above the footer. */
 const PHONE_H = 372;
@@ -105,7 +106,7 @@ export default function Paywall() {
       {assure ? (
         <View style={styles.assure} accessible testID="paywall-assure">
           <Icon name={assure.icon} size={18} color={assure.icon === 'check' ? colors.good : colors.muted} strokeWidth={assure.icon === 'check' ? 3 : 2.2} />
-          <Text style={styles.assureText}>{assure.text}</Text>
+          <Text kind="body" style={styles.assureText}>{assure.text}</Text>
         </View>
       ) : null}
       {plans.state === 'unavailable' ? (
@@ -119,9 +120,9 @@ export default function Paywall() {
         />
       )}
       {price ? (
-        <Text style={styles.price} testID="paywall-price">
+        <Text kind="body" style={styles.price} testID="paywall-price">
           {price.before}
-          <Text style={styles.priceBold}>{price.bold}</Text>
+          <Text kind="body" style={styles.priceBold}>{price.bold}</Text>
           {price.after}
         </Text>
       ) : null}
@@ -134,20 +135,20 @@ export default function Paywall() {
           style={({ pressed }) => [styles.switch, pressed && { opacity: 0.6 }]}
           testID={`plan-${otherPlan}`}
         >
-          <Text style={styles.switchText}>{switchLabel(other, otherPlan, product)}</Text>
+          <Text kind="body" style={styles.switchText}>{switchLabel(other, otherPlan, product)}</Text>
         </Pressable>
       ) : null}
       {product ? (
-        <Text style={styles.disclosure} lineBreakStrategyIOS="push-out" testID="paywall-disclosure">
+        <Text kind="body" style={styles.disclosure} lineBreakStrategyIOS="push-out" testID="paywall-disclosure">
           {disclosure(product, now)}
         </Text>
       ) : null}
       <View style={styles.links}>
         <Pressable accessibilityRole="link" onPress={() => nav.push('/legal/terms')} hitSlop={8} testID="open-terms">
-          <Text style={styles.link}>Terms</Text>
+          <Text kind="body" style={styles.link}>Terms</Text>
         </Pressable>
         <Pressable accessibilityRole="link" onPress={() => nav.push('/legal/privacy')} hitSlop={8} testID="open-privacy">
-          <Text style={styles.link}>Privacy</Text>
+          <Text kind="body" style={styles.link}>Privacy</Text>
         </Pressable>
         <Pressable
           accessibilityRole="link"
@@ -160,7 +161,7 @@ export default function Paywall() {
       </View>
       {closedBeta ? (
         <Pressable accessibilityRole="button" onPress={skip} disabled={buying} style={({ pressed }) => [styles.skip, pressed && { opacity: 0.6 }]} testID="skip-paywall-beta">
-          <Text style={styles.skipText}>Skip for now (beta)</Text>
+          <Text kind="body" style={styles.skipText}>Skip for now (beta)</Text>
         </Pressable>
       ) : null}
     </>
@@ -175,7 +176,7 @@ export default function Paywall() {
       style={({ pressed }) => (pressed || restore.restoring) && { opacity: 0.6 }}
       testID="restore"
     >
-      <Text style={styles.restore}>{restore.restoring ? 'Restoring' : 'Restore'}</Text>
+      <Text kind="body" style={styles.restore}>{restore.restoring ? 'Restoring' : 'Restore'}</Text>
     </Pressable>
   );
 
@@ -193,14 +194,14 @@ export default function Paywall() {
     >
       {ended ? (
         <View style={styles.head}>
-          <Text style={styles.title} accessibilityRole="header">
+          <Text kind="display" style={styles.title} accessibilityRole="header">
             {ended === 'trial' ? 'Your free trial is up.' : 'Your plan has ended.'}
           </Text>
-          <Text style={[type.body, styles.sub]}>Unlock stack to keep your swaps going.</Text>
+          <Text kind="body" style={[type.body, styles.sub]}>Unlock stack to keep your swaps going.</Text>
         </View>
       ) : (
         <View style={styles.head}>
-          <Text style={styles.title} accessibilityRole="header">
+          <Text kind="display" style={styles.title} accessibilityRole="header">
             {'Unlock stack to\nstop paying for junk.'}
           </Text>
         </View>
@@ -210,8 +211,8 @@ export default function Paywall() {
           <View style={styles.infoRow} testID="plans-unavailable">
             <TintIcon icon="cloudOff" color={colors.caution} alpha={0.16} size={36} iconSize={18} strokeWidth={2} />
             <View style={styles.text}>
-              <Text style={type.rowTitle}>{"Can't reach the App Store"}</Text>
-              <Text style={[type.secondary, styles.detail]}>The plans load from it. Check your connection, then try again.</Text>
+              <Text kind="body" style={type.rowTitle}>{"Can't reach the App Store"}</Text>
+              <Text kind="body" style={[type.secondary, styles.detail]}>The plans load from it. Check your connection, then try again.</Text>
             </View>
           </View>
         </Card>
@@ -237,7 +238,7 @@ const styles = StyleSheet.create({
   unavailable: { marginTop: 16 },
   infoRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   detail: { marginTop: 2 },
-  assure: { height: 24, marginBottom: 12, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8 },
+  assure: { minHeight: 24, marginBottom: 12, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8 },
   assureText: { fontFamily: fonts.manrope800, fontSize: 16, color: colors.text },
   price: { marginTop: 12, textAlign: 'center', fontFamily: fonts.manrope600, fontSize: 15, lineHeight: 20, color: colors.muted, fontVariant: ['tabular-nums'] },
   priceBold: { fontFamily: fonts.manrope800, color: colors.text },
@@ -260,7 +261,7 @@ const styles = StyleSheet.create({
     color: '#8E8F94',
     fontVariant: ['tabular-nums'],
   },
-  links: { marginTop: 14, height: 24, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 22 },
+  links: { marginTop: 14, minHeight: 24, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 22 },
   link: { fontFamily: fonts.manrope700, fontSize: 13, color: colors.muted },
   // One step brighter than Terms and Privacy, so the board's new link reads as one.
   linkNew: { color: colors.text },

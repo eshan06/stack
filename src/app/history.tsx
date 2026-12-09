@@ -5,7 +5,7 @@
  */
 import { useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -22,6 +22,7 @@ import { dayHeading, formOf, modeWord, products } from '../features/stack/stackC
 import { SCRIM, SwapTopBar, useBarBottom } from '../features/swaps/SwapParts';
 import { TopScrim } from '../ui/TopScrim';
 import { nav } from '../ui/nav';
+import { Text } from '../ui/Text';
 
 export default function HistoryScreen() {
   const { week } = useLocalSearchParams<{ week?: string }>();
@@ -86,7 +87,7 @@ function AllScans({ onScroll, padding }: { onScroll: ReturnType<typeof useAnimat
       }
       renderItem={({ item: { day, scans }, index }) => (
         <View style={index > 0 && styles.dayGap}>
-          <Text style={type.label}>{dayHeading(day, log.today)}</Text>
+          <Text kind="label" style={type.label}>{dayHeading(day, log.today)}</Text>
           <ListCard style={styles.list}>
             {scans.map((scan, i) => {
               const product = log.products.get(productKey(scan));
@@ -136,11 +137,11 @@ function WeekList({ week }: { week: Day }) {
     <>
       <View style={styles.numberCard} testID="week-card">
         <View style={styles.numberLine}>
-          {avg.clean !== null ? <Text style={[styles.number, { color: scoreColor(avg.clean) }]}>{avg.clean}</Text> : null}
-          <Text style={styles.numberWord}>Clean</Text>
+          {avg.clean !== null ? <Text kind="score" style={[styles.number, { color: scoreColor(avg.clean) }]}>{avg.clean}</Text> : null}
+          <Text kind="body" style={styles.numberWord}>Clean</Text>
         </View>
-        <Text style={[type.secondary, styles.numberBody]}>
-          <Text style={styles.strong}>
+        <Text kind="body" style={[type.secondary, styles.numberBody]}>
+          <Text kind="body" style={styles.strong}>
             Your {products(avg.n)} averaged Clean {avg.clean}
             {point.current ? ' so far' : ''}.
           </Text>{' '}
@@ -168,7 +169,7 @@ function WeekList({ week }: { week: Day }) {
                 swapped && toTitle ? (
                   <View style={styles.swappedLine}>
                     <Icon name="swaps" size={12} color={colors.good} strokeWidth={2.4} />
-                    <Text style={styles.swappedText} numberOfLines={2}>
+                    <Text kind="body" style={styles.swappedText} lines={2}>
                       Swapped for {toTitle}
                     </Text>
                   </View>
@@ -176,7 +177,7 @@ function WeekList({ week }: { week: Day }) {
               }
               right={
                 <View style={styles.scores}>
-                  {swapped && product.scores?.clean != null ? <Text style={styles.struck}>{product.scores.clean}</Text> : null}
+                  {swapped && product.scores?.clean != null ? <Text kind="body" style={styles.struck}>{product.scores.clean}</Text> : null}
                   {counted.scores.clean !== null ? <Score value={counted.scores.clean} /> : null}
                 </View>
               }

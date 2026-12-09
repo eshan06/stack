@@ -4,7 +4,7 @@
  * through onboarding, still signed in if that account exists, so what comes next is backed up.
  */
 import { useLocalSearchParams } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { isProvider, type Provider } from '../core/account';
 import { useAccount } from '../data/account/Account';
@@ -14,6 +14,7 @@ import { PillButton } from '../ui/components';
 import { Mascot } from '../ui/Mascot';
 import { colors, type, unbounded } from '../ui/theme';
 import { nav } from '../ui/nav';
+import { Text } from '../ui/Text';
 
 export default function NothingSaved() {
   const params = useLocalSearchParams<{ provider?: string }>();
@@ -38,10 +39,10 @@ export default function NothingSaved() {
     >
       <View style={styles.block}>
         <Mascot width={120} face="skeptical" />
-        <Text style={styles.title} accessibilityRole="header">
+        <Text kind="title" style={styles.title} accessibilityRole="header">
           Nothing saved yet.
         </Text>
-        <Text style={[type.body, styles.sub]}>{nothingSavedLine(provider)}</Text>
+        <Text kind="body" style={[type.body, styles.sub]}>{nothingSavedLine(provider)}</Text>
       </View>
     </Frame>
   );

@@ -55,7 +55,7 @@ describe('stack words', () => {
 
   it('dates a scan as a row says it', () => {
     const today = '2026-12-12';
-    expect(whenLine(Date.UTC(2026, 11, 12, 13, 15), NY, today)).toBe('8:15 AM');
+    expect(whenLine(Date.UTC(2026, 11, 12, 13, 15), NY, today)).toBe('8:15\u00A0AM');
     expect(whenLine(Date.UTC(2026, 11, 11, 23, 14), NY, today)).toBe('Yesterday');
     expect(whenLine(Date.UTC(2026, 11, 9, 18, 0), NY, today)).toBe('Dec 9');
   });

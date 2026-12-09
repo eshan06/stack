@@ -7,7 +7,7 @@
  */
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams } from 'expo-router';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -31,6 +31,7 @@ import {
   gapsLine,
   grams,
   isCollagenLed,
+  keepTogether,
   MINUS,
   per100,
   perServing,
@@ -42,10 +43,11 @@ import {
 import { Icon } from '../../ui/Icon';
 import { Mascot } from '../../ui/Mascot';
 import { Badge, Chevron, Dot, Points, PressRow } from '../../ui/parts';
-import { bandColor, colors, fonts, layout, tint, type } from '../../ui/theme';
+import { bandColor, colors, fonts, layout, pillBox, tint, type } from '../../ui/theme';
 import { useLayoutHeight } from '../../ui/useLayoutHeight';
 import { TopScrim } from '../../ui/TopScrim';
 import { nav, Redirect } from '../../ui/nav';
+import { Text, useAccessibilityText } from '../../ui/Text';
 
 type RowSpec = {
   key: string;
@@ -69,10 +71,10 @@ function ResultRow({ row, first }: { row: RowSpec; first: boolean }) {
       <Dot color={row.color} />
       <View style={styles.rowText}>
         <View style={styles.rowTitle}>
-          <Text style={type.rowTitle}>{row.title}</Text>
+          <Text kind="body" style={type.rowTitle}>{row.title}</Text>
           {row.mine ? <Badge text="YOUR LIST" /> : null}
         </View>
-        <Text style={type.secondary}>{row.detail}</Text>
+        <Text kind="body" style={type.secondary}>{keepTogether(row.detail)}</Text>
       </View>
       {row.points ? <Points text={row.points} color={row.color} /> : null}
       <Chevron />
@@ -127,12 +129,19 @@ export default function ResultScreen() {
   const [toast, showToast] = useToast();
   // The pills grow when large text wraps a label; the page and the toast stay clear of them.
   const [actionsHeight, onActionsLayout] = useLayoutHeight(RESULT_ACTIONS_HEIGHT);
+  // At the accessibility sizes the Gains band's chip goes under its line, which keeps the row's width.
+  const big = useAccessibilityText();
   if (!scored) return <Redirect href="/" />;
 
   const { product, source, gains, clean } = scored;
   const personal = isPersonal(clean);
   const color = bandColor[clean.yourBand];
   const gainsColor = bandColor[gains.band];
+  const gainsChip = (
+    <View style={[styles.gainsChip, big && styles.gainsChipUnder, { backgroundColor: tint(gainsColor, 0.14) }]}>
+      <Text kind="body" style={[styles.chipText, { color: gainsColor }]}>{GAINS_CHIP[gains.band]}</Text>
+    </View>
+  );
   const bottomPad = Math.max(insets.bottom - 4, 16);
   // Bars, powders and shakes with a protein source have swaps; the second pill opens them.
   const swapCategory = proteinFormOf(gains) ? swapCategoryFor(product) : null;
@@ -251,12 +260,12 @@ export default function ResultScreen() {
           <View style={styles.mascot}>
             <Mascot width={112} face={clean.yourBand === 'bad' ? 'side-eye' : 'default'} lid={color} />
           </View>
-          <Text style={type.label}>{personal ? 'YOUR CLEAN SCORE' : 'CLEAN SCORE'}</Text>
-          <Text style={[type.score, { color }]} testID="clean-score" accessibilityLabel={scoreLabel}>
+          <Text kind="label" style={type.label}>{personal ? 'YOUR CLEAN SCORE' : 'CLEAN SCORE'}</Text>
+          <Text kind="score" style={[type.score, { color }]} testID="clean-score" accessibilityLabel={scoreLabel}>
             {clean.yourScore}
           </Text>
-          <Text style={[type.verdict, styles.verdict]}>{CLEAN_VERDICT[clean.yourBand]}</Text>
-          <Text style={styles.product} numberOfLines={2}>
+          <Text kind="title" style={[type.verdict, styles.verdict]}>{CLEAN_VERDICT[clean.yourBand]}</Text>
+          <Text kind="body" style={styles.product} lines={2}>
             {productTitle(product)}
           </Text>
           {personal ? (
@@ -270,9 +279,9 @@ export default function ResultScreen() {
                 pressed && { opacity: 0.7 },
               ]}
             >
-              <Text style={[styles.chipText, { color }]}>
+              <Text kind="body" style={[styles.chipText, { color }]}>
                 Your avoid list {signed(clean.yourScore - clean.score)}
-                <Text style={{ opacity: 0.6 }}> · </Text>Standard score {clean.score}
+                <Text kind="body" style={{ opacity: 0.6 }}> · </Text>Standard score {clean.score}
               </Text>
             </Pressable>
           ) : (
@@ -283,7 +292,7 @@ export default function ResultScreen() {
               style={({ pressed }) => [styles.chip, styles.chipNeutral, pressed && { opacity: 0.7 }]}
             >
               <Icon name="info" size={15} strokeWidth={2.2} />
-              <Text style={styles.chipText}>How this score works</Text>
+              <Text kind="body" style={styles.chipText}>How this score works</Text>
             </Pressable>
           )}
         </View>
@@ -298,18 +307,17 @@ export default function ResultScreen() {
           >
             <TintIcon icon="dumbbell" color={gainsColor} />
             <View style={styles.rowText}>
-              <Text style={styles.gainsTitle} testID="gains-score">
+              <Text kind="body" style={styles.gainsTitle} testID="gains-score">
                 Gains {gains.score}
               </Text>
-              <Text style={type.secondary}>{gainsLine(gains, product.proteinG, clean.track === 'protein')}</Text>
+              <Text kind="body" style={type.secondary}>{gainsLine(gains, product.proteinG, clean.track === 'protein')}</Text>
+              {big ? gainsChip : null}
             </View>
-            <View style={[styles.gainsChip, { backgroundColor: tint(gainsColor, 0.14) }]}>
-              <Text style={[styles.chipText, { color: gainsColor }]}>{GAINS_CHIP[gains.band]}</Text>
-            </View>
+            {big ? null : gainsChip}
             <Chevron />
           </Pressable>
 
-          <Text style={[type.label, styles.section]}>THE CATCH</Text>
+          <Text kind="label" style={[type.label, styles.section]}>THE CATCH</Text>
           {catches.length > 0 ? (
             <RowCard rows={catches} />
           ) : (
@@ -317,15 +325,15 @@ export default function ResultScreen() {
               <PressRow first height={58} onPress={() => openHow('clean')}>
                 <Dot color={colors.good} />
                 <View style={styles.rowText}>
-                  <Text style={type.rowTitle}>Nothing costs points</Text>
-                  <Text style={type.secondary}>No flagged nutrients or additives</Text>
+                  <Text kind="body" style={type.rowTitle}>Nothing costs points</Text>
+                  <Text kind="body" style={type.secondary}>No flagged nutrients or additives</Text>
                 </View>
                 <Chevron />
               </PressRow>
             </Card>
           )}
 
-          <Text style={[type.label, styles.section]}>THE GOOD</Text>
+          <Text kind="label" style={[type.label, styles.section]}>THE GOOD</Text>
           {goods.length > 0 ? (
             <RowCard rows={goods} />
           ) : (
@@ -333,8 +341,8 @@ export default function ResultScreen() {
               <PressRow first height={58} onPress={() => openHow('clean')}>
                 <Dot color={colors.muted} />
                 <View style={styles.rowText}>
-                  <Text style={type.rowTitle}>Nothing stands out</Text>
-                  <Text style={type.secondary}>Not low in sugar or salt, and little fiber</Text>
+                  <Text kind="body" style={type.rowTitle}>Nothing stands out</Text>
+                  <Text kind="body" style={type.secondary}>Not low in sugar or salt, and little fiber</Text>
                 </View>
                 <Chevron />
               </PressRow>
@@ -342,22 +350,23 @@ export default function ResultScreen() {
           )}
 
           <View style={styles.notes}>
-            {clean.everyday ? <Text style={[type.secondary, styles.note]}>{everydayNote(clean.everyday.kind)}</Text> : null}
-            {gaps ? <Text style={[type.secondary, styles.note]}>{gaps}</Text> : null}
+            {clean.everyday ? <Text kind="body" style={[type.secondary, styles.note]}>{everydayNote(clean.everyday.kind)}</Text> : null}
+            {gaps ? <Text kind="body" style={[type.secondary, styles.note]}>{gaps}</Text> : null}
             {source.attribution ? (
               <Pressable
                 accessibilityRole="link"
                 onPress={() => void Linking.openURL(source.url)}
                 style={styles.attribution}
               >
-                <Text style={[type.secondary, styles.note]}>{source.attribution}</Text>
+                <Text kind="body" style={[type.secondary, styles.note]}>{source.attribution}</Text>
                 <View style={styles.linkRow}>
-                  <Text style={styles.linkText}>View on {source.name}</Text>
+                  <Text kind="body" style={styles.linkText}>View on {source.name}</Text>
                   <Icon name="external" size={14} color={colors.text} />
                 </View>
               </Pressable>
             ) : (
               <Text
+                kind="body"
                 style={[type.secondary, styles.note]}
                 accessibilityRole="link"
                 onPress={() => void Linking.openURL(source.url)}
@@ -446,7 +455,8 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontVariant: ['tabular-nums'],
   },
-  gainsChip: { height: 28, paddingHorizontal: 12, borderRadius: 999, justifyContent: 'center' },
+  gainsChip: { ...pillBox(28, { fontSize: 13 }), paddingHorizontal: 12, borderRadius: 999, justifyContent: 'center' },
+  gainsChipUnder: { marginTop: 6, alignSelf: 'flex-start' },
   section: { marginTop: 18 },
   card: { marginTop: 8 },
   rowText: { flex: 1, minWidth: 0 },

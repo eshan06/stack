@@ -5,7 +5,7 @@
  * not terracotta, since nothing is wrong with the product.
  */
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatBarcode, type NormalizedBarcode } from '../../core/barcode';
@@ -14,6 +14,7 @@ import { PillButton, TintIcon } from '../../ui/components';
 import type { IconName } from '../../ui/Icon';
 import { lookupErrorBody } from '../../ui/copy';
 import { colors, fonts, layout, type } from '../../ui/theme';
+import { Text } from '../../ui/Text';
 
 const STATES: Record<ErrorReason, { icon: IconName; label: string; title: string; body: string }> = {
   offline: {
@@ -81,15 +82,15 @@ export function LookupError({
     >
       <View style={styles.head}>
         <TintIcon icon={state.icon} color={colors.muted} alpha={0.14} size={36} iconSize={18} strokeWidth={2} />
-        <Text style={type.label}>{state.label}</Text>
+        <Text kind="label" style={type.label}>{state.label}</Text>
       </View>
-      <Text style={[type.verdict, styles.title]} accessibilityRole="header">
+      <Text kind="title" style={[type.verdict, styles.title]} accessibilityRole="header">
         {state.title}
       </Text>
-      <Text style={[type.body, styles.body]}>{reason === 'busy' ? lookupErrorBody(visitor) : state.body}</Text>
+      <Text kind="body" style={[type.body, styles.body]}>{reason === 'busy' ? lookupErrorBody(visitor) : state.body}</Text>
       <View style={styles.codeRow}>
-        <Text style={styles.code}>{formatBarcode(barcode)}</Text>
-        <Text style={type.secondary}>Saved</Text>
+        <Text kind="body" style={styles.code}>{formatBarcode(barcode)}</Text>
+        <Text kind="body" style={type.secondary}>Saved</Text>
       </View>
       <PillButton
         label={waiting ? `Try again in ${clock(left)}` : 'Try again'}
@@ -99,7 +100,7 @@ export function LookupError({
         testID="try-again"
       />
       <Pressable accessibilityRole="button" onPress={onScanAnother} style={styles.another} testID="scan-something-else">
-        <Text style={styles.anotherText}>Scan something else</Text>
+        <Text kind="body" style={styles.anotherText}>Scan something else</Text>
       </Pressable>
     </View>
   );

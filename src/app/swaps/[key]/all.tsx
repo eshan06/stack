@@ -4,7 +4,7 @@
  */
 import { useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -16,6 +16,7 @@ import { Card } from '../../../ui/components';
 import { colors, layout, type } from '../../../ui/theme';
 import { TopScrim } from '../../../ui/TopScrim';
 import { nav, Redirect } from '../../../ui/nav';
+import { Text } from '../../../ui/Text';
 
 export default function AllNoPrice() {
   const insets = useSafeAreaInsets();
@@ -39,8 +40,8 @@ export default function AllNoPrice() {
       <View style={[swapStyles.screen, styles.center]} testID="swaps-all-pending">
         {failed ? (
           <Pressable accessibilityRole="button" onPress={view.retry} style={({ pressed }) => [styles.retry, pressed && { opacity: 0.6 }]}>
-            <Text style={[type.rowTitle, styles.retryText]}>Couldn’t check the label database</Text>
-            <Text style={[type.secondary, styles.retryText]}>Tap to try again</Text>
+            <Text kind="body" style={[type.rowTitle, styles.retryText]}>Couldn’t check the label database</Text>
+            <Text kind="body" style={[type.secondary, styles.retryText]}>Tap to try again</Text>
           </Pressable>
         ) : (
           <ActivityIndicator color={colors.muted} />
@@ -67,7 +68,7 @@ export default function AllNoPrice() {
             <PickRow key={p.key} pick={p} first={i === 0} onOpen={() => open(p)} onStore={() => store(p)} idPrefix="all-" />
           ))}
         </Card>
-        <Text style={[type.secondary, swapStyles.footnote, styles.note]}>
+        <Text kind="body" style={[type.secondary, swapStyles.footnote, styles.note]}>
           Labels from USDA FoodData Central and NIH DSLD. No store price checked yet.
         </Text>
       </Animated.ScrollView>

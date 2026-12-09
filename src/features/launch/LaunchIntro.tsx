@@ -10,7 +10,7 @@
  * shadow stays put.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, AppState, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { AccessibilityInfo, AppState, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   Easing,
   ReduceMotion,
@@ -44,6 +44,7 @@ import {
   type LaunchMode,
   type Track,
 } from './launchPlan';
+import { Text } from '../../ui/Text';
 
 /** Set once the intro has handed over; lives as long as the JavaScript runtime, so a warm resume never replays it. */
 let played = false;
@@ -185,7 +186,7 @@ export function LaunchIntro({ onFirstFrame, onDone }: { onFirstFrame: () => void
       </View>
       <Animated.View style={[styles.word, { top: wordTop }, wordStyle]}>
         {/* The logo, at the board's size whatever the text size: it is hidden from VoiceOver. */}
-        <Text style={styles.wordmark} allowFontScaling={false}>
+        <Text kind="fixed" style={styles.wordmark}>
           stack
         </Text>
       </Animated.View>

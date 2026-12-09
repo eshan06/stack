@@ -5,7 +5,7 @@
  */
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode, RefObject } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { type AnimatedRef, useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -13,6 +13,7 @@ import { IconButton } from './components';
 import { colors, layout, tint, type } from './theme';
 import { TopScrim } from './TopScrim';
 import { nav } from './nav';
+import { Text } from './Text';
 
 export function Page({
   title,
@@ -49,7 +50,7 @@ export function Page({
           { paddingTop: barTop + layout.iconButton + 16, paddingBottom: Math.max(insets.bottom, 16) + 40 },
         ]}
       >
-        <Text style={type.screenTitle} accessibilityRole="header">
+        <Text kind="title" style={type.screenTitle} accessibilityRole="header">
           {title}
         </Text>
         {children}

@@ -4,7 +4,7 @@
  * cannot be read, the phone signs out again and Welcome says why, so trying again starts clean.
  */
 import { useEffect } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PROVIDER_NAMES } from '../core/account';
@@ -13,6 +13,7 @@ import { postNotice } from '../features/account/accountCopy';
 import { Mascot } from '../ui/Mascot';
 import { colors, type, unbounded } from '../ui/theme';
 import { nav } from '../ui/nav';
+import { Text } from '../ui/Text';
 
 export default function Restoring() {
   const account = useAccount();
@@ -39,10 +40,10 @@ export default function Restoring() {
     <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]} testID="restoring">
       <View style={styles.block}>
         <Mascot width={120} face="down" />
-        <Text style={styles.title} accessibilityRole="header">
+        <Text kind="title" style={styles.title} accessibilityRole="header">
           Bringing your stack back.
         </Text>
-        {provider ? <Text style={[type.body, styles.sub]}>Signed in with {provider}.</Text> : null}
+        {provider ? <Text kind="body" style={[type.body, styles.sub]}>Signed in with {provider}.</Text> : null}
         <View style={styles.spinner} accessible accessibilityRole="progressbar" accessibilityLabel="Restoring your stack">
           <ActivityIndicator color={colors.good} style={styles.spin} />
         </View>

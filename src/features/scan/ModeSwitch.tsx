@@ -2,10 +2,11 @@
  * Approved design 1: what the scanner reads. Food and Supplement pick the lookup; Label opens
  * the label-photo flow for a product with no barcode to scan.
  */
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { ScanMode } from '../../data/AppState';
 import { colors, fonts } from '../../ui/theme';
+import { Text } from '../../ui/Text';
 
 export function ModeSwitch({ mode, onMode, onLabel, bottom }: { mode: ScanMode; onMode: (m: ScanMode) => void; onLabel: () => void; bottom: number }) {
   const seg = (name: string, on: boolean, onPress: () => void, testID: string) => (
@@ -13,11 +14,15 @@ export function ModeSwitch({ mode, onMode, onLabel, bottom }: { mode: ScanMode; 
       key={name}
       accessibilityRole="tab"
       accessibilityState={{ selected: on }}
+      // Like the tab bar: the 44 px switch has no room for "Supplement" at the large text sizes,
+      // so its labels keep their size and a long press shows them large instead.
+      accessibilityShowsLargeContentViewer
+      accessibilityLargeContentTitle={name}
       onPress={onPress}
       testID={testID}
       style={({ pressed }) => [styles.seg, on && styles.on, pressed && !on && { opacity: 0.7 }]}
     >
-      <Text style={[styles.text, on && styles.textOn]}>{name}</Text>
+      <Text kind="tab" style={[styles.text, on && styles.textOn]}>{name}</Text>
     </Pressable>
   );
   return (

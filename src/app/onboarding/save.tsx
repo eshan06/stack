@@ -7,7 +7,7 @@
  * says so when Apple, Google or the API cannot be reached; closing their sheet says nothing.
  */
 import { useState } from 'react';
-import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { whenIdle } from '../../core/transitions';
 import { useAccess } from '../../data/Access';
@@ -22,6 +22,7 @@ import { Mascot } from '../../ui/Mascot';
 import { colors, fonts, tint } from '../../ui/theme';
 import { Toast } from '../../ui/Toast';
 import { nav } from '../../ui/nav';
+import { Text } from '../../ui/Text';
 
 export default function SaveYourProgress() {
   const { finishOnboarding } = useAccess();
@@ -56,7 +57,7 @@ export default function SaveYourProgress() {
       <Heading title="Save your progress." body={SAVE_LINE} />
       <View style={styles.optional} accessible testID="sign-in-optional">
         <Icon name="check" size={16} color={colors.good} strokeWidth={2.6} />
-        <Text style={styles.optionalText}>Optional. stack works fully without it.</Text>
+        <Text kind="body" style={styles.optionalText}>Optional. stack works fully without it.</Text>
       </View>
       <View style={[styles.mascot, small && styles.mascotSmall]}>
         <Mascot width={small ? 132 : 176} />

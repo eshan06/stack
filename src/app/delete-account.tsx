@@ -7,7 +7,7 @@
  * reached, nothing changes here and the sheet says so.
  */
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useAccess } from '../data/Access';
 import { useAccount } from '../data/account/Account';
@@ -18,6 +18,7 @@ import { Sheet, SheetLink } from '../ui/Sheet';
 import { colors, type, unbounded } from '../ui/theme';
 import { accountHome } from '../ui/drawnGate';
 import { nav } from '../ui/nav';
+import { Text } from '../ui/Text';
 
 export default function DeleteAccount() {
   const { deleteAccount } = useAccount();
@@ -43,14 +44,14 @@ export default function DeleteAccount() {
     <Sheet label="Delete your account?" testID="delete-account-sheet">
       <View style={styles.body}>
         <TintIcon icon="trash" color={colors.bad} alpha={0.16} size={52} iconSize={24} strokeWidth={2} />
-        <Text style={styles.title} accessibilityRole="header">
+        <Text kind="title" style={styles.title} accessibilityRole="header">
           Delete your account?
         </Text>
-        <Text style={[type.body, styles.text]}>
+        <Text kind="body" style={[type.body, styles.text]}>
           We delete your backup from our server for good and sign you out. Your stack stays on this phone.
         </Text>
         {failed ? (
-          <Text style={[type.body, styles.text, { color: colors.bad }]} accessibilityRole="alert" testID="delete-account-failed">
+          <Text kind="body" style={[type.body, styles.text, { color: colors.bad }]} accessibilityRole="alert" testID="delete-account-failed">
             Couldn&apos;t reach our server. Check your connection and try again.
           </Text>
         ) : null}
@@ -64,8 +65,8 @@ export default function DeleteAccount() {
           >
             <TintIcon icon="card" color={colors.caution} alpha={0.16} size={36} iconSize={18} strokeWidth={2.2} />
             <View style={styles.planText}>
-              <Text style={type.rowTitle}>Your subscription keeps going</Text>
-              <Text style={[type.secondary, styles.planLine]}>Manage it in the App Store.</Text>
+              <Text kind="body" style={type.rowTitle}>Your subscription keeps going</Text>
+              <Text kind="body" style={[type.secondary, styles.planLine]}>Manage it in the App Store.</Text>
             </View>
             <Chevron />
           </Pressable>

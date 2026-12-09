@@ -4,7 +4,7 @@
  * Apple's own screen to change or cancel it, and Restore purchases.
  */
 import { useEffect, useState } from 'react';
-import { Linking, StyleSheet, Text, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { dateMaybeYear, planOf, reminderAt, shortDate } from '../core/plans';
@@ -18,6 +18,7 @@ import { Mascot } from '../ui/Mascot';
 import { Badge, NavRow, Toggle } from '../ui/parts';
 import { Toast, useToast } from '../ui/Toast';
 import { colors, fonts, type, unbounded } from '../ui/theme';
+import { Text } from '../ui/Text';
 
 export default function Subscription() {
   const { entitlement: e, plans, reminder, setReminder, manage } = useAccess();
@@ -62,21 +63,21 @@ export default function Subscription() {
           <View style={styles.badge}>
             <Badge text={s.badge} color={s.color} />
           </View>
-          <Text style={styles.head}>{s.head}</Text>
-          <Text style={[type.secondary, styles.line]}>{s.line}</Text>
+          <Text kind="title" style={styles.head}>{s.head}</Text>
+          <Text kind="body" style={[type.secondary, styles.line]}>{s.line}</Text>
         </View>
         <Mascot width={70} face="shades" />
       </View>
 
       <Card style={styles.card}>
         <Row first height={56}>
-          <Text style={[type.rowTitle, styles.text]}>Plan</Text>
-          <Text style={styles.value}>{key === 'monthly' ? 'Monthly' : 'Yearly'}</Text>
+          <Text kind="body" style={[type.rowTitle, styles.text]}>Plan</Text>
+          <Text kind="body" style={styles.value}>{key === 'monthly' ? 'Monthly' : 'Yearly'}</Text>
         </Row>
         {e.expiresAt !== undefined ? (
           <Row height={56}>
-            <Text style={[type.rowTitle, styles.text]}>{e.willRenew === false ? 'Ends' : e.trial ? 'First charge' : 'Next charge'}</Text>
-            <Text style={styles.value} testID="next-charge">
+            <Text kind="body" style={[type.rowTitle, styles.text]}>{e.willRenew === false ? 'Ends' : e.trial ? 'First charge' : 'Next charge'}</Text>
+            <Text kind="body" style={styles.value} testID="next-charge">
               {dateMaybeYear(e.expiresAt, now)}
               {e.willRenew !== false && product ? `, ${product.displayPrice}` : ''}
             </Text>
@@ -85,8 +86,8 @@ export default function Subscription() {
         {showReminder && e.expiresAt !== undefined ? (
           <Row height={56}>
             <View style={styles.text}>
-              <Text style={type.rowTitle}>Trial reminder</Text>
-              <Text style={[type.secondary, styles.line]}>
+              <Text kind="body" style={type.rowTitle}>Trial reminder</Text>
+              <Text kind="body" style={[type.secondary, styles.line]}>
                 {perm === 'denied' && reminder ? 'Notifications are off in Settings' : `A notification on ${shortDate(reminderAt(e.expiresAt))}`}
               </Text>
             </View>
@@ -107,7 +108,7 @@ export default function Subscription() {
         />
       </Card>
 
-      <Text style={[type.secondary, styles.note]}>{s.note}</Text>
+      <Text kind="body" style={[type.secondary, styles.note]}>{s.note}</Text>
     </BarPage>
   );
 }

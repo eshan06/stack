@@ -8,7 +8,7 @@
  * Continue opens Save your progress (board 15), right before the paywall, or the paywall itself
  * for someone already signed in.
  */
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { whenIdle } from '../../core/transitions';
 import { useAccess } from '../../data/Access';
@@ -22,6 +22,7 @@ import { Card, PillButton, TintIcon } from '../../ui/components';
 import { Mascot } from '../../ui/Mascot';
 import { colors, fonts, type, unbounded } from '../../ui/theme';
 import { nav } from '../../ui/nav';
+import { Text } from '../../ui/Text';
 
 export default function TheResult() {
   const { workouts, weekly, goals, blockers, kinds, finishOnboarding } = useAccess();
@@ -57,12 +58,12 @@ export default function TheResult() {
       <View style={[styles.mascot, small && styles.mascotSmall]}>
         <Mascot width={100} face="huh" pose="tilt" />
       </View>
-      <Text style={[styles.headline, small && styles.headlineSmall]} accessibilityRole="header" testID="result-headline">
+      <Text kind="display" style={[styles.headline, small && styles.headlineSmall]} accessibilityRole="header" testID="result-headline">
         {text.before}
-        <Text style={styles.highlight}>{text.highlight}</Text>
+        <Text kind="display" style={styles.highlight}>{text.highlight}</Text>
         {keepLastWord(text.after)}
       </Text>
-      <Text style={styles.sub} lineBreakStrategyIOS="push-out" testID="result-sub">
+      <Text kind="body" style={styles.sub} lineBreakStrategyIOS="push-out" testID="result-sub">
         {text.sub}
       </Text>
       {second ? (
@@ -70,8 +71,8 @@ export default function TheResult() {
           <Card style={styles.secondCard}>
             <TintIcon icon={second.icon} color={second.color} alpha={0.16} size={40} iconSize={20} strokeWidth={2.2} />
             <View style={styles.secondText}>
-              <Text style={type.rowTitle}>{second.title}</Text>
-              <Text style={[type.secondary, styles.secondDetail]}>{second.detail}</Text>
+              <Text kind="body" style={type.rowTitle}>{second.title}</Text>
+              <Text kind="body" style={[type.secondary, styles.secondDetail]}>{second.detail}</Text>
             </View>
           </Card>
         </View>

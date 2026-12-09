@@ -10,7 +10,7 @@
  */
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { numberWord, type Estimate } from '../../core/estimate';
 import { perYear, type Kind } from '../../core/onboarding';
@@ -25,6 +25,7 @@ import { TabHeader } from '../stack/parts';
 import { dateLine, formOf, stackLine } from '../stack/stackCopy';
 import { dollarsAYear } from './answers';
 import { KIND_COPY, KindSwatch } from './parts';
+import { Text, PictureText } from '../../ui/Text';
 
 /** The board's phone: 236 wide with a 6 px edge, so Home's 390 shows at 224. */
 const PHONE_W = 236;
@@ -90,34 +91,37 @@ export function PaywallPhone({ estimate, height }: { estimate: Estimate | null; 
     <View style={[styles.wrap, { height }]} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" testID="paywall-phone">
       <View style={[styles.phone, { height }]}>
         <View style={styles.screen}>
-          <View style={styles.home}>
-            <TabHeader date={dateLine(log.today)} title="Your stack" button={{ icon: 'user', label: 'Profile', onPress: () => {}, testID: 'preview-profile' }} />
-            <View style={styles.card}>{card}</View>
-            {rows.length > 0 ? (
-              <>
-                <View style={styles.labelRow}>
-                  <Text style={type.label}>SWAPS LINED UP</Text>
-                  {note ? <Text style={[type.secondary, styles.note]}>{note}</Text> : null}
-                </View>
-                <Card style={styles.rows}>
-                  {rows.map((r, i) => (
-                    <View key={r.key} style={[styles.row, i > 0 && styles.divider]}>
-                      {r.lead}
-                      <View style={styles.rowText}>
-                        <Text style={type.rowTitle} numberOfLines={1}>
-                          {r.title}
-                        </Text>
-                        <Text style={[type.secondary, styles.detail]} numberOfLines={1}>
-                          {r.detail}
-                        </Text>
+          {/* A picture of Home: its text keeps its size at every system text size, as an image's would. */}
+          <PictureText>
+            <View style={styles.home}>
+              <TabHeader date={dateLine(log.today)} title="Your stack" button={{ icon: 'user', label: 'Profile', onPress: () => {}, testID: 'preview-profile' }} />
+              <View style={styles.card}>{card}</View>
+              {rows.length > 0 ? (
+                <>
+                  <View style={styles.labelRow}>
+                    <Text kind="label" style={type.label}>SWAPS LINED UP</Text>
+                    {note ? <Text kind="body" style={[type.secondary, styles.note]}>{note}</Text> : null}
+                  </View>
+                  <Card style={styles.rows}>
+                    {rows.map((r, i) => (
+                      <View key={r.key} style={[styles.row, i > 0 && styles.divider]}>
+                        {r.lead}
+                        <View style={styles.rowText}>
+                          <Text kind="body" style={type.rowTitle} numberOfLines={1}>
+                            {r.title}
+                          </Text>
+                          <Text kind="body" style={[type.secondary, styles.detail]} numberOfLines={1}>
+                            {r.detail}
+                          </Text>
+                        </View>
+                        {r.gain > 0 ? <Text kind="body" style={styles.gain}>+{r.gain}</Text> : null}
                       </View>
-                      {r.gain > 0 ? <Text style={styles.gain}>+{r.gain}</Text> : null}
-                    </View>
-                  ))}
-                </Card>
-              </>
-            ) : null}
-          </View>
+                    ))}
+                  </Card>
+                </>
+              ) : null}
+            </View>
+          </PictureText>
         </View>
         <View style={styles.island} />
       </View>

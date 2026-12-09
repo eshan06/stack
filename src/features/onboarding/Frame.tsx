@@ -6,13 +6,14 @@
  */
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IconButton } from '../../ui/components';
 import { keepHyphens } from '../../ui/copy';
 import { colors, fonts, layout, tint, type, unbounded } from '../../ui/theme';
 import type { Said } from './answers';
+import { Text } from '../../ui/Text';
 
 export function Frame({
   back,
@@ -130,7 +131,7 @@ export function FooterLink({ label, onPress, disabled, testID }: { label: string
       testID={testID}
       style={({ pressed }) => [styles.link, (pressed || disabled) && { opacity: 0.6 }]}
     >
-      <Text style={styles.linkText}>{label}</Text>
+      <Text kind="body" style={styles.linkText}>{label}</Text>
     </Pressable>
   );
 }
@@ -152,8 +153,8 @@ export function FooterAsk({ question, action, onPress, disabled, testID }: { que
       testID={testID}
       style={({ pressed }) => [styles.link, styles.askLink, (pressed || disabled) && { opacity: 0.6 }]}
     >
-      <Text style={[styles.linkText, styles.askText]}>
-        <Text style={styles.askQuestion}>{question}</Text> <Text style={styles.askAction}>{action}</Text>
+      <Text kind="body" style={[styles.linkText, styles.askText]}>
+        <Text kind="body" style={styles.askQuestion}>{question}</Text> <Text kind="body" style={styles.askAction}>{action}</Text>
       </Text>
     </Pressable>
   );
@@ -163,10 +164,10 @@ export function FooterAsk({ question, action, onPress, disabled, testID }: { que
 export function Heading({ title, body, center, style }: { title: string; body?: string; center?: boolean; style?: StyleProp<ViewStyle> }) {
   return (
     <View style={style}>
-      <Text style={[type.screenTitle, center && styles.center]} accessibilityRole="header">
+      <Text kind="title" style={[type.screenTitle, center && styles.center]} accessibilityRole="header">
         {title}
       </Text>
-      {body ? <Text style={[type.body, styles.body, center && styles.center]}>{body}</Text> : null}
+      {body ? <Text kind="body" style={[type.body, styles.body, center && styles.center]}>{body}</Text> : null}
     </View>
   );
 }
@@ -205,10 +206,10 @@ function Bubble({ line, testID, fill }: { line: Said; testID?: string; fill?: bo
   return (
     <View style={[styles.bubble, fill && styles.fill]} testID={testID}>
       <View style={styles.tail} />
-      <Text style={styles.saysHead} accessibilityRole={testID ? 'header' : undefined} testID={testID && `${testID}-head`}>
+      <Text kind="title" style={styles.saysHead} accessibilityRole={testID ? 'header' : undefined} testID={testID && `${testID}-head`}>
         {keepHyphens(line.head)}
       </Text>
-      <Text style={[type.body, styles.saysBody]} testID={testID && `${testID}-body`}>
+      <Text kind="body" style={[type.body, styles.saysBody]} testID={testID && `${testID}-body`}>
         {keepHyphens(line.body)}
       </Text>
     </View>
@@ -228,7 +229,7 @@ const styles = StyleSheet.create({
   topRight: { position: 'absolute', right: layout.side, height: layout.iconButton, justifyContent: 'center' },
   footer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: layout.side, backgroundColor: colors.background },
   fade: { position: 'absolute', left: 0, right: 0, top: -32, height: 32 },
-  link: { marginTop: 18, height: 24, alignSelf: 'center', justifyContent: 'center' },
+  link: { marginTop: 18, minHeight: 24, alignSelf: 'center', justifyContent: 'center' },
   linkText: { fontFamily: fonts.manrope700, fontSize: 15, color: colors.text },
   // At large text sizes the line wraps, so it grows past the link's usual 24.
   askLink: { height: undefined, minHeight: 24 },

@@ -3,7 +3,7 @@
  * really happens, so a slow lookup never looks frozen.
  */
 import { useEffect } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -18,6 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { formatBarcode, type NormalizedBarcode } from '../../core/barcode';
 import { TintIcon } from '../../ui/components';
 import { colors, fonts, layout, type } from '../../ui/theme';
+import { Text } from '../../ui/Text';
 
 export type LookupStep = 'finding' | 'scoring' | 'done';
 
@@ -60,12 +61,12 @@ export function LookingItUp({ barcode, step, scoring = 'Working out both scores'
       testID="looking-it-up"
     >
       <View style={styles.headRow}>
-        <Text style={type.label}>LOOKING IT UP</Text>
+        <Text kind="label" style={type.label}>LOOKING IT UP</Text>
         <View style={styles.chip}>
-          <Text style={styles.chipText}>{barcode.format}</Text>
+          <Text kind="body" style={styles.chipText}>{barcode.format}</Text>
         </View>
       </View>
-      <Text style={styles.code} accessibilityLabel={`Barcode ${barcode.code.split('').join(' ')}`}>
+      <Text kind="title" style={styles.code} accessibilityLabel={`Barcode ${barcode.code.split('').join(' ')}`}>
         {formatBarcode(barcode)}
       </Text>
       <View style={styles.steps}>
@@ -74,7 +75,7 @@ export function LookingItUp({ barcode, step, scoring = 'Working out both scores'
           return (
             <View key={s.id} style={styles.step}>
               <StepMark state={state} />
-              <Text style={[styles.stepText, state === 'next' && { color: colors.muted }]}>{s.id === 'scoring' ? scoring : s.text}</Text>
+              <Text kind="body" style={[styles.stepText, state === 'next' && { color: colors.muted }]}>{s.id === 'scoring' ? scoring : s.text}</Text>
             </View>
           );
         })}
@@ -114,7 +115,7 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   steps: { marginTop: 16, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.line },
-  step: { flexDirection: 'row', alignItems: 'center', gap: 12, height: 44 },
+  step: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 },
   stepText: { fontFamily: fonts.manrope700, fontSize: 15, color: colors.text },
   mark: { width: 22, height: 22, alignItems: 'center', justifyContent: 'center' },
   dot: { width: 8, height: 8, borderRadius: 999, backgroundColor: colors.line },

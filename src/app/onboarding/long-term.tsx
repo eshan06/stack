@@ -7,7 +7,7 @@
  * With nothing picked that has a swap, the chart card is left out. Its button starts Building
  * your stack, so it says so.
  */
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { goalRows, longTermPath } from '../../features/onboarding/answers';
 import { ChartCard } from '../../features/onboarding/ChartCard';
@@ -19,6 +19,7 @@ import { useAccess } from '../../data/Access';
 import { nav } from '../../ui/nav';
 import { Card, PillButton, Row, TintIcon } from '../../ui/components';
 import { type } from '../../ui/theme';
+import { Text } from '../../ui/Text';
 
 export default function LongTermResults() {
   const { progress, advance } = useStep('long-term');
@@ -47,23 +48,23 @@ export default function LongTermResults() {
       <Heading title={'Your stack,\none swap a week.'} />
       {path ? (
         <ChartCard style={styles.chartCard} testID="long-term-clean">
-          <Text style={type.label}>{"YOUR STACK'S CLEAN SCORE"}</Text>
+          <Text kind="label" style={type.label}>{"YOUR STACK'S CLEAN SCORE"}</Text>
           <View style={styles.chart}>
             <PathChart points={path.points} labels={path.labels} accessibilityLabel={`Your stack's Clean score: ${said}, one swap a week.`} testID="chart-clean" />
           </View>
-          <Text style={[type.secondary, styles.caption]} testID="long-term-caption">
+          <Text kind="body" style={[type.secondary, styles.caption]} testID="long-term-caption">
             {path.caption}
           </Text>
         </ChartCard>
       ) : null}
-      <Text style={[type.label, styles.goalLabel]}>YOUR GOAL, IN YOUR WORDS</Text>
+      <Text kind="label" style={[type.label, styles.goalLabel]}>YOUR GOAL, IN YOUR WORDS</Text>
       <Card style={styles.goalCard}>
         {rows.map((r, i) => (
           <Row key={r.key} first={i === 0} height={60} style={styles.goalRow} testID={`long-term-${r.key}`}>
             <TintIcon icon={r.icon} color={r.color} alpha={0.16} size={36} iconSize={18} strokeWidth={2.2} />
             <View style={styles.goalText}>
-              <Text style={type.rowTitle}>{r.title}</Text>
-              <Text style={[type.secondary, styles.goalDetail]}>{r.detail}</Text>
+              <Text kind="body" style={type.rowTitle}>{r.title}</Text>
+              <Text kind="body" style={[type.secondary, styles.goalDetail]}>{r.detail}</Text>
             </View>
           </Row>
         ))}

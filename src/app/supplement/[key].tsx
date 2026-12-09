@@ -6,7 +6,7 @@
  */
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -24,11 +24,12 @@ import { signed } from '../../ui/copy';
 import { Icon } from '../../ui/Icon';
 import { Mascot } from '../../ui/Mascot';
 import { Chevron, PressRow } from '../../ui/parts';
-import { bandColor, colors, fonts, layout, tint, type } from '../../ui/theme';
+import { bandColor, colors, fonts, layout, pillBox, tint, type } from '../../ui/theme';
 import { useLayoutHeight } from '../../ui/useLayoutHeight';
 import { Toast, useToast } from '../../ui/Toast';
 import { TopScrim } from '../../ui/TopScrim';
 import { nav, Redirect } from '../../ui/nav';
+import { Text } from '../../ui/Text';
 
 export default function SupplementResult() {
   const insets = useSafeAreaInsets();
@@ -74,14 +75,14 @@ export default function SupplementResult() {
           <View style={styles.mascot}>
             <Mascot width={112} face="skeptical" lid={color} />
           </View>
-          <Text style={type.label}>{personal ? 'YOUR CLEAN SCORE' : 'CLEAN SCORE'}</Text>
-          <Text style={[type.score, { color }]} testID="clean-score" accessibilityLabel={scoreLabel}>
+          <Text kind="label" style={type.label}>{personal ? 'YOUR CLEAN SCORE' : 'CLEAN SCORE'}</Text>
+          <Text kind="score" style={[type.score, { color }]} testID="clean-score" accessibilityLabel={scoreLabel}>
             {clean ? clean.yourScore : '–'}
           </Text>
-          <Text style={[type.verdict, styles.verdict]} testID="supplement-verdict">
+          <Text kind="title" style={[type.verdict, styles.verdict]} testID="supplement-verdict">
             {verdict}
           </Text>
-          <Text style={styles.product} numberOfLines={2}>
+          <Text kind="body" style={styles.product} lines={2}>
             {supplementTitle(entry.label)}
           </Text>
           <Pressable
@@ -95,14 +96,14 @@ export default function SupplementResult() {
             ]}
           >
             {personal && clean ? (
-              <Text style={[styles.chipText, { color }]}>
+              <Text kind="body" style={[styles.chipText, { color }]}>
                 Your avoid list {signed(clean.yourScore - clean.score)}
-                <Text style={{ opacity: 0.6 }}> · </Text>Standard score {clean.score}
+                <Text kind="body" style={{ opacity: 0.6 }}> · </Text>Standard score {clean.score}
               </Text>
             ) : (
               <>
                 <Icon name="info" size={15} strokeWidth={2.2} />
-                <Text style={styles.chipText}>How this score works</Text>
+                <Text kind="body" style={styles.chipText}>How this score works</Text>
               </>
             )}
           </Pressable>
@@ -110,8 +111,8 @@ export default function SupplementResult() {
 
         <View style={styles.body}>
           <View style={styles.checksHead}>
-            <Text style={type.label}>SAFETY CHECKS</Text>
-            <Text style={styles.passed} testID="safety-passed">
+            <Text kind="label" style={type.label}>SAFETY CHECKS</Text>
+            <Text kind="body" style={styles.passed} testID="safety-passed">
               {card.passedText}
             </Text>
           </View>
@@ -132,14 +133,14 @@ export default function SupplementResult() {
               >
                 <StatusIcon status={c.status} />
                 <View style={styles.rowText}>
-                  <Text style={type.rowTitle}>{c.title}</Text>
-                  <Text style={type.secondary}>{c.summary}</Text>
+                  <Text kind="body" style={type.rowTitle}>{c.title}</Text>
+                  <Text kind="body" style={type.secondary}>{c.summary}</Text>
                 </View>
                 <Chevron />
               </PressRow>
             ))}
           </Card>
-          <Text style={[type.secondary, styles.note]}>
+          <Text kind="body" style={[type.secondary, styles.note]}>
             {entry.source.id === 'dsld'
               ? `Label data: ${entry.source.name}. ${entry.source.license}.`
               : entry.own
@@ -199,7 +200,7 @@ const styles = StyleSheet.create({
     lineHeight: 19,
     color: colors.text,
   },
-  chip: { marginTop: 10, height: 30, paddingHorizontal: 12, borderRadius: 999, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  chip: { marginTop: 10, ...pillBox(30, { fontSize: 13 }), paddingHorizontal: 12, borderRadius: 999, flexDirection: 'row', alignItems: 'center', gap: 6 },
   chipNeutral: { paddingLeft: 10, backgroundColor: 'rgba(255,255,255,0.08)' },
   chipText: { fontFamily: fonts.manrope800, fontSize: 13, color: colors.text, fontVariant: ['tabular-nums'] },
   body: { marginTop: 20, paddingHorizontal: layout.side },

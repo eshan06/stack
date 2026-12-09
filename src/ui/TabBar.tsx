@@ -4,12 +4,13 @@
  * under their content with `TAB_BAR_SPACE` and fade into the background behind it.
  */
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from './Icon';
 import { colors, fonts, layout } from './theme';
 import { nav } from './nav';
+import { Text } from './Text';
 
 const TABS: Record<string, { id: string; label: string; icon: IconName }> = {
   index: { id: 'home', label: 'Home', icon: 'home' },
@@ -55,7 +56,7 @@ export function TabBar({ state, navigateToTab }: Pick<BottomTabBarProps, 'state'
               style={({ pressed }) => [styles.tab, on && styles.tabOn, pressed && !on && { opacity: 0.7 }]}
             >
               <Icon name={tab.icon} size={20} color={color} />
-              <Text style={[styles.label, { color }]} maxFontSizeMultiplier={1}>
+              <Text kind="tab" style={[styles.label, { color }]}>
                 {tab.label}
               </Text>
             </Pressable>

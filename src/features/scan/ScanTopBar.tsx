@@ -1,8 +1,8 @@
-import { StyleSheet, Text, View } from 'react-native';
-
+import { StyleSheet, View } from 'react-native';
 import { IconButton } from '../../ui/components';
 import { layout, type } from '../../ui/theme';
 import { nav } from '../../ui/nav';
+import { Text } from '../../ui/Text';
 
 /** Back to where the scanner was opened from, or Home when it was opened by a link. */
 export function closeScanner() {
@@ -27,7 +27,7 @@ export function ScanTopBar({
   return (
     <View style={[styles.bar, { top }]}>
       <IconButton icon="close" label="Close scanner" strokeWidth={2.2} onPress={onClose} disabled={!onClose} testID="close-scanner" />
-      <Text style={type.wordmark} accessibilityRole="header">
+      <Text kind="title" style={type.wordmark} accessibilityRole="header">
         stack
       </Text>
       <IconButton

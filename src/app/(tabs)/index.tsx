@@ -6,7 +6,7 @@
  * (board 8) this week's card comes first, then the score card waiting for a first scan and Start
  * your stack.
  */
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Card, TintIcon } from '../../ui/components';
 import type { IconName } from '../../ui/Icon';
@@ -23,6 +23,7 @@ import { useOpenProduct } from '../../features/stack/openProduct';
 import { ListCard, NavFade, PROFILE_BUTTON, ProductRow, SectionHead, TabHeader, useHeaderTop } from '../../features/stack/parts';
 import { dateLine, formOf, modeWord, products, stackLine, weekEmptyLine, whenLine } from '../../features/stack/stackCopy';
 import { nav } from '../../ui/nav';
+import { Text } from '../../ui/Text';
 
 const HOW_IT_WORKS: { icon: IconName; title: string; detail: string }[] = [
   { icon: 'barcode', title: 'Scan what you take', detail: 'Bars, powders, shakes, pre-workouts' },
@@ -125,14 +126,14 @@ export default function HomeScreen() {
               <StartList list={start} style={styles.startHead} />
             ) : (
               <>
-                <Text style={[type.label, styles.startHead]}>HOW IT WORKS</Text>
+                <Text kind="label" style={[type.label, styles.startHead]}>HOW IT WORKS</Text>
                 <Card style={styles.list}>
                   {HOW_IT_WORKS.map((row, i) => (
                     <View key={row.title} style={[styles.howRow, i > 0 && styles.divider]}>
                       <TintIcon icon={row.icon} color={colors.muted} alpha={0.12} size={36} iconSize={18} strokeWidth={2} />
                       <View style={styles.flex}>
-                        <Text style={type.rowTitle}>{row.title}</Text>
-                        <Text style={type.secondary}>{row.detail}</Text>
+                        <Text kind="body" style={type.rowTitle}>{row.title}</Text>
+                        <Text kind="body" style={type.secondary}>{row.detail}</Text>
                       </View>
                     </View>
                   ))}
@@ -146,7 +147,7 @@ export default function HomeScreen() {
       {seedLink.seeding || seedLink.failed ? (
         // Development builds only: covers Home while a stack://seed link writes the scan log.
         <View style={styles.seeding} testID={seedLink.failed ? 'seed-failed' : 'seeding'}>
-          {seedLink.failed ? <Text style={[type.secondary, styles.seedFailed]}>Seed failed: {seedLink.failed}</Text> : <ActivityIndicator color={colors.muted} />}
+          {seedLink.failed ? <Text kind="body" style={[type.secondary, styles.seedFailed]}>Seed failed: {seedLink.failed}</Text> : <ActivityIndicator color={colors.muted} />}
         </View>
       ) : null}
     </View>

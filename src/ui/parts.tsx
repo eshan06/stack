@@ -1,13 +1,14 @@
 /** Milestone 2 building blocks, sized from the approved designs (data/stack-m2-clean-score/design). */
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Switch, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, Switch, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 
 import type { Level } from '../core/clean';
 import type { EvidenceGrade } from '../core/rules';
 import { EVIDENCE_GRADES } from '../core/rules';
 import { TintIcon } from './components';
 import { Icon, type IconName } from './Icon';
-import { colors, fonts, tint, type } from './theme';
+import { colors, fonts, pillBox, tint, type } from './theme';
+import { Text, useAccessibilityText } from './Text';
 
 export const GRADE_NAMES: Record<EvidenceGrade, string> = {
   opinion: 'Opinion',
@@ -26,14 +27,14 @@ export function Dot({ color, size = 10 }: { color: string; size?: number }) {
 
 /** Points on the right of a row: "−15" in the row's colour, "0" muted. */
 export function Points({ text, color }: { text: string; color: string }) {
-  return <Text style={[styles.points, { color }]}>{text}</Text>;
+  return <Text kind="body" style={[styles.points, { color }]}>{text}</Text>;
 }
 
 /** Small capsule, as in "YOUR LIST". */
 export function Badge({ text, color = colors.caution }: { text: string; color?: string }) {
   return (
     <View style={[styles.badge, { backgroundColor: tint(color, 0.16) }]}>
-      <Text style={[styles.badgeText, { color }]}>{text}</Text>
+      <Text kind="label" style={[styles.badgeText, { color }]}>{text}</Text>
     </View>
   );
 }
@@ -94,7 +95,7 @@ export function GradeMeter({ grade }: { grade: EvidenceGrade }) {
         accessibilityElementsHidden
       >
         {EVIDENCE_GRADES.map((g) => (
-          <Text key={g} style={[styles.meterLabel, { color: g === grade ? colors.text : colors.muted }]}>
+          <Text kind="body" key={g} style={[styles.meterLabel, { color: g === grade ? colors.text : colors.muted }]}>
             {GRADE_NAMES[g]}
           </Text>
         ))}
@@ -195,21 +196,38 @@ export function NavRow({
     <PressRow first={first} height={62} onPress={onPress} testID={testID}>
       <TintIcon icon={icon} color={colors.muted} alpha={0.12} size={36} iconSize={18} strokeWidth={2} />
       <View style={styles.text}>
-        <Text style={[type.rowTitle, danger && { color: colors.bad }]}>{title}</Text>
-        <Text style={type.secondary}>{detail}</Text>
+        <Text kind="body" style={[type.rowTitle, danger && { color: colors.bad }]}>{title}</Text>
+        <Text kind="body" style={type.secondary}>{detail}</Text>
       </View>
-      {value ? <Text style={type.secondary}>{value}</Text> : null}
+      {value ? <Text kind="body" style={type.secondary}>{value}</Text> : null}
       {danger || action ? null : <Chevron />}
     </PressRow>
   );
 }
 
+/**
+ * A row's name with a short muted detail on its right ("Read the full method ... v1.2"), taking
+ * the room between the row's icon and chevron. At the standard sizes the two texts are the row's
+ * own children, laid out exactly as the design has them; at the accessibility sizes the detail goes
+ * under the name, which keeps the name's words whole.
+ */
+export function NameAndDetail({ name, detail, nameStyle }: { name: string; detail: string; nameStyle?: StyleProp<TextStyle> }) {
+  const big = useAccessibilityText();
+  const texts = (
+    <>
+      <Text kind="body" style={[type.rowTitle, !big && styles.text, nameStyle]}>{name}</Text>
+      <Text kind="body" style={type.secondary}>{detail}</Text>
+    </>
+  );
+  return big ? <View style={styles.text}>{texts}</View> : texts;
+}
+
 /** A section label with a muted note on the right: "STARTS AT 100 ... Per serving". */
 export function LabelRow({ label, aside, style }: { label: string; aside: string; style?: StyleProp<ViewStyle> }) {
   return (
-    <View style={[styles.labelRow, style]}>
-      <Text style={type.label}>{label.toUpperCase()}</Text>
-      <Text style={type.secondary}>{aside}</Text>
+    <View style={[styles.labelRow, useAccessibilityText() && styles.labelRowWrap, style]}>
+      <Text kind="label" style={[type.label, styles.shrink]}>{label.toUpperCase()}</Text>
+      <Text kind="body" style={type.secondary}>{aside}</Text>
     </View>
   );
 }
@@ -234,7 +252,7 @@ export const partStyles = StyleSheet.create({
 
 const styles = StyleSheet.create({
   points: { fontFamily: fonts.manrope800, fontSize: 15, fontVariant: ['tabular-nums'] },
-  badge: { height: 20, paddingHorizontal: 8, borderRadius: 999, justifyContent: 'center' },
+  badge: { ...pillBox(20, { fontSize: 11 }), paddingHorizontal: 8, borderRadius: 999, justifyContent: 'center' },
   badgeText: { fontFamily: fonts.manrope800, fontSize: 11, letterSpacing: 0.66 },
   levelMeter: { flexDirection: 'row', gap: 3 },
   levelSeg: { width: 14, height: 4, borderRadius: 2 },
@@ -247,6 +265,9 @@ const styles = StyleSheet.create({
   divider: { borderTopWidth: 1, borderTopColor: colors.line },
   text: { flex: 1, minWidth: 0 },
   labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
+  // At the accessibility sizes the aside goes under a label too long to share its line.
+  labelRowWrap: { flexWrap: 'wrap', columnGap: 12 },
+  shrink: { flexShrink: 1 },
   barTrack: { height: 6, borderRadius: 999, backgroundColor: colors.line, overflow: 'hidden' },
   barFill: { height: '100%', borderRadius: 999 },
 });

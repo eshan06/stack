@@ -5,19 +5,20 @@
  * two photos instead of the tips. Failed lookups (offline, down, busy) stay on Scan instead.
  */
 import { useLocalSearchParams } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatBarcode, normalizeBarcode } from '../../core/barcode';
 import type { FoodKind } from '../../core/product';
 import { useAccount } from '../../data/account/Account';
 import { readKind, readMissing, type Missing } from '../../features/scan/missing';
-import { missingList, per100 } from '../../ui/copy';
+import { keepTogether, missingList, per100 } from '../../ui/copy';
 import { Card, IconButton, PillButton, Row, RowText, SectionLabel, TintIcon } from '../../ui/components';
 import type { IconName } from '../../ui/Icon';
 import { Mascot } from '../../ui/Mascot';
 import { colors, fonts, layout, type } from '../../ui/theme';
 import { nav } from '../../ui/nav';
+import { Text, useAccessibilityText } from '../../ui/Text';
 
 export type MissReason = 'not-found' | 'incomplete' | 'unscorable' | 'missing-data';
 
@@ -95,6 +96,8 @@ export default function NotFoundScreen() {
   const supplement = mode === 'supplement';
   const signedIn = useAccount().status === 'signed-in';
   const message = messageFor(why ?? 'not-found', source, supplement, readMissing(missing), readKind(kind));
+  // A barcode reads as one number: at the accessibility sizes it shrinks to fit its line.
+  const big = useAccessibilityText();
 
   return (
     <View style={styles.screen} testID="not-found">
@@ -114,11 +117,11 @@ export default function NotFoundScreen() {
         </View>
 
         <View style={styles.copy}>
-          <Text style={[type.screenTitle, styles.center]} accessibilityRole="header" lineBreakStrategyIOS="push-out">
+          <Text kind="title" style={[type.screenTitle, styles.center]} accessibilityRole="header" lineBreakStrategyIOS="push-out">
             {message.title}
           </Text>
-          <Text style={[type.body, styles.center, styles.lede]} lineBreakStrategyIOS="push-out">
-            {message.body}
+          <Text kind="body" style={[type.body, styles.center, styles.lede]} lineBreakStrategyIOS="push-out" accessibilityLabel={message.body}>
+            {keepTogether(message.body)}
           </Text>
         </View>
 
@@ -127,8 +130,10 @@ export default function NotFoundScreen() {
             <Row first height={64}>
               <TintIcon icon="barcode" color={colors.muted} alpha={0.12} size={36} iconSize={18} strokeWidth={2} />
               <View style={styles.codeText}>
-                <Text style={styles.code}>{formatBarcode(barcode)}</Text>
-                <Text style={type.secondary}>{barcode.format}, just scanned</Text>
+                <Text kind="body" style={styles.code} numberOfLines={big ? 1 : undefined} adjustsFontSizeToFit={big}>
+                  {formatBarcode(barcode)}
+                </Text>
+                <Text kind="body" style={type.secondary}>{barcode.format}, just scanned</Text>
               </View>
             </Row>
           </Card>
@@ -155,7 +160,7 @@ export default function NotFoundScreen() {
               {PHOTO_STEPS.map((step, i) => (
                 <Row key={step.title} first={i === 0} height={58}>
                   <View style={styles.stepNum}>
-                    <Text style={styles.stepNumText}>{i + 1}</Text>
+                    <Text kind="chart" style={styles.stepNumText}>{i + 1}</Text>
                   </View>
                   <RowText title={step.title} detail={step.shared && !signedIn ? undefined : step.detail} />
                 </Row>
@@ -174,7 +179,7 @@ export default function NotFoundScreen() {
               testID="snap-the-label"
             />
             <Pressable accessibilityRole="button" onPress={() => nav.back()} style={styles.textButton} testID="scan-something-else">
-              <Text style={styles.textButtonText}>Scan something else</Text>
+              <Text kind="body" style={styles.textButtonText}>Scan something else</Text>
             </Pressable>
           </>
         ) : (

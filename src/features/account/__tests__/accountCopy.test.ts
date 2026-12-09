@@ -10,16 +10,16 @@ const at = (y: number, m: number, d: number, h: number, min: number) => new Date
 const NOW = at(2026, 12, 14, 18, 0);
 
 it("says the backup's time, with the day when it is not today", () => {
-  expect(whenBackedUp(at(2026, 12, 14, 9, 41), NOW)).toBe('today at 9:41 AM');
-  expect(whenBackedUp(at(2026, 12, 13, 21, 5), NOW)).toBe('yesterday at 9:05 PM');
-  expect(whenBackedUp(at(2026, 12, 2, 0, 15), NOW)).toBe('Dec 2 at 12:15 AM');
-  expect(whenBackedUp(at(2025, 12, 31, 12, 0), NOW)).toBe('Dec 31, 2025 at 12:00 PM');
+  expect(whenBackedUp(at(2026, 12, 14, 9, 41), NOW)).toBe('today at 9:41\u00A0AM');
+  expect(whenBackedUp(at(2026, 12, 13, 21, 5), NOW)).toBe('yesterday at 9:05\u00A0PM');
+  expect(whenBackedUp(at(2026, 12, 2, 0, 15), NOW)).toBe('Dec 2 at 12:15\u00A0AM');
+  expect(whenBackedUp(at(2025, 12, 31, 12, 0), NOW)).toBe('Dec 31, 2025 at 12:00\u00A0PM');
 });
 
 it("writes Profile's row and Account's head as the boards do", () => {
-  expect(accountRow('apple', at(2026, 12, 14, 9, 41), NOW)).toEqual({ title: 'Signed in with Apple', detail: 'Backed up today at 9:41 AM' });
+  expect(accountRow('apple', at(2026, 12, 14, 9, 41), NOW)).toEqual({ title: 'Signed in with Apple', detail: 'Backed up today at 9:41\u00A0AM' });
   expect(accountRow('google', null, NOW)).toEqual({ title: 'Signed in with Google', detail: 'Backs up after every change' });
-  expect(backupHead(at(2026, 12, 14, 9, 41), NOW)).toBe('Today at 9:41 AM.');
+  expect(backupHead(at(2026, 12, 14, 9, 41), NOW)).toBe('Today at 9:41\u00A0AM.');
   expect(backupHead(null, NOW)).toBe('Nothing yet.');
 });
 

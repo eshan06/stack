@@ -5,7 +5,7 @@
  */
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { findTopic } from '../../core/legal';
 import { LegalHeading } from '../../features/legal/LegalParts';
@@ -13,6 +13,7 @@ import { BarPage } from '../../ui/BarPage';
 import { Card } from '../../ui/components';
 import { colors, fonts } from '../../ui/theme';
 import { nav } from '../../ui/nav';
+import { Text } from '../../ui/Text';
 
 export default function LegalTopic() {
   const { topic: id } = useLocalSearchParams<{ topic: string }>();
@@ -30,7 +31,7 @@ export default function LegalTopic() {
       <LegalHeading title={topic.question} lede={topic.answer} />
       <Card style={styles.card}>
         {topic.paragraphs.map((p, i) => (
-          <Text key={p} style={[styles.paragraph, i > 0 && styles.next]}>
+          <Text kind="body" key={p} style={[styles.paragraph, i > 0 && styles.next]}>
             {p}
           </Text>
         ))}

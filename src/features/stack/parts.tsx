@@ -5,7 +5,7 @@
  */
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { bandFor } from '../../core/gains';
@@ -16,6 +16,7 @@ import { Chevron } from '../../ui/parts';
 import { Swatch, type SwatchForm } from '../../ui/Swatch';
 import { bandColor, colors, fonts, layout, tint, type, unbounded } from '../../ui/theme';
 import { nav } from '../../ui/nav';
+import { Text, useAccessibilityText } from '../../ui/Text';
 
 export function scoreColor(score: number): string {
   return bandColor[bandFor(score)];
@@ -24,7 +25,7 @@ export function scoreColor(score: number): string {
 /** A score in Unbounded 600, in its band's colour unless `color` says otherwise. */
 export function Score({ value, size = 16, color, testID }: { value: number; size?: number; color?: string; testID?: string }) {
   return (
-    <Text testID={testID} style={[unbounded(size, Math.round(size * 1.24)), styles.tabular, { color: color ?? scoreColor(value) }]}>
+    <Text kind="title" testID={testID} style={[unbounded(size, Math.round(size * 1.24)), styles.tabular, { color: color ?? scoreColor(value) }]}>
       {value}
     </Text>
   );
@@ -57,8 +58,8 @@ export function TabHeader({
   return (
     <View style={styles.header}>
       <View style={styles.headerText}>
-        <Text style={styles.date}>{date}</Text>
-        <Text style={[type.screenTitle, styles.title]} accessibilityRole="header">
+        <Text kind="body" style={styles.date}>{date}</Text>
+        <Text kind="title" style={[type.screenTitle, styles.title]} accessibilityRole="header">
           {title}
         </Text>
       </View>
@@ -117,11 +118,11 @@ export function ProductRow({
     >
       <Swatch seed={seed} size="small" form={form} />
       <View style={styles.rowText}>
-        <Text style={[type.rowTitle, styles.rowTitle]} numberOfLines={1}>
+        <Text kind="body" style={[type.rowTitle, styles.rowTitle]} lines={1}>
           {title}
         </Text>
         {typeof detail === 'string' ? (
-          <Text style={[type.secondary, styles.tabular]} numberOfLines={1}>
+          <Text kind="body" style={[type.secondary, styles.tabular]} lines={1}>
             {detail}
           </Text>
         ) : (
@@ -154,14 +155,14 @@ export function SectionHead({
   style?: StyleProp<ViewStyle>;
 }) {
   return (
-    <View style={[styles.sectionHead, style]}>
-      <Text style={type.label}>{label}</Text>
+    <View style={[styles.sectionHead, useAccessibilityText() && styles.sectionHeadWrap, style]}>
+      <Text kind="label" style={[type.label, styles.shrink]}>{label}</Text>
       {link ? (
         <Pressable accessibilityRole="button" onPress={link.onPress} hitSlop={10} testID={link.testID}>
-          {({ pressed }) => <Text style={[styles.link, pressed && { opacity: 0.6 }]}>{link.text}</Text>}
+          {({ pressed }) => <Text kind="body" style={[styles.link, pressed && { opacity: 0.6 }]}>{link.text}</Text>}
         </Pressable>
       ) : aside ? (
-        <Text style={[styles.aside]}>{aside}</Text>
+        <Text kind="body" style={[styles.aside]}>{aside}</Text>
       ) : null}
     </View>
   );
@@ -192,10 +193,10 @@ export function EmptyState({
     <View style={styles.empty} testID={testID}>
       <Mascot width={face === 'shades' ? 100 : 112} face={face} />
       <View style={styles.emptyText}>
-        <Text style={styles.emptyTitle} accessibilityRole="header">
+        <Text kind="title" style={styles.emptyTitle} accessibilityRole="header">
           {title}
         </Text>
-        <Text style={[type.body, styles.emptyBody]}>{body}</Text>
+        <Text kind="body" style={[type.body, styles.emptyBody]}>{body}</Text>
         {primary ? <PillButton {...primary} style={styles.emptyPrimary} /> : null}
         {secondary ? <OutlinePill {...secondary} style={styles.emptySecondary} /> : null}
       </View>
@@ -228,6 +229,9 @@ const styles = StyleSheet.create({
   rowTitle: { lineHeight: 20 },
   card: { backgroundColor: colors.surface, borderRadius: layout.cardRadius, paddingHorizontal: 14, paddingVertical: 4 },
   sectionHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
+  // At the accessibility sizes the link goes under a label too long to share its line.
+  sectionHeadWrap: { flexWrap: 'wrap', columnGap: 12 },
+  shrink: { flexShrink: 1 },
   link: { fontFamily: fonts.manrope700, fontSize: 13, color: colors.muted },
   aside: { fontFamily: fonts.manrope600, fontSize: 12, color: colors.muted, fontVariant: ['tabular-nums'] },
   navFade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 130 },

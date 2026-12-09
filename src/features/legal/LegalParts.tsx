@@ -1,14 +1,15 @@
 /** The pieces the legal pages share (approved M6 boards 13a to 13e). */
 import { type Href } from 'expo-router';
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { LegalTone, ShortPoint } from '../../core/legal';
 import { Row } from '../../ui/components';
 import { Chevron, Dot, PressRow } from '../../ui/parts';
-import { colors, fonts, tint, type, unbounded } from '../../ui/theme';
+import { colors, fonts, pillBox, tint, type, unbounded } from '../../ui/theme';
 import { LegalTint, TONES } from './LegalIcon';
 import { nav } from '../../ui/nav';
+import { Text } from '../../ui/Text';
 
 /** Where a question row opens: its own page, or its full answer. */
 export function topicHref(id: string, page?: 'what-leaves' | 'scores'): Href {
@@ -19,10 +20,10 @@ export function topicHref(id: string, page?: 'what-leaves' | 'scores'): Href {
 export function LegalHeading({ title, lede }: { title: string; lede: string }) {
   return (
     <>
-      <Text style={styles.heading} accessibilityRole="header">
+      <Text kind="title" style={styles.heading} accessibilityRole="header">
         {title}
       </Text>
-      <Text style={[type.body, styles.lede]}>{lede}</Text>
+      <Text kind="body" style={[type.body, styles.lede]}>{lede}</Text>
     </>
   );
 }
@@ -31,11 +32,11 @@ export function LegalHeading({ title, lede }: { title: string; lede: string }) {
 export function ShortVersion({ points }: { points: ShortPoint[] }) {
   return (
     <View style={styles.short}>
-      <Text style={[type.label, { color: colors.good }]}>THE SHORT VERSION</Text>
+      <Text kind="label" style={[type.label, { color: colors.good }]}>THE SHORT VERSION</Text>
       {points.map((p) => (
         <View key={p.text} style={styles.shortRow}>
           <LegalTint glyph={p.icon} color={TONES[p.tone]} alpha={0.16} size={32} iconSize={16} strokeWidth={2.2} />
-          <Text style={styles.shortText}>{p.text}</Text>
+          <Text kind="body" style={styles.shortText}>{p.text}</Text>
         </View>
       ))}
     </View>
@@ -47,8 +48,8 @@ export function QuestionRow({ question, answer, href, first, testID }: { questio
   return (
     <PressRow first={first} height={58} role="link" label={`${question} ${answer}`} onPress={() => nav.push(href)} testID={testID}>
       <View style={styles.text}>
-        <Text style={type.rowTitle}>{question}</Text>
-        <Text style={[type.secondary, styles.answer]}>{answer}</Text>
+        <Text kind="body" style={type.rowTitle}>{question}</Text>
+        <Text kind="body" style={[type.secondary, styles.answer]}>{answer}</Text>
       </View>
       <Chevron />
     </PressRow>
@@ -75,8 +76,8 @@ export function DotRow({
     <Row first={first} style={styles.dotRow} height={0}>
       <Dot color={TONES[tone]} size={8} />
       <View style={[styles.text, styles.dotText]}>
-        <Text style={type.rowTitle}>{title}</Text>
-        <Text style={[type.secondary, styles.answer, { lineHeight: bodyLineHeight }]}>{body}</Text>
+        <Text kind="body" style={type.rowTitle}>{title}</Text>
+        <Text kind="body" style={[type.secondary, styles.answer, { lineHeight: bodyLineHeight }]}>{body}</Text>
         {children}
       </View>
     </Row>
@@ -87,7 +88,7 @@ export function DotRow({
 export function Chip({ text }: { text: string }) {
   return (
     <View style={styles.chip}>
-      <Text style={styles.chipText}>{text}</Text>
+      <Text kind="body" style={styles.chipText}>{text}</Text>
     </View>
   );
 }
@@ -103,7 +104,7 @@ const styles = StyleSheet.create({
   dotRow: { alignItems: 'flex-start' },
   // The dot sits on the title's first line, as the board pulls the text up beside it.
   dotText: { marginTop: -5 },
-  chip: { height: 22, paddingHorizontal: 8, borderRadius: 999, backgroundColor: colors.surface2, justifyContent: 'center' },
+  chip: { ...pillBox(22, { fontSize: 12 }), paddingHorizontal: 8, borderRadius: 999, backgroundColor: colors.surface2, justifyContent: 'center' },
   // The board's chip text, a step brighter than Muted so it reads on Surface 2.
   chipText: { fontFamily: fonts.manrope700, fontSize: 12, color: colors.soft },
 });

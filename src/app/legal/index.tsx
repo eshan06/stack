@@ -3,7 +3,7 @@
  * also reachable from the paywall, so they open before a plan is bought.
  */
 import { type Href } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { DISCLOSURES, LEGAL_HUB } from '../../core/legal';
 import { LegalTint, TONES, type LegalGlyph } from '../../features/legal/LegalIcon';
@@ -12,27 +12,28 @@ import { Card, Row } from '../../ui/components';
 import { Chevron, PressRow } from '../../ui/parts';
 import { colors, type, unbounded } from '../../ui/theme';
 import { nav } from '../../ui/nav';
+import { Text } from '../../ui/Text';
 
 export default function Legal() {
   return (
     <BarPage title="Legal" testID="legal">
-      <Text style={styles.title} accessibilityRole="header">
+      <Text kind="title" style={styles.title} accessibilityRole="header">
         {LEGAL_HUB.title}
       </Text>
-      <Text style={[type.body, styles.lede]}>{LEGAL_HUB.lede}</Text>
+      <Text kind="body" style={[type.body, styles.lede]}>{LEGAL_HUB.lede}</Text>
       <Card style={styles.card}>
         <HubRow first glyph="shield" {...LEGAL_HUB.privacy} href="/legal/privacy" testID="open-privacy" />
         <HubRow glyph="doc" {...LEGAL_HUB.terms} href="/legal/terms" testID="open-terms" />
         <HubRow glyph="book" {...LEGAL_HUB.method} href="/methodology" testID="open-method" />
       </Card>
-      <Text style={[type.label, styles.section]}>DISCLOSURES</Text>
+      <Text kind="label" style={[type.label, styles.section]}>DISCLOSURES</Text>
       <Card style={styles.cardAfterLabel}>
         {DISCLOSURES.map((d, i) => (
           <Row key={d.id} first={i === 0} height={62}>
             <LegalTint glyph={d.icon} color={TONES[d.tone]} alpha={0.14} size={36} iconSize={18} strokeWidth={2} />
             <View style={styles.text}>
-              <Text style={type.rowTitle}>{d.title}</Text>
-              <Text style={[type.secondary, styles.detail]}>{d.body}</Text>
+              <Text kind="body" style={type.rowTitle}>{d.title}</Text>
+              <Text kind="body" style={[type.secondary, styles.detail]}>{d.body}</Text>
             </View>
           </Row>
         ))}
@@ -46,8 +47,8 @@ function HubRow({ glyph, title, detail, href, first, testID }: { glyph: LegalGly
     <PressRow first={first} height={62} role="link" label={title} onPress={() => nav.push(href)} testID={testID}>
       <LegalTint glyph={glyph} color={colors.muted} alpha={0.12} size={36} iconSize={18} strokeWidth={2} />
       <View style={styles.text}>
-        <Text style={type.rowTitle}>{title}</Text>
-        <Text style={type.secondary}>{detail}</Text>
+        <Text kind="body" style={type.rowTitle}>{title}</Text>
+        <Text kind="body" style={type.secondary}>{detail}</Text>
       </View>
       <Chevron />
     </PressRow>

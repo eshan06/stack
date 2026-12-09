@@ -3,17 +3,18 @@
  * (data/stack-m4-swaps/design: 1a, 2a, 2c, 3, 4a, 4b, 5 and 6).
  */
 import type { ReactNode } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { Linking, Pressable, StyleSheet, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { dropRows, type Swaps } from '../../core/swaps';
 import { scanLog } from '../../data/scanLogStore';
 import { Card, IconButton, TintIcon } from '../../ui/components';
+import { keepTogether } from '../../ui/copy';
 import { Icon, type IconName } from '../../ui/Icon';
 import { Mascot } from '../../ui/Mascot';
 import { Dot } from '../../ui/parts';
 import { Swatch } from '../../ui/Swatch';
-import { bandColor, colors, fonts, layout, type, unbounded } from '../../ui/theme';
+import { bandColor, colors, fonts, layout, pillBox, type, unbounded } from '../../ui/theme';
 import { bandFor } from '../../core/gains';
 import {
   buyButton,
@@ -30,16 +31,27 @@ import {
   type SwapSort,
 } from './swapCopy';
 import { nav } from '../../ui/nav';
+import { Text, useAccessibilityText } from '../../ui/Text';
 
 export const scoreColor = (score: number) => bandColor[bandFor(score)];
 
 /** The back button, the screen title centred, and an optional button on the right. */
 export function SwapTopBar({ title, back, right }: { title: string; back: string; right?: ReactNode }) {
   const insets = useSafeAreaInsets();
+  // The bar is one button tall, so at the accessibility sizes a long title ("Better
+  // pre-workouts", a week's dates) shrinks to fit its one line instead of losing its end.
+  const big = useAccessibilityText();
   return (
     <View style={[styles.topBar, { top: insets.top + 6 }]} pointerEvents="box-none">
       <IconButton icon="back" label={back} strokeWidth={2.2} onPress={() => nav.back()} testID="back" />
-      <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>
+      <Text
+        kind="title"
+        style={styles.title}
+        accessibilityRole="header"
+        numberOfLines={1}
+        adjustsFontSizeToFit={big}
+        minimumFontScale={0.5}
+      >
         {title}
       </Text>
       {right ?? <View style={styles.barSpacer} />}
@@ -72,6 +84,7 @@ function Side({
   clean,
   second,
   priceLine,
+  stacked,
   testID,
 }: {
   seed: string;
@@ -79,26 +92,27 @@ function Side({
   clean: number | null;
   second: string;
   priceLine: string;
+  stacked: boolean;
   testID: string;
 }) {
   const color = clean === null ? colors.muted : scoreColor(clean);
   const good = color === colors.good;
   return (
-    <View style={styles.side} testID={testID}>
+    <View style={stacked ? styles.sideStacked : styles.side} testID={testID}>
       <View>
         <Swatch seed={seed} size="card" fill />
         <View style={[styles.mark, { backgroundColor: color }]}>
           <Icon name={good ? 'check' : 'x'} size={12} color={colors.ink} strokeWidth={3} />
         </View>
       </View>
-      <Text style={styles.sideName} numberOfLines={3}>
+      <Text kind="body" style={styles.sideName} lines={3}>
         {name}
       </Text>
-      <Text style={styles.sideScores}>
-        <Text style={{ color }}>{clean === null ? 'No Clean score' : `Clean ${clean}`}</Text>
-        <Text style={styles.sideSecond}> · {second}</Text>
+      <Text kind="body" style={styles.sideScores}>
+        <Text kind="body" style={{ color }}>{clean === null ? 'No Clean score' : `Clean ${clean}`}</Text>
+        <Text kind="body" style={styles.sideSecond}> · {second}</Text>
       </Text>
-      <Text style={styles.sidePrice}>{priceLine}</Text>
+      <Text kind="body" style={styles.sidePrice}>{priceLine}</Text>
     </View>
   );
 }
@@ -108,6 +122,9 @@ export function SwapCard({ swaps, yourName, pick, onPress }: { swaps: Swaps; you
   const yours = swaps.yours;
   const yourSecond = swaps.kind === 'food' ? `Gains ${yours.gains?.score ?? 0}` : `${yours.safety?.passed ?? 0} checks`;
   const theirSecond = pick.gains ? `Gains ${pick.gains.score}` : `${pick.safety?.passed ?? 0} checks`;
+  // At the accessibility sizes two names side by side break mid-word, so yours goes above the
+  // pick, with the arrow pointing down between them.
+  const big = useAccessibilityText();
   return (
     <Pressable
       accessibilityRole="button"
@@ -119,17 +136,18 @@ export function SwapCard({ swaps, yourName, pick, onPress }: { swaps: Swaps; you
       <View style={styles.swapMascot} pointerEvents="none">
         <Mascot width={52} face="shades" />
       </View>
-      <Text style={type.label}>THE SWAP</Text>
-      <View style={styles.sides}>
+      <Text kind="label" style={type.label}>THE SWAP</Text>
+      <View style={big ? styles.sidesStacked : styles.sides}>
         <Side
           seed={yours.entry?.brand ?? yourName}
           name={yourName}
           clean={yours.clean?.yourScore ?? null}
           second={yourSecond}
           priceLine={yourPriceLine(swaps)}
+          stacked={big}
           testID="swap-yours"
         />
-        <View style={styles.arrow}>
+        <View style={big ? styles.arrowDown : styles.arrow}>
           <Icon name="arrow" size={20} color={colors.muted} strokeWidth={2.2} />
         </View>
         <Side
@@ -138,10 +156,11 @@ export function SwapCard({ swaps, yourName, pick, onPress }: { swaps: Swaps; you
           clean={pick.clean.yourScore}
           second={theirSecond}
           priceLine={pick.priced ? pickPriceLine(pick.priced) : 'No price yet'}
+          stacked={big}
           testID="swap-pick"
         />
       </View>
-      <Text style={styles.verdict}>{swapVerdict(swaps, pick)}</Text>
+      <Text kind="title" style={styles.verdict}>{swapVerdict(swaps, pick)}</Text>
     </Pressable>
   );
 }
@@ -158,8 +177,10 @@ export function SortChips({
   onChange: (sort: SwapSort) => void;
   style?: StyleProp<ViewStyle>;
 }) {
+  // At the accessibility sizes the chips wrap onto more lines rather than run off the edge.
+  const big = useAccessibilityText();
   return (
-    <View style={[styles.chips, style]} accessibilityRole="tablist">
+    <View style={[styles.chips, big && styles.chipsWrap, style]} accessibilityRole="tablist">
       {choices.map((c) => {
         const on = c.id === value;
         return (
@@ -171,7 +192,7 @@ export function SortChips({
             testID={`sort-${c.id}`}
             style={({ pressed }) => [styles.chip, on ? styles.chipOn : styles.chipOff, pressed && { opacity: 0.7 }]}
           >
-            <Text style={[styles.chipText, on && { color: colors.ink }]}>{c.label}</Text>
+            <Text kind="body" style={[styles.chipText, on && { color: colors.ink }]}>{c.label}</Text>
           </Pressable>
         );
       })}
@@ -190,7 +211,7 @@ function RowPill({ label, filled, onPress, testID }: { label: string; filled: bo
       testID={testID}
       style={({ pressed }) => [styles.rowPill, filled ? styles.rowPillFilled : styles.rowPillOutline, pressed && { opacity: 0.7 }]}
     >
-      <Text style={[styles.rowPillText, filled && { color: colors.ink }]}>{label}</Text>
+      <Text kind="body" style={[styles.rowPillText, filled && { color: colors.ink }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -198,7 +219,7 @@ function RowPill({ label, filled, onPress, testID }: { label: string; filled: bo
 /** The short disclosure that goes with every paid button. */
 export function PaidLinkLabel({ testID, style }: { testID?: string; style?: StyleProp<TextStyle> }) {
   return (
-    <Text style={[styles.paidLabel, style]} testID={testID}>
+    <Text kind="body" style={[styles.paidLabel, style]} testID={testID}>
       Paid link
     </Text>
   );
@@ -223,40 +244,45 @@ export function PickRow({
   const priced = pick.priced;
   const old = priced?.age === 'old';
   const buy = buyButton(priced?.link.paid ?? false);
+  // At the accessibility sizes the price and its button go under the name, which then has the
+  // row's whole width.
+  const big = useAccessibilityText();
   return (
-    <View style={[styles.pickRow, !first && styles.divider]} testID={`${idPrefix}pick-${pick.key}`}>
+    <View style={[styles.pickRow, big && styles.pickRowStacked, !first && styles.divider]} testID={`${idPrefix}pick-${pick.key}`}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${pick.name}. ${scoresLine(pick)}`}
         onPress={onOpen}
-        style={({ pressed }) => [styles.pickOpen, pressed && { opacity: 0.6 }]}
+        style={({ pressed }) => [styles.pickOpen, big && styles.pickOpenStacked, pressed && { opacity: 0.6 }]}
       >
         <Swatch seed={pick.brand || pick.name} />
         <View style={styles.pickText}>
-          <Text style={styles.pickName} numberOfLines={2}>
+          <Text kind="body" style={styles.pickName} lines={2}>
             {pick.name}
           </Text>
-          <Text style={[styles.pickSub, old && { color: colors.caution }]} numberOfLines={1}>
+          <Text kind="body" style={[styles.pickSub, old && { color: colors.caution }]} lines={1}>
             {priced
               ? `${priced.entry.store.name} · price ${old ? 'from' : 'as of'} ${shortDate(priced.entry.price.checked)}`
               : noPriceSourceLine(pick.noPrice!.candidate)}
           </Text>
           <View style={styles.pickScores}>
             <Dot color={color} size={8} />
-            <Text style={styles.pickScoresText}>
+            <Text kind="body" style={styles.pickScoresText}>
               {priced ? `Clean ${pick.clean.yourScore} · ${priced.perGram !== null ? `$${priced.perGram.toFixed(2)}/g` : pickPriceLine(priced)}` : scoresLine(pick)}
             </Text>
           </View>
         </View>
       </Pressable>
       {priced ? (
-        <View style={styles.pickRight}>
-          <Text style={styles.pickPrice}>${priced.perServing.toFixed(2)}</Text>
+        <View style={big ? styles.pickRightStacked : styles.pickRight}>
+          <Text kind="body" style={styles.pickPrice}>${priced.perServing.toFixed(2)}</Text>
           <RowPill label={buy.label} filled onPress={onStore} testID={`${idPrefix}buy-${pick.key}`} />
           {buy.showPaidLabel ? <PaidLinkLabel testID={`${idPrefix}paid-${pick.key}`} /> : null}
         </View>
       ) : (
-        <RowPill label="Search" filled={false} onPress={onStore} testID={`${idPrefix}search-${pick.key}`} />
+        <View style={big && styles.pickRightStacked}>
+          <RowPill label="Search" filled={false} onPress={onStore} testID={`${idPrefix}search-${pick.key}`} />
+        </View>
       )}
     </View>
   );
@@ -265,11 +291,11 @@ export function PickRow({
 /** A section label with a link on the right: "ALSO CLEANER, NO PRICE YET ... See all 25 >". */
 export function SectionHead({ title, link, onLink, style }: { title: string; link?: string; onLink?: () => void; style?: StyleProp<ViewStyle> }) {
   return (
-    <View style={[styles.sectionHead, style]}>
-      <Text style={type.label}>{title}</Text>
+    <View style={[styles.sectionHead, useAccessibilityText() && styles.sectionHeadWrap, style]}>
+      <Text kind="label" style={[type.label, styles.shrink]}>{title}</Text>
       {link ? (
         <Pressable accessibilityRole="button" onPress={onLink} hitSlop={8} testID="see-all" style={({ pressed }) => [styles.seeAll, pressed && { opacity: 0.6 }]}>
-          <Text style={styles.seeAllText}>{link}</Text>
+          <Text kind="body" style={styles.seeAllText}>{link}</Text>
           <Icon name="chevron" size={16} color={colors.text} strokeWidth={2.4} />
         </Pressable>
       ) : null}
@@ -299,8 +325,8 @@ export function InfoRow({
     <View style={[styles.infoRow, { minHeight: height }, !first && styles.divider]} testID={testID}>
       <TintIcon icon={icon} color={color} alpha={color === colors.muted ? 0.12 : 0.14} size={36} iconSize={18} strokeWidth={2} />
       <View style={styles.pickText}>
-        <Text style={[type.rowTitle, color !== colors.muted && { color }]}>{title}</Text>
-        <Text style={type.secondary}>{detail}</Text>
+        <Text kind="body" style={[type.rowTitle, color !== colors.muted && { color }]}>{title}</Text>
+        <Text kind="body" style={type.secondary}>{keepTogether(detail)}</Text>
       </View>
     </View>
   );
@@ -309,35 +335,38 @@ export function InfoRow({
 /** "Clean 37 → 82 | Gains 71 → 81" (pre-workouts: checks passed). */
 export function CompareCard({ swaps, pick }: { swaps: Swaps; pick: ShownPick }) {
   const yours = swaps.yours;
+  // At the accessibility sizes the two cells go one above the other, each with the full width.
+  const big = useAccessibilityText();
   const second =
     swaps.kind === 'food'
       ? { label: 'Gains', from: yours.gains?.score ?? 0, to: pick.gains?.score ?? 0, colored: true }
       : { label: 'Checks', from: yours.safety?.passed ?? 0, to: pick.safety?.passed ?? 0, colored: false };
   return (
     <Card>
-      <View style={styles.compare}>
-        <Cell label="Clean" from={yours.clean?.yourScore ?? null} to={pick.clean.yourScore} colored />
-        <View style={styles.compareDivider} />
-        <Cell label={second.label} from={second.from} to={second.to} colored={second.colored} />
+      <View style={[styles.compare, big && styles.compareStacked]}>
+        <Cell label="Clean" from={yours.clean?.yourScore ?? null} to={pick.clean.yourScore} colored stacked={big} />
+        <View style={big ? styles.compareDividerFlat : styles.compareDivider} />
+        <Cell label={second.label} from={second.from} to={second.to} colored={second.colored} stacked={big} />
       </View>
     </Card>
   );
 }
 
-function Cell({ label, from, to, colored }: { label: string; from: number | null; to: number; colored: boolean }) {
+function Cell({ label, from, to, colored, stacked }: { label: string; from: number | null; to: number; colored: boolean; stacked: boolean }) {
   const tint = (n: number | null) => (n === null ? colors.muted : colored ? scoreColor(n) : colors.text);
   return (
-    <View style={styles.cell} accessible accessibilityLabel={`${label} ${from ?? 'none'} to ${to}`}>
-      <Text style={[type.rowTitle, styles.cellLabel]}>{label}</Text>
-      <Text style={[styles.cellNum, { color: tint(from) }]}>{from ?? '–'}</Text>
+    <View style={[styles.cell, stacked && styles.cellStacked]} accessible accessibilityLabel={`${label} ${from ?? 'none'} to ${to}`}>
+      <Text kind="body" style={[type.rowTitle, styles.cellLabel]}>{label}</Text>
+      <Text kind="body" style={[styles.cellNum, { color: tint(from) }]}>{from ?? '–'}</Text>
       <Icon name="arrow" size={14} color={colors.muted} strokeWidth={2.2} />
-      <Text style={[styles.cellNum, { color: tint(to) }]}>{to}</Text>
+      <Text kind="body" style={[styles.cellNum, { color: tint(to) }]}>{to}</Text>
     </View>
   );
 }
 
 /** "WHAT YOU DROP": one row per Clean rule that differs, top three then "And N more". */
 export function DropList({ swaps, pick, style }: { swaps: Swaps; pick: ShownPick; style?: StyleProp<ViewStyle> }) {
+  const big = useAccessibilityText();
   const yours = swaps.yours.clean;
   if (!yours) return null;
   const rows = dropRows(yours, pick.clean);
@@ -346,9 +375,9 @@ export function DropList({ swaps, pick, style }: { swaps: Swaps; pick: ShownPick
   const total = pick.clean.yourScore - yours.yourScore;
   return (
     <View style={style}>
-      <View style={styles.sectionHead}>
-        <Text style={type.label}>WHAT YOU DROP</Text>
-        <Text style={styles.inAll}>{`${dropPoints(total)} Clean in all`}</Text>
+      <View style={[styles.sectionHead, big && styles.sectionHeadWrap]}>
+        <Text kind="label" style={[type.label, styles.shrink]}>WHAT YOU DROP</Text>
+        <Text kind="body" style={styles.inAll}>{`${dropPoints(total)} Clean in all`}</Text>
       </View>
       <Card style={{ marginTop: 8 }}>
         {shown.map((r, i) => (
@@ -376,10 +405,10 @@ function DropLine({ title, detail, points, first, compact }: { title: string; de
     >
       <Dot color={color} />
       <View style={styles.pickText}>
-        <Text style={type.rowTitle}>{title}</Text>
-        {detail ? <Text style={type.secondary}>{detail}</Text> : null}
+        <Text kind="body" style={type.rowTitle}>{title}</Text>
+        {detail ? <Text kind="body" style={type.secondary}>{keepTogether(detail)}</Text> : null}
       </View>
-      <Text style={[styles.dropPoints, { color }]}>{dropPoints(points)}</Text>
+      <Text kind="body" style={[styles.dropPoints, { color }]}>{dropPoints(points)}</Text>
     </View>
   );
 }
@@ -411,40 +440,53 @@ const styles = StyleSheet.create({
   swapMascot: { position: 'absolute', right: 12, top: -28 },
   sides: { marginTop: 12, flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   side: { flex: 1, minWidth: 0 },
+  sidesStacked: { marginTop: 12 },
+  sideStacked: { minWidth: 0 },
   mark: { position: 'absolute', left: 8, top: 8, width: 20, height: 20, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
   sideName: { marginTop: 8, fontFamily: fonts.manrope800, fontSize: 14, lineHeight: 18, color: colors.text },
   sideScores: { marginTop: 4, fontFamily: fonts.manrope800, fontSize: 13, lineHeight: 18, fontVariant: ['tabular-nums'] },
   sideSecond: { color: colors.muted, fontFamily: fonts.manrope700 },
   sidePrice: { fontFamily: fonts.manrope600, fontSize: 12, lineHeight: 17, color: colors.muted, fontVariant: ['tabular-nums'] },
   arrow: { width: 24, height: 64, alignItems: 'center', justifyContent: 'center' },
+  arrowDown: { height: 32, width: 24, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '90deg' }] },
   verdict: { ...unbounded(15, 19), marginTop: 14, color: colors.text },
   chips: { flexDirection: 'row', gap: 8, overflow: 'hidden' },
-  chip: { height: 34, paddingHorizontal: 12, borderRadius: 999, justifyContent: 'center' },
+  chipsWrap: { flexWrap: 'wrap' },
+  chip: { ...pillBox(34, { fontSize: 13 }, 1.5), paddingHorizontal: 12, borderRadius: 999, justifyContent: 'center' },
   chipOn: { backgroundColor: colors.text },
   chipOff: { borderWidth: 1.5, borderColor: colors.line, paddingHorizontal: 10.5 },
   chipText: { fontFamily: fonts.manrope800, fontSize: 13, color: colors.text },
   pickRow: { minHeight: 84, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 12 },
   divider: { borderTopWidth: 1, borderTopColor: colors.line },
   pickOpen: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  pickRowStacked: { flexDirection: 'column', alignItems: 'stretch' },
+  pickOpenStacked: { flex: 0 },
   pickText: { flex: 1, minWidth: 0 },
   pickName: { fontFamily: fonts.manrope800, fontSize: 15, lineHeight: 20, color: colors.text },
   pickSub: { marginTop: 2, fontFamily: fonts.manrope600, fontSize: 12, lineHeight: 16, color: colors.muted },
   pickScores: { marginTop: 3, flexDirection: 'row', alignItems: 'center', gap: 6 },
   pickScoresText: { fontFamily: fonts.manrope700, fontSize: 12, lineHeight: 16, color: colors.text, fontVariant: ['tabular-nums'] },
   pickRight: { alignItems: 'flex-end', gap: 6 },
+  pickRightStacked: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: 10 },
   pickPrice: { fontFamily: fonts.manrope800, fontSize: 15, lineHeight: 20, color: colors.text, fontVariant: ['tabular-nums'] },
   paidLabel: { fontFamily: fonts.manrope800, fontSize: 11, color: colors.muted },
-  rowPill: { height: 30, paddingHorizontal: 14, borderRadius: 999, justifyContent: 'center' },
+  rowPill: { ...pillBox(30, { fontSize: 13 }, 1.5), paddingHorizontal: 14, borderRadius: 999, justifyContent: 'center' },
   rowPillFilled: { backgroundColor: colors.text },
   rowPillOutline: { borderWidth: 1.5, borderColor: colors.line, paddingHorizontal: 12.5 },
   rowPillText: { fontFamily: fonts.manrope800, fontSize: 13, color: colors.text },
   sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  // At the accessibility sizes the link goes under a title too long to share its line.
+  sectionHeadWrap: { flexWrap: 'wrap' },
+  shrink: { flexShrink: 1 },
   seeAll: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   seeAllText: { fontFamily: fonts.manrope800, fontSize: 13, color: colors.text, fontVariant: ['tabular-nums'] },
   infoRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   compare: { minHeight: 56, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 14 },
   compareDivider: { width: 1, alignSelf: 'stretch', backgroundColor: colors.line, marginVertical: -2 },
+  compareStacked: { flexDirection: 'column', alignItems: 'stretch', gap: 10 },
+  compareDividerFlat: { height: 1, backgroundColor: colors.line },
   cell: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  cellStacked: { flex: 0 },
   cellLabel: { flex: 1 },
   cellNum: { fontFamily: fonts.manrope800, fontSize: 15, fontVariant: ['tabular-nums'] },
   inAll: { fontFamily: fonts.manrope600, fontSize: 12, color: colors.muted, fontVariant: ['tabular-nums'] },

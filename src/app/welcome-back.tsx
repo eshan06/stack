@@ -3,7 +3,7 @@
  * (the stack and its Clean score, the scans, the avoid list). Continue finishes onboarding, so the
  * app opens on Home, or on the paywall when the subscription has lapsed.
  */
-import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { bandFor } from '../core/gains';
@@ -15,6 +15,7 @@ import { Card, PillButton, Row, TintIcon } from '../ui/components';
 import type { IconName } from '../ui/Icon';
 import { Mascot } from '../ui/Mascot';
 import { bandColor, colors, fonts, type, unbounded } from '../ui/theme';
+import { Text, useAccessibilityText } from '../ui/Text';
 
 export default function WelcomeBack() {
   const { finishOnboarding } = useAccess();
@@ -40,31 +41,31 @@ export default function WelcomeBack() {
       <View style={styles.mascot}>
         <Mascot width={small ? 104 : 130} face="shades" />
       </View>
-      <Text style={[styles.title, small && styles.titleSmall]} accessibilityRole="header">
+      <Text kind="display" style={[styles.title, small && styles.titleSmall]} accessibilityRole="header">
         Welcome back.
       </Text>
-      <Text style={[type.body, styles.sub]}>Everything&apos;s back on this phone.</Text>
+      <Text kind="body" style={[type.body, styles.sub]}>Everything&apos;s back on this phone.</Text>
       <Card style={[styles.card, small && styles.cardSmall]}>
         <Line first icon="layers" title="Your stack" testID="restored-stack">
           {n === 0 ? (
-            <Text style={styles.value}>Empty</Text>
+            <Text kind="body" style={styles.value}>Empty</Text>
           ) : (
-            <Text style={styles.value}>
+            <Text kind="body" style={styles.value}>
               {n === 1 ? '1 product' : `${n} products`}
               {clean === null ? null : (
                 <>
                   {', '}
-                  <Text style={[styles.strong, { color: bandColor[bandFor(clean)] }]}>Clean {clean}</Text>
+                  <Text kind="body" style={[styles.strong, { color: bandColor[bandFor(clean)] }]}>Clean {clean}</Text>
                 </>
               )}
             </Text>
           )}
         </Line>
         <Line icon="history" title="Scan history" testID="restored-scans">
-          <Text style={styles.value}>{scans === 1 ? '1 scan' : `${scans} scans`}</Text>
+          <Text kind="body" style={styles.value}>{scans === 1 ? '1 scan' : `${scans} scans`}</Text>
         </Line>
         <Line icon="ban" title="Avoid list" testID="restored-avoid">
-          <Text style={styles.value} numberOfLines={2}>
+          <Text kind="body" style={styles.value} lines={2}>
             {avoiding.length ? avoiding.join(', ') : 'None'}
           </Text>
         </Line>
@@ -73,12 +74,26 @@ export default function WelcomeBack() {
   );
 }
 
+/**
+ * One thing that came back: its name, and its value on the right. At the accessibility sizes the
+ * value goes under the name, so neither breaks mid-word.
+ */
 function Line({ icon, title, first, children, testID }: { icon: IconName; title: string; first?: boolean; children: React.ReactNode; testID?: string }) {
+  const big = useAccessibilityText();
   return (
     <Row first={first} height={58} testID={testID}>
       <TintIcon icon={icon} color={colors.good} alpha={0.16} size={36} iconSize={18} strokeWidth={2.2} />
-      <Text style={[type.rowTitle, styles.label]}>{title}</Text>
-      <View style={styles.right}>{children}</View>
+      {big ? (
+        <View style={styles.stacked}>
+          <Text kind="body" style={type.rowTitle}>{title}</Text>
+          {children}
+        </View>
+      ) : (
+        <>
+          <Text kind="body" style={[type.rowTitle, styles.label]}>{title}</Text>
+          <View style={styles.right}>{children}</View>
+        </>
+      )}
     </Row>
   );
 }
@@ -93,6 +108,7 @@ const styles = StyleSheet.create({
   cardSmall: { marginTop: 24 },
   label: { flexShrink: 0 },
   right: { flex: 1, minWidth: 0, alignItems: 'flex-end' },
+  stacked: { flex: 1, minWidth: 0, alignItems: 'flex-start' },
   value: { fontFamily: fonts.manrope700, fontSize: 15, color: colors.muted, fontVariant: ['tabular-nums'], textAlign: 'right' },
   strong: { fontFamily: fonts.manrope800 },
 });

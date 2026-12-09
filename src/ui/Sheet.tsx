@@ -10,7 +10,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   View,
   useWindowDimensions,
 } from 'react-native';
@@ -20,6 +19,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IconButton } from './components';
 import { colors, fonts, layout, type, unbounded } from './theme';
 import { nav } from './nav';
+import { Text } from './Text';
 
 /**
  * `fill`: the sheet reaches up to just under the status bar (How this score works, Report).
@@ -104,10 +104,10 @@ export function SheetHead({
   return (
     <View style={styles.head}>
       <View style={styles.headText}>
-        <Text style={styles.title} accessibilityRole="header">
+        <Text kind="title" style={styles.title} accessibilityRole="header">
           {title}
         </Text>
-        {sub ? <Text style={[type.secondary, { marginTop: 4 }]}>{sub}</Text> : null}
+        {sub ? <Text kind="body" style={[type.secondary, { marginTop: 4 }]}>{sub}</Text> : null}
       </View>
       <IconButton
         icon="close"
@@ -133,7 +133,7 @@ export function SheetLink({ label, onPress, disabled, testID }: { label: string;
       testID={testID}
       style={({ pressed }) => [styles.link, (pressed || disabled) && { opacity: 0.6 }]}
     >
-      <Text style={styles.linkText}>{label}</Text>
+      <Text kind="body" style={styles.linkText}>{label}</Text>
     </Pressable>
   );
 }

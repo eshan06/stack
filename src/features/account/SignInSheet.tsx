@@ -7,7 +7,7 @@
  *   in here from Welcome.
  * Each is its own route, behind its own gate: Profile's in the app, Welcome's in onboarding.
  */
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useRestore } from '../onboarding/useRestore';
 import { Sheet } from '../../ui/Sheet';
@@ -17,6 +17,7 @@ import { SAVE_LINE } from './accountCopy';
 import { SignInButtons } from './SignInButtons';
 import { useSignIn } from './useSignIn';
 import { nav } from '../../ui/nav';
+import { Text } from '../../ui/Text';
 
 export function SignInSheet({ from }: { from: 'profile' | 'welcome' }) {
   const welcome = from === 'welcome';
@@ -37,10 +38,10 @@ export function SignInSheet({ from }: { from: 'profile' | 'welcome' }) {
       testID="sign-in-sheet"
       toast={<Toast message={toast ?? restore.toast} bottom={12} />}
     >
-      <Text style={styles.title} accessibilityRole="header">
+      <Text kind="title" style={styles.title} accessibilityRole="header">
         {welcome ? 'Get your stack back.' : 'Save your progress.'}
       </Text>
-      <Text style={[type.body, styles.sub]}>{welcome ? 'Sign in the same way you did before.' : SAVE_LINE}</Text>
+      <Text kind="body" style={[type.body, styles.sub]}>{welcome ? 'Sign in the same way you did before.' : SAVE_LINE}</Text>
       <View style={styles.buttons}>
         <SignInButtons busy={busy || restore.restoring} onPress={signIn} />
       </View>
@@ -52,7 +53,7 @@ export function SignInSheet({ from }: { from: 'profile' | 'welcome' }) {
         testID={welcome ? 'restore' : 'not-now'}
         style={({ pressed }) => [styles.link, (pressed || restore.restoring) && { opacity: 0.6 }]}
       >
-        <Text style={styles.linkText}>{welcome ? (restore.restoring ? 'Restoring' : 'Restore a purchase instead') : 'Not now'}</Text>
+        <Text kind="body" style={styles.linkText}>{welcome ? (restore.restoring ? 'Restoring' : 'Restore a purchase instead') : 'Not now'}</Text>
       </Pressable>
     </Sheet>
   );

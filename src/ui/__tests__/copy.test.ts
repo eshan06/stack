@@ -13,6 +13,7 @@ import {
   gainsLine,
   gapsLine,
   keepHyphens,
+  keepTogether,
   lookupErrorBody,
   missingList,
   per100,
@@ -156,5 +157,24 @@ describe('lookupErrorBody', () => {
   it('blames Open Food Facts only for its shared limit, and the visitor for their own', () => {
     expect(lookupErrorBody(false)).toBe("Open Food Facts allows 15 lookups a minute for everyone on stack, and they're used up.");
     expect(lookupErrorBody(true)).toBe("That's a lot of lookups in one minute. Give it a minute, then try again.");
+  });
+});
+
+describe('keepTogether', () => {
+  it('keeps each amount on one line with its unit', () => {
+    expect(keepTogether('607 kcal per 100 g')).toBe('607\u00A0kcal per 100\u00A0g');
+    expect(keepTogether('its sugars per 100 mL, so I won\'t guess')).toBe('its sugars per 100\u00A0mL, so I won\'t guess');
+    expect(keepTogether('893 mg sodium, 2.5 g leucine, 400 IU')).toBe('893\u00A0mg sodium, 2.5\u00A0g leucine, 400\u00A0IU');
+  });
+
+  it('keeps a dye with its number, and acesulfame K whole', () => {
+    expect(keepTogether('In 1 of 3 products · Red 40, Yellow 5')).toBe('In 1 of 3 products · Red\u00A040, Yellow\u00A05');
+    expect(keepTogether('sucralose, acesulfame K')).toBe('sucralose, acesulfame\u00A0K');
+    expect(keepTogether('Red No. 3')).toBe('Red No. 3');
+  });
+
+  it('leaves counts and words alone', () => {
+    expect(keepTogether('30 scans in these 4 weeks')).toBe('30 scans in these 4 weeks');
+    expect(keepTogether('5 grams, 3 gummies')).toBe('5 grams, 3 gummies');
   });
 });

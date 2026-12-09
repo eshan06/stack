@@ -16,7 +16,7 @@
  */
 import { useNavigation, type NativeStackNavigationProp } from 'expo-router';
 import { memo, useEffect, useState } from 'react';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -44,6 +44,7 @@ import { Icon } from '../../ui/Icon';
 import { Mascot } from '../../ui/Mascot';
 import { colors, fonts, type, unbounded, unboundedFigures } from '../../ui/theme';
 import { nav } from '../../ui/nav';
+import { Text, useAccessibilityText } from '../../ui/Text';
 
 export default function YourPlan() {
   const [phase, setPhase] = useState<'building' | 'ready'>('building');
@@ -139,10 +140,10 @@ function Building({ onDone }: { onDone: () => void }) {
         <Mascot width={small ? 72 : 96} face="down" />
       </View>
       <View accessible accessibilityRole="header" accessibilityLabel={`Building your stack. ${pct}%`}>
-        <Text style={[styles.pct, small && styles.pctSmall]} testID="building-pct">
+        <Text kind="score" style={[styles.pct, small && styles.pctSmall]} testID="building-pct">
           {pct}%
         </Text>
-        <Text style={styles.buildingTitle}>Building your stack.</Text>
+        <Text kind="title" style={styles.buildingTitle}>Building your stack.</Text>
       </View>
       <View
         style={[styles.buildBar, small && styles.buildBarSmall]}
@@ -153,7 +154,7 @@ function Building({ onDone }: { onDone: () => void }) {
       >
         <Animated.View style={[styles.buildFill, bar]} />
       </View>
-      <Text style={[type.secondary, styles.caption, small && styles.captionSmall]}>{"Reading labels so you don't have to."}</Text>
+      <Text kind="body" style={[type.secondary, styles.caption, small && styles.captionSmall]}>{"Reading labels so you don't have to."}</Text>
       <Card style={[styles.buildingCard, small && styles.buildingCardSmall]}>
         {rows.map((r, i) => (
           <BuildRow key={r.key} row={r} first={i === 0} state={rowState(i, rows.length, pct)} index={i} count={rows.length} progress={progress} />
@@ -203,8 +204,8 @@ const BuildRow = memo(function BuildRow({
         <View style={styles.laterMark} />
       )}
       <View style={styles.rowText}>
-        <Text style={[type.rowTitle, state === 'later' && styles.later]}>{row.title}</Text>
-        <Text style={[type.secondary, styles.rowDetail]}>{detail}</Text>
+        <Text kind="body" style={[type.rowTitle, state === 'later' && styles.later]}>{row.title}</Text>
+        <Text kind="body" style={[type.secondary, styles.rowDetail]}>{detail}</Text>
       </View>
     </View>
   );
@@ -248,6 +249,7 @@ function Ready({ progress, onNext }: { progress: number; onNext: () => void }) {
   const target = planTarget(estimate);
   // A phone as short as an SE (Welcome's rule) tightens the spacing so nothing hides under the footer.
   const small = useWindowDimensions().height < 740;
+  const big = useAccessibilityText();
 
   return (
     <Frame
@@ -260,13 +262,13 @@ function Ready({ progress, onNext }: { progress: number; onNext: () => void }) {
         <View style={styles.readyMark}>
           <Icon name="check" size={22} color={colors.background} strokeWidth={3} />
         </View>
-        <Text style={[type.screenTitle, styles.center, styles.readyTitle]} accessibilityRole="header">
+        <Text kind="title" style={[type.screenTitle, styles.center, styles.readyTitle]} accessibilityRole="header">
           Your plan is ready.
         </Text>
         {why ? (
-          <Text style={[type.body, styles.why, small && styles.whySmall]} lineBreakStrategyIOS="push-out" testID="plan-why">
+          <Text kind="body" style={[type.body, styles.why, small && styles.whySmall]} lineBreakStrategyIOS="push-out" testID="plan-why">
             {why.before}
-            <Text style={styles.whyBold}>{why.bold}</Text>
+            <Text kind="body" style={styles.whyBold}>{why.bold}</Text>
             {why.after}
           </Text>
         ) : null}
@@ -278,25 +280,25 @@ function Ready({ progress, onNext }: { progress: number; onNext: () => void }) {
             testID="plan-target"
           >
             <Card style={styles.heroCard}>
-              <Text style={[type.label, styles.center]}>{"YOUR STACK'S CLEAN SCORE"}</Text>
+              <Text kind="label" style={[type.label, styles.center]}>{"YOUR STACK'S CLEAN SCORE"}</Text>
               <View style={styles.heroRow}>
-                <View style={styles.heroSide}>
-                  <Text style={[styles.heroNumber, { color: colors.caution }]}>{target.before}</Text>
-                  <Text style={[type.secondary, styles.heroCaption]}>Typical today</Text>
+                <View style={[styles.heroSide, big && styles.heroSideBig]}>
+                  <Text kind="score" style={[styles.heroNumber, { color: colors.caution }]}>{target.before}</Text>
+                  <Text kind="body" style={[type.secondary, styles.heroCaption, big && styles.center]}>Typical today</Text>
                 </View>
                 <View style={styles.heroArrow}>
                   <Icon name="arrow" size={22} color={colors.muted} strokeWidth={2.2} />
                 </View>
-                <View style={styles.heroSide}>
-                  <Text style={[styles.heroNumber, { color: colors.good }]}>{target.after}</Text>
-                  <Text style={[type.secondary, styles.heroCaption]}>Yours by {target.by}</Text>
+                <View style={[styles.heroSide, big && styles.heroSideBig]}>
+                  <Text kind="score" style={[styles.heroNumber, { color: colors.good }]}>{target.after}</Text>
+                  <Text kind="body" style={[type.secondary, styles.heroCaption, big && styles.center]}>Yours by {target.by}</Text>
                 </View>
               </View>
-              <Text style={[type.secondary, styles.center, styles.heroSwaps]}>{target.swaps}</Text>
+              <Text kind="body" style={[type.secondary, styles.center, styles.heroSwaps]}>{target.swaps}</Text>
             </Card>
           </View>
         ) : null}
-        <Text style={[type.label, styles.planLabel, small && styles.planLabelSmall]}>{"WHAT YOU TOLD ME, WHAT I'LL DO"}</Text>
+        <Text kind="label" style={[type.label, styles.planLabel, small && styles.planLabelSmall]}>{"WHAT YOU TOLD ME, WHAT I'LL DO"}</Text>
         <Card style={styles.planCard}>
           {rows.map((r, i) => (
             <View
@@ -308,8 +310,8 @@ function Ready({ progress, onNext }: { progress: number; onNext: () => void }) {
             >
               <TintIcon icon={r.icon} color={TONE[r.color]} alpha={0.16} size={36} iconSize={18} strokeWidth={2.2} />
               <View style={styles.rowText}>
-                <Text style={type.rowTitle}>{r.said}</Text>
-                <Text style={[type.secondary, styles.planDetail]}>{r.does}</Text>
+                <Text kind="body" style={type.rowTitle}>{r.said}</Text>
+                <Text kind="body" style={[type.secondary, styles.planDetail]}>{r.does}</Text>
               </View>
             </View>
           ))}
@@ -354,6 +356,8 @@ const styles = StyleSheet.create({
   heroCard: { paddingTop: 16, paddingBottom: 15, paddingHorizontal: 16 },
   heroRow: { marginTop: 10, flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-start', gap: 18 },
   heroSide: { alignItems: 'center' },
+  // At the accessibility sizes each side takes half the card, so its caption wraps inside it.
+  heroSideBig: { flex: 1 },
   heroArrow: { marginTop: 11 },
   heroNumber: { ...unboundedFigures(44, 44, -1.76), fontVariant: ['tabular-nums'] },
   heroCaption: { marginTop: 6 },

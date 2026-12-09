@@ -1,8 +1,9 @@
 /** How a notification will look (approved M6 board 7, M7 board 1): the app's icon, its name, the time, the text. */
-import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { Mascot } from '../../ui/Mascot';
 import { colors, fonts, type } from '../../ui/theme';
+import { Text } from '../../ui/Text';
 
 export function NotificationPreview({
   title,
@@ -27,11 +28,11 @@ export function NotificationPreview({
       </View>
       <View style={styles.text}>
         <View style={styles.head}>
-          <Text style={styles.app}>stack</Text>
-          <Text style={[type.secondary, styles.when]}>{when}</Text>
+          <Text kind="body" style={styles.app}>stack</Text>
+          <Text kind="body" style={[type.secondary, styles.when]}>{when}</Text>
         </View>
-        <Text style={styles.title}>{title}</Text>
-        <Text style={styles.body}>{body}</Text>
+        <Text kind="body" style={styles.title}>{title}</Text>
+        <Text kind="body" style={styles.body}>{body}</Text>
       </View>
     </View>
   );

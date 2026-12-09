@@ -56,7 +56,7 @@ name: Sign in, back up, sign out, bring it back, delete
 - extendedWaitUntil:
     visible:
       id: account-backed-up
-      text: "Backed up today at \\d{1,2}:\\d\\d [AP]M"
+      text: "Backed up today at \\d{1,2}:\\d\\d\\h[AP]M"
     timeout: 15000
 - assertNotVisible: ".*No account, no sign-up.*"
 
@@ -69,7 +69,7 @@ name: Sign in, back up, sign out, bring it back, delete
       READY: "/account"
 - assertVisible:
     id: account-status
-    text: "Backed up\\. Today at \\d{1,2}:\\d\\d [AP]M\\. Your stack, scan history, avoid list and settings\\."
+    text: "Backed up\\. Today at \\d{1,2}:\\d\\d\\h[AP]M\\. Your stack, scan history, avoid list and settings\\."
 - assertVisible: "Backs up after every change"
 - tapOn:
     id: sign-out

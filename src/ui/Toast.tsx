@@ -4,12 +4,13 @@
  * the wait.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 
 import { TintIcon } from './components';
 import type { IconName } from './Icon';
-import { colors, fonts, layout, type } from './theme';
+import { colors, fonts, layout, pillBox, type } from './theme';
+import { Text } from './Text';
 
 export type ToastMessage = {
   title: string;
@@ -49,8 +50,8 @@ export function Toast({ message, bottom, testID = 'toast' }: { message: (ToastMe
       <TintIcon icon={message.icon} color={message.color} alpha={0.18} size={36} iconSize={18} strokeWidth={2.6} />
       <View style={styles.text}>
         {/* Both lines wrap, never truncate: the detail can run long on a narrow phone or at a large text size. */}
-        <Text style={type.rowTitle}>{message.title}</Text>
-        <Text style={[type.secondary, styles.tabular]}>{message.detail}</Text>
+        <Text kind="body" style={type.rowTitle}>{message.title}</Text>
+        <Text kind="body" style={[type.secondary, styles.tabular]}>{message.detail}</Text>
       </View>
       {message.action ? (
         <Pressable
@@ -60,7 +61,7 @@ export function Toast({ message, bottom, testID = 'toast' }: { message: (ToastMe
           testID={`${testID}-action`}
           style={({ pressed }) => [styles.action, pressed && { opacity: 0.7 }]}
         >
-          <Text style={styles.actionText}>{message.action.label}</Text>
+          <Text kind="body" style={styles.actionText}>{message.action.label}</Text>
         </Pressable>
       ) : null}
     </Animated.View>
@@ -89,6 +90,6 @@ const styles = StyleSheet.create({
   },
   text: { flex: 1, minWidth: 0 },
   tabular: { fontVariant: ['tabular-nums'] },
-  action: { height: 36, paddingHorizontal: 14, borderRadius: 999, backgroundColor: 'rgba(242,241,238,0.10)', justifyContent: 'center' },
+  action: { ...pillBox(36, { fontSize: 14 }), paddingHorizontal: 14, borderRadius: 999, backgroundColor: 'rgba(242,241,238,0.10)', justifyContent: 'center' },
   actionText: { fontFamily: fonts.manrope800, fontSize: 14, color: colors.text },
 });

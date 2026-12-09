@@ -5,7 +5,7 @@
  */
 import { useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { buildMethodology } from '../../core/methodology';
 import type { SafetyCheck, LabelLine, CaffeineMeter } from '../../core/safety';
@@ -19,14 +19,16 @@ import { Dot, PressRow } from '../../ui/parts';
 import { Sheet, sheetType } from '../../ui/Sheet';
 import { colors, fonts, type, unbounded } from '../../ui/theme';
 import { nav } from '../../ui/nav';
+import { Text, useAccessibilityText } from '../../ui/Text';
 
 const TONE = { pass: colors.good, caution: colors.caution, fail: colors.bad } as const;
 
 function Section({ label, aside, first }: { label: string; aside?: string; first?: boolean }) {
+  const big = useAccessibilityText();
   return (
-    <View style={[styles.section, first && { marginTop: 16 }]}>
-      <Text style={type.label}>{label}</Text>
-      {aside ? <Text style={[type.secondary, styles.aside]}>{aside}</Text> : null}
+    <View style={[styles.section, big && styles.sectionWrap, first && { marginTop: 16 }]}>
+      <Text kind="label" style={type.label}>{label}</Text>
+      {aside ? <Text kind="body" style={[type.secondary, styles.aside]}>{aside}</Text> : null}
     </View>
   );
 }
@@ -35,7 +37,7 @@ function Section({ label, aside, first }: { label: string; aside?: string; first
 function Line({ line, first, link, mark = true }: { line: LabelLine; first: boolean; link?: Source; mark?: boolean }) {
   const lead = line.tone === 'fail' && !line.value ? <Dot color={colors.bad} /> : null;
   const right = line.value ? (
-    <Text style={[styles.value, line.tone && line.tone !== 'pass' ? { color: TONE[line.tone] } : null]}>{line.value}</Text>
+    <Text kind="body" style={[styles.value, line.tone && line.tone !== 'pass' ? { color: TONE[line.tone] } : null]}>{line.value}</Text>
   ) : link ? (
     <Icon name="external" size={16} color={colors.muted} />
   ) : line.tone === 'pass' && mark ? (
@@ -51,8 +53,8 @@ function Line({ line, first, link, mark = true }: { line: LabelLine; first: bool
     >
       {lead}
       <View style={styles.text}>
-        <Text style={type.rowTitle}>{line.title}</Text>
-        {line.detail ? <Text style={type.secondary}>{line.detail}</Text> : null}
+        <Text kind="body" style={type.rowTitle}>{line.title}</Text>
+        {line.detail ? <Text kind="body" style={type.secondary}>{line.detail}</Text> : null}
       </View>
       {right}
     </PressRow>
@@ -63,11 +65,11 @@ function Step({ n, title, detail, first }: { n: number; title: string; detail: s
   return (
     <PressRow first={first} height={58}>
       <View style={styles.stepNum}>
-        <Text style={styles.stepNumText}>{n}</Text>
+        <Text kind="chart" style={styles.stepNumText}>{n}</Text>
       </View>
       <View style={styles.text}>
-        <Text style={type.rowTitle}>{title}</Text>
-        {detail ? <Text style={type.secondary}>{detail}</Text> : null}
+        <Text kind="body" style={type.rowTitle}>{title}</Text>
+        {detail ? <Text kind="body" style={type.secondary}>{detail}</Text> : null}
       </View>
     </PressRow>
   );
@@ -78,11 +80,14 @@ function Meter({ meter, color, servingWord }: { meter: CaffeineMeter; color: str
   const max = meter.failAtMg / 0.8;
   const pct = (mg: number) => `${Math.min(100, (mg / max) * 100)}%` as const;
   const extra = meter.unknown > 0 ? `, plus ${meter.unknown} with no amount` : '';
+  // The scale's numbers are drawn on the meter: they grow a little with the text size, stay on one
+  // line, and the scale gets the height they need.
+  const big = useAccessibilityText();
   return (
     <View style={styles.meter}>
       <View style={styles.meterHead}>
-        <Text style={[styles.meterMg, { color }]}>{meter.mg} mg</Text>
-        <Text style={[type.secondary, styles.meterSub]}>
+        <Text kind="display" style={[styles.meterMg, { color }]}>{meter.mg} mg</Text>
+        <Text kind="body" style={[type.secondary, styles.meterSub]}>
           a {servingWord}
           {extra}
         </Text>
@@ -104,10 +109,14 @@ function Meter({ meter, color, servingWord }: { meter: CaffeineMeter; color: str
         <View style={[styles.tick, { left: pct(meter.passBelowMg), backgroundColor: colors.muted }]} />
         <View style={[styles.tick, { left: pct(meter.failAtMg), backgroundColor: colors.text }]} />
       </View>
-      <View style={styles.scale} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <Text style={[styles.scaleText, { left: 0 }]}>0</Text>
-        <Text style={[styles.scaleText, styles.scaleMid, { left: pct(meter.passBelowMg) }]}>{meter.passBelowMg}</Text>
-        <Text style={[styles.scaleText, styles.scaleMid, { left: pct(meter.failAtMg), color: colors.text, width: 70, marginLeft: -35 }]}>
+      <View style={[styles.scale, big && styles.scaleBig]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Text kind="chart" numberOfLines={1} style={[styles.scaleText, { left: 0 }]}>0</Text>
+        <Text kind="chart" numberOfLines={1} style={[styles.scaleText, styles.scaleMid, { left: pct(meter.passBelowMg) }]}>{meter.passBelowMg}</Text>
+        <Text
+          kind="chart"
+          numberOfLines={1}
+          style={[styles.scaleText, styles.scaleMid, { left: pct(meter.failAtMg), color: colors.text }, big ? styles.scaleWideBig : styles.scaleWide]}
+        >
           {meter.failAtMg} a day
         </Text>
       </View>
@@ -138,8 +147,8 @@ function ReportLink({ code }: { code: string | null }) {
       testID="report-check"
     >
       <Icon name="flag" size={14} color={colors.muted} strokeWidth={2.2} />
-      <Text style={type.secondary}>
-        Something look wrong? <Text style={styles.reportLink}>Report it</Text>
+      <Text kind="body" style={type.secondary}>
+        Something look wrong? <Text kind="body" style={styles.reportLink}>Report it</Text>
       </Text>
     </Pressable>
   );
@@ -160,7 +169,7 @@ function CheckBody({ check, labelRef, servingWord, code }: { check: SafetyCheck;
     const linkFor = (l: LabelLine) => check.links.find((s) => s.title === l.title);
     return (
       <>
-        {check.note ? <Text style={[styles.why, styles.lead]}>{check.note}</Text> : null}
+        {check.note ? <Text kind="body" style={[styles.why, styles.lead]}>{check.note}</Text> : null}
         <Section label={check.status === 'published' ? 'PUBLISHED RESULTS' : 'WHERE WE LOOK'} />
         <Card style={styles.card}>
           {check.lines.map((l, i) => (
@@ -170,11 +179,11 @@ function CheckBody({ check, labelRef, servingWord, code }: { check: SafetyCheck;
         {check.steps?.length ? (
           <>
             <Section label="WANT TO KNOW?" />
-            <Text style={styles.muted}>{check.steps[0].title}</Text>
+            <Text kind="body" style={styles.muted}>{check.steps[0].title}</Text>
           </>
         ) : null}
         <Section label="HOW WE RATE IT" />
-        <Text style={styles.muted}>{check.why}</Text>
+        <Text kind="body" style={styles.muted}>{check.why}</Text>
         <Sources sources={sources} />
         <ReportLink code={code} />
       </>
@@ -187,11 +196,11 @@ function CheckBody({ check, labelRef, servingWord, code }: { check: SafetyCheck;
       {check.meter ? <Meter meter={check.meter} color={statusColor(check.status)} servingWord={servingWord} /> : null}
       <Section label="ON THIS LABEL" aside={labelRef} first={!check.meter} />
       {lines}
-      {check.id === 'certification' && check.status === 'pass' && check.note ? <Text style={styles.muted}>{check.note}</Text> : null}
+      {check.id === 'certification' && check.status === 'pass' && check.note ? <Text kind="body" style={styles.muted}>{check.note}</Text> : null}
       {check.authority ? (
         <>
           <Section label="WHAT FDA SAYS" />
-          <Text style={styles.why}>{check.authority}</Text>
+          <Text kind="body" style={styles.why}>{check.authority}</Text>
         </>
       ) : null}
       {check.steps?.length ? (
@@ -219,7 +228,7 @@ function CheckBody({ check, labelRef, servingWord, code }: { check: SafetyCheck;
         <Sources sources={check.links} label="CHECK ANYWAY" aside={check.note} />
       ) : null}
       <Section label="HOW WE RATE IT" />
-      <Text style={styles.why}>{check.why}</Text>
+      <Text kind="body" style={styles.why}>{check.why}</Text>
       <Sources sources={sources} />
       {failed ? <ReportLink code={code} /> : null}
     </>
@@ -240,7 +249,7 @@ export default function CheckDetail() {
       <View style={styles.head}>
         {status ? <StatusIcon status={status} size={44} iconSize={22} /> : null}
         <View style={styles.text}>
-          <Text style={sheetType.title} accessibilityRole="header">
+          <Text kind="title" style={sheetType.title} accessibilityRole="header">
             {method.title}
           </Text>
           {status ? (
@@ -248,7 +257,7 @@ export default function CheckDetail() {
               <StatusBadge status={status} />
             </View>
           ) : (
-            <Text style={[type.secondary, { marginTop: 4 }]}>{method.sub}</Text>
+            <Text kind="body" style={[type.secondary, { marginTop: 4 }]}>{method.sub}</Text>
           )}
         </View>
         <IconButton icon="close" label="Close" size={40} iconSize={18} strokeWidth={2.2} onPress={() => nav.back()} testID="sheet-close" />
@@ -264,7 +273,7 @@ export default function CheckDetail() {
       ) : (
         <>
           <Section label="HOW WE RATE IT" />
-          <Text style={styles.why}>{method.body}</Text>
+          <Text kind="body" style={styles.why}>{method.body}</Text>
           <Sources sources={method.sources} />
         </>
       )}
@@ -277,6 +286,8 @@ const styles = StyleSheet.create({
   text: { flex: 1, minWidth: 0 },
   badge: { marginTop: 6, flexDirection: 'row' },
   section: { marginTop: 18, flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 },
+  // At the accessibility sizes the note goes under a label too long to share its line.
+  sectionWrap: { flexWrap: 'wrap' },
   aside: { fontSize: 12, flexShrink: 1, textAlign: 'right' },
   card: { marginTop: 8 },
   value: { fontFamily: fonts.manrope800, fontSize: 14, color: colors.text, fontVariant: ['tabular-nums'] },
@@ -298,6 +309,10 @@ const styles = StyleSheet.create({
   hatch: { width: 3, height: 14, marginTop: -3, opacity: 0.75, transform: [{ rotate: '45deg' }] },
   tick: { position: 'absolute', top: -4, width: 2, height: 16, marginLeft: -1 },
   scale: { marginTop: 6, height: 16 },
+  // 12 grown by the chart cap (1.35) on its line.
+  scaleBig: { height: 24 },
   scaleText: { position: 'absolute', fontFamily: fonts.manrope700, fontSize: 12, color: colors.muted, fontVariant: ['tabular-nums'] },
   scaleMid: { width: 40, marginLeft: -20, textAlign: 'center' },
+  scaleWide: { width: 70, marginLeft: -35 },
+  scaleWideBig: { width: 90, marginLeft: -45 },
 });
