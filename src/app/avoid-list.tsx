@@ -3,7 +3,6 @@
  * grade. Each pick takes points off this user's own Clean score, never the standard one.
  * The sweetener rule from the standard score can be switched off here too. Device only.
  */
-import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { CleanRule } from '../core/rules';
@@ -12,6 +11,7 @@ import { Card } from '../ui/components';
 import { Page } from '../ui/Page';
 import { GradeMini, Toggle } from '../ui/parts';
 import { colors, fonts, type } from '../ui/theme';
+import { nav } from '../ui/nav';
 
 function AvoidRow({ rule, first }: { rule: CleanRule; first: boolean }) {
   const { isAvoiding, setAvoid } = useAppState();
@@ -22,7 +22,7 @@ function AvoidRow({ rule, first }: { rule: CleanRule; first: boolean }) {
       <Pressable
         accessibilityRole="button"
         accessibilityHint="Opens why it is on the list and its sources"
-        onPress={() => router.push({ pathname: '/rule/[id]', params: { id: rule.id } })}
+        onPress={() => nav.push({ pathname: '/rule/[id]', params: { id: rule.id } })}
         style={({ pressed }) => [styles.text, pressed && { opacity: 0.6 }]}
         testID={`avoid-info-${rule.id}`}
       >

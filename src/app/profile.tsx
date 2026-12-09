@@ -3,7 +3,6 @@
  * opens Subscription, the avoid list, the method, reporting a problem, where data comes from,
  * privacy and terms, and deleting the phone's data.
  */
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -20,6 +19,7 @@ import { Mascot } from '../ui/Mascot';
 import { Page } from '../ui/Page';
 import { Chevron, NavRow, PressRow } from '../ui/parts';
 import { type } from '../ui/theme';
+import { nav } from '../ui/nav';
 
 export default function Profile() {
   const { rules, isAvoiding } = useAppState();
@@ -43,7 +43,7 @@ export default function Profile() {
     <Page title="Profile" back="Back" testID="profile">
       <ScanLogProbe />
       <Card style={styles.intro}>
-        <PressRow first onPress={() => router.push('/subscription')} label={`${plan.title}. ${plan.detail} Opens Subscription`} testID="open-subscription" style={styles.introRow}>
+        <PressRow first onPress={() => nav.push('/subscription')} label={`${plan.title}. ${plan.detail} Opens Subscription`} testID="open-subscription" style={styles.introRow}>
           <Mascot width={52} face="shades" />
           <View style={styles.text}>
             <Text style={type.rowTitle}>{plan.title}</Text>
@@ -61,7 +61,7 @@ export default function Profile() {
           title="Avoid list"
           detail={avoidDetail}
           value={changes ? `${changes} on` : 'None'}
-          onPress={() => router.push('/avoid-list')}
+          onPress={() => nav.push('/avoid-list')}
           testID="open-avoid-list"
         />
       </Card>
@@ -73,14 +73,14 @@ export default function Profile() {
           icon="book"
           title="How we score"
           detail={`Method v${methodVersion(rules)}, public`}
-          onPress={() => router.push('/methodology')}
+          onPress={() => nav.push('/methodology')}
           testID="open-method"
         />
         <NavRow
           icon="flag"
           title="Report a problem"
           detail="Wrong data or a score you doubt"
-          onPress={() => router.push('/report')}
+          onPress={() => nav.push('/report')}
         />
       </Card>
 
@@ -91,13 +91,13 @@ export default function Profile() {
           icon="database"
           title="Where data comes from"
           detail="USDA, Open Food Facts, NIH"
-          onPress={() => router.push({ pathname: '/methodology', params: { at: 'data' } })}
+          onPress={() => nav.push({ pathname: '/methodology', params: { at: 'data' } })}
         />
         <NavRow
           icon="shield"
           title="Privacy, terms and disclosures"
           detail="What leaves this phone, and why"
-          onPress={() => router.push('/legal')}
+          onPress={() => nav.push('/legal')}
           testID="open-legal"
         />
         <NavRow
@@ -105,7 +105,7 @@ export default function Profile() {
           icon="trash"
           title="Delete my data"
           detail="Avoid list, settings and scan history"
-          onPress={() => router.push('/delete-data')}
+          onPress={() => nav.push('/delete-data')}
           testID="delete-data"
         />
       </Card>

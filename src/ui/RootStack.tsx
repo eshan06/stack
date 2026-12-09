@@ -1,0 +1,126 @@
+/**
+ * Every route, behind the gate the Access state keeps (D7 A): Welcome and onboarding until it is
+ * done, the paywall until a plan is active, then the app. When the gate moves, the router leaves
+ * any screen no longer open for the first screen of what is (`home`).
+ *
+ * The native stack redraws for two things only: a navigation, which waits for the running fades
+ * (src/ui/nav.tsx), and a settled gate, which waits for them too. Nothing else in the Access state
+ * (a purchase committed, plans reloaded, the clock) reaches it, because a redraw in the middle of a
+ * fade drops and re-adds every screen's transition-progress listeners and iOS then warns
+ * "Sending `onAnimatedValueUpdate` with no listeners registered" (src/ui/nav.tsx).
+ */
+import { Stack } from 'expo-router';
+import { memo, useEffect, useState } from 'react';
+
+import { transitionEnded, transitionStarted, whenIdle } from '../core/transitions';
+import { useAccess } from '../data/Access';
+import type { Gate } from '../data/accessStore';
+import { colors } from './theme';
+
+/** Sheets draw over the screen under them and animate themselves. */
+const SHEETS = ['how/[code]', 'rule/[id]', 'check/[id]', 'report', 'delete-data'];
+/** The app itself: open once a plan is active. */
+const APP = [
+  'avoid-list',
+  'history',
+  'methodology',
+  'pick',
+  'profile',
+  'progress',
+  'share',
+  'label/capture',
+  'label/check',
+  'lookup/[code]',
+  'not-found/[code]',
+  'supplement/[key]',
+  'swaps/[key]/index',
+  'swaps/[key]/all',
+  'swaps/[key]/[code]',
+  'subscription',
+];
+/** Before onboarding is done. */
+const ONBOARDING = [
+  'welcome',
+  'onboarding/scan',
+  'onboarding/workouts',
+  'onboarding/weekly',
+  'onboarding/stopping',
+  'onboarding/take',
+  'onboarding/goal',
+  'onboarding/long-term',
+  'onboarding/plan',
+  'onboarding/result',
+];
+/** Open whatever the gate says: the reminder ask comes as a trial starts, and the paywall links here. */
+const ANYTIME = ['reminder', 'legal/index', 'legal/privacy', 'legal/terms', 'legal/what-leaves', 'legal/scores', 'legal/[topic]'];
+
+export function RootStack() {
+  return <GatedStack gate={useSettledGate(useAccess().gate)} />;
+}
+
+/** Redraws only when the settled gate moves. */
+export const GatedStack = memo(function GatedStack({ gate }: { gate: Gate }) {
+  // Where a screen that is not open sends you: the first screen of what is.
+  const home = gate === 'open' ? '/' : gate === 'welcome' ? '/welcome' : '/paywall';
+  return (
+    <Stack
+      screenListeners={{
+        transitionStart: (e) => transitionStarted(e.target),
+        transitionEnd: (e) => transitionEnded(e.target),
+      }}
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: colors.background },
+        animation: 'fade',
+      }}
+    >
+      <Stack.Protected guard={gate === 'open'} redirectTo={home}>
+        <Stack.Screen name="(tabs)" />
+        {/* Scan and result are full screens; say so, or a modal below them makes them modals. */}
+        <Stack.Screen name="scan" options={{ presentation: 'card' }} />
+        <Stack.Screen name="result/[code]" options={{ presentation: 'card' }} />
+        {SHEETS.map((name) => (
+          <Stack.Screen
+            key={name}
+            name={name}
+            options={{ presentation: 'transparentModal', animation: 'none', contentStyle: { backgroundColor: 'transparent' } }}
+          />
+        ))}
+        {APP.map((name) => (
+          <Stack.Screen key={name} name={name} />
+        ))}
+      </Stack.Protected>
+      <Stack.Protected guard={gate === 'welcome'} redirectTo={home}>
+        {ONBOARDING.map((name) => (
+          <Stack.Screen key={name} name={name} />
+        ))}
+      </Stack.Protected>
+      <Stack.Protected guard={gate !== 'open'} redirectTo={home}>
+        <Stack.Screen name="paywall" options={{ gestureEnabled: false }} />
+      </Stack.Protected>
+      {ANYTIME.map((name) => (
+        <Stack.Screen key={name} name={name} />
+      ))}
+    </Stack>
+  );
+});
+
+/**
+ * The gate as the router sees it: a change waits for the running screen transition to end, so a
+ * status that arrives mid-animation (a renewal, an expiry, a restore) never swaps screens out
+ * from under it (src/core/transitions.ts).
+ */
+export function useSettledGate(gate: Gate): Gate {
+  const [settled, setSettled] = useState(gate);
+  useEffect(() => {
+    if (gate === settled) return;
+    let live = true;
+    void whenIdle(() => {
+      if (live) setSettled(gate);
+    });
+    return () => {
+      live = false;
+    };
+  }, [gate, settled]);
+  return settled;
+}

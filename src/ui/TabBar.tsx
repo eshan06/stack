@@ -3,13 +3,13 @@
  * separate 60 px scan button on the right. Both float over the screen; screens leave room
  * under their content with `TAB_BAR_SPACE` and fade into the background behind it.
  */
-import { router } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from './Icon';
 import { colors, fonts, layout } from './theme';
+import { nav } from './nav';
 
 const TABS: Record<string, { id: string; label: string; icon: IconName }> = {
   index: { id: 'home', label: 'Home', icon: 'home' },
@@ -65,7 +65,7 @@ export function TabBar({ state, navigateToTab }: Pick<BottomTabBarProps, 'state'
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Scan a product"
-        onPress={() => router.push('/scan')}
+        onPress={() => nav.push('/scan')}
         testID="open-scanner"
         style={({ pressed }) => [styles.scan, pressed && { opacity: 0.85 }]}
       >

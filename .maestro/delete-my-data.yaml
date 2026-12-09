@@ -6,8 +6,6 @@ name: Delete my data empties the scan log
 ---
 - launchApp:
     clearState: true
-    arguments:
-      stackE2E: "1"
     permissions:
       camera: allow
 - runFlow: subflows/unlock.yaml

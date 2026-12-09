@@ -11,7 +11,6 @@
  * the weekly target first, including what the swaps really save on prices when "Clean stuff
  * costs more" was picked. Back goes to "stack creates long-term results", past Building.
  */
-import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { Easing, FadeIn, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -28,6 +27,7 @@ import { Card, PillButton, TintIcon } from '../../ui/components';
 import { Icon } from '../../ui/Icon';
 import { Mascot } from '../../ui/Mascot';
 import { colors, fonts, tint, type, unbounded } from '../../ui/theme';
+import { nav } from '../../ui/nav';
 
 /** How long the bar takes to fill. */
 const BUILD_MS = 3000;
@@ -56,7 +56,7 @@ export default function YourPlan() {
       progress={plan.progress}
       onNext={() => {
         plan.advance();
-        router.push('/onboarding/result');
+        nav.push('/onboarding/result');
       }}
     />
   );
@@ -182,7 +182,7 @@ function Ready({ progress, onNext }: { progress: number; onNext: () => void }) {
   return (
     <Frame
       testID="onboarding-plan"
-      back={{ label: 'Back', onPress: () => router.back() }}
+      back={{ label: 'Back', onPress: () => nav.back() }}
       progress={progress}
       footer={<PillButton label="See my target" onPress={onNext} testID="next" />}
     >

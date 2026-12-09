@@ -2,7 +2,6 @@
  * Pieces of the swap screens, sized from the approved milestone 4 boards
  * (data/stack-m4-swaps/design: 1a, 2a, 2c, 3, 4a, 4b, 5 and 6).
  */
-import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -30,6 +29,7 @@ import {
   type ShownPick,
   type SwapSort,
 } from './swapCopy';
+import { nav } from '../../ui/nav';
 
 export const scoreColor = (score: number) => bandColor[bandFor(score)];
 
@@ -38,7 +38,7 @@ export function SwapTopBar({ title, back, right }: { title: string; back: string
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.topBar, { top: insets.top + 6 }]} pointerEvents="box-none">
-      <IconButton icon="back" label={back} strokeWidth={2.2} onPress={() => router.back()} testID="back" />
+      <IconButton icon="back" label={back} strokeWidth={2.2} onPress={() => nav.back()} testID="back" />
       <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>
         {title}
       </Text>

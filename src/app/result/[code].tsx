@@ -5,7 +5,7 @@
  * Every row opens its explanation.
  */
 import { LinearGradient } from 'expo-linear-gradient';
-import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -40,6 +40,7 @@ import { Badge, Chevron, Dot, Points, PressRow } from '../../ui/parts';
 import { bandColor, colors, fonts, layout, tint, type } from '../../ui/theme';
 import { useLayoutHeight } from '../../ui/useLayoutHeight';
 import { TopScrim } from '../../ui/TopScrim';
+import { nav, Redirect } from '../../ui/nav';
 
 type RowSpec = {
   key: string;
@@ -107,9 +108,9 @@ export default function ResultScreen() {
   // Bars, powders and shakes with a protein source have swaps; the pill opens them.
   const swapCategory = proteinFormOf(gains) ? swapCategoryFor(product) : null;
   const openHow = (tab: 'clean' | 'gains') =>
-    router.push({ pathname: '/how/[code]', params: { code: product.code, tab } });
+    nav.push({ pathname: '/how/[code]', params: { code: product.code, tab } });
   const openFlag = (f: CleanFinding) =>
-    router.push({ pathname: '/rule/[id]', params: { id: f.rule.id, code: product.code } });
+    nav.push({ pathname: '/rule/[id]', params: { id: f.rule.id, code: product.code } });
   const find = (id: string) => clean.findings.find((f) => f.rule.id === id);
 
   // The catch: what takes points off this user's score, biggest first, then notes.
@@ -339,7 +340,7 @@ export default function ResultScreen() {
         {swapCategory ? (
           <PillButton
             label={findLabel(swapCategory)}
-            onPress={() => router.push({ pathname: '/swaps/[key]', params: { key: product.code, kind: 'food' } })}
+            onPress={() => nav.push({ pathname: '/swaps/[key]', params: { key: product.code, kind: 'food' } })}
             onLayout={onPillLayout}
             testID="find-swap"
           />

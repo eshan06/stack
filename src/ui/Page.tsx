@@ -4,7 +4,6 @@
  * content scrolls beneath it, and the bottom edge fades into the background.
  */
 import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
 import type { ReactNode, RefObject } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { type AnimatedRef, useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
@@ -13,6 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IconButton } from './components';
 import { colors, layout, tint, type } from './theme';
 import { TopScrim } from './TopScrim';
+import { nav } from './nav';
 
 export function Page({
   title,
@@ -53,7 +53,7 @@ export function Page({
       </Animated.ScrollView>
       <TopScrim scrollY={scrollY} height={barTop + layout.iconButton + 28} solid={0.75} fadeOver={40} />
       <View style={[styles.bar, { top: barTop }]}>
-        <IconButton icon="back" label={back} strokeWidth={2.2} onPress={() => router.back()} testID="back" />
+        <IconButton icon="back" label={back} strokeWidth={2.2} onPress={() => nav.back()} testID="back" />
       </View>
       <LinearGradient
         pointerEvents="none"

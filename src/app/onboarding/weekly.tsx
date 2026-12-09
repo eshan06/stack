@@ -4,7 +4,6 @@
  * says it will keep count on Home. The target comes back on Building, leads the plan, is counted
  * to the result's date, and Home counts this week's labels toward it. The button is the usual Next.
  */
-import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -14,6 +13,7 @@ import { everySaid, weeklySaid } from '../../features/onboarding/answers';
 import { Frame, Says } from '../../features/onboarding/Frame';
 import { PickTile, WEEKLY_COPY, WeeklyIcon } from '../../features/onboarding/parts';
 import { useStep } from '../../features/onboarding/useStep';
+import { nav } from '../../ui/nav';
 import { PillButton } from '../../ui/components';
 import { Mascot } from '../../ui/Mascot';
 
@@ -30,7 +30,7 @@ export default function LabelsAWeek() {
   return (
     <Frame
       testID="onboarding-weekly"
-      back={{ label: 'Back', onPress: () => router.back() }}
+      back={{ label: 'Back', onPress: () => nav.back() }}
       progress={progress}
       footer={
         <PillButton
@@ -40,7 +40,7 @@ export default function LabelsAWeek() {
             if (weekly === null) return;
             setWeekly(weekly);
             advance();
-            router.push('/onboarding/stopping');
+            nav.push('/onboarding/stopping');
           }}
           testID="next"
         />

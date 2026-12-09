@@ -5,7 +5,7 @@
  * and the button that makes the swap: the store, or a web search.
  */
 import { LinearGradient } from 'expo-linear-gradient';
-import { Redirect, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
@@ -22,6 +22,7 @@ import { colors, fonts, layout, tint, type, unbounded } from '../../../ui/theme'
 import { useLayoutHeight } from '../../../ui/useLayoutHeight';
 import { TopScrim } from '../../../ui/TopScrim';
 import type { Swaps } from '../../../core/swaps';
+import { Redirect } from '../../../ui/nav';
 
 function PriceCard({ pick }: { pick: NonNullable<ShownPick['priced']> }) {
   const { entry } = pick;

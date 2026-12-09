@@ -3,7 +3,6 @@
  * kinds picked feed the estimate and become Home's "Start your stack" list; "Nothing yet" skips
  * both. The mascot asks, reading down the list, and says the kinds back as they are picked.
  */
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -13,6 +12,7 @@ import { everySaid, kindsSaid } from '../../features/onboarding/answers';
 import { Frame, Says } from '../../features/onboarding/Frame';
 import { KIND_COPY, KindSwatch, PickTile } from '../../features/onboarding/parts';
 import { useStep } from '../../features/onboarding/useStep';
+import { nav } from '../../ui/nav';
 import { PillButton, TintIcon } from '../../ui/components';
 import { Mascot } from '../../ui/Mascot';
 import { colors } from '../../ui/theme';
@@ -36,7 +36,7 @@ export default function WhatYouTake() {
   return (
     <Frame
       testID="onboarding-take"
-      back={{ label: 'Back', onPress: () => router.back() }}
+      back={{ label: 'Back', onPress: () => nav.back() }}
       progress={progress}
       footer={
         <PillButton
@@ -45,7 +45,7 @@ export default function WhatYouTake() {
           onPress={() => {
             setKinds(nothing ? [] : KINDS.filter((k) => kinds.includes(k)));
             advance();
-            router.push('/onboarding/goal');
+            nav.push('/onboarding/goal');
           }}
           testID="next"
         />

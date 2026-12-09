@@ -4,7 +4,6 @@
  * the bottom fade behind the tab bar.
  */
 import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -16,6 +15,7 @@ import { Mascot, type MascotFace } from '../../ui/Mascot';
 import { Chevron } from '../../ui/parts';
 import { Swatch, type SwatchForm } from '../../ui/Swatch';
 import { bandColor, colors, fonts, layout, tint, type, unbounded } from '../../ui/theme';
+import { nav } from '../../ui/nav';
 
 export function scoreColor(score: number): string {
   return bandColor[bandFor(score)];
@@ -40,7 +40,7 @@ export function useHeaderTop(): number {
 export const PROFILE_BUTTON = {
   icon: 'user',
   label: 'Profile and settings',
-  onPress: () => router.push('/profile'),
+  onPress: () => nav.push('/profile'),
   testID: 'open-profile',
 } as const;
 

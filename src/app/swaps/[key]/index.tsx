@@ -4,7 +4,7 @@
  * nothing qualifies, priced or not, "No better swap yet" (board 6) says so and shows what a
  * swap would need. A worse product is never offered.
  */
-import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
@@ -28,6 +28,7 @@ import { Card, IconButton } from '../../../ui/components';
 import { Mascot } from '../../../ui/Mascot';
 import { colors, fonts, layout, type } from '../../../ui/theme';
 import { TopScrim } from '../../../ui/TopScrim';
+import { nav, Redirect } from '../../../ui/nav';
 
 export default function SwapsScreen() {
   const insets = useSafeAreaInsets();
@@ -48,7 +49,7 @@ export default function SwapsScreen() {
   const title = swapsTitle(swaps.category);
   const subject = kind === 'supplement' ? 'supplement' : 'food';
   const filter = (
-    <IconButton icon="filter" label="Filter swaps: your avoid list" strokeWidth={2.2} onPress={() => router.push('/avoid-list')} testID="filter-swaps" />
+    <IconButton icon="filter" label="Filter swaps: your avoid list" strokeWidth={2.2} onPress={() => nav.push('/avoid-list')} testID="filter-swaps" />
   );
 
   if (priced.length === 0 && state.status !== 'ready') {
@@ -78,12 +79,12 @@ export default function SwapsScreen() {
   const anyPaid = priced.some((p) => p.priced!.link.paid);
 
   const open = (p: ShownPick) =>
-    router.push({ pathname: '/swaps/[key]/[code]', params: { key: key!, kind: subject, code: p.key } });
+    nav.push({ pathname: '/swaps/[key]/[code]', params: { key: key!, kind: subject, code: p.key } });
   const store = (p: ShownPick) => {
     const url = p.priced ? p.priced.link.url : searchLink(p.noPrice!.candidate);
     void makeSwap(view.fromCode, p.key, url);
   };
-  const seeAll = () => router.push({ pathname: '/swaps/[key]/all', params: { key: key!, kind: subject, sort } });
+  const seeAll = () => nav.push({ pathname: '/swaps/[key]/all', params: { key: key!, kind: subject, sort } });
 
   return (
     <View style={swapStyles.screen} testID="swaps">

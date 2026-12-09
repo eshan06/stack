@@ -4,7 +4,6 @@
  * Clean/Gains switch and a 12 weeks/All range, then every week, newest first, each opening the
  * products it averaged. Every number names what it averages; none is a health score.
  */
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
@@ -25,6 +24,7 @@ import { chartSummary, ProgressChart, shortVersion } from '../features/progress/
 import { ListCard, Score, scoreColor } from '../features/stack/parts';
 import { products, stackHeadLine } from '../features/stack/stackCopy';
 import { SCRIM, SwapTopBar, useBarBottom } from '../features/swaps/SwapParts';
+import { nav } from '../ui/nav';
 
 const WORD: Record<ScoreKind, string> = { clean: 'Clean', gains: 'Gains' };
 const WEEK_ONE = 'One week in. I draw the line after week two.';
@@ -120,7 +120,7 @@ function WeekRow({ week, kind, first, index }: { week: WeekPoint; kind: ScoreKin
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${label}: ${sub}${v !== null ? `, ${WORD[kind]} ${v}` : ''}`}
-      onPress={() => router.push({ pathname: '/history', params: { week: week.start } })}
+      onPress={() => nav.push({ pathname: '/history', params: { week: week.start } })}
       testID={`week-${index}`}
       style={({ pressed }) => [styles.weekRow, !first && styles.divider, pressed && { opacity: 0.6 }]}
     >
@@ -237,7 +237,7 @@ export default function ProgressScreen() {
               })}
               <Pressable
                 accessibilityRole="button"
-                onPress={() => router.push({ pathname: '/methodology', params: { at: 'weeks' } })}
+                onPress={() => nav.push({ pathname: '/methodology', params: { at: 'weeks' } })}
                 testID="how-this-works"
                 style={({ pressed }) => [styles.howRow, pressed && { opacity: 0.6 }]}
               >

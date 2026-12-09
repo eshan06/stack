@@ -1,11 +1,11 @@
 /**
- * The one place programmatic navigation waits for the native stack.
+ * The one place navigation waits for the native stack.
  * react-native-screens reports a transition's progress through native-driven animated values;
- * navigating in the middle of one leaves those values without listeners (iOS logs
- * "Sending `onAnimatedValueUpdate` with no listeners registered") and can swallow the next tap.
- * So deep links, the scanner's push after a lookup and anything else that navigates from an effect
- * or callback goes through whenIdle(), which runs it once, after the running transitions end,
- * in the order it was asked.
+ * changing the stack in the middle of one redraws every screen, which drops and re-adds those
+ * values' listeners, and iOS then logs "Sending `onAnimatedValueUpdate` with no listeners
+ * registered" (in a development build its banner takes the next tap). So every navigation
+ * (src/ui/nav.tsx), every gate change (src/ui/RootStack.tsx) and every deep link goes through
+ * whenIdle(), which runs it once, after the running transitions end, in the order it was asked.
  */
 
 /** A transition that never reports its end (its screen was removed) is forgotten after this long. */

@@ -3,7 +3,6 @@
  * the promise, Get started, and Restore a purchase for someone who already subscribes on this
  * Apple Account (there are no accounts to sign in to).
  */
-import { router } from 'expo-router';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { useAccess } from '../data/Access';
@@ -14,6 +13,7 @@ import { PillButton } from '../ui/components';
 import { Mascot } from '../ui/Mascot';
 import { Toast } from '../ui/Toast';
 import { colors, type, unbounded } from '../ui/theme';
+import { nav } from '../ui/nav';
 
 export default function Welcome() {
   const { height } = useWindowDimensions();
@@ -35,7 +35,7 @@ export default function Welcome() {
             label="Get started"
             onPress={() => {
               advance();
-              router.push('/onboarding/scan');
+              nav.push('/onboarding/scan');
             }}
             testID="get-started"
           />

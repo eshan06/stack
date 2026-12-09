@@ -5,7 +5,6 @@
  * the last three scans. Before anything is scanned (board 8) this
  * week's card comes first, then the score card waiting for a first scan and Start your stack.
  */
-import { router } from 'expo-router';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Card, TintIcon } from '../../ui/components';
@@ -22,6 +21,7 @@ import { useSeedLink } from '../../features/home/useSeedLink';
 import { useOpenProduct } from '../../features/stack/openProduct';
 import { ListCard, NavFade, PROFILE_BUTTON, ProductRow, SectionHead, TabHeader, useHeaderTop } from '../../features/stack/parts';
 import { dateLine, formOf, modeWord, products, stackLine, weekEmptyLine, whenLine } from '../../features/stack/stackCopy';
+import { nav } from '../../ui/nav';
 
 const HOW_IT_WORKS: { icon: IconName; title: string; detail: string }[] = [
   { icon: 'barcode', title: 'Scan what you take', detail: 'Bars, powders, shakes, pre-workouts' },
@@ -57,7 +57,7 @@ export default function HomeScreen() {
       hasScans={hasScans}
       target={target}
       label={weekLabel}
-      onPress={() => router.push('/progress')}
+      onPress={() => nav.push('/progress')}
     />
   );
   const scoreCard =
@@ -67,10 +67,10 @@ export default function HomeScreen() {
         size={log.stack.length}
         line={log.stackScore.clean === null ? null : stackLine(log.stackScore.clean, log.stack)}
         fix={fix}
-        onSwap={() => router.navigate('/swaps')}
+        onSwap={() => nav.navigate('/swaps')}
       />
     ) : (
-      <EmptyStackCard hasScans={hasScans} onScan={() => router.push('/scan')} onPick={() => router.navigate('/stack')} />
+      <EmptyStackCard hasScans={hasScans} onScan={() => nav.push('/scan')} onPick={() => nav.navigate('/stack')} />
     );
 
   return (
@@ -92,7 +92,7 @@ export default function HomeScreen() {
             </View>
             <SectionHead
               label="RECENT SCANS"
-              link={{ text: 'See all', onPress: () => router.push('/history'), testID: 'see-all-scans' }}
+              link={{ text: 'See all', onPress: () => nav.push('/history'), testID: 'see-all-scans' }}
               style={styles.recentHead}
             />
             <ListCard style={styles.list}>

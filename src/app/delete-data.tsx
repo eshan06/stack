@@ -1,5 +1,4 @@
 /** Delete my data (approved design 6b): one confirm, since there is no account to restore from. */
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -9,6 +8,7 @@ import { resetTelemetry } from '../data/telemetry';
 import { PillButton, TintIcon } from '../ui/components';
 import { Sheet } from '../ui/Sheet';
 import { colors, fonts, type, unbounded } from '../ui/theme';
+import { nav } from '../ui/nav';
 
 export default function DeleteData() {
   const { deleteAll } = useAppState();
@@ -22,7 +22,7 @@ export default function DeleteData() {
       await deleteAll();
       await forgetAnswers();
       resetTelemetry();
-      router.back();
+      nav.back();
     } catch {
       setFailed(true);
       setDeleting(false);
@@ -53,7 +53,7 @@ export default function DeleteData() {
         style={styles.pill}
         testID="confirm-delete"
       />
-      <Pressable accessibilityRole="button" onPress={() => router.back()} style={styles.keep} testID="keep-data">
+      <Pressable accessibilityRole="button" onPress={() => nav.back()} style={styles.keep} testID="keep-data">
         <Text style={styles.keepText}>Keep it</Text>
       </Pressable>
     </Sheet>

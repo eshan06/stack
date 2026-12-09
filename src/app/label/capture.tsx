@@ -7,7 +7,7 @@
  */
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -22,6 +22,7 @@ import { Brackets, Card, IconButton, PillButton, TintIcon } from '../../ui/compo
 import { Icon, type IconName } from '../../ui/Icon';
 import { colors, fonts, layout, type } from '../../ui/theme';
 import { canReadText } from '../../../modules/label-text';
+import { nav } from '../../ui/nav';
 
 type Shot = 'panel' | 'ingredients';
 type Stage = 'text' | 'sorting' | 'ready';
@@ -154,7 +155,7 @@ export default function LabelCapture() {
       setStage('ready');
       handedOff.current = true;
       setPendingLabel({ code: barcode?.code ?? null, photos: { panel, ingredients }, draft: outcome.draft });
-      router.replace('/label/check');
+      nav.replace('/label/check');
     },
     [barcode?.code, setPendingLabel],
   );
@@ -224,7 +225,7 @@ export default function LabelCapture() {
       <BottomFade />
 
       <View style={[styles.topBar, { top: barTop }]}>
-        <IconButton icon="close" label="Close" strokeWidth={2.2} onPress={() => router.back()} testID="capture-close" />
+        <IconButton icon="close" label="Close" strokeWidth={2.2} onPress={() => nav.back()} testID="capture-close" />
         <View style={styles.title}>
           <Text style={type.rowTitle} accessibilityRole="header">
             {spec.title}

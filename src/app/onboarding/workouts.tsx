@@ -3,7 +3,6 @@
  * the mascot, which says the pick back as training days a year. The answer sizes the plan's
  * numbers to training days a year (2, 4 or 6 a week, 52 weeks).
  */
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -13,6 +12,7 @@ import { everySaid, workoutsSaid } from '../../features/onboarding/answers';
 import { Frame, Says } from '../../features/onboarding/Frame';
 import { DotsIcon, PickTile, WORKOUT_COPY } from '../../features/onboarding/parts';
 import { useStep } from '../../features/onboarding/useStep';
+import { nav } from '../../ui/nav';
 import { PillButton } from '../../ui/components';
 import { Mascot } from '../../ui/Mascot';
 
@@ -27,7 +27,7 @@ export default function HowOftenYouTrain() {
   return (
     <Frame
       testID="onboarding-workouts"
-      back={{ label: 'Back', onPress: () => router.back() }}
+      back={{ label: 'Back', onPress: () => nav.back() }}
       progress={progress}
       footer={
         <PillButton
@@ -37,7 +37,7 @@ export default function HowOftenYouTrain() {
             if (!workouts) return;
             setWorkouts(workouts);
             advance();
-            router.push('/onboarding/weekly');
+            nav.push('/onboarding/weekly');
           }}
           testID="next"
         />
