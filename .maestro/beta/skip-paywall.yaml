@@ -1,0 +1,71 @@
+# Closed beta only: "Skip for now (beta)" on the paywall opens the app without a plan, from the
+# paywall after onboarding and from the "Your free trial is up" one, and is remembered across
+# launches. Needs Metro started with STACK_BETA=1 (README, "Closed beta"), so it lives outside
+# the top folder that `npm run e2e:ios` runs: `npm run e2e:ios:beta`.
+# Development builds on the simulator only (stack://dev links).
+appId: app.stackscan.stack
+name: Closed beta, skip the paywall
+---
+- launchApp:
+    clearState: true
+    arguments:
+      stackE2E: "1"
+    permissions:
+      camera: allow
+      notifications: deny
+
+# The ended paywall has it too.
+- runFlow:
+    file: ../subflows/link.yaml
+    env:
+      LINK: stack://dev/ended
+- extendedWaitUntil:
+    visible:
+      id: paywall-ended
+    timeout: 15000
+- runFlow:
+    file: ../subflows/ready.yaml
+    env:
+      READY: "/paywall"
+- assertVisible:
+    id: skip-paywall-beta
+    text: "Skip for now \\(beta\\)"
+- tapOn:
+    id: skip-paywall-beta
+- extendedWaitUntil:
+    visible:
+      id: home
+    timeout: 15000
+
+# From the start: onboarding, the paywall, skip, Home, with no reminder ask on the way.
+- runFlow:
+    file: ../subflows/link.yaml
+    env:
+      LINK: stack://dev/fresh
+- runFlow: ../subflows/onboard.yaml
+- assertVisible:
+    id: skip-paywall-beta
+- tapOn:
+    id: skip-paywall-beta
+- extendedWaitUntil:
+    visible:
+      id: home
+    timeout: 15000
+- assertNotVisible:
+    id: reminder-ask
+- runFlow:
+    file: ../subflows/ready.yaml
+    env:
+      READY: "/"
+
+# Remembered: a relaunch opens Home, not the paywall.
+- stopApp
+- launchApp:
+    arguments:
+      stackE2E: "1"
+- extendedWaitUntil:
+    visible:
+      id: home
+    timeout: 15000
+- assertNotVisible:
+    id: paywall

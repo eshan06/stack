@@ -42,12 +42,14 @@ const trial: Entitlement = { active: true, ever: true, productId: PLAN_IDS.yearl
 const mockOrder: string[] = [];
 const mockAccess = {
   plans: { state: 'ready', plans: { yearly, monthly } },
-  ended: null,
+  ended: null as 'trial' | 'plan' | null,
   endedAt: null,
   reminder: null as boolean | null,
   purchase: jest.fn(async () => ({ result: 'purchased', entitlement: trial })),
   commit: jest.fn(() => mockOrder.push('commit')),
   reloadPlans: jest.fn(),
+  closedBeta: false,
+  skipPaywall: jest.fn(),
 };
 jest.mock('../../../data/Access', () => ({ useAccess: () => mockAccess }));
 
@@ -86,6 +88,8 @@ beforeEach(() => {
   mockOrder.length = 0;
   resetTransitions();
   mockAccess.reminder = null;
+  mockAccess.closedBeta = false;
+  mockAccess.ended = null;
   mockNav.push.mockImplementation((to: unknown) => mockOrder.push(`push ${String(to)}`));
 });
 
@@ -127,5 +131,33 @@ describe('buying a trial on the paywall', () => {
     await buy();
     expect(mockOrder).toEqual(['commit']);
     expect(mockNav.push).not.toHaveBeenCalled();
+  });
+});
+
+describe("the closed beta's skip", () => {
+  const { track } = jest.requireMock('../../../data/telemetry') as { track: jest.Mock };
+
+  it('is not on the paywall outside the closed beta', async () => {
+    const c = await open();
+    expect(byId(c, 'skip-paywall-beta')).toBeUndefined();
+  });
+
+  it('opens the app without buying, and records the skip', async () => {
+    mockAccess.closedBeta = true;
+    const c = await open();
+    expect(textOf(byId(c, 'skip-paywall-beta'))).toBe('Skip for now (beta)');
+    await tap(c, 'skip-paywall-beta');
+    expect(mockAccess.skipPaywall).toHaveBeenCalledTimes(1);
+    expect(track).toHaveBeenCalledWith({ name: 'paywall_skipped_beta', props: { variant: 'first' } });
+    expect(mockAccess.purchase).not.toHaveBeenCalled();
+    expect(mockNav.push).not.toHaveBeenCalled();
+  });
+
+  it('is on the ended paywall too', async () => {
+    mockAccess.closedBeta = true;
+    mockAccess.ended = 'trial';
+    const c = await open();
+    await tap(c, 'skip-paywall-beta');
+    expect(track).toHaveBeenCalledWith({ name: 'paywall_skipped_beta', props: { variant: 'ended' } });
   });
 });

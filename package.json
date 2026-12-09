@@ -57,6 +57,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
     "e2e:ios": "maestro test .maestro",
+    "e2e:ios:beta": "maestro test .maestro/beta",
     "docs:methodology": "UPDATE_DOCS=1 jest src/core/__tests__/methodology.test.ts"
   },
   "private": true,
