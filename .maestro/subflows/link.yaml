@@ -1,0 +1,11 @@
+# Opens a development link and accepts iOS's "Open in stack?" prompt when it shows.
+appId: app.stackscan.stack
+---
+- openLink: ${LINK}
+- extendedWaitUntil:
+    visible: "Open"
+    timeout: 4000
+    optional: true
+- tapOn:
+    text: "Open"
+    optional: true

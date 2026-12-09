@@ -2,7 +2,7 @@
   "expo": {
     "name": "stack",
     "slug": "stack",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "scheme": "stack",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -13,6 +13,35 @@
       "bundleIdentifier": "app.stackscan.stack",
       "infoPlist": {
         "LSApplicationQueriesSchemes": ["instagram-stories"]
+      },
+      "privacyManifests": {
+        "NSPrivacyTracking": false,
+        "NSPrivacyCollectedDataTypes": [
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeProductInteraction",
+            "NSPrivacyCollectedDataTypeLinked": false,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": ["NSPrivacyCollectedDataTypePurposeAnalytics"]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeCrashData",
+            "NSPrivacyCollectedDataTypeLinked": false,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": ["NSPrivacyCollectedDataTypePurposeAppFunctionality"]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypePurchaseHistory",
+            "NSPrivacyCollectedDataTypeLinked": false,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": ["NSPrivacyCollectedDataTypePurposeAppFunctionality"]
+          },
+          {
+            "NSPrivacyCollectedDataType": "NSPrivacyCollectedDataTypeOtherUserContent",
+            "NSPrivacyCollectedDataTypeLinked": false,
+            "NSPrivacyCollectedDataTypeTracking": false,
+            "NSPrivacyCollectedDataTypePurposes": ["NSPrivacyCollectedDataTypePurposeAppFunctionality"]
+          }
+        ]
       }
     },
     "android": {
@@ -33,7 +62,7 @@
         {
           "backgroundColor": "#1C1D20",
           "image": "./assets/splash-icon.png",
-          "imageWidth": 120
+          "imageWidth": 146
         }
       ],
       [
@@ -53,6 +82,7 @@
         }
       ],
       "expo-sqlite",
+      "expo-localization",
       [
         "expo-image-picker",
         {

@@ -9,8 +9,11 @@ name: Making a swap writes a swap-made event
 ---
 - launchApp:
     clearState: true
+    arguments:
+      stackE2E: "1"
     permissions:
       camera: allow
+- runFlow: subflows/unlock.yaml
 
 # ON Deliciously Whipped Protein Snack: Clean 37, in the bad band.
 - openLink: stack://lookup/0748927055726
@@ -23,8 +26,10 @@ name: Making a swap writes a swap-made event
       id: find-swap
     timeout: 20000
 - assertVisible: "Find me a better bar"
-# The first tap must not land during the result screen's push transition.
-- waitForAnimationToEnd
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/result/.*"
 - tapOn:
     id: find-swap
 - extendedWaitUntil:
@@ -36,6 +41,10 @@ name: Making a swap writes a swap-made event
     id: swap-card
 - assertVisible: "Cheapest per gram"
 - assertNotVisible: "Paid link"
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/swaps/.*"
 
 # The cheapest pick's detail, then its store.
 - tapOn:
@@ -47,6 +56,10 @@ name: Making a swap writes a swap-made event
     timeout: 10000
 - assertVisible: "Price as of .*"
 - assertVisible: "Opens .* in your browser."
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/swaps/.*"
 - tapOn:
     id: store-button
 # The event is written before the browser opens, so wait for the browser to cover the app.
@@ -56,9 +69,28 @@ name: Making a swap writes a swap-made event
     timeout: 10000
 
 # Back in the app, the scan log has the swap. A fresh launch opens Home, which has Profile.
-- launchApp
+- launchApp:
+    arguments:
+      stackE2E: "1"
+- extendedWaitUntil:
+    visible:
+      id: home
+    timeout: 20000
+# Coming back cold plays the launch intro over Home: tap once it has gone.
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/"
 - tapOn:
     id: open-profile
+- extendedWaitUntil:
+    visible:
+      id: profile
+    timeout: 10000
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/profile"
 - extendedWaitUntil:
     visible:
       id: scan-log-probe
@@ -76,7 +108,10 @@ name: Making a swap writes a swap-made event
     visible:
       id: find-swap
     timeout: 20000
-- waitForAnimationToEnd
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/result/.*"
 - tapOn:
     id: find-swap
 - extendedWaitUntil:
@@ -88,6 +123,10 @@ name: Making a swap writes a swap-made event
       id: see-all
     centerElement: true
     timeout: 20000
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/swaps/.*"
 - tapOn:
     id: see-all
 - extendedWaitUntil:
@@ -95,6 +134,10 @@ name: Making a swap writes a swap-made event
       id: swaps-all
     timeout: 10000
 # The Swaps list stays mounted under See all, so See all's rows have their own IDs.
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/swaps/.*/all"
 - tapOn:
     id: "all-pick-.*"
     index: 0
@@ -104,6 +147,10 @@ name: Making a swap writes a swap-made event
     timeout: 10000
 - assertVisible: "No price yet"
 - assertVisible: "Opens a Google search for it in your browser."
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/swaps/.*"
 - tapOn:
     id: search-button
 # The event is written before the browser opens, so wait for the browser to cover the app.
@@ -112,9 +159,28 @@ name: Making a swap writes a swap-made event
       id: search-button
     timeout: 10000
 
-- launchApp
+- launchApp:
+    arguments:
+      stackE2E: "1"
+- extendedWaitUntil:
+    visible:
+      id: home
+    timeout: 20000
+# Coming back cold plays the launch intro over Home: tap once it has gone.
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/"
 - tapOn:
     id: open-profile
+- extendedWaitUntil:
+    visible:
+      id: profile
+    timeout: 10000
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/profile"
 - extendedWaitUntil:
     visible:
       id: scan-log-probe

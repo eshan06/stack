@@ -19,6 +19,7 @@ import { computeGains, isUnscorable } from '../core/gains';
 import { computeSafety } from '../core/safety';
 import { whenIdle } from '../core/transitions';
 import { lookupProduct, lookupSupplement, type ErrorReason } from '../data/api';
+import { track } from '../data/telemetry';
 import { useAppState, type ScanMode } from '../data/AppState';
 import { scanLog } from '../data/scanLogStore';
 import { foodRecord, recordScan, supplementRecord } from '../data/scanRecords';
@@ -108,9 +109,11 @@ export default function ScanScreen() {
           case 'found': {
             const card = computeSafety(found.label, rules.safety);
             if (!card) {
+              track({ name: 'scan', props: { mode: 'supplement', found: false, source: found.source.name, why: 'incomplete' } });
               goTo({ pathname: '/not-found/[code]', params: { code, why: 'incomplete', source: found.source.name, mode: 'supplement' } });
               return;
             }
+            track({ name: 'scan', props: { mode: 'supplement', found: true, source: found.source.name } });
             rememberSupplement({ key: code, label: found.label, source: found.source, at: Date.now() });
             void scanLog().then((log) => recordScan(log, supplementRecord(found.label, found.source, card, rules, avoidList)));
             setLookup({ barcode, mode: as, step: 'scoring', fromLink });
@@ -121,6 +124,7 @@ export default function ScanScreen() {
             return;
           }
           case 'not-found':
+            track({ name: 'scan', props: { mode: 'supplement', found: false, why: 'not-found' } });
             goTo({ pathname: '/not-found/[code]', params: { code, mode: 'supplement' } });
             return;
           case 'error': {
@@ -139,9 +143,11 @@ export default function ScanScreen() {
             isUnscorable(computeGains(outcome.product, rules.gains)) ||
             isUnscorable(computeClean(outcome.product, rules.clean))
           ) {
+            track({ name: 'scan', props: { mode: 'food', found: false, source: outcome.source.name, why: 'unscorable' } });
             goTo({ pathname: '/not-found/[code]', params: { code, why: 'unscorable' } });
             return;
           }
+          track({ name: 'scan', props: { mode: 'food', found: true, source: outcome.source.name } });
           remember({ product: outcome.product, source: outcome.source, at: Date.now() });
           void scanLog().then((log) => recordScan(log, foodRecord(outcome.product, outcome.source, rules, avoidList)));
           setLookup({ barcode, mode: as, step: 'scoring', fromLink });
@@ -152,12 +158,14 @@ export default function ScanScreen() {
           return;
         }
         case 'incomplete':
+          track({ name: 'scan', props: { mode: 'food', found: false, source: outcome.source.name, why: 'incomplete' } });
           goTo({
             pathname: '/not-found/[code]',
             params: { code, why: 'incomplete', source: outcome.source.name },
           });
           return;
         case 'not-found':
+          track({ name: 'scan', props: { mode: 'food', found: false, why: 'not-found' } });
           goTo({ pathname: '/not-found/[code]', params: { code } });
           return;
         case 'error': {

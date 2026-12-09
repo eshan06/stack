@@ -7,8 +7,11 @@ name: Supplement mode shows the safety checks and their sources
 ---
 - launchApp:
     clearState: true
+    arguments:
+      stackE2E: "1"
     permissions:
       camera: allow
+- runFlow: subflows/unlock.yaml
 
 # Kaged Pre-Kaged, Grape: DSLD label 298797, with an Informed Sport seal.
 - openLink: stack://lookup/0855894008935?mode=supplement

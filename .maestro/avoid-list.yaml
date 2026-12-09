@@ -7,8 +7,11 @@ name: Avoid list changes only your own Clean score
 ---
 - launchApp:
     clearState: true
+    arguments:
+      stackE2E: "1"
     permissions:
       camera: allow
+- runFlow: subflows/unlock.yaml
 
 # Barebells Caramel Cashew protein bar: its label lists sunflower oil.
 - openLink: stack://lookup/0850000429093

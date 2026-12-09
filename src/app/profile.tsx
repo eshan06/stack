@@ -1,10 +1,15 @@
 /**
- * Profile and settings (approved design 6a), opened from the button on Scan: the avoid list,
- * the method, reporting a problem, where data comes from, and deleting the phone's data.
+ * Profile and settings (approved design 6a, and M6 board 12), opened from Home: the plan, which
+ * opens Subscription, the avoid list, the method, reporting a problem, where data comes from,
+ * privacy and terms, and deleting the phone's data.
  */
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { planOf } from '../core/plans';
+import { useAccess } from '../data/Access';
+import { profileLines } from '../features/onboarding/planCopy';
 import { methodVersion } from '../core/rules';
 import { APP_VERSION } from '../data/api';
 import { useAppState } from '../data/AppState';
@@ -13,11 +18,15 @@ import { ScanLogProbe } from '../features/profile/ScanLogProbe';
 import { Card } from '../ui/components';
 import { Mascot } from '../ui/Mascot';
 import { Page } from '../ui/Page';
-import { NavRow } from '../ui/parts';
+import { Chevron, NavRow, PressRow } from '../ui/parts';
 import { type } from '../ui/theme';
 
 export default function Profile() {
   const { rules, isAvoiding } = useAppState();
+  const { entitlement, plans } = useAccess();
+  const [now] = useState(() => Date.now());
+  const key = planOf(entitlement.productId);
+  const plan = profileLines(entitlement, key && plans.state === 'ready' ? plans.plans[key] : null, now);
   const avoidable = rules.clean.rules.filter((r) => r.applies === 'opt-in');
   const picked = avoidable.filter((r) => isAvoiding(r));
   const switchedOff = rules.clean.rules.filter((r) => r.applies === 'switchable' && !isAvoiding(r));
@@ -34,13 +43,14 @@ export default function Profile() {
     <Page title="Profile" back="Back" testID="profile">
       <ScanLogProbe />
       <Card style={styles.intro}>
-        <View style={styles.introRow}>
-          <Mascot width={52} />
+        <PressRow first onPress={() => router.push('/subscription')} label={`${plan.title}. ${plan.detail} Opens Subscription`} testID="open-subscription" style={styles.introRow}>
+          <Mascot width={52} face="shades" />
           <View style={styles.text}>
-            <Text style={type.rowTitle}>No account. No sign-up.</Text>
-            <Text style={[type.secondary, { marginTop: 2 }]}>Your settings live on this phone and nowhere else.</Text>
+            <Text style={type.rowTitle}>{plan.title}</Text>
+            <Text style={[type.secondary, styles.introDetail]}>{plan.detail}</Text>
           </View>
-        </View>
+          <Chevron />
+        </PressRow>
       </Card>
 
       <Text style={[type.label, styles.section]}>YOUR SCORE</Text>
@@ -84,6 +94,13 @@ export default function Profile() {
           onPress={() => router.push({ pathname: '/methodology', params: { at: 'data' } })}
         />
         <NavRow
+          icon="shield"
+          title="Privacy, terms and disclosures"
+          detail="What leaves this phone, and why"
+          onPress={() => router.push('/legal')}
+          testID="open-legal"
+        />
+        <NavRow
           danger
           icon="trash"
           title="Delete my data"
@@ -102,8 +119,9 @@ export default function Profile() {
 
 const styles = StyleSheet.create({
   text: { flex: 1, minWidth: 0 },
-  intro: { marginTop: 18, paddingVertical: 14 },
-  introRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  intro: { marginTop: 18, paddingVertical: 2 },
+  introRow: { gap: 14 },
+  introDetail: { marginTop: 2, lineHeight: 18 },
   section: { marginTop: 22 },
   card: { marginTop: 8 },
   version: { marginTop: 18, textAlign: 'center', fontVariant: ['tabular-nums'] },

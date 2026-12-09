@@ -177,6 +177,7 @@ export function NavRow({
   onPress,
   first,
   danger,
+  action,
   testID,
 }: {
   icon: IconName;
@@ -186,6 +187,8 @@ export function NavRow({
   onPress: () => void;
   first?: boolean;
   danger?: boolean;
+  /** Does something here (Restore, a system sheet) instead of opening a screen: no chevron. */
+  action?: boolean;
   testID?: string;
 }) {
   return (
@@ -196,7 +199,7 @@ export function NavRow({
         <Text style={type.secondary}>{detail}</Text>
       </View>
       {value ? <Text style={type.secondary}>{value}</Text> : null}
-      {danger ? null : <Chevron />}
+      {danger || action ? null : <Chevron />}
     </PressRow>
   );
 }

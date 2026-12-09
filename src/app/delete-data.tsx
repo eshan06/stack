@@ -3,13 +3,16 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { useAccess } from '../data/Access';
 import { useAppState } from '../data/AppState';
+import { resetTelemetry } from '../data/telemetry';
 import { PillButton, TintIcon } from '../ui/components';
 import { Sheet } from '../ui/Sheet';
 import { colors, fonts, type, unbounded } from '../ui/theme';
 
 export default function DeleteData() {
   const { deleteAll } = useAppState();
+  const { forgetAnswers } = useAccess();
   const [deleting, setDeleting] = useState(false);
   const [failed, setFailed] = useState(false);
   const confirm = async () => {
@@ -17,6 +20,8 @@ export default function DeleteData() {
     setFailed(false);
     try {
       await deleteAll();
+      await forgetAnswers();
+      resetTelemetry();
       router.back();
     } catch {
       setFailed(true);
@@ -31,8 +36,8 @@ export default function DeleteData() {
           Delete everything?
         </Text>
         <Text style={[type.body, styles.text]}>
-          Your stack, scan history, avoid list and settings go. Labels you shared stay, with no name on them. There&apos;s no
-          account, so there&apos;s no copy to bring back.
+          Your stack, scan history, avoid list and settings go. Labels you shared stay, with no name on them, and your plan
+          stays with your Apple Account. There&apos;s no account here, so there&apos;s no copy to bring back.
         </Text>
         {failed ? (
           <Text style={[type.body, styles.text, { color: colors.bad }]} accessibilityRole="alert">

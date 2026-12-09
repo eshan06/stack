@@ -11,9 +11,12 @@ name: Label photo reads a label and checks it
 ---
 - launchApp:
     clearState: true
+    arguments:
+      stackE2E: "1"
     permissions:
       camera: allow
       photos: allow
+- runFlow: subflows/unlock.yaml
 
 # Northfield Daily Whey is fictional: no database has its barcode.
 - openLink: stack://lookup/0841234500665?mode=supplement
@@ -23,6 +26,10 @@ name: Label photo reads a label and checks it
 - extendedWaitUntil:
     visible: "Never seen this one."
     timeout: 20000
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/not-found/.*"
 # The button starts below the fold on a small phone, so scroll to it before asserting.
 - scrollUntilVisible:
     element:
