@@ -46,7 +46,7 @@ describe('the public pages', () => {
   it('serves the terms with what a score is and the disclosures', async () => {
     const { html } = await page('/terms/');
     expect(html).toContain('<h1>Terms of use</h1>');
-    expect(html).toContain('Yearly is $29.99 with 3 days free, Monthly $9.99.');
+    expect(html).toContain('Yearly or Monthly, with a free trial when the App Store offers one.');
     for (const r of TERMS.rows) {
       expect(html).toContain(`<h2>${esc(r.question)}</h2>`);
       for (const p of r.paragraphs) expect(html).toContain(`<p>${esc(p)}</p>`);

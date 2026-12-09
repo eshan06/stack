@@ -18,9 +18,6 @@ export const LEGAL_UPDATED = '2026-12-14';
 /** Said after the date at the top of both documents. */
 export const LEGAL_DRAFT = 'A plain-words draft, not reviewed by a lawyer.';
 
-/** The plan prices and trial the terms quote (the App Store's US prices, as on the paywall boards). */
-export const TERMS_PRICES = { yearly: '$29.99', monthly: '$9.99', trialDays: 3 } as const;
-
 /** Accent colours by name; the app and the web pages each map them to Buddy Dark. */
 export type LegalTone = 'sage' | 'sand' | 'terra' | 'muted';
 export type LegalIcon = 'phone' | 'send' | 'eye-off' | 'card' | 'scale' | 'database' | 'heart' | 'link';
@@ -142,7 +139,7 @@ export const TERMS: LegalDoc = {
     {
       icon: 'card',
       tone: 'sage',
-      text: `Yearly is ${TERMS_PRICES.yearly} with ${TERMS_PRICES.trialDays} days free, Monthly ${TERMS_PRICES.monthly}. Cancel in Settings a day before it renews.`,
+      text: 'Yearly or Monthly, with a free trial when the App Store offers one. Cancel in Settings a day before it renews.',
     },
     { icon: 'scale', tone: 'sand', text: 'A score is our opinion of a product, worked out in public. Not medical advice.' },
     { icon: 'database', tone: 'terra', text: 'Labels can be wrong. Check the pack, and tell us.' },
@@ -154,7 +151,7 @@ export const TERMS: LegalDoc = {
       question: 'The subscription and the trial',
       answer: 'Renews until you cancel. Apple handles refunds.',
       paragraphs: [
-        `stack has two plans. Yearly is ${TERMS_PRICES.yearly} a year and starts with ${TERMS_PRICES.trialDays} days free when the App Store offers you the trial. Monthly is ${TERMS_PRICES.monthly} a month, with no trial. The App Store shows the price where you live before you buy.`,
+        'stack Pro is offered yearly or monthly. A free trial applies when the App Store offers one. The App Store shows the price and any trial for your country before you buy.',
         'A plan renews automatically, at the same price for the same length, until you cancel. Cancel at least 24 hours before it renews, in Settings, your name, Subscriptions, or from Profile, Subscription. Cancel during the free trial and you are not charged.',
         'Payment is taken by Apple, and Apple handles refunds.',
       ],
