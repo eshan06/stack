@@ -6,7 +6,9 @@
  * Nothing here names a person: no account exists, events carry a random ID the library makes,
  * no person profiles are made, IP addresses are not turned into places, and there is no
  * autocapture or session replay. Events are the beta's numbers (plan M6, "Tested by"): scans
- * per user per week, the not-found rate, onboarding, trial starts and subscriptions.
+ * per user per week, the not-found rate, onboarding, trial starts and subscriptions. Onboarding
+ * records each screen twice, as it shows and as it is left forward, so the beta shows where
+ * people stop.
  *
  * Privacy, "Share usage and crash reports" (board 13b) switches both off: off sends nothing to
  * PostHog or Sentry. The choice is kept on this phone and read before either starts, so with it
@@ -17,12 +19,13 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import { useSyncExternalStore } from 'react';
 
+import type { OnboardingStep } from '../core/onboarding';
 import { KEYS, readJson, remove, writeJson } from './storage';
 
 export type TelemetryEvent =
   | { name: 'scan'; props: { mode: 'food' | 'supplement'; found: boolean; source?: string; why?: 'not-found' | 'incomplete' | 'unscorable' } }
-  | { name: 'onboarding_step'; props: { step: 'welcome' | 'scan' | 'take' | 'avoid' | 'goal' | 'estimate' } }
-  | { name: 'onboarding_answers'; props: { kinds: string[]; avoid: string[]; goals: string[] } }
+  | { name: 'onboarding_step'; props: { step: OnboardingStep; action: 'shown' | 'advanced' } }
+  | { name: 'onboarding_answers'; props: { workouts: string | null; goals: string[]; blockers: string[]; kinds: string[] } }
   | { name: 'paywall_viewed'; props: { variant: 'first' | 'ended'; trial: boolean } }
   | { name: 'purchase'; props: { plan: 'yearly' | 'monthly'; result: string; trial: boolean } }
   | { name: 'restore'; props: { where: 'welcome' | 'paywall' | 'subscription'; active: boolean } }

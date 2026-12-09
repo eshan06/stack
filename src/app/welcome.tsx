@@ -4,13 +4,12 @@
  * Apple Account (there are no accounts to sign in to).
  */
 import { router } from 'expo-router';
-import { useEffect } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { useAccess } from '../data/Access';
-import { track } from '../data/telemetry';
 import { Frame, FooterLink } from '../features/onboarding/Frame';
 import { useRestore } from '../features/onboarding/useRestore';
+import { useStep } from '../features/onboarding/useStep';
 import { PillButton } from '../ui/components';
 import { Mascot } from '../ui/Mascot';
 import { Toast } from '../ui/Toast';
@@ -23,9 +22,8 @@ export default function Welcome() {
   // A phone as short as an SE draws the mascot smaller, so nothing scrolls.
   const small = height < 740;
 
-  useEffect(() => {
-    if (ready) track({ name: 'onboarding_step', props: { step: 'welcome' } });
-  }, [ready]);
+  // Shown only once the saved answers have loaded: before that, Welcome may be on its way out.
+  const { advance } = useStep('welcome', ready);
 
   return (
     <Frame
@@ -33,7 +31,14 @@ export default function Welcome() {
       contentStyle={styles.content}
       footer={
         <>
-          <PillButton label="Get started" onPress={() => router.push('/onboarding/scan')} testID="get-started" />
+          <PillButton
+            label="Get started"
+            onPress={() => {
+              advance();
+              router.push('/onboarding/scan');
+            }}
+            testID="get-started"
+          />
           <FooterLink label={restoring ? 'Restoring' : 'Restore a purchase'} onPress={restore} disabled={restoring} testID="restore" />
         </>
       }

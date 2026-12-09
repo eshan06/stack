@@ -1,18 +1,17 @@
 /**
- * Onboarding, "Here's what a scan shows" (approved M6 board 2, step 1 of 4): one real bar, scored
- * by the engine and rules in use right now, with its three biggest deductions. The mascot
- * side-eyes it.
+ * Onboarding, "Here's what a scan shows" (approved M6 board 2, onboarding v2 board 2): one real
+ * bar, scored by the engine and rules in use right now, with its three biggest deductions, before
+ * any question. The mascot side-eyes it.
  */
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { catchLine, demoScan, DEMO_VERDICT } from '../../core/demoScan';
 import { useAppState } from '../../data/AppState';
-import { track } from '../../data/telemetry';
 import { Frame, Heading } from '../../features/onboarding/Frame';
-import { STEPS } from '../../features/onboarding/parts';
+import { useStep } from '../../features/onboarding/useStep';
 import { Card, PillButton, Row, TintIcon } from '../../ui/components';
 import { gainsLine, signed } from '../../ui/copy';
 import { Mascot } from '../../ui/Mascot';
@@ -23,15 +22,22 @@ export default function ScanDemo() {
   const { rules } = useAppState();
   const demo = useMemo(() => demoScan(rules), [rules]);
 
-  useEffect(() => {
-    track({ name: 'onboarding_step', props: { step: 'scan' } });
-  }, []);
+  const { progress, advance } = useStep('scan');
 
-  const next = <PillButton label="Next" onPress={() => router.push('/onboarding/take')} testID="next" />;
+  const next = (
+    <PillButton
+      label="Next"
+      onPress={() => {
+        advance();
+        router.push('/onboarding/workouts');
+      }}
+      testID="next"
+    />
+  );
   if (!demo) {
     // Only a rules change that stops scoring this bar gets here; the step is skipped rather than faked.
     return (
-      <Frame back={{ label: 'Back', onPress: () => router.back() }} step={{ at: 1, of: STEPS }} footer={next} testID="onboarding-scan">
+      <Frame back={{ label: 'Back', onPress: () => router.back() }} progress={progress} footer={next} testID="onboarding-scan">
         <Heading title="Here's what a scan shows." body="Two scores from the label, and every flag with why." />
       </Frame>
     );
@@ -40,7 +46,7 @@ export default function ScanDemo() {
   const color = bandColor[clean.band];
 
   return (
-    <Frame back={{ label: 'Back', onPress: () => router.back() }} step={{ at: 1, of: STEPS }} footer={next} testID="onboarding-scan">
+    <Frame back={{ label: 'Back', onPress: () => router.back() }} progress={progress} footer={next} testID="onboarding-scan">
       <Heading title="Here's what a scan shows." body="A real bar, scored with the public method. Every flag says why, with its sources." />
       <View style={styles.card} testID="demo-card">
         <LinearGradient pointerEvents="none" colors={[tint(color, 0.22), tint(colors.surface, 0)]} style={styles.glow} />

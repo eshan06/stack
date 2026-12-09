@@ -72,7 +72,7 @@ export const PRIVACY: LegalDoc = {
       question: 'What stays on this phone?',
       answer: 'Almost everything. Delete my data clears it.',
       paragraphs: [
-        'Your stack, scan history, avoid list and settings stay on this phone. Your onboarding answers do too, except that while sharing is on, one anonymous event lists the product kinds you picked, your avoid list and your goal.',
+        'Your stack, scan history, avoid list and settings stay on this phone. Your onboarding answers do too, except that while sharing is on, one anonymous event lists how often you train, your goals, what stops you and the product kinds you picked.',
         'There is no account and no sign-up. We never ask for your name, email, phone number, contacts or location.',
         'Profile, Delete my data clears all of it and starts a new random ID. Deleting the app does the same. Neither cancels a subscription: do that in Settings.',
       ],

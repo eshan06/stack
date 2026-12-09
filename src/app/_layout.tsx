@@ -60,7 +60,19 @@ const APP = [
   'subscription',
 ];
 /** Before onboarding is done. */
-const ONBOARDING = ['welcome', 'onboarding/scan', 'onboarding/take', 'onboarding/avoid', 'onboarding/goal', 'onboarding/estimate'];
+const ONBOARDING = [
+  'welcome',
+  'onboarding/scan',
+  'onboarding/workouts',
+  'onboarding/goal',
+  'onboarding/long-term',
+  'onboarding/stopping',
+  'onboarding/versus',
+  'onboarding/take',
+  'onboarding/potential',
+  'onboarding/plan',
+  'onboarding/result',
+];
 /** Open whatever the gate says: the reminder ask comes as a trial starts, and the paywall links here. */
 const ANYTIME = ['reminder', 'legal/index', 'legal/privacy', 'legal/terms', 'legal/what-leaves', 'legal/scores', 'legal/[topic]'];
 

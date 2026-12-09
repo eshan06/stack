@@ -10,7 +10,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState as RNAppState } from 'react-native';
 
-import type { Goal, Kind } from '../core/onboarding';
+import type { Blocker, Goal, Kind, Workouts } from '../core/onboarding';
 import { planOf, type Entitlement, type PlanKey, type Plans } from '../core/plans';
 import { endedAt, endedKind, FRESH, gateFor, loadAccess, saveAccess, type Gate, type SavedAccess } from './accessStore';
 import { clearDevPass, isLocalStoreAction, loadDevPass, onDevPass, passAccess, type DevPass } from './devPass';
@@ -27,6 +27,8 @@ type Access = {
   onboarded: boolean;
   kinds: Kind[];
   goals: Goal[];
+  workouts: Workouts | null;
+  blockers: Blocker[];
   entitlement: Entitlement;
   /** Set when the paywall shows because a trial or plan lapsed. */
   ended: 'trial' | 'plan' | null;
@@ -38,6 +40,8 @@ type Access = {
   reloadPlans: () => void;
   setKinds: (kinds: Kind[]) => void;
   setGoals: (goals: Goal[]) => void;
+  setWorkouts: (workouts: Workouts) => void;
+  setBlockers: (blockers: Blocker[]) => void;
   /** The last onboarding step: from here the app opens on the paywall, not Welcome. */
   finishOnboarding: () => void;
   /**
@@ -235,9 +239,11 @@ export function AccessProvider({ children }: { children: ReactNode }) {
 
   const setKinds = useCallback((kinds: Kind[]) => update((s) => ({ ...s, kinds })), [update]);
   const setGoals = useCallback((goals: Goal[]) => update((s) => ({ ...s, goals })), [update]);
+  const setWorkouts = useCallback((workouts: Workouts) => update((s) => ({ ...s, workouts })), [update]);
+  const setBlockers = useCallback((blockers: Blocker[]) => update((s) => ({ ...s, blockers })), [update]);
   const finishOnboarding = useCallback(() => update((s) => ({ ...s, onboarded: true })), [update]);
   const forgetAnswers = useCallback(async () => {
-    update((s) => ({ ...s, kinds: [], goals: [], reminder: null }));
+    update((s) => ({ ...s, kinds: [], goals: [], workouts: null, blockers: [], reminder: null }));
   }, [update]);
 
   const gate = gateFor(saved, now, fresh);
@@ -248,6 +254,8 @@ export function AccessProvider({ children }: { children: ReactNode }) {
       onboarded: saved.onboarded,
       kinds: saved.kinds,
       goals: saved.goals,
+      workouts: saved.workouts,
+      blockers: saved.blockers,
       entitlement: saved.entitlement,
       ended: endedKind(saved),
       endedAt: endedAt(saved, now),
@@ -256,6 +264,8 @@ export function AccessProvider({ children }: { children: ReactNode }) {
       reloadPlans,
       setKinds,
       setGoals,
+      setWorkouts,
+      setBlockers,
       finishOnboarding,
       purchase,
       commit,
@@ -264,7 +274,25 @@ export function AccessProvider({ children }: { children: ReactNode }) {
       setReminder,
       forgetAnswers,
     }),
-    [ready, gate, saved, now, plans, reloadPlans, setKinds, setGoals, finishOnboarding, purchase, commit, restore, manage, setReminder, forgetAnswers],
+    [
+      ready,
+      gate,
+      saved,
+      now,
+      plans,
+      reloadPlans,
+      setKinds,
+      setGoals,
+      setWorkouts,
+      setBlockers,
+      finishOnboarding,
+      purchase,
+      commit,
+      restore,
+      manage,
+      setReminder,
+      forgetAnswers,
+    ],
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

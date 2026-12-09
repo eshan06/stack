@@ -25,6 +25,7 @@ jest.mock('../../../ui/Mascot', () => ({ Mascot: () => null }));
 jest.mock('../../../ui/Toast', () => ({ Toast: () => null, useToast: () => [null, jest.fn()] }));
 jest.mock('../../../data/telemetry', () => ({ track: jest.fn() }));
 jest.mock('../useEstimate', () => ({ useEstimate: () => null }));
+jest.mock('../PaywallPhone', () => ({ PaywallPhone: () => null }));
 jest.mock('../useRestore', () => ({ useRestore: () => ({ restore: jest.fn(), restoring: false, toast: null }) }));
 
 const yearly: StoreProduct = {
@@ -50,16 +51,28 @@ const mockAccess = {
 };
 jest.mock('../../../data/Access', () => ({ useAccess: () => mockAccess }));
 
-async function buy() {
+const byId = (c: TestInstance, id: string) => c.queryAll((n: TestInstance) => n.props.testID === id && typeof n.type === 'string')[0];
+const textOf = (n: TestInstance): string => n.children.map((k) => (typeof k === 'string' ? k : textOf(k))).join('');
+
+async function open() {
   const root = createRoot();
   await act(async () => {
     root.render(<Paywall />);
   });
-  const button = root.container.queryAll((n: TestInstance) => n.props.testID === 'subscribe')[0];
+  return root.container;
+}
+
+async function tap(c: TestInstance, id: string) {
   await act(async () => {
-    // What a tap delivers to the button's view.
-    button.props.onClick({ nativeEvent: {}, persist: () => {} });
+    // What a tap delivers to the view.
+    byId(c, id).props.onClick({ nativeEvent: {}, persist: () => {} });
   });
+}
+
+async function buy(before?: (c: TestInstance) => Promise<void>) {
+  const c = await open();
+  if (before) await before(c);
+  await tap(c, 'subscribe');
   // Let the purchase and the queued navigation run.
   for (let i = 0; i < 5; i++) {
     await act(async () => {
@@ -74,6 +87,27 @@ beforeEach(() => {
   resetTransitions();
   mockAccess.reminder = null;
   mockNav.push.mockImplementation((to: unknown) => mockOrder.push(`push ${String(to)}`));
+});
+
+describe('the paywall\'s plans', () => {
+  it('starts on Yearly with its trial: nothing due now, the billed price boldest', async () => {
+    const c = await open();
+    expect(textOf(byId(c, 'paywall-assure'))).toBe('No payment due now');
+    expect(textOf(byId(c, 'subscribe'))).toBe('Continue');
+    expect(textOf(byId(c, 'paywall-price'))).toBe('Just $29.99 per year ($2.50/mo)');
+    expect(textOf(byId(c, 'plan-monthly'))).toBe('Or $9.99 a month, no free trial');
+    expect(textOf(byId(c, 'paywall-disclosure'))).toMatch(/^3 days free, then \$29\.99 a year from /);
+  });
+
+  it('swaps the lines in place for Monthly, and buys the plan shown', async () => {
+    await buy(async (c) => {
+      await tap(c, 'plan-monthly');
+      expect(textOf(byId(c, 'paywall-assure'))).toBe('Billed today, no free trial');
+      expect(textOf(byId(c, 'paywall-price'))).toBe('$9.99 per month, billed monthly');
+      expect(textOf(byId(c, 'plan-yearly'))).toBe('Or $29.99 a year with 3 days free');
+    });
+    expect(mockAccess.purchase).toHaveBeenCalledWith('monthly');
+  });
 });
 
 describe('buying a trial on the paywall', () => {

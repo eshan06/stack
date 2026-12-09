@@ -1,17 +1,18 @@
 /**
- * Onboarding question 1, "What's in your stack?" (approved M6 boards 3a and 3b, step 2 of 4).
- * The kinds picked feed the estimate and become Home's "Start your stack" list; "Nothing yet"
- * skips both. The mascot reads down the list, then raises a brow once something is picked.
+ * Onboarding, "What's in your stack?" (approved M6 boards 3a and 3b, onboarding v2 board 9),
+ * asked last so it leads straight into the estimate. The kinds picked feed the estimate and
+ * become Home's "Start your stack" list; "Nothing yet" skips both. The mascot reads down the
+ * list, then raises a brow once something is picked.
  */
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { KINDS, type Kind } from '../../core/onboarding';
 import { useAccess } from '../../data/Access';
-import { track } from '../../data/telemetry';
 import { Frame, QuestionHeading } from '../../features/onboarding/Frame';
-import { KIND_COPY, KindSwatch, PickTile, STEPS } from '../../features/onboarding/parts';
+import { KIND_COPY, KindSwatch, PickTile } from '../../features/onboarding/parts';
+import { useStep } from '../../features/onboarding/useStep';
 import { PillButton, TintIcon } from '../../ui/components';
 import { Mascot } from '../../ui/Mascot';
 import { colors } from '../../ui/theme';
@@ -21,9 +22,7 @@ export default function WhatYouTake() {
   const [kinds, setPicked] = useState<Kind[]>(saved);
   const [nothing, setNothing] = useState(false);
 
-  useEffect(() => {
-    track({ name: 'onboarding_step', props: { step: 'take' } });
-  }, []);
+  const { progress, advance } = useStep('take');
 
   const toggle = (k: Kind) => {
     setNothing(false);
@@ -35,14 +34,15 @@ export default function WhatYouTake() {
     <Frame
       testID="onboarding-take"
       back={{ label: 'Back', onPress: () => router.back() }}
-      step={{ at: 2, of: STEPS }}
+      progress={progress}
       footer={
         <PillButton
           label={answered ? 'Next' : 'Pick one, or Nothing yet'}
           disabled={!answered}
           onPress={() => {
             setKinds(nothing ? [] : KINDS.filter((k) => kinds.includes(k)));
-            router.push('/onboarding/avoid');
+            advance();
+            router.push('/onboarding/potential');
           }}
           testID="next"
         />
@@ -50,7 +50,7 @@ export default function WhatYouTake() {
     >
       <QuestionHeading
         title="What's in your stack?"
-        body="Pick everything you take. I'll line them up to check first."
+        body="Pick everything you take. I'll line up the swaps, biggest first."
         mascot={<Mascot width={70} face={kinds.length > 0 ? 'skeptical' : 'down'} />}
       />
       <View style={styles.tiles}>

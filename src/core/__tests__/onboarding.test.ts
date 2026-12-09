@@ -1,4 +1,18 @@
-import { isKind, kindOf, scanModeFor, showStartList, startList } from '../onboarding';
+import {
+  BAR_STEPS,
+  barFill,
+  BLOCKERS,
+  isBlocker,
+  isKind,
+  isWorkouts,
+  kindOf,
+  ONBOARDING_STEPS,
+  scanModeFor,
+  showStartList,
+  startList,
+  trainingDaysAYear,
+  WORKOUTS,
+} from '../onboarding';
 
 const rules = { preworkoutTerms: ['caffeine', 'beta-alanine', 'citrulline'] };
 const row = (name: string) => ({ name, forms: [], members: [] });
@@ -40,5 +54,26 @@ describe('onboarding answers', () => {
   it('hides the list once every kind is in, or when nothing was picked', () => {
     expect(showStartList(startList(['bar'], new Set(['bar'])))).toBe(false);
     expect(showStartList(startList([], new Set()))).toBe(false);
+  });
+});
+
+describe('onboarding v2 answers and steps', () => {
+  it('knows how often they train, and the training days a year each answer means', () => {
+    expect(WORKOUTS).toEqual(['low', 'mid', 'high']);
+    expect(WORKOUTS.map(trainingDaysAYear)).toEqual([104, 208, 312]);
+    expect([isWorkouts('mid'), isWorkouts('daily'), isWorkouts(null)]).toEqual([true, false, false]);
+  });
+
+  it('knows what can stop them', () => {
+    expect(BLOCKERS).toEqual(['labels', 'compare', 'price', 'trust', 'time']);
+    expect([isBlocker('price'), isBlocker('money'), isBlocker(3)]).toEqual([true, false, false]);
+  });
+
+  it('fills the step bar a tenth more on each of the ten screens that have it', () => {
+    expect(BAR_STEPS).toEqual(['scan', 'workouts', 'goal', 'long-term', 'stopping', 'versus', 'take', 'potential', 'plan', 'result']);
+    expect(BAR_STEPS.map(barFill)).toEqual([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1]);
+    // Welcome and Building have no step bar.
+    expect([barFill('welcome'), barFill('building')]).toEqual([0, 0]);
+    expect(ONBOARDING_STEPS).toHaveLength(12);
   });
 });

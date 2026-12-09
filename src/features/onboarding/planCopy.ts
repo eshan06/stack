@@ -1,44 +1,70 @@
 /**
- * Words for the paywall and Subscription (approved M6 boards 6a, 6b, 10 and 11), from what the
- * store says. Every price and date is the store's; nothing here knows a price.
+ * Words for the paywall (approved onboarding v2 boards 14a, 14b and 16) and Subscription
+ * (approved M6 board 10), from what the store says. Every price and date is the store's; nothing
+ * here knows a price.
  */
 import {
   dateMaybeYear,
   everyPeriod,
+  perMonth,
   perPeriod,
-  periodDays,
   planOf,
   shortDate,
-  trialAdjective,
   trialEnd,
   trialNoun,
   type Entitlement,
+  type PlanKey,
   type StoreProduct,
 } from '../../core/plans';
 import { colors } from '../../ui/theme';
 
-export function ctaLabel(product: StoreProduct, trial: StoreProduct['trial']): string {
-  if (trial) return `Start ${trialAdjective(trial)} free trial`;
-  return `Subscribe for ${product.displayPrice} ${perPeriod(product.period)}`;
+/** A line in parts, the middle one bold: "Just **$29.99 per year** ($2.50/mo)". */
+export type BoldLine = { before: string; bold: string; after: string };
+
+/**
+ * The line over Continue (onboarding v2 boards 14a, 14b and 16): no payment now with a trial,
+ * billed today without one, and on the paywall a lapsed plan opens, that their stack is still
+ * there.
+ */
+export function assureLine(trial: StoreProduct['trial'], ended: boolean): { text: string; icon: 'check' | 'card' } {
+  if (trial) return { text: 'No payment due now', icon: 'check' };
+  if (ended) return { text: 'Your stack and scans are still here', icon: 'check' };
+  return { text: 'Billed today, no free trial', icon: 'card' };
 }
 
-/** The terms of the plan picked, right above the button (guideline 3.1.2). */
-export function finePrint(product: StoreProduct, trial: StoreProduct['trial'], now: number): string {
-  const cancel = 'Cancel in Settings at least a day before it renews.';
-  if (trial) {
-    // Two lines on the board's width, so the plans, the terms and the button keep the 16 px rhythm.
-    return `No payment now. Then ${product.displayPrice} ${perPeriod(product.period)} from ${shortDate(trialEnd(now, trial))}. Cancel in Settings a day before it renews.`;
+/**
+ * The price under Continue. The amount billed is bolder than its monthly share, which follows it
+ * in brackets (Apple's guideline 3.1.2: the billed amount is the most prominent price).
+ */
+export function priceLine(product: StoreProduct, plan: PlanKey): BoldLine {
+  const { unit, value } = product.period;
+  const bold = `${product.displayPrice} ${value === 1 ? `per ${unit}` : `every ${value} ${unit}s`}`;
+  if (plan === 'yearly') {
+    const month = perMonth(product);
+    return { before: 'Just ', bold, after: month ? ` (${month}/mo)` : '' };
   }
-  return `Billed ${product.displayPrice} today, then ${everyPeriod(product.period)} until you cancel. ${cancel}`;
+  return { before: '', bold, after: `, billed ${value === 1 ? BILLED[unit] : `every ${value} ${unit}s`}` };
 }
 
-/** Beside Monthly when only Yearly has a trial (board 6b): "The 3 free days come with Yearly only." */
-export function monthlyNote(trial: NonNullable<StoreProduct['trial']>): string {
-  const days = periodDays(trial);
-  if (days === 7) return 'The free week comes with Yearly only.';
-  if (days === 1) return 'The free day comes with Yearly only.';
-  if (days !== null) return `The ${days} free days come with Yearly only.`;
-  return `The free ${trialNoun(trial)} come${trial.value === 1 ? 's' : ''} with Yearly only.`;
+const BILLED: Record<StoreProduct['period']['unit'], string> = { day: 'daily', week: 'weekly', month: 'monthly', year: 'yearly' };
+
+/** The small link that swaps the plan in place: "Or $9.99 a month, no free trial". */
+export function switchLabel(other: StoreProduct, otherPlan: PlanKey, current: StoreProduct): string {
+  const price = `Or ${other.displayPrice} ${perPeriod(other.period)}`;
+  if (other.trial) return `${price} with ${trialNoun(other.trial)} free`;
+  if (otherPlan === 'monthly' && current.trial) return `${price}, no free trial`;
+  return price;
+}
+
+/** The terms in small type under the price (guideline 3.1.2): the trial and when it ends, renewal, how to cancel. */
+export function disclosure(product: StoreProduct, now: number): string {
+  const cancel = 'Cancel any time in Settings, at least a day before it renews.';
+  const trial = product.trial;
+  if (trial) {
+    const noun = trialNoun(trial);
+    return `${noun.charAt(0).toUpperCase()}${noun.slice(1)} free, then ${product.displayPrice} ${perPeriod(product.period)} from ${shortDate(trialEnd(now, trial))}. Renews automatically until you cancel. ${cancel}`;
+  }
+  return `Billed ${product.displayPrice} today, then ${everyPeriod(product.period)} until you cancel. Renews automatically. ${cancel}`;
 }
 
 export type Status = { badge: string; color: string; head: string; line: string; note: string };

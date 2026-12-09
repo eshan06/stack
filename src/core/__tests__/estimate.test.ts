@@ -1,8 +1,20 @@
 import catalogJson from '../../../catalog/catalog.json';
 import { RULES } from '../__fixtures__/rules';
-import { parseCatalog, type Catalog, type FoodEntry } from '../catalog';
+import { parseCatalog, pricePerServing, type Catalog } from '../catalog';
 import type { AvoidList } from '../clean';
-import { buildEstimate, estimateDates, estimateFacts, estimatePath, joinWords, swapsBy, typicalSwaps, type TypicalSwap } from '../estimate';
+import {
+  buildEstimate,
+  estimateDates,
+  estimatePath,
+  estimateSwaps,
+  joinWords,
+  numberWord,
+  savingPerServing,
+  swapsBy,
+  typicalSwapFor,
+  typicalSwaps,
+  type TypicalSwap,
+} from '../estimate';
 import { shortDate } from '../plans';
 
 function load(): Catalog {
@@ -14,97 +26,89 @@ function load(): Catalog {
 const CATALOG = load();
 // Monday, Dec 14, 2026: the boards' today.
 const TODAY = new Date(2026, 11, 14);
-const AVOID: AvoidList = { picked: ['C10', 'C8'], switchedOff: [] };
+const NONE: AvoidList = { picked: [], switchedOff: [] };
 const BOARD = ['bar', 'powder', 'preworkout'] as const;
 
 const name = (e: { brand: string; name: string }) => `${e.brand} ${e.name}`;
 
 describe('the onboarding estimate, on the bundled catalog and rules', () => {
-  const pairs = typicalSwaps([...BOARD], CATALOG, RULES, TODAY, AVOID);
+  const pairs = typicalSwaps([...BOARD], CATALOG, RULES, TODAY, NONE);
 
-  it("picks board 5's typical products and their top swaps", () => {
+  it("picks onboarding v2's typical products and their top swaps", () => {
     expect(
       pairs.map((p) => ({ kind: p.kind, typical: name(p.typical), clean: p.clean, swap: name(p.swap.entry), swapClean: p.swap.clean.yourScore })),
     ).toEqual([
-      { kind: 'powder', typical: 'Allmax Classic AllWhey 100% Whey Protein, Strawberry', clean: 87, swap: 'Allmax Casein-FX Micellar Casein, Vanilla', swapClean: 90 },
-      { kind: 'bar', typical: 'Pure Protein Chocolate Peanut Butter Protein Bar', clean: 82, swap: 'Pure Protein Chocolate Deluxe Protein Bar', swapClean: 90 },
+      { kind: 'powder', typical: 'Orgain Simple Plant Protein Powder, Creamy Chocolate', clean: 87, swap: 'Julian Bakery Vegan Thin Pea Protein, Vanilla', swapClean: 92 },
+      { kind: 'bar', typical: 'Aloha Chocolate Fudge Brownie Protein Bar', clean: 80, swap: "No Cow Cookies 'N Cream Protein Bar", swapClean: 87 },
       { kind: 'preworkout', typical: 'RAW Thuper Thavage Pre-Workout, White Cherry', clean: 92, swap: 'Gorilla Mind Gorilla Mode Base, Blue Raspberry', swapClean: 95 },
     ]);
   });
 
+  it('works each kind out on its own, so a kind can be found ahead of the others', () => {
+    for (const p of pairs) {
+      const alone = typicalSwapFor(p.kind, CATALOG, RULES, TODAY, NONE);
+      expect(alone && name(alone.typical)).toBe(name(p.typical));
+      expect(alone && name(alone.swap.entry)).toBe(name(p.swap.entry));
+    }
+    expect(typicalSwapFor('shake', CATALOG, RULES, TODAY, NONE)).not.toBeNull();
+  });
+
   it('draws the path biggest gain first, a week apart from today', () => {
-    expect(estimatePath(pairs)).toEqual([87, 90, 91, 92]);
+    expect(estimatePath(pairs)).toEqual([86, 89, 90, 91]);
     const dates = estimateDates(TODAY, 4);
     expect(dates.map(shortDate)).toEqual(['Dec 14', 'Dec 21', 'Dec 28', 'Jan 4']);
-    expect(swapsBy({ path: [87, 90, 91, 92], dates }, shortDate)).toBe('Three swaps by Jan 4.');
+    expect(swapsBy({ path: [86, 89, 91, 91], dates }, shortDate)).toBe('Three swaps by Jan 4.');
   });
 
-  it("shows board 5's facts for Look leaner and More energy, then the avoid list", () => {
-    const e = buildEstimate({ kinds: [...BOARD], goals: ['lean', 'energy'], avoid: AVOID, catalog: CATALOG, rules: RULES, today: TODAY });
-    expect(e?.facts).toEqual([
-      { goal: 'lean', title: '80 fewer calories a day', detail: 'A typical bar and scoop: 390 becomes 310, with more protein per calorie.' },
-      { goal: 'energy', title: 'Caffeine back in range', detail: 'A typical pre-workout has 400 mg. Its swap has 200 mg, every dose listed.' },
-      { goal: 'avoid', title: 'Seed oils gone', detail: "On your avoid list. A typical bar has them. Its swap doesn't." },
+  it('lists the swaps in the order the path makes them, with what each saves', () => {
+    expect(estimateSwaps(pairs)).toEqual([
+      { kind: 'bar', from: 80, to: 87, saving: 0.17 },
+      { kind: 'powder', from: 87, to: 92, saving: 0.87 },
+      { kind: 'preworkout', from: 92, to: 95, saving: 2.27 },
     ]);
-    expect(e?.chip).toBe('An estimate: 80 fewer calories a day');
-    expect(e?.path).toEqual([87, 90, 91, 92]);
   });
 
-  it('never shows falling protein as a gain', () => {
-    const facts = estimateFacts(pairs, ['muscle'], RULES, AVOID);
-    expect(facts.some((f) => f.goal === 'muscle')).toBe(false);
-    // Total protein falls from 50 g to 46 g with these swaps.
-    const food = pairs.filter((p) => p.kind !== 'preworkout');
-    expect(food.reduce((n, p) => n + (p.typical as FoodEntry).label.proteinG, 0)).toBe(50);
-    expect(food.reduce((n, p) => n + (p.swap.entry as FoodEntry).label.proteinG, 0)).toBe(46);
+  it("saves board 12's $3.30 at one serving of each, from the catalog's prices", () => {
+    expect(savingPerServing(pairs)).toBe(3.3);
+    const exact = pairs.reduce((n, p) => n + pricePerServing(p.typical.price) - p.swap.perServing, 0);
+    expect(Math.abs(exact - 3.3)).toBeLessThan(0.005);
+    const e = buildEstimate({ kinds: [...BOARD], avoid: NONE, catalog: CATALOG, rules: RULES, today: TODAY });
+    expect(e).toMatchObject({ path: [86, 89, 90, 91], saving: 3.3 });
+    expect(e?.dates).toHaveLength(4);
   });
 
-  it('with no goal, shows the biggest improvements', () => {
-    const facts = estimateFacts(pairs, [], RULES, AVOID);
-    expect(facts.map((f) => f.goal)).toEqual(['avoid', 'energy', 'lean']);
-  });
-
-  it('puts the avoid list after the goals and leaves it out when nothing is avoided', () => {
-    const none: AvoidList = { picked: [], switchedOff: [] };
-    const plain = typicalSwaps([...BOARD], CATALOG, RULES, TODAY, none);
-    expect(estimateFacts(plain, ['energy'], RULES, none).some((f) => f.goal === 'avoid')).toBe(false);
-    expect(estimateFacts(pairs, ['energy'], RULES, AVOID).map((f) => f.goal)).toEqual(['energy', 'avoid', 'lean']);
-  });
-
-  it('words every fact about a typical product, never yours, and never money', () => {
-    for (const goals of [[], ['feel'], ['lean'], ['energy'], ['muscle'], ['feel', 'lean', 'energy', 'muscle']] as const) {
-      const e = buildEstimate({ kinds: ['powder', 'bar', 'shake', 'preworkout'], goals: [...goals], avoid: AVOID, catalog: CATALOG, rules: RULES, today: TODAY });
-      for (const f of e?.facts ?? []) {
-        expect(`${f.title} ${f.detail}`).not.toMatch(/\byour (bar|powder|shake|pre-workout|scoop)\b|\$|weight|body/i);
-      }
-      expect(e?.facts.length).toBeLessThanOrEqual(3);
-    }
+  it('follows the avoid list from Profile when there is one', () => {
+    const avoid: AvoidList = { picked: ['C10', 'C8'], switchedOff: [] };
+    const withAvoid = typicalSwaps([...BOARD], CATALOG, RULES, TODAY, avoid);
+    expect(estimatePath(withAvoid)).toEqual([87, 90, 91, 92]);
+    expect(name(withAvoid.find((p) => p.kind === 'bar')!.typical)).toBe('Pure Protein Chocolate Peanut Butter Protein Bar');
   });
 
   it('has nothing to estimate for no kinds or only other supplements', () => {
-    expect(buildEstimate({ kinds: [], goals: [], avoid: AVOID, catalog: CATALOG, rules: RULES, today: TODAY })).toBeNull();
-    expect(buildEstimate({ kinds: ['other'], goals: ['feel'], avoid: AVOID, catalog: CATALOG, rules: RULES, today: TODAY })).toBeNull();
+    expect(buildEstimate({ kinds: [], avoid: NONE, catalog: CATALOG, rules: RULES, today: TODAY })).toBeNull();
+    expect(buildEstimate({ kinds: ['other'], avoid: NONE, catalog: CATALOG, rules: RULES, today: TODAY })).toBeNull();
     // Every price dropped: no swap anywhere.
-    expect(buildEstimate({ kinds: [...BOARD], goals: [], avoid: AVOID, catalog: CATALOG, rules: RULES, today: new Date(2028, 0, 1) })).toBeNull();
+    expect(buildEstimate({ kinds: [...BOARD], avoid: NONE, catalog: CATALOG, rules: RULES, today: new Date(2028, 0, 1) })).toBeNull();
   });
 
   it('reads naturally for one or two swaps', () => {
-    const one = buildEstimate({ kinds: ['preworkout'], goals: ['energy'], avoid: AVOID, catalog: CATALOG, rules: RULES, today: TODAY })!;
+    const one = buildEstimate({ kinds: ['preworkout'], avoid: NONE, catalog: CATALOG, rules: RULES, today: TODAY })!;
     expect(one.path).toEqual([92, 95]);
     expect(swapsBy(one, shortDate)).toBe('One swap by Dec 21.');
-    expect(one.facts[0].title).toBe('Caffeine back in range');
-    const two = buildEstimate({ kinds: ['bar', 'other'], goals: [], avoid: AVOID, catalog: CATALOG, rules: RULES, today: TODAY })!;
-    expect(two.path).toEqual([82, 90]);
+    const two = buildEstimate({ kinds: ['bar', 'other'], avoid: NONE, catalog: CATALOG, rules: RULES, today: TODAY })!;
+    expect(two.path).toEqual([80, 87]);
+    expect(two.swaps).toHaveLength(1);
   });
 
-  it('joins words as a sentence does', () => {
+  it('joins words as a sentence does, and says small counts in words', () => {
     expect(joinWords(['bar'])).toBe('bar');
     expect(joinWords(['bar', 'scoop'])).toBe('bar and scoop');
     expect(joinWords(['bar', 'scoop', 'shake'])).toBe('bar, scoop and shake');
+    expect([0, 1, 3, 12].map(numberWord)).toEqual(['No', 'One', 'Three', '12']);
   });
 
   it('orders ties in question order', () => {
     const swapped: TypicalSwap[] = [...pairs].reverse();
-    expect(estimatePath(swapped)).toEqual([87, 90, 91, 92]);
+    expect(estimatePath(swapped)).toEqual([86, 89, 90, 91]);
   });
 });
