@@ -34,6 +34,15 @@ describe('the gate', () => {
     expect(gateFor({ onboarded: true, entitlement: active(NOW - DAY) }, NOW, false)).toBe('open');
     expect(gateFor({ onboarded: true, entitlement: active(NOW - OFFLINE_GRACE_MS - 1) }, NOW, false)).toBe('paywall');
   });
+
+  it("opens the app without a plan once the closed beta's paywall is skipped, and only after onboarding", () => {
+    const none = { active: false, ever: false };
+    const lapsed = { active: false, ever: true };
+    expect(gateFor({ onboarded: true, entitlement: none }, NOW, true, true)).toBe('open');
+    expect(gateFor({ onboarded: true, entitlement: lapsed }, NOW, true, true)).toBe('open');
+    expect(gateFor({ onboarded: false, entitlement: none }, NOW, true, true)).toBe('welcome');
+    expect(gateFor({ onboarded: true, entitlement: none }, NOW, true, false)).toBe('paywall');
+  });
 });
 
 describe('saved access', () => {
@@ -55,6 +64,14 @@ describe('saved access', () => {
     await saveAccess(saved);
     expect(await loadAccess()).toEqual(saved);
     expect(parseSavedAccess({ ...saved, workouts: 'high' }).workouts).toBe('high');
+  });
+
+  it('remembers a beta skip across launches, and reads anything else as not skipped', async () => {
+    const saved = { ...FRESH, onboarded: true, betaSkipped: true };
+    await saveAccess(saved);
+    expect(await loadAccess()).toEqual(saved);
+    expect(parseSavedAccess({ onboarded: true, betaSkipped: 'true' }).betaSkipped).toBe(false);
+    expect(parseSavedAccess({ onboarded: true }).betaSkipped).toBe(false);
   });
 
   it('never reads an inactive status as active', () => {

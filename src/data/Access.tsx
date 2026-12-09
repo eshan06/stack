@@ -12,6 +12,7 @@ import { AppState as RNAppState } from 'react-native';
 
 import type { Blocker, Goal, Kind, Workouts } from '../core/onboarding';
 import { planOf, type Entitlement, type PlanKey, type Plans } from '../core/plans';
+import { CLOSED_BETA } from './closedBeta';
 import { endedAt, endedKind, FRESH, gateFor, loadAccess, saveAccess, type Gate, type SavedAccess } from './accessStore';
 import { clearDevPass, isLocalStoreAction, loadDevPass, onDevPass, passAccess, type DevPass } from './devPass';
 import { subscriptionStore, type PurchaseResult } from './purchases';
@@ -57,6 +58,13 @@ type Access = {
   setReminder: (on: boolean) => Promise<'granted' | 'denied' | 'undetermined'>;
   /** "Delete my data": forgets the onboarding answers and the reminder answer. */
   forgetAnswers: () => Promise<void>;
+  /** A closed beta build (TestFlight), where the paywall can be skipped until the store sells plans. */
+  closedBeta: boolean;
+  /**
+   * The paywall's "Skip for now (beta)": opens the app for this install, remembered across launches,
+   * without a plan, a trial or a trial reminder. Does nothing outside a closed beta build.
+   */
+  skipPaywall: () => void;
 };
 
 const Context = createContext<Access | null>(null);
@@ -246,7 +254,11 @@ export function AccessProvider({ children }: { children: ReactNode }) {
     update((s) => ({ ...s, kinds: [], goals: [], workouts: null, blockers: [], reminder: null }));
   }, [update]);
 
-  const gate = gateFor(saved, now, fresh);
+  const skipPaywall = useCallback(() => {
+    if (CLOSED_BETA) update((s) => ({ ...s, betaSkipped: true }));
+  }, [update]);
+
+  const gate = gateFor(saved, now, fresh, CLOSED_BETA && saved.betaSkipped);
   const value = useMemo<Access>(
     () => ({
       ready,
@@ -273,6 +285,8 @@ export function AccessProvider({ children }: { children: ReactNode }) {
       manage,
       setReminder,
       forgetAnswers,
+      closedBeta: CLOSED_BETA,
+      skipPaywall,
     }),
     [
       ready,
@@ -292,6 +306,7 @@ export function AccessProvider({ children }: { children: ReactNode }) {
       manage,
       setReminder,
       forgetAnswers,
+      skipPaywall,
     ],
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;

@@ -25,6 +25,12 @@ export type SavedAccess = {
   lastActive: Entitlement | null;
   /** The trial reminder: null until asked, then the person's answer. */
   reminder: boolean | null;
+  /**
+   * "Skip for now (beta)" was tapped on the paywall, in a closed beta build (src/data/closedBeta.ts).
+   * It opens the app for this install only while the build is still the closed beta, so an App
+   * Store build installed over a TestFlight one shows the paywall again.
+   */
+  betaSkipped: boolean;
 };
 
 export const FRESH: SavedAccess = {
@@ -37,6 +43,7 @@ export const FRESH: SavedAccess = {
   checkedAt: null,
   lastActive: null,
   reminder: null,
+  betaSkipped: false,
 };
 
 /** Offline, a subscription the store last called active counts for this long past its end date. */
@@ -48,9 +55,11 @@ export type Gate = 'welcome' | 'paywall' | 'open';
  * Welcome until onboarding is done (or a purchase is restored), then the paywall until the
  * subscription is active. `fresh` says the status came from the store just now; a remembered
  * one gets the offline grace, so a renewal the phone has not heard about yet never locks anyone out.
+ * `betaSkip` says the paywall was skipped in a closed beta build, which opens the app without a plan.
  */
-export function gateFor(saved: Pick<SavedAccess, 'onboarded' | 'entitlement'>, now: number, fresh: boolean): Gate {
+export function gateFor(saved: Pick<SavedAccess, 'onboarded' | 'entitlement'>, now: number, fresh: boolean, betaSkip = false): Gate {
   if (!saved.onboarded) return 'welcome';
+  if (betaSkip) return 'open';
   const e = saved.entitlement;
   if (!e.active) return 'paywall';
   if (e.expiresAt === undefined) return 'open';
@@ -90,6 +99,7 @@ export function parseSavedAccess(raw: unknown): SavedAccess {
     checkedAt: typeof s.checkedAt === 'number' ? s.checkedAt : null,
     lastActive: lastActive?.active ? lastActive : null,
     reminder: typeof s.reminder === 'boolean' ? s.reminder : null,
+    betaSkipped: s.betaSkipped === true,
   };
 }
 

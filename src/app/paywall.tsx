@@ -11,6 +11,10 @@
  * Shown again in place of the app when a trial or plan lapses (`ended`), with the same layout,
  * their real Home on the phone, and whatever trial the store still offers this Apple Account
  * (usually none).
+ *
+ * Temporary, closed beta builds only (src/data/closedBeta.ts): "Skip for now (beta)" under the
+ * links opens the app without a plan, since TestFlight cannot load the plans until the App Store
+ * agreements are in place. Never in a public release.
  */
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
@@ -37,7 +41,7 @@ const PHONE_MIN = 180;
 const PHONE_GAP = 12;
 
 export default function Paywall() {
-  const { plans, ended, reminder, purchase, commit, reloadPlans } = useAccess();
+  const { plans, ended, reminder, purchase, commit, reloadPlans, closedBeta, skipPaywall } = useAccess();
   const estimate = useEstimate();
   const { height: screenH } = useWindowDimensions();
   const [plan, setPlan] = useState<PlanKey>('yearly');
@@ -77,6 +81,12 @@ export default function Paywall() {
     } else if (result === 'failed') {
       show({ title: "The purchase didn't go through", detail: 'Nothing was charged. Try again in a moment.', icon: 'exclaim', color: colors.bad });
     }
+  };
+
+  const skip = () => {
+    if (buying) return;
+    track({ name: 'paywall_skipped_beta', props: { variant: ended ? 'ended' : 'first' } });
+    skipPaywall();
   };
 
   const assure = product ? assureLine(product.trial, !!ended) : null;
@@ -137,6 +147,11 @@ export default function Paywall() {
           <Text style={styles.link}>Privacy</Text>
         </Pressable>
       </View>
+      {closedBeta ? (
+        <Pressable accessibilityRole="button" onPress={skip} disabled={buying} style={({ pressed }) => [styles.skip, pressed && { opacity: 0.6 }]} testID="skip-paywall-beta">
+          <Text style={styles.skipText}>Skip for now (beta)</Text>
+        </Pressable>
+      ) : null}
     </>
   );
 
@@ -236,4 +251,6 @@ const styles = StyleSheet.create({
   },
   links: { marginTop: 14, height: 24, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 22 },
   link: { fontFamily: fonts.manrope700, fontSize: 13, color: colors.muted },
+  skip: { marginTop: 4, minHeight: 44, paddingHorizontal: 16, alignSelf: 'center', justifyContent: 'center' },
+  skipText: { fontFamily: fonts.manrope700, fontSize: 15, color: colors.soft, textDecorationLine: 'underline' },
 });

@@ -8,7 +8,9 @@
  *   SENTRY_AUTH_TOKEN). Without them the app still builds, and crash reporting stays off unless
  *   EXPO_PUBLIC_SENTRY_DSN is set (src/data/telemetry.ts);
  * - the placeholder guard: a public release build stops here while src/core/placeholders.json
- *   still holds made-up numbers and claims, so they can never ship publicly by accident.
+ *   still holds made-up numbers and claims, so they can never ship publicly by accident;
+ * - the closed beta flag, `extra.closedBeta`, true only with STACK_BETA=1, so the paywall's
+ *   temporary "Skip for now (beta)" (src/data/closedBeta.ts) is never in a public release.
  */
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
@@ -16,6 +18,11 @@ import placeholders from './src/core/placeholders.json';
 
 /** The build's environment, as the build tools see it. */
 export type BuildEnv = Readonly<Record<string, string | undefined>>;
+
+/** The build says it is the closed beta (TestFlight). */
+export function isClosedBeta(env: BuildEnv): boolean {
+  return env.STACK_BETA === '1';
+}
 
 /**
  * A public release: an iOS build in a Release configuration that does not say it is the closed
@@ -25,7 +32,7 @@ export type BuildEnv = Readonly<Record<string, string | undefined>>;
  */
 export function isPublicRelease(env: BuildEnv): boolean {
   const configuration = env.CONFIGURATION;
-  return !!configuration && !configuration.includes('Debug') && env.STACK_BETA !== '1';
+  return !!configuration && !configuration.includes('Debug') && !isClosedBeta(env);
 }
 
 /** Why this build must stop, or null when it may go on: a public release with placeholders still in. */
@@ -52,5 +59,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   if (organization && project && process.env.SENTRY_AUTH_TOKEN) {
     plugins.push(['@sentry/react-native', { organization, project }]);
   }
-  return { ...(config as ExpoConfig), plugins };
+  // Always set here, from the environment alone, so nothing else can turn the beta's skip on: a
+  // public release is by definition not the closed beta, and gets false.
+  return { ...(config as ExpoConfig), plugins, extra: { ...config.extra, closedBeta: isClosedBeta(process.env) } };
 };

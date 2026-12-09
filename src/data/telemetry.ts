@@ -6,9 +6,9 @@
  * Nothing here names a person: no account exists, events carry a random ID the library makes,
  * no person profiles are made, IP addresses are not turned into places, and there is no
  * autocapture or session replay. Events are the beta's numbers (plan M6, "Tested by"): scans
- * per user per week, the not-found rate, onboarding, trial starts and subscriptions. Onboarding
- * records each screen twice, as it shows and as it is left forward, so the beta shows where
- * people stop.
+ * per user per week, the not-found rate, onboarding, trial starts and subscriptions, and in the
+ * closed beta how many skip the paywall. Onboarding records each screen twice, as it shows and as
+ * it is left forward, so the beta shows where people stop.
  *
  * Privacy, "Share usage and crash reports" (board 13b) switches both off: off sends nothing to
  * PostHog or Sentry. The choice is kept on this phone and read before either starts, so with it
@@ -27,6 +27,7 @@ export type TelemetryEvent =
   | { name: 'onboarding_step'; props: { step: OnboardingStep; action: 'shown' | 'advanced' } }
   | { name: 'onboarding_answers'; props: { workouts: string | null; goals: string[]; blockers: string[]; kinds: string[] } }
   | { name: 'paywall_viewed'; props: { variant: 'first' | 'ended'; trial: boolean } }
+  | { name: 'paywall_skipped_beta'; props: { variant: 'first' | 'ended' } }
   | { name: 'purchase'; props: { plan: 'yearly' | 'monthly'; result: string; trial: boolean } }
   | { name: 'restore'; props: { where: 'welcome' | 'paywall' | 'subscription'; active: boolean } }
   | { name: 'trial_reminder'; props: { on: boolean; permission: string } };

@@ -337,6 +337,16 @@ A public release cannot ship them by accident.
 Closed beta builds (TestFlight) say so with `STACK_BETA=1` in the build environment, which lets them through.
 To go public, delete each entry once its screen uses a real number, until the file is `{}`.
 
+## Closed beta
+
+Closed beta builds (TestFlight) are the ones built with `STACK_BETA=1`; `app.config.ts` passes that to the app as `extra.closedBeta` (`src/data/closedBeta.ts`), and every other build reads false.
+Until the Paid Apps agreement, banking and tax are active in App Store Connect, TestFlight cannot load the plans, so in the closed beta the paywall has a temporary "Skip for now (beta)" under Terms and Privacy.
+It opens the app without a plan, a trial or a trial reminder, on every paywall (after onboarding and when a trial or plan ends), and the phone remembers it for that install while the build stays the closed beta.
+Each skip records `paywall_skipped_beta`, so the beta still shows how many skip against how many buy.
+A public release cannot have it: without `STACK_BETA=1` the flag is false, and `src/core/__tests__/placeholders.test.ts` checks that.
+To try it, start Metro with `STACK_BETA=1 npx expo start`, and run its flow with `npm run e2e:ios:beta`.
+Remove it once the store sells plans in TestFlight.
+
 ## Test
 
 ```sh
