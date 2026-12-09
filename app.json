@@ -11,6 +11,8 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "app.stackscan.stack",
+      "appleTeamId": "H535678UF8",
+      "config": { "usesNonExemptEncryption": false },
       "infoPlist": {
         "LSApplicationQueriesSchemes": ["instagram-stories"]
       },

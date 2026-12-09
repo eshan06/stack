@@ -346,6 +346,26 @@ A public release cannot have it: without `STACK_BETA=1` the flag is false, and `
 To try it, start Metro with `STACK_BETA=1 npx expo start`, and run its flow with `npm run e2e:ios:beta`.
 Remove it once the store sells plans in TestFlight.
 
+## TestFlight
+
+`npm run testflight` (`scripts/testflight.sh`) builds the closed beta on a Mac and uploads it to App Store Connect.
+It needs Xcode signed in to an Apple ID on team `H535678UF8` (`ios.appleTeamId` in `app.json`) and that team's Apple Distribution certificate in the keychain; signing is automatic (`store/ExportOptions.plist`).
+Run it from a commit with no changes, with these in the environment:
+
+| Variable | What it is |
+|---|---|
+| `EXPO_PUBLIC_API_URL` | The deployed API, `https://...` |
+| `EXPO_PUBLIC_REVENUECAT_IOS_KEY` | RevenueCat's App Store key (`appl_...`) |
+| `EXPO_PUBLIC_SENTRY_DSN` | Optional: crash reports |
+| `EXPO_PUBLIC_POSTHOG_KEY`, `EXPO_PUBLIC_POSTHOG_HOST` | Optional: anonymous beta metrics |
+| `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` | Optional: readable crash reports (see "Going live") |
+
+The script sets `STACK_BETA=1`, so every build it makes is the closed beta, and gives each upload a new build number (`STACK_BUILD_NUMBER`, the UTC date and time, such as `202612091530`); the version is `version` in `app.json`.
+Any Release build stops with RevenueCat's Test Store key (`test_...`), because RevenueCat's SDK crashes release builds that use it, TestFlight included.
+`scripts/testflight.sh --no-upload` builds and signs only, leaving the `.ipa` in `ios/build`.
+The app declares no non-exempt encryption (`ios.config.usesNonExemptEncryption`), so App Store Connect does not ask about export compliance.
+Once App Store Connect has processed the build, it shows under TestFlight, ready for internal testers.
+
 ## Test
 
 ```sh
