@@ -5,7 +5,8 @@
  * values' listeners, and iOS then logs "Sending `onAnimatedValueUpdate` with no listeners
  * registered" (in a development build its banner takes the next tap). So every navigation
  * (src/ui/nav.tsx), every gate change (src/ui/RootStack.tsx) and every deep link goes through
- * whenIdle(), which runs it once, after the running transitions end, in the order it was asked.
+ * whenIdle(), which runs it once, after the running transitions end (and END_TAIL_MS more), in the
+ * order it was asked.
  */
 
 /** A transition that never reports its end (its screen was removed) is forgotten after this long. */
@@ -18,6 +19,13 @@ export const TRANSITION_TIMEOUT_MS = 1500;
  */
 export const SETTLE_MS = 500;
 const SETTLING = '(settling)';
+/**
+ * iOS reports a fade's end before its last progress update: react-native-screens' viewDidAppear
+ * sends the appear event (`transitionEnd`) and then progress 1.0. A redraw run on `transitionEnd`
+ * itself can race that update and warn, so the app stays busy this long after a transition ends.
+ */
+export const END_TAIL_MS = 150;
+const ENDING = '(ending)';
 
 const running = new Map<string, ReturnType<typeof setTimeout>>();
 let waiters: (() => void)[] = [];
@@ -59,7 +67,18 @@ export function transitionEnded(key: string = 'unknown'): void {
   const timer = running.get(key);
   if (timer) clearTimeout(timer);
   running.delete(key);
+  if (key !== SETTLING && key !== ENDING) startEnding();
   release();
+}
+
+/** Starts the tail after a transition's end, replacing a pending one so the last end counts. */
+function startEnding(): void {
+  const old = running.get(ENDING);
+  if (old) clearTimeout(old);
+  running.set(
+    ENDING,
+    setTimeout(() => transitionEnded(ENDING), END_TAIL_MS),
+  );
 }
 
 /**

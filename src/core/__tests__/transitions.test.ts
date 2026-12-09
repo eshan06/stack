@@ -1,5 +1,5 @@
 import { redirectSystemPath } from '../../app/+native-intent';
-import { resetTransitions, settleAfterNavigation, transitionEnded, transitionStarted, waitForActiveWith, whenIdle, SETTLE_MS, TRANSITION_TIMEOUT_MS } from '../transitions';
+import { resetTransitions, settleAfterNavigation, transitionEnded, transitionStarted, waitForActiveWith, whenIdle, END_TAIL_MS, SETTLE_MS, TRANSITION_TIMEOUT_MS } from '../transitions';
 
 afterEach(() => {
   resetTransitions();
@@ -41,14 +41,34 @@ describe('navigation during a screen transition', () => {
   });
 
   it('waits for every overlapping transition', async () => {
+    jest.useFakeTimers();
     transitionStarted('a');
     transitionStarted('b');
     const run = jest.fn();
     void whenIdle(run);
     transitionEnded('a');
+    jest.advanceTimersByTime(END_TAIL_MS);
     await flush();
     expect(run).not.toHaveBeenCalled();
     transitionEnded('b');
+    jest.advanceTimersByTime(END_TAIL_MS);
+    await flush();
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits END_TAIL_MS after the last end, for the progress update iOS sends after it', async () => {
+    jest.useFakeTimers();
+    transitionStarted('closing');
+    transitionStarted('opening');
+    const run = jest.fn();
+    void whenIdle(run);
+    transitionEnded('closing');
+    jest.advanceTimersByTime(END_TAIL_MS - 10);
+    transitionEnded('opening');
+    jest.advanceTimersByTime(END_TAIL_MS - 1);
+    await flush();
+    expect(run).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(1);
     await flush();
     expect(run).toHaveBeenCalledTimes(1);
   });
@@ -62,7 +82,7 @@ describe('navigation during a screen transition', () => {
     jest.advanceTimersByTime(TRANSITION_TIMEOUT_MS - 1);
     await flush();
     expect(run).not.toHaveBeenCalled();
-    jest.advanceTimersByTime(1);
+    jest.advanceTimersByTime(1 + END_TAIL_MS);
     await flush();
     expect(run).toHaveBeenCalledTimes(1);
     // The stuck count is gone: the next request waits only for the first one to settle.
@@ -88,6 +108,7 @@ describe('navigation during a screen transition', () => {
     await flush();
     expect(order).toEqual(['replace']);
     transitionEnded('reminder');
+    jest.advanceTimersByTime(END_TAIL_MS);
     await gate;
     expect(order).toEqual(['replace', 'gate']);
   });
@@ -174,6 +195,7 @@ describe('settling after a navigation', () => {
     await flush();
     expect(done).not.toHaveBeenCalled();
     transitionEnded('next');
+    jest.advanceTimersByTime(END_TAIL_MS);
     await flush();
     expect(done).toHaveBeenCalledTimes(1);
   });
@@ -186,6 +208,7 @@ describe('settling after a navigation', () => {
     await flush();
     expect(done).not.toHaveBeenCalled();
     transitionEnded('other');
+    jest.advanceTimersByTime(END_TAIL_MS);
     await flush();
     expect(done).toHaveBeenCalledTimes(1);
   });

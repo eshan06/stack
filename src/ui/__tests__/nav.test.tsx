@@ -1,7 +1,7 @@
 import { act } from 'react';
 import { createRoot } from 'test-renderer';
 
-import { SETTLE_MS, resetTransitions, transitionEnded, transitionStarted } from '../../core/transitions';
+import { END_TAIL_MS, SETTLE_MS, resetTransitions, transitionEnded, transitionStarted } from '../../core/transitions';
 import { nav, Redirect } from '../nav';
 
 // Public behavior: every way the app changes screens (nav and Redirect) leaves the stack alone
@@ -70,6 +70,10 @@ describe('nav', () => {
     expect(mockCalls).toEqual([]);
     transitionEnded('paywall');
     await flush();
+    // iOS sends the fade's last progress update just after its end: still hands off.
+    expect(mockCalls).toEqual([]);
+    await pass(END_TAIL_MS);
+    await flush();
     expect(mockCalls).toEqual([call]);
   });
 
@@ -84,10 +88,12 @@ describe('nav', () => {
     await pass(SETTLE_MS);
     expect(mockCalls).toEqual(['push "/profile"']);
     transitionEnded('profile');
+    await pass(END_TAIL_MS);
     await flush();
     expect(mockCalls).toEqual(['push "/profile"', 'push "/legal"']);
     transitionStarted('legal');
     transitionEnded('legal');
+    await pass(END_TAIL_MS);
     await flush();
     expect(mockCalls).toEqual(['push "/profile"', 'push "/legal"', 'back']);
   });
@@ -97,6 +103,7 @@ describe('nav', () => {
     void nav.back('/');
     mockCanGoBack = false;
     transitionEnded('scan');
+    await pass(END_TAIL_MS);
     await flush();
     expect(mockCalls).toEqual(['replace "/"']);
 
@@ -122,6 +129,7 @@ describe('Redirect', () => {
       root.render(<Redirect href="/" />);
     });
     transitionEnded('result');
+    await pass(END_TAIL_MS);
     await flush();
     expect(mockCalls).toEqual(['replace "/"']);
     await pass(SETTLE_MS);

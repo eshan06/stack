@@ -1,7 +1,7 @@
 import { act } from 'react';
 import { createRoot } from 'test-renderer';
 
-import { resetTransitions, transitionEnded, transitionStarted } from '../../core/transitions';
+import { END_TAIL_MS, resetTransitions, transitionEnded, transitionStarted } from '../../core/transitions';
 import { RootStack } from '../RootStack';
 
 // Public behavior: the root native stack redraws only when the settled gate moves. Oracle: a redraw
@@ -47,7 +47,10 @@ beforeEach(() => {
   mockStackRenders.length = 0;
   mockAccess = { gate: 'paywall', plans: 'ready' };
 });
-afterEach(() => resetTransitions());
+afterEach(() => {
+  resetTransitions();
+  jest.useRealTimers();
+});
 
 describe('RootStack', () => {
   it('does not redraw for an Access change that leaves the gate alone', async () => {
@@ -62,6 +65,7 @@ describe('RootStack', () => {
   });
 
   it('opens the gate only after the running fade ends, with one redraw', async () => {
+    jest.useFakeTimers();
     const root = createRoot();
     await show(root);
     // The reminder ask is fading in over the paywall when the purchase is committed.
@@ -73,6 +77,12 @@ describe('RootStack', () => {
     expect(openGuard()).toBe('guard false');
 
     transitionEnded('reminder');
+    await flush();
+    // iOS sends the fade's last progress update just after its end: not yet.
+    expect(draws()).toBe(1);
+    await act(async () => {
+      jest.advanceTimersByTime(END_TAIL_MS);
+    });
     await flush();
     expect(draws()).toBe(2);
     expect(openGuard()).toBe('guard true');
