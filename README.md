@@ -244,14 +244,17 @@ Supplement mode does the same: a label photo someone checked never stands in for
 
 Deploying is a separate step, taken by the project owner; nothing in this repository deploys on its own.
 
-1. Create a Cloudflare account and subscribe to the Workers Paid plan.
+1. Create a Cloudflare account.
+   The free Workers plan is enough for a small beta without USDA's bulk data (step 5), which does not fit its 500 MB database; subscribe to Workers Paid ($5 a month) to load it.
 2. Get a data.gov API key at [api.data.gov/signup](https://api.data.gov/signup/).
 3. In `worker/`, log in: `npx wrangler login`.
 4. Create the database: `npx wrangler d1 create stack`, and put the `database_id` it prints into `wrangler.jsonc` in place of the zeros.
 5. Create its tables: `npx wrangler d1 migrations apply stack --remote`, then load the no-price swap candidates (see "Swaps catalog") with `npm run candidates:load:remote` and USDA's bulk data (see "USDA bulk data") with `npm run usda:load:remote`.
    The bulk data fits the Workers Paid plan's included D1 storage (5 GB) and writes (50 million rows a month) with room to spare, so it adds nothing to the $5 a month.
+   On the free plan, skip `usda:load:remote`: a food barcode not yet cached is then asked of USDA's API, which allows 1,000 requests an hour for one key.
+   The no-price candidates fit the free plan: loading a build from the 2026-10-29 USDA and 2026-01-10 DSLD releases wrote 3,086 rows (12,347 row writes with their indexes, of 100,000 a day) and left the database at 7.6 MB.
 6. Store the keys as secrets, never in a file: `npx wrangler secret put USDA_API_KEY`, then `npx wrangler secret put OPENAI_API_KEY` for label photos, and `npx wrangler secret put SUBMITTER_SECRET` (any long random string) so shared labels can tell submitters apart; without it `POST /v1/labels` answers 503.
-7. In `wrangler.jsonc`, add a contact address to `OFF_USER_AGENT`, as Open Food Facts asks: `stack/0.3.0 (you@example.com)`.
+7. In `wrangler.jsonc`, check that `OFF_USER_AGENT` names the app's version and a way to reach the project, as Open Food Facts asks: `stack/0.4.0 (https://github.com/eshan06/stack)`.
 8. Check the three rate limits in `wrangler.jsonc`: `REPORT_LIMITER` allows 5 reports or shared labels a minute, `LOOKUP_LIMITER` allows 30 product or supplement lookups a minute, and `LABEL_LIMITER` allows 6 label reads a minute, each from one connection.
    All are declared there, so deploying creates them; give each a `namespace_id` that no other Worker on your account uses.
    Never set `LABEL_READER` in production: it is for local testing only.

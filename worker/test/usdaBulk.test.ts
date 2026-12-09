@@ -40,6 +40,27 @@ beforeEach(async () => {
   await db().batch(tables.map((t) => db().prepare(`DELETE FROM ${t}`)));
 });
 
+describe('a barcode missing from the USDA bulk download', () => {
+  // The free plan deploys with the bulk table empty, so every food lookup takes this path.
+  it('is asked of USDA’s live API, scored, and stored for the next lookup', async () => {
+    expect((await db().prepare('SELECT COUNT(*) AS n FROM usda_branded').first<{ n: number }>())!.n).toBe(0);
+    const { deps: d, calls } = deps([[USDA, ok(FIXTURES.usdaPureProtein)]]);
+    const { res, body } = await get(PURE_PROTEIN, d);
+    expect(res.status).toBe(200);
+    expect(calls.map((c) => c.url)).toEqual([expect.stringContaining('query=749826579481')]);
+    expect(body).toMatchObject({
+      status: 'found',
+      product: { code: PURE_PROTEIN, name: 'Protein Powder', brand: 'Pure Protein' },
+      source: { id: 'usda', url: 'https://fdc.nal.usda.gov/food-details/2127166/nutrients', fetchedAt: new Date(NOW).toISOString() },
+      scores: { gains: 91, clean: 90 },
+    });
+
+    const again = deps([]);
+    expect((await get(PURE_PROTEIN, again.deps)).body.scores).toEqual(body.scores);
+    expect(again.calls).toEqual([]);
+  });
+});
+
 describe('a barcode in the USDA bulk download', () => {
   it('is served from D1 with no USDA call, and reads exactly as the API’s record does', async () => {
     const live = await get(PURE_PROTEIN, deps([[USDA, ok(FIXTURES.usdaPureProtein)]]).deps);

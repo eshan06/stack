@@ -14,9 +14,9 @@
     {
       "binding": "DB",
       "database_name": "stack",
-      // Replace with the id `wrangler d1 create stack` prints before the first deploy.
-      // Local development and tests ignore it.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      // The id `wrangler d1 create stack` printed for the deployed database. Local development
+      // and tests ignore it.
+      "database_id": "874c76f9-a6ff-47a5-a261-dbde306c9d91",
       "migrations_dir": "migrations"
     }
   ],
@@ -45,9 +45,9 @@
     // Open Food Facts allows 15 product reads a minute from one server: every app user
     // shares this budget.
     "OFF_READS_PER_MINUTE": "15",
-    // Open Food Facts asks apps to name themselves; add a contact address at deploy time:
-    // "stack/0.3.0 (you@example.com)".
-    "OFF_USER_AGENT": "stack/0.3.0 (https://github.com/eshan06/stack)",
+    // Open Food Facts asks apps to name themselves, with a way to reach them: the app's version
+    // and the repository's address.
+    "OFF_USER_AGENT": "stack/0.4.0 (https://github.com/eshan06/stack)",
     "OPENAI_MODEL": "gpt-6-luna"
   }
   // Secret, never in this file: USDA_API_KEY (`wrangler secret put USDA_API_KEY`).
