@@ -4,10 +4,5 @@
   "longTermOnYourOwn": [72, 79, 75, 68, 65],
   "liftsWithStack": [40, 50, 63, 76, 86],
   "liftsOnYourOwn": [40, 46, 54, 61, 67],
-  "versusTitle": "Twice the swaps with stack vs on your own.",
-  "swapMultiplier": 2,
-  "versusNote": "Cleaner swaps in the first month, from 12,400 stack users.",
-  "firstWeekShare": "7 in 10",
-  "firstWeekClaim": "stack users make their first swap in week one.",
   "resultTargetWeeks": 12
 }

@@ -1,7 +1,8 @@
 /**
- * Onboarding, "What's stopping you?" (approved onboarding v2 board 7): any of five things that
- * get in the way of buying cleaner supplements. Each one picked comes back on the plan with what
- * stack does about it.
+ * Onboarding, "What's stopping you?" (approved commit-version board 8), right after the weekly
+ * target: any of five things that get in the way of buying cleaner supplements, asked by the
+ * mascot, which says the picks back with what it does about them. Each one picked comes back on
+ * the plan with what stack does about it.
  */
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -9,11 +10,15 @@ import { StyleSheet, View } from 'react-native';
 
 import { BLOCKERS, type Blocker } from '../../core/onboarding';
 import { useAccess } from '../../data/Access';
-import { Frame, QuestionHeading } from '../../features/onboarding/Frame';
+import { blockersSaid, everySaid } from '../../features/onboarding/answers';
+import { Frame, Says } from '../../features/onboarding/Frame';
 import { BLOCKER_COPY, BlockerIcon, PickTile } from '../../features/onboarding/parts';
 import { useStep } from '../../features/onboarding/useStep';
 import { PillButton } from '../../ui/components';
 import { Mascot } from '../../ui/Mascot';
+
+const ASKING = { head: "What's stopping you?", body: "Pick any. No judgment, I'm a tub." };
+const EVERY = everySaid('stopping', new Date());
 
 export default function WhatsStoppingYou() {
   const { blockers: saved, setBlockers } = useAccess();
@@ -35,13 +40,13 @@ export default function WhatsStoppingYou() {
           onPress={() => {
             setBlockers(BLOCKERS.filter((b) => blockers.includes(b)));
             advance();
-            router.push('/onboarding/versus');
+            router.push('/onboarding/take');
           }}
           testID="next"
         />
       }
     >
-      <QuestionHeading title="What's stopping you?" body="Pick any. No judgment, I'm a tub." mascot={<Mascot width={70} face="flat" />} />
+      <Says asking={ASKING} said={blockersSaid(blockers)} every={EVERY} mascot={<Mascot width={70} face="side-eye" />} />
       <View style={styles.tiles}>
         {BLOCKERS.map((b) => {
           const c = BLOCKER_COPY[b];
@@ -65,6 +70,6 @@ export default function WhatsStoppingYou() {
 }
 
 const styles = StyleSheet.create({
-  // As on "What are you after?": 250 down, 8 apart.
-  tiles: { marginTop: 22, gap: 8 },
+  // The board's tiles start 24 under the bubble, 8 apart.
+  tiles: { marginTop: 24, gap: 8 },
 });

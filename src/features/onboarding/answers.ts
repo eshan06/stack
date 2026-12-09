@@ -1,17 +1,37 @@
 /**
- * The answers, said back: Building your stack's rows (approved onboarding v2 board 11), Your
- * plan is ready's rows (board 12) and the result's headline (board 13). Pure, so every answer's
- * wording is tested without a screen.
+ * The answers, said back: the mascot's line on each question as a pick is made (approved
+ * commit-version boards 4 to 10), Building your stack's rows (board 12), Your plan is ready's
+ * rows (board 13) and the result (board 14). Pure, so every answer's wording is tested without a
+ * screen.
  */
 import type { Estimate } from '../../core/estimate';
 import { numberWord } from '../../core/estimate';
-import { BLOCKERS, GOALS, perYear, trainingDaysAYear, type Blocker, type Goal, type Kind, type Workouts } from '../../core/onboarding';
+import {
+  BLOCKERS,
+  GOALS,
+  KINDS,
+  perYear,
+  trainingDaysAYear,
+  WEEKLY_TARGETS,
+  WORKOUTS,
+  type Blocker,
+  type Goal,
+  type Kind,
+  type WeeklyTarget,
+  type Workouts,
+} from '../../core/onboarding';
 import { PLACEHOLDERS } from '../../core/placeholders';
 import { shortDate } from '../../core/plans';
 import type { IconName } from '../../ui/Icon';
 import { BLOCKER_COPY, GOAL_COPY, WORKOUT_COPY } from './parts';
 
-export type Answers = { workouts: Workouts | null; goals: readonly Goal[]; blockers: readonly Blocker[]; kinds: readonly Kind[] };
+export type Answers = {
+  workouts: Workouts | null;
+  weekly: WeeklyTarget | null;
+  goals: readonly Goal[];
+  blockers: readonly Blocker[];
+  kinds: readonly Kind[];
+};
 
 /** A sentence's first letter up. */
 const up = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -40,7 +60,136 @@ export const dollars = (n: number) => `$${n.toFixed(2)}`;
 /** Whole dollars, thousands grouped by hand (no Intl on Hermes): "$1,030" */
 export const dollarsAYear = (n: number) => `$${String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`;
 
-// ---------------------------------------------------------------- 11. Building your stack
+// ---------------------------------------------------------------- 4 to 10. The mascot says each pick back
+
+/** The mascot's line in its speech bubble: the question, or the pick said back, and the line under it. */
+export type Said = { head: string; body: string };
+
+/** How far ahead the weekly target is counted when it is said back: its first four weeks. */
+export const WEEKLY_AHEAD_WEEKS = 4;
+
+/** The date a whole number of weeks after today, at the same local time. */
+function weeksAfter(today: Date, weeks: number): number {
+  return new Date(today.getFullYear(), today.getMonth(), today.getDate() + weeks * 7).getTime();
+}
+
+/** "How often do you train?" (board 4), said back: "3 to 5 a week." */
+export function workoutsSaid(w: Workouts): Said {
+  return { head: `${WORKOUT_COPY[w].title}.`, body: `That's ${trainingDaysAYear(w)} training days a year. I'll size every number to them.` };
+}
+
+/** "How many labels a week?" (board 5), said back with what it adds up to in four weeks: "That's 20 by Jan 6." */
+export function weeklySaid(t: WeeklyTarget, today: Date): Said {
+  if (t === 'all') return { head: 'Every label you buy.', body: "No exceptions. I'll keep count on Home." };
+  return {
+    head: `${t} labels a week.`,
+    body: `That's ${t * WEEKLY_AHEAD_WEEKS} by ${shortDate(weeksAfter(today, WEEKLY_AHEAD_WEEKS))}. I'll keep count on Home.`,
+  };
+}
+
+/*
+ * Every line said back is kept as short as the question on a small phone: the bubble keeps the
+ * room of the longest line a question can say (Frame's Says), so a long one would leave room
+ * empty under a short one. So past two worries, three kinds or two goals the picks are counted
+ * rather than listed; each one still comes back on the plan.
+ */
+
+/** A worry, said back in a line short enough to pair with any other. */
+const BLOCKER_SAID: Record<Blocker, string> = {
+  labels: 'I read the labels.',
+  compare: 'I compare them for you.',
+  price: 'Every swap shows its price per serving.',
+  trust: 'I read past the hype.',
+  time: 'A scan takes a second.',
+};
+
+/** "What's stopping you?" (board 8), said back: "Labels and prices." Three or more are counted. */
+export function blockersSaid(picked: readonly Blocker[]): Said | null {
+  const list = inOrder(BLOCKERS, picked);
+  if (list.length === 0) return null;
+  if (list.length > 2) {
+    const head = list.length === BLOCKERS.length ? 'All five.' : `${numberWord(list.length)} of them.`;
+    return { head, body: 'Each comes back on your plan, with what I do about it.' };
+  }
+  return { head: `${up(joinWords(list.map((b) => BLOCKER_COPY[b].short)))}.`, body: list.map((b) => BLOCKER_SAID[b]).join(' ') };
+}
+
+/**
+ * "What's in your stack?" (board 10), said back: "Bars, powder, pre-workout." Other supplements
+ * are "others" in a list; four or more kinds, or three with others, are counted.
+ */
+export function kindsSaid(picked: readonly Kind[], nothing: boolean): Said | null {
+  if (nothing) return { head: 'Nothing yet.', body: "Fine. I'll start with your first scan." };
+  const list = inOrder(KIND_SAY_ORDER, picked);
+  if (list.length === 0) return null;
+  if (list.length === 1) return { head: `${up(KIND_NAME[list[0]])}.`, body: "I'll line up the best swap for it." };
+  const body = "I'll line up a swap for each, the biggest first.";
+  if (list.length > 3 || (list.length === 3 && list.includes('other'))) {
+    return { head: list.length === KINDS.length ? 'All five kinds.' : `${numberWord(list.length)} kinds.`, body };
+  }
+  return { head: `${up(list.map((k) => (k === 'other' ? 'others' : KIND_NAME[k])).join(', '))}.`, body };
+}
+
+/** A goal as the mascot says it back: "Leaner, and more muscle." */
+const GOAL_ECHO: Record<Goal, string> = { feel: 'feeling better', lean: 'leaner', energy: 'more energy', muscle: 'more muscle' };
+/** What the mascot does on every label for a goal: flags what to avoid, checks what to look for. */
+const GOAL_WATCH: Record<Goal, { verb: 'flag' | 'check'; what: string }> = {
+  feel: { verb: 'flag', what: 'additives' },
+  lean: { verb: 'flag', what: 'added sugar' },
+  energy: { verb: 'check', what: 'caffeine' },
+  muscle: { verb: 'check', what: 'protein' },
+};
+
+/**
+ * "What are you after?" (board 6), said back: "Leaner, and more muscle." with what gets flagged
+ * and checked. Three or more goals are counted.
+ */
+export function goalsSaid(picked: readonly Goal[], scoresOnly: boolean): Said | null {
+  if (scoresOnly) return { head: 'Just the scores.', body: 'Every flag on every label, each with why.' };
+  const list = inOrder(GOALS, picked);
+  if (list.length === 0) return null;
+  const names = list.map((g) => GOAL_ECHO[g]);
+  const head =
+    names.length === 1
+      ? names[0]
+      : names.length === 2
+        ? `${names[0]}, and ${names[1]}`
+        : names.length === GOALS.length
+          ? 'all four'
+          : `${numberWord(names.length)} goals`;
+  const flags = list.filter((g) => GOAL_WATCH[g].verb === 'flag').map((g) => GOAL_WATCH[g].what);
+  const checks = list.filter((g) => GOAL_WATCH[g].verb === 'check').map((g) => GOAL_WATCH[g].what);
+  const parts = [...(flags.length > 0 ? [`flag ${joinWords(flags)}`] : []), ...(checks.length > 0 ? [`check the ${joinWords(checks)}`] : [])];
+  const does = parts.length === 2 && (flags.length > 1 || checks.length > 1) ? parts.join(', and ') : parts.join(' and ');
+  return { head: `${up(head)}.`, body: `I'll ${does} on every label.` };
+}
+
+/** Every choice of one or more of the options, each in the options' order. */
+function everyChoice<T>(options: readonly T[]): T[][] {
+  const out: T[][] = [];
+  for (let mask = 1; mask < 1 << options.length; mask++) out.push(options.filter((_, i) => (mask >> i) & 1));
+  return out;
+}
+
+/**
+ * Every line the mascot can say back on a question, whatever is picked: its bubble keeps the room
+ * of the tallest, so the answers stay put as picks change.
+ */
+export function everySaid(question: 'workouts' | 'weekly' | 'stopping' | 'take' | 'goal', today: Date): Said[] {
+  const lines: (Said | null)[] =
+    question === 'workouts'
+      ? WORKOUTS.map(workoutsSaid)
+      : question === 'weekly'
+        ? WEEKLY_TARGETS.map((t) => weeklySaid(t, today))
+        : question === 'stopping'
+          ? everyChoice(BLOCKERS).map(blockersSaid)
+          : question === 'take'
+            ? [kindsSaid([], true), ...everyChoice(KINDS).map((k) => kindsSaid(k, false))]
+            : [goalsSaid([], true), ...everyChoice(GOALS).map((g) => goalsSaid(g, false))];
+  return lines.filter((l): l is Said => l !== null);
+}
+
+// ---------------------------------------------------------------- 12. Building your stack
 
 /** `now` and `done` replace the detail while the row is being worked on and once it is ticked. */
 export type BuildingRow = { key: string; title: string; detail: string; now?: string; done?: string };
@@ -50,6 +199,9 @@ export function buildingRows(a: Answers, catalogSize: number): BuildingRow[] {
   const rows: BuildingRow[] = [];
   if (a.workouts) {
     rows.push({ key: 'workouts', title: 'Training days', detail: `${WORKOUT_COPY[a.workouts].title}, ${trainingDaysAYear(a.workouts)} a year` });
+  }
+  if (a.weekly !== null) {
+    rows.push({ key: 'weekly', title: 'Your week', detail: a.weekly === 'all' ? 'Every label, counted on Home' : `${a.weekly} labels, counted on Home` });
   }
   const goals = inOrder(GOALS, a.goals);
   rows.push({ key: 'goals', title: 'Goals', detail: goals.length > 0 ? up(goals.map((g) => down(GOAL_COPY[g].title)).join(', ')) : 'Just the scores' });
@@ -62,15 +214,31 @@ export function buildingRows(a: Answers, catalogSize: number): BuildingRow[] {
   return rows;
 }
 
-// ---------------------------------------------------------------- 12. Your plan is ready
+// ---------------------------------------------------------------- 13. Your plan is ready
 
 export type PlanRow = { key: string; icon: IconName; color: 'good' | 'caution' | 'bad' | 'muted'; said: string; does: string };
 
 const BLOCKER_TONE: Record<Blocker, PlanRow['color']> = { labels: 'muted', compare: 'good', price: 'bad', trust: 'caution', time: 'muted' };
 
-/** "WHAT YOU TOLD ME, WHAT I'LL DO": each answer, with what stack does with it. */
-export function planRows(a: Answers, estimate: Pick<Estimate, 'swaps' | 'saving'> | null): PlanRow[] {
+/**
+ * "WHAT YOU TOLD ME, WHAT I'LL DO": each answer, with what stack does with it. The weekly target
+ * leads, with what it adds up to in its first four weeks.
+ */
+export function planRows(a: Answers, estimate: Pick<Estimate, 'swaps' | 'saving'> | null, today: Date): PlanRow[] {
   const rows: PlanRow[] = [];
+  if (a.weekly !== null) {
+    rows.push(
+      a.weekly === 'all'
+        ? { key: 'weekly', icon: 'barcode', color: 'good', said: 'Every label I buy', does: 'Counted on Home, every one.' }
+        : {
+            key: 'weekly',
+            icon: 'barcode',
+            color: 'good',
+            said: `${a.weekly} labels a week`,
+            does: `Counted on Home. ${a.weekly * WEEKLY_AHEAD_WEEKS} by ${shortDate(weeksAfter(today, WEEKLY_AHEAD_WEEKS))}.`,
+          },
+    );
+  }
   if (a.workouts) {
     rows.push({
       key: 'workouts',
@@ -127,7 +295,7 @@ export function planRows(a: Answers, estimate: Pick<Estimate, 'swaps' | 'saving'
   return rows;
 }
 
-// ---------------------------------------------------------------- 13. The result
+// ---------------------------------------------------------------- 14. The result
 
 /** The headline in three parts, the middle one in Sage, and the line under it. */
 export type ResultText = { before: string; highlight: string; after: string; sub: string };
@@ -138,6 +306,17 @@ const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'Ju
 export function targetDate(today: Date): string {
   const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + PLACEHOLDERS.resultTargetWeeks * 7);
   return `${MONTH_NAMES[d.getMonth()]} ${d.getDate()}`;
+}
+
+/**
+ * The line under the result's headline that counts the weekly target to the target date: "60
+ * labels read by then, at 5 a week". The weeks are the target date's, a placeholder; the rest is
+ * the person's own pick. Null when the target was never asked.
+ */
+export function resultLabels(weekly: WeeklyTarget | null): string | null {
+  if (weekly === null) return null;
+  if (weekly === 'all') return 'Every label you buy, read by then';
+  return `${weekly * PLACEHOLDERS.resultTargetWeeks} labels read by then, at ${weekly} a week`;
 }
 
 function swapCount(n: number, rest: string): string {

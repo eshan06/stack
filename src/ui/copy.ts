@@ -22,6 +22,15 @@ export function signed(points: number): string {
   return points < 0 ? `${MINUS}${Math.abs(points)}` : `+${points}`;
 }
 
+/**
+ * Keeps each hyphenated word on one line: a word joiner after the hyphen stops a line breaking
+ * there, so "pre-workout" and "long-term" never split as "pre-" and "workout". The joiner is
+ * invisible and screen readers skip it.
+ */
+export function keepHyphens(text: string): string {
+  return text.replace(/(\w)-(\w)/g, '$1-\u2060$2');
+}
+
 export function sentenceCase(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }

@@ -1,8 +1,9 @@
-# First run to a free trial (onboarding v2): Welcome, a real scan, how often you train, what you
-# are after, the long-term charts, what is stopping you, stack vs on your own, what you take, your
-# stack's potential from the real catalog, Building, the plan said back, the result, the paywall
-# with their stack on its phone, a real purchase through local StoreKit testing, the reminder ask,
-# and Home with "Start your stack" built from the answers.
+# First run to a free trial (the commit version): Welcome, a real scan, then the questions, each
+# asked by the mascot, which says each pick back (how often you train, how many labels a week,
+# what is stopping you, what you take, what you are after), the long-term charts, Building, the
+# plan said back, the result with the weekly target counted, the paywall with their stack on its
+# phone, a real purchase through local StoreKit testing, the reminder ask, and Home with this
+# week's labels counted toward the target and "Start your stack" built from the answers.
 # Development builds on the simulator only: stack://dev/fresh forgets local test purchases.
 # Taps wait for the dev-only app-ready probe (src/ui/ReadyProbe.tsx), which shows once a screen takes touches.
 appId: app.stackscan.stack
@@ -55,7 +56,8 @@ name: Onboarding to a free trial
 - tapOn:
     id: next
 
-# "How often do you train?": one of three; Next waits for an answer.
+# "How often do you train?": one of three, asked in the mascot's bubble; Next waits for an
+# answer, and the bubble says the pick back.
 - extendedWaitUntil:
     visible:
       id: onboarding-workouts
@@ -64,6 +66,9 @@ name: Onboarding to a free trial
     file: subflows/ready.yaml
     env:
       READY: "/onboarding/workouts"
+- assertVisible:
+    id: says-head
+    text: "How often do you train\\?"
 - assertVisible: "Pick one"
 - tapOn:
     id: next
@@ -73,57 +78,42 @@ name: Onboarding to a free trial
     id: workouts-low
 - tapOn:
     id: workouts-mid
+- assertVisible:
+    id: says-head
+    text: "3 to 5 a week\\."
+- assertVisible:
+    id: says-body
+    text: "That's 208 training days a year\\. I'll size every number to them\\."
 - assertVisible: "Next"
 - tapOn:
     id: next
 
-# "What are you after?": any goals; "Just the scores" clears them.
+# "How many labels a week?": the commitment, one of four with a plain Next; the mascot adds the
+# pick up over four weeks.
 - extendedWaitUntil:
     visible:
-      id: onboarding-goal
+      id: onboarding-weekly
     timeout: 10000
 - runFlow:
     file: subflows/ready.yaml
     env:
-      READY: "/onboarding/goal"
-- tapOn:
-    id: goal-feel
-# On a small phone the last row scrolls up from under the footer.
-- scrollUntilVisible:
-    element:
-      id: goal-none
-    direction: DOWN
-    centerElement: true
-- tapOn:
-    id: goal-none
-- scrollUntilVisible:
-    element:
-      id: goal-lean
-    direction: UP
-    centerElement: true
-- tapOn:
-    id: goal-lean
-- tapOn:
-    id: goal-muscle
+      READY: "/onboarding/weekly"
+- assertVisible:
+    id: says-head
+    text: "How many labels a week\\?"
+- assertVisible: "Pick one"
 - tapOn:
     id: next
-
-# "stack creates long-term results": two drawn charts, no values.
-- extendedWaitUntil:
-    visible:
-      id: onboarding-long-term
-    timeout: 10000
-- assertVisible: "stack creates long-term results."
 - assertVisible:
-    id: chart-clean
-- scrollUntilVisible:
-    element:
-      id: chart-lifts
-    direction: DOWN
-- runFlow:
-    file: subflows/ready.yaml
-    env:
-      READY: "/onboarding/long-term"
+    id: onboarding-weekly
+- tapOn:
+    id: weekly-5
+- assertVisible:
+    id: says-head
+    text: "5 labels a week\\."
+- assertVisible:
+    id: says-body
+    text: "That's 20 by [A-Z][a-z]{2} \\d+\\. I'll keep count on Home\\."
 - tapOn:
     id: next
 
@@ -145,20 +135,12 @@ name: Onboarding to a free trial
     id: blocker-labels
 - tapOn:
     id: blocker-price
-- tapOn:
-    id: next
-
-# With stack vs on your own.
-- extendedWaitUntil:
-    visible:
-      id: onboarding-versus
-    timeout: 10000
-- assertVisible: "Twice the swaps with stack vs on your own."
-- assertVisible: "I read every label. You just pick."
-- runFlow:
-    file: subflows/ready.yaml
-    env:
-      READY: "/onboarding/versus"
+- assertVisible:
+    id: says-head
+    text: "Labels and prices\\."
+- assertVisible:
+    id: says-body
+    text: "I read the labels\\. Every swap shows its price per serving\\."
 - tapOn:
     id: next
 
@@ -181,35 +163,87 @@ name: Onboarding to a free trial
     id: kind-bar
 - tapOn:
     id: kind-preworkout
+# "pre-workout" holds a word joiner after its hyphen, so it never breaks there.
+- assertVisible:
+    id: says-head
+    text: "Bars, powder, pre-.?workout\\."
 - tapOn:
     id: next
 
-# "Your stack has great potential": a typical bar, powder and pre-workout in the catalog against
-# their top swaps, the biggest first.
+# "What are you after?", the last question: any goals; "Just the scores" clears them.
 - extendedWaitUntil:
     visible:
-      id: onboarding-potential
+      id: onboarding-goal
     timeout: 10000
-- assertVisible: "Your stack has great potential."
-- assertVisible:
-    id: potential-range
-    text: "86 to 91"
-- assertVisible:
-    id: potential-chart
-- assertVisible: "7 in 10 stack users make their first swap in week one.*"
 - runFlow:
     file: subflows/ready.yaml
     env:
-      READY: "/onboarding/potential"
+      READY: "/onboarding/goal"
+- tapOn:
+    id: goal-feel
+# On a small phone the last row scrolls up from under the footer.
+- scrollUntilVisible:
+    element:
+      id: goal-none
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: goal-none
+- scrollUntilVisible:
+    element:
+      id: says-head
+      text: "Just the scores\\."
+    direction: UP
+- scrollUntilVisible:
+    element:
+      id: goal-lean
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: goal-lean
+# On a small phone Build muscle sits under the footer until scrolled up.
+- scrollUntilVisible:
+    element:
+      id: goal-muscle
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: goal-muscle
+- scrollUntilVisible:
+    element:
+      id: says-head
+      text: "Leaner, and more muscle\\."
+    direction: UP
+- assertVisible:
+    id: says-body
+    text: "I'll flag added sugar and check the protein on every label\\."
 - tapOn:
     id: next
 
-# Building ticks off the answers, then the plan shows by itself.
+# "stack creates long-term results": two drawn charts, no values; its button starts Building.
 - extendedWaitUntil:
     visible:
-      id: onboarding-building
+      id: onboarding-long-term
     timeout: 10000
-- assertVisible: "Building your stack.*"
+# A word joiner keeps "long-term" on one line.
+- assertVisible: "stack creates long-.?term results\\."
+- assertVisible:
+    id: chart-clean
+- scrollUntilVisible:
+    element:
+      id: chart-lifts
+    direction: DOWN
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/onboarding/long-term"
+- assertVisible: "Build my stack"
+- tapOn:
+    id: next
+
+# Building ticks off the answers for under 4 seconds, then the plan shows by itself. A busy runner
+# can miss it between two steps, so the flow only needs the plan to follow; Building's rows, the
+# weekly target among them, are pinned in answers.test.ts.
 - extendedWaitUntil:
     visible:
       id: onboarding-plan
@@ -219,8 +253,15 @@ name: Onboarding to a free trial
     id: plan-target
     text: "Clean 86 to 91 by .*"
 - assertVisible:
+    id: plan-weekly
+    text: "5 labels a week\\. Counted on Home\\. 20 by [A-Z][a-z]{2} \\d+\\."
+- assertVisible:
     id: plan-workouts
     text: "3 to 5 workouts a week. Sized to 208 training days a year."
+- scrollUntilVisible:
+    element:
+      id: plan-goals
+    direction: DOWN
 - assertVisible:
     id: plan-goals
     text: "Look leaner, build muscle. Sugar and protein flagged on every label."
@@ -238,7 +279,7 @@ name: Onboarding to a free trial
 - tapOn:
     id: next
 
-# The result: how they'll look, for the first goal picked.
+# The result: how they'll look, for the first goal picked, and the weekly target counted to it.
 - extendedWaitUntil:
     visible:
       id: onboarding-result
@@ -246,6 +287,9 @@ name: Onboarding to a free trial
 - assertVisible:
     id: result-headline
     text: "Looking leaner by .* is a realistic.target\\."
+- assertVisible:
+    id: result-labels
+    text: "60 labels read by then, at 5 a week"
 - assertVisible: "A target, not a promise.*"
 - runFlow:
     file: subflows/ready.yaml
@@ -299,6 +343,9 @@ name: Onboarding to a free trial
     visible:
       id: home
     timeout: 15000
+- assertVisible:
+    id: week-target
+    text: "0 of 5 labels"
 - assertVisible:
     id: start-list
 - assertVisible:

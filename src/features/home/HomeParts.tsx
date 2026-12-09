@@ -21,7 +21,7 @@ import { colors, fonts, tint, type, unbounded } from '../../ui/theme';
 import type { StackEntry } from '../../data/logView';
 import { scoreColor } from '../stack/parts';
 import { formOf, leavesSomeOut, products, ringKind } from '../stack/stackCopy';
-import { moodFor, SCORE_FADE, sparkEndsThisWeek, sparkPoints, sparkValues, START_FADE, weekDelta, type DeltaTone } from './homeModel';
+import { moodFor, SCORE_FADE, sparkEndsThisWeek, sparkPoints, sparkValues, START_FADE, weekDelta, type DeltaTone, type weekTarget } from './homeModel';
 
 /** The boards' placeholder grey: the "?" with no score, the sparkline's past weeks. */
 const DIM = '#55575D';
@@ -186,13 +186,16 @@ type WeekDay = { day: Day; average: Average | null; scanned: boolean };
 /**
  * This week's card. With a Clean score this week (board 8b): "Clean 77", the change from last
  * week, the products counted and the last eight weeks; before any scan at all (board 8) only
- * "Scan today to start it" over the empty strip. Opens Progress once anything is scanned.
+ * "Scan today to start it" over the empty strip. With a weekly target (commit-version board 18),
+ * the labels read toward it take that line's place beside THIS WEEK. Opens Progress once
+ * anything is scanned.
  */
 export function WeekCard({
   progress,
   days,
   today,
   hasScans,
+  target,
   label,
   onPress,
 }: {
@@ -200,6 +203,7 @@ export function WeekCard({
   days: WeekDay[];
   today: Day;
   hasScans: boolean;
+  target: ReturnType<typeof weekTarget>;
   label: string;
   onPress: () => void;
 }) {
@@ -217,7 +221,16 @@ export function WeekCard({
     >
       <View style={styles.weekHead}>
         <Text style={type.label}>THIS WEEK</Text>
-        {hasScans ? <Chevron /> : <Text style={type.secondary}>Scan today to start it</Text>}
+        <View style={styles.weekRight}>
+          {target ? (
+            <Text style={[type.secondary, styles.tabular]} testID="week-target">
+              <Text style={[styles.targetCount, target.reached && styles.targetReached]}>{target.count}</Text> {target.rest}
+            </Text>
+          ) : hasScans ? null : (
+            <Text style={type.secondary}>Scan today to start it</Text>
+          )}
+          {hasScans ? <Chevron /> : null}
+        </View>
       </View>
       {hasScans ? (
         <View style={styles.weekMid}>
@@ -379,6 +392,10 @@ const styles = StyleSheet.create({
   cardPillText: { fontFamily: fonts.manrope800, fontSize: 15 },
   weekCard: { paddingVertical: 14, paddingHorizontal: 16, borderRadius: 24, backgroundColor: colors.surface },
   weekHead: { minHeight: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  weekRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  tabular: { fontVariant: ['tabular-nums'] },
+  targetCount: { fontFamily: fonts.manrope800, color: colors.text },
+  targetReached: { color: colors.good },
   weekMid: { marginTop: 6, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   weekScore: { ...unbounded(26, 32, -0.78), fontVariant: ['tabular-nums'] },
   weekSub: { marginTop: 4, fontVariant: ['tabular-nums'] },

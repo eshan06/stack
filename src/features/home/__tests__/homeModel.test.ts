@@ -1,7 +1,7 @@
 import type { Progress, WeekPoint } from '../../../core/progress';
 import { averageOf, EMPTY_AVERAGE } from '../../../core/stack';
 import { colors } from '../../../ui/theme';
-import { countLabel, moodFor, SCORE_FADE, sparkEndsThisWeek, sparkPoints, sparkValues, START_FADE, weekDelta, weekDeltaSpoken } from '../homeModel';
+import { countLabel, moodFor, SCORE_FADE, sparkEndsThisWeek, sparkPoints, sparkValues, START_FADE, weekDelta, weekDeltaSpoken, weekTarget } from '../homeModel';
 
 /** A week whose products all score `clean`, `n` of them; n 0 is a week with no scans. */
 function week(clean: number, n: number, i: number): WeekPoint {
@@ -107,5 +107,19 @@ describe('countLabel', () => {
     expect(countLabel(1, 'Week')).toBe('Week');
     expect(countLabel(0, 'Swap')).toBe('Swaps');
     expect(countLabel(116, 'Scan')).toBe('Scans');
+  });
+});
+
+describe('weekTarget', () => {
+  it('counts the labels read this week against the weekly target, and marks it met', () => {
+    expect(weekTarget(0, 5)).toEqual({ count: '0 of 5', rest: 'labels', spoken: '0 of 5 labels read', reached: false });
+    expect(weekTarget(5, 5)?.reached).toBe(true);
+    expect(weekTarget(12, 10)).toMatchObject({ count: '12 of 10', reached: true });
+  });
+
+  it('counts alone for every label, and says nothing when no target was asked', () => {
+    expect(weekTarget(0, 'all')).toEqual({ count: '0', rest: 'labels read', spoken: '0 labels read', reached: false });
+    expect(weekTarget(1, 'all')).toMatchObject({ count: '1', rest: 'label read' });
+    expect(weekTarget(3, null)).toBeNull();
   });
 });

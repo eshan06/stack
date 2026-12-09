@@ -1,7 +1,7 @@
 /**
- * Every made-up number and claim in the app, in one place: onboarding's proof screens (approved
- * onboarding v2 boards 6, 8, 10 and 13) use them while the closed beta runs, until real numbers
- * from the beta replace them. None of them is measured.
+ * Every made-up number and claim in the app, in one place: onboarding's long-term chart and the
+ * result's target date (approved commit-version boards 7 and 14) use them while the closed beta
+ * runs, until real numbers from the beta replace them. None of them is measured.
  *
  * The values are in placeholders.json, next to this file, so the release-build check in
  * app.config.ts can read them without a TypeScript loader; this module gives them their types
@@ -18,27 +18,20 @@
 import values from './placeholders.json';
 
 export type Placeholders = {
-  /** 6, the title: the claim the two charts under it make. */
+  /** 7, the title: the claim the two charts under it make. */
   longTermTitle: string;
-  /** 6, first chart: a stack's Clean score from month 1 to month 6, with stack. Drawn, not measured. */
+  /** 7, first chart: a stack's Clean score from month 1 to month 6, with stack. Drawn, not measured. */
   longTermWithStack: number[];
-  /** 6, first chart: the same, on your own. */
+  /** 7, first chart: the same, on your own. */
   longTermOnYourOwn: number[];
-  /** 6, second chart: your lifts over time, with stack. Unitless; no value is ever shown. */
+  /** 7, second chart: your lifts over time, with stack. Unitless; no value is ever shown. */
   liftsWithStack: number[];
-  /** 6, second chart: the same, on your own. */
+  /** 7, second chart: the same, on your own. */
   liftsOnYourOwn: number[];
-  /** 8, the title. */
-  versusTitle: string;
-  /** 8, the bars: "1x" on your own against this many with stack. */
-  swapMultiplier: number;
-  /** 8, the line under the bars, with its user count. */
-  versusNote: string;
-  /** 10, the share at the start of the claim under the chart, drawn in Sage: "7 in 10". */
-  firstWeekShare: string;
-  /** 10, the rest of that claim. */
-  firstWeekClaim: string;
-  /** 13: how many weeks from today the target date is, for looking or feeling the part. */
+  /**
+   * 14: how many weeks from today the target date is, for looking or feeling the part, and how
+   * many weeks of the weekly target the result counts to it.
+   */
   resultTargetWeeks: number;
 };
 

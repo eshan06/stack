@@ -1,11 +1,13 @@
 /**
- * Home's numbers and words (approved M6 boards 8 and 8b), kept free of React so they are tested
- * on their own: the mascot's face and line for a stack score, this week against last week, the
- * sparkline's points, and the fade at the top of the score card.
+ * Home's numbers and words (approved M6 boards 8 and 8b, commit-version board 18), kept free of
+ * React so they are tested on their own: the mascot's face and line for a stack score, this week
+ * against last week, the labels read toward the weekly target, the sparkline's points, and the
+ * fade at the top of the score card.
  */
 import { bandFor } from '../../core/gains';
 import { weekChange, type Progress } from '../../core/progress';
 import { signed } from '../../ui/copy';
+import type { WeeklyTarget } from '../../core/onboarding';
 import type { MascotFace, MascotPose } from '../../ui/Mascot';
 
 /**
@@ -99,4 +101,18 @@ export const START_FADE = { alpha: 0.14, stop: 0.62 } as const;
 /** "1 Scan", "2 Scans": the count tiles' labels. */
 export function countLabel(n: number, word: string): string {
   return n === 1 ? word : `${word}s`;
+}
+
+/**
+ * The labels read this week against the weekly target picked in onboarding, beside THIS WEEK
+ * (board 18): "0 of 5" in bold, then "labels"; for every label, the count alone. `reached` once a
+ * number target is met. Null for anyone onboarded before the target was asked.
+ */
+export function weekTarget(read: number, target: WeeklyTarget | null): { count: string; rest: string; spoken: string; reached: boolean } | null {
+  if (target === null) return null;
+  if (target === 'all') {
+    const rest = read === 1 ? 'label read' : 'labels read';
+    return { count: String(read), rest, spoken: `${read} ${rest}`, reached: false };
+  }
+  return { count: `${read} of ${target}`, rest: 'labels', spoken: `${read} of ${target} labels read`, reached: read >= target };
 }

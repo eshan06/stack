@@ -11,12 +11,11 @@ import { PLACEHOLDER_NAMES, PLACEHOLDERS } from '../placeholders';
 const config = { name: 'stack', slug: 'stack', plugins: [] };
 
 describe('the placeholder module', () => {
-  it('holds what the proof screens draw: two five-point charts each, a multiplier and a positive target', () => {
+  it('holds what the proof screens draw: two five-point charts each and a positive target', () => {
     for (const chart of [PLACEHOLDERS.longTermWithStack, PLACEHOLDERS.longTermOnYourOwn, PLACEHOLDERS.liftsWithStack, PLACEHOLDERS.liftsOnYourOwn]) {
       expect(chart).toHaveLength(5);
       for (const v of chart) expect(Number.isFinite(v)).toBe(true);
     }
-    expect(PLACEHOLDERS.swapMultiplier).toBeGreaterThan(1);
     expect(PLACEHOLDERS.resultTargetWeeks).toBeGreaterThan(0);
   });
 

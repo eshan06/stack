@@ -3,7 +3,7 @@
  * last subscription status the store gave, so the right first screen shows at once, even offline.
  * The store's own answer always wins once it arrives.
  */
-import { isBlocker, isGoal, isKind, isWorkouts, type Blocker, type Goal, type Kind, type Workouts } from '../core/onboarding';
+import { isBlocker, isGoal, isKind, isWeeklyTarget, isWorkouts, type Blocker, type Goal, type Kind, type WeeklyTarget, type Workouts } from '../core/onboarding';
 import type { Entitlement } from '../core/plans';
 import { NO_ENTITLEMENT } from '../core/plans';
 import { KEYS, readJson, writeJson } from './storage';
@@ -16,6 +16,8 @@ export type SavedAccess = {
   goals: Goal[];
   /** "How often do you train?": null until answered. */
   workouts: Workouts | null;
+  /** "How many labels a week?": null until answered, and for anyone onboarded before it was asked. */
+  weekly: WeeklyTarget | null;
   /** "What's stopping you?" answers. */
   blockers: Blocker[];
   /** The store's last answer, and when it gave it. */
@@ -38,6 +40,7 @@ export const FRESH: SavedAccess = {
   kinds: [],
   goals: [],
   workouts: null,
+  weekly: null,
   blockers: [],
   entitlement: NO_ENTITLEMENT,
   checkedAt: null,
@@ -94,6 +97,7 @@ export function parseSavedAccess(raw: unknown): SavedAccess {
     kinds,
     goals,
     workouts: isWorkouts(s.workouts) ? s.workouts : null,
+    weekly: isWeeklyTarget(s.weekly) ? s.weekly : null,
     blockers,
     entitlement: entitlementFrom(s.entitlement),
     checkedAt: typeof s.checkedAt === 'number' ? s.checkedAt : null,

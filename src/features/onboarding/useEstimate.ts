@@ -1,7 +1,6 @@
 /**
  * The onboarding estimate from the answers so far, the catalog and rules in use and today, for
- * "Your stack has great potential", the plan, the result and the paywall's phone (approved
- * onboarding v2 boards 10, 12, 13 and 14a).
+ * the plan, the result and the paywall's phone (approved commit-version boards 13, 14 and 16).
  *
  * Finding a kind's typical product scores that kind's whole catalog against the catalog, which
  * takes a moment on a phone. So each kind's answer is kept for the same catalog, rules, avoid

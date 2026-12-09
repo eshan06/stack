@@ -1,8 +1,9 @@
 /**
- * Onboarding, "stack creates long-term results" (approved onboarding v2 board 6), right after
- * the goals: two drawn charts, with stack against on your own, for a stack's Clean score and for
- * your lifts. Both are illustrations with no values; the title and every curve are placeholders
- * (src/core/placeholders.ts) until the beta measures them.
+ * Onboarding, "stack creates long-term results" (approved commit-version board 7), right after
+ * the last question, the goals: two drawn charts, with stack against on your own, for a stack's
+ * Clean score and for your lifts. Both are illustrations with no values; the title and every
+ * curve are placeholders (src/core/placeholders.ts) until the beta measures them. Its button
+ * starts Building your stack, so it says so.
  */
 import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
@@ -13,6 +14,7 @@ import { TwoLineChart } from '../../features/onboarding/Charts';
 import { Frame, Heading } from '../../features/onboarding/Frame';
 import { useStep } from '../../features/onboarding/useStep';
 import { PillButton } from '../../ui/components';
+import { keepHyphens } from '../../ui/copy';
 import { type } from '../../ui/theme';
 
 export default function LongTermResults() {
@@ -25,16 +27,16 @@ export default function LongTermResults() {
       progress={progress}
       footer={
         <PillButton
-          label="Next"
+          label="Build my stack"
           onPress={() => {
             advance();
-            router.push('/onboarding/stopping');
+            router.push('/onboarding/plan');
           }}
           testID="next"
         />
       }
     >
-      <Heading title={PLACEHOLDERS.longTermTitle} />
+      <Heading title={keepHyphens(PLACEHOLDERS.longTermTitle)} />
       <ChartCard style={styles.first} testID="long-term-clean">
         <Text style={type.label}>{"YOUR STACK'S CLEAN SCORE"}</Text>
         <View style={styles.chart}>

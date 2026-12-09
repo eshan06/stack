@@ -7,6 +7,7 @@ import {
   foundList,
   gainsLine,
   gapsLine,
+  keepHyphens,
   lookupErrorBody,
   productName,
   productTitle,
@@ -14,6 +15,15 @@ import {
   signed,
   sourcesTitle,
 } from '../copy';
+
+describe('keepHyphens', () => {
+  it('joins each hyphenated word, and leaves dashes between words and other text alone', () => {
+    expect(keepHyphens('Bars, powder, pre-workout.')).toBe('Bars, powder, pre-\u2060workout.');
+    expect(keepHyphens('stack creates long-term results.')).toBe('stack creates long-\u2060term results.');
+    expect(keepHyphens('3 - 5 a week')).toBe('3 - 5 a week');
+    expect(keepHyphens('No hyphen here.')).toBe('No hyphen here.');
+  });
+});
 
 describe('servingText', () => {
   it('lower-cases shouting serving sizes and leaves normal ones alone', () => {
