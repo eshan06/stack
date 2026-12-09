@@ -8,8 +8,6 @@ name: Closed beta, skip the paywall
 ---
 - launchApp:
     clearState: true
-    arguments:
-      stackE2E: "1"
     permissions:
       camera: allow
       notifications: deny
@@ -60,9 +58,7 @@ name: Closed beta, skip the paywall
 
 # Remembered: a relaunch opens Home, not the paywall.
 - stopApp
-- launchApp:
-    arguments:
-      stackE2E: "1"
+- launchApp
 - extendedWaitUntil:
     visible:
       id: home
