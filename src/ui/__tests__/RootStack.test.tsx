@@ -2,6 +2,7 @@ import { act } from 'react';
 import { createRoot } from 'test-renderer';
 
 import { END_TAIL_MS, resetTransitions, transitionEnded, transitionStarted } from '../../core/transitions';
+import { drawnGate, resetDrawnGate } from '../drawnGate';
 import { RootStack } from '../RootStack';
 
 // Public behavior: the root native stack redraws only when the settled gate moves. Oracle: a redraw
@@ -49,6 +50,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   resetTransitions();
+  resetDrawnGate();
   jest.useRealTimers();
 });
 
@@ -75,6 +77,8 @@ describe('RootStack', () => {
     await flush();
     expect(draws()).toBe(1);
     expect(openGuard()).toBe('guard false');
+    // Links still see the paywall: the stack is drawn for it.
+    expect(drawnGate()).toBe('paywall');
 
     transitionEnded('reminder');
     await flush();
@@ -86,5 +90,6 @@ describe('RootStack', () => {
     await flush();
     expect(draws()).toBe(2);
     expect(openGuard()).toBe('guard true');
+    expect(drawnGate()).toBe('open');
   });
 });

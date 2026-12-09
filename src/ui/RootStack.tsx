@@ -15,6 +15,7 @@ import { memo, useEffect, useState } from 'react';
 import { transitionEnded, transitionStarted, whenIdle } from '../core/transitions';
 import { useAccess } from '../data/Access';
 import type { Gate } from '../data/accessStore';
+import { homeOf, setDrawnGate } from './drawnGate';
 import { colors } from './theme';
 
 /** Sheets draw over the screen under them and animate themselves. */
@@ -61,7 +62,7 @@ export function RootStack() {
 /** Redraws only when the settled gate moves. */
 export const GatedStack = memo(function GatedStack({ gate }: { gate: Gate }) {
   // Where a screen that is not open sends you: the first screen of what is.
-  const home = gate === 'open' ? '/' : gate === 'welcome' ? '/welcome' : '/paywall';
+  const home = homeOf(gate);
   return (
     <Stack
       screenListeners={{
@@ -108,15 +109,20 @@ export const GatedStack = memo(function GatedStack({ gate }: { gate: Gate }) {
 /**
  * The gate as the router sees it: a change waits for the running screen transition to end, so a
  * status that arrives mid-animation (a renewal, an expiry, a restore) never swaps screens out
- * from under it (src/core/transitions.ts).
+ * from under it (src/core/transitions.ts). Links read it too (src/ui/drawnGate.ts).
  */
 export function useSettledGate(gate: Gate): Gate {
-  const [settled, setSettled] = useState(gate);
+  const [settled, setSettled] = useState(() => {
+    setDrawnGate(gate);
+    return gate;
+  });
   useEffect(() => {
     if (gate === settled) return;
     let live = true;
     void whenIdle(() => {
-      if (live) setSettled(gate);
+      if (!live) return;
+      setDrawnGate(gate);
+      setSettled(gate);
     });
     return () => {
       live = false;

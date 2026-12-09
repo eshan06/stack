@@ -1,8 +1,10 @@
 import { redirectSystemPath } from '../../app/+native-intent';
+import { resetDrawnGate, setDrawnGate } from '../../ui/drawnGate';
 import { resetTransitions, settleAfterNavigation, transitionEnded, transitionStarted, waitForActiveWith, whenIdle, END_TAIL_MS, SETTLE_MS, TRANSITION_TIMEOUT_MS } from '../transitions';
 
 afterEach(() => {
   resetTransitions();
+  resetDrawnGate();
   jest.useRealTimers();
 });
 
@@ -160,6 +162,30 @@ describe('links during a screen transition', () => {
     await link;
     expect(settled).toHaveBeenCalledTimes(1);
     expect(settled.mock.calls[0][0]).toMatch(/^\/scan\?code=0748927055726&at=\d+$/);
+  });
+
+  // A link must not ask for a screen the drawn gate hides: the router would open it and the gate
+  // would swap it out mid-fade (on device, stack://dev/fresh over Welcome pushed Home, which the
+  // gate replaced with a second Welcome, and iOS warned).
+  it.each([
+    ['welcome', 'stack://dev/fresh', '/welcome'],
+    ['paywall', 'stack://dev/ended', '/paywall'],
+    ['open', 'stack://dev/cancel', '/'],
+    ['welcome', 'stack://seed/3-weeks', '/welcome'],
+    ['paywall', 'stack://lookup/0748927055726', '/paywall'],
+  ] as const)('with the stack drawn for %s, sends %s to %s', async (gate, link, to) => {
+    setDrawnGate(gate);
+    await expect(redirectSystemPath({ path: link, initial: false })).resolves.toBe(to);
+  });
+
+  it('picks the screen from the gate drawn when the link runs, not when it arrives', async () => {
+    setDrawnGate('open');
+    transitionStarted('a');
+    const link = redirectSystemPath({ path: 'stack://dev/fresh', initial: false });
+    await flush();
+    setDrawnGate('welcome');
+    transitionEnded('a');
+    await expect(link).resolves.toBe('/welcome');
   });
 
   it('leaves other links alone without waiting', async () => {
