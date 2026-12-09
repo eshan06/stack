@@ -248,7 +248,7 @@ Deploying is a separate step, taken by the project owner; nothing in this reposi
    The free Workers plan is enough for a small beta without USDA's bulk data (step 5), which does not fit its 500 MB database; subscribe to Workers Paid ($5 a month) to load it.
 2. Get a data.gov API key at [api.data.gov/signup](https://api.data.gov/signup/).
 3. In `worker/`, log in: `npx wrangler login`.
-4. Create the database: `npx wrangler d1 create stack`, and put the `database_id` it prints into `wrangler.jsonc` in place of the zeros.
+4. Create the database: `npx wrangler d1 create stack`, and put the `database_id` it prints into `wrangler.jsonc` (it already holds the id of the project owner's deployed database; replace it if you deploy your own).
 5. Create its tables: `npx wrangler d1 migrations apply stack --remote`, then load the no-price swap candidates (see "Swaps catalog") with `npm run candidates:load:remote` and USDA's bulk data (see "USDA bulk data") with `npm run usda:load:remote`.
    The bulk data fits the Workers Paid plan's included D1 storage (5 GB) and writes (50 million rows a month) with room to spare, so it adds nothing to the $5 a month.
    On the free plan, skip `usda:load:remote`: a food barcode not yet cached is then asked of USDA's API, which allows 1,000 requests an hour for one key.
