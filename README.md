@@ -7,10 +7,10 @@ Point your phone at a protein bar or a tub of protein and get two scores from it
 
 "stack" is a working name.
 
-This is milestone 5: your stack, the products you take saved on the phone, with a stack score, a weekly score and a Progress chart, on top of swaps, supplement mode, safety checks and label photos.
+This is milestone 6: a hard paywall, onboarding and a closed beta, on top of your stack, the products you take saved on the phone, with a stack score, a weekly score and a Progress chart, on top of swaps, supplement mode, safety checks and label photos.
 Every rule is data with an evidence grade and a source, the method is public and versioned, and 100 real products pin both scores, plus 50 supplement labels pin the safety checks.
 The app is one Expo app for iPhone and Android; a small API (a Cloudflare Worker, in `worker/`) looks products up and serves the rules.
-There is no paywall and no account.
+There is a hard paywall (see "Subscriptions") and no account.
 
 ## What it does
 

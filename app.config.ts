@@ -17,9 +17,10 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     './plugins/withLocalStoreKit.js',
     './plugins/withoutPushEntitlement.js',
   ];
-  const { SENTRY_ORG, SENTRY_PROJECT, SENTRY_AUTH_TOKEN } = process.env;
-  if (SENTRY_ORG && SENTRY_PROJECT && SENTRY_AUTH_TOKEN) {
-    plugins.push(['@sentry/react-native', { organization: SENTRY_ORG, project: SENTRY_PROJECT }]);
+  const organization = process.env.SENTRY_ORG;
+  const project = process.env.SENTRY_PROJECT;
+  if (organization && project && process.env.SENTRY_AUTH_TOKEN) {
+    plugins.push(['@sentry/react-native', { organization, project }]);
   }
   return { ...(config as ExpoConfig), plugins };
 };
