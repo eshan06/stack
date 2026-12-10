@@ -1,6 +1,7 @@
 import search from '../__fixtures__/upstream/usda-search-749826579481.json';
 import empty from '../__fixtures__/upstream/usda-search-empty.json';
-import { fdcCategory, fdcQueryFor, fdcSearchUrl, parseFdcFood, pickFdcFood, type FdcSearchResponse } from '../usda';
+import welchs from '../__fixtures__/upstream/usda-search-0034856840688.json';
+import { fdcCategory, fdcQueriesFor, fdcSearchUrl, parseFdcFood, pickFdcFood, type FdcSearchResponse } from '../usda';
 
 // A recorded FoodData Central /foods/search response, trimmed to two foods.
 const response = search as FdcSearchResponse;
@@ -97,12 +98,17 @@ describe('parseFdcFood', () => {
 });
 
 describe('helpers', () => {
-  it('searches for the 12-digit UPC-A that FoodData Central stores, with the key as a parameter', () => {
-    expect(fdcQueryFor('0749826579481')).toBe('749826579481');
-    expect(fdcQueryFor('5000159484695')).toBe('5000159484695');
-    expect(fdcSearchUrl('0749826579481', 'KEY')).toBe(
+  it('searches the 12-digit UPC-A first, then the 13-digit form, with the key as a parameter', () => {
+    expect(fdcQueriesFor('0749826579481')).toEqual(['749826579481', '0749826579481']);
+    expect(fdcQueriesFor('5000159484695')).toEqual(['5000159484695']);
+    expect(fdcQueriesFor('749826579481')).toEqual(['749826579481']);
+    expect(fdcSearchUrl('749826579481', 'KEY')).toBe(
       'https://api.nal.usda.gov/fdc/v1/foods/search?query=749826579481&dataType=Branded&pageSize=10&api_key=KEY',
     );
+  });
+
+  it('matches a record FoodData Central stores with the 13-digit code', () => {
+    expect(pickFdcFood('0034856840688', welchs as FdcSearchResponse)?.fdcId).toBe(2674411);
   });
 
   it('puts bars against bars and powders against powders', () => {

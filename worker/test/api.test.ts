@@ -115,6 +115,27 @@ describe('GET /v1/products/:barcode', () => {
     expect(later.calls).toHaveLength(1);
   });
 
+  it('searches USDA again with the 13-digit code when the 12-digit one finds nothing', async () => {
+    const { deps: d, calls } = deps([
+      [`${USDA}?query=034856840688&`, ok(FIXTURES.usdaEmpty)],
+      [`${USDA}?query=0034856840688&`, ok(FIXTURES.usdaWelchs)],
+    ]);
+    const { body } = await get('/v1/products/0034856840688', d);
+    expect(body).toMatchObject({
+      status: 'found',
+      product: { code: '0034856840688', source: 'usda' },
+      source: { id: 'usda', url: 'https://fdc.nal.usda.gov/food-details/2674411/nutrients' },
+    });
+    expect(calls.map((c) => new URL(c.url).searchParams.get('query'))).toEqual(['034856840688', '0034856840688']);
+    expect(await count('source_misses')).toBe(0);
+  });
+
+  it('asks USDA only once when the 12-digit code finds the food', async () => {
+    const { deps: d, calls } = deps([[USDA, ok(FIXTURES.usdaPureProtein)]]);
+    await get('/v1/products/0749826579481', d);
+    expect(calls).toHaveLength(1);
+  });
+
   it('falls back to NIH DSLD for a supplement, picking the label it can score', async () => {
     const { deps: d, calls } = deps([
       [USDA, ok(FIXTURES.usdaEmpty)],
@@ -174,8 +195,8 @@ describe('GET /v1/products/:barcode', () => {
         product: { code: '0850000429093', brand: 'Barebells', proteinG: 20, source: 'off' },
         source: { id: 'off', attribution: OFF_ATTRIBUTION, url: 'https://world.openfoodfacts.org/product/0850000429093' },
       });
-      expect(calls.map((c) => c.url.split('?')[0].split('/')[2])).toEqual(['api.nal.usda.gov', 'api.ods.od.nih.gov', 'world.openfoodfacts.org']);
-      expect(calls[2].headers.get('user-agent')).toBe((env as unknown as Env).OFF_USER_AGENT);
+      expect(calls.map((c) => c.url.split('?')[0].split('/')[2])).toEqual(['api.nal.usda.gov', 'api.nal.usda.gov', 'api.ods.od.nih.gov', 'world.openfoodfacts.org']);
+      expect(calls[3].headers.get('user-agent')).toBe((env as unknown as Env).OFF_USER_AGENT);
     });
 
     it('is stored exactly as fetched, in its own table only', async () => {

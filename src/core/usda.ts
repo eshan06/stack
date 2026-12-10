@@ -45,15 +45,20 @@ export type FdcFood = {
 
 export type FdcSearchResponse = { totalHits?: number; foods?: FdcFood[] };
 
-/** The search the server runs for a barcode: branded foods whose GTIN matches. */
-export function fdcSearchUrl(code: string, apiKey: string): string {
-  const params = new URLSearchParams({ query: fdcQueryFor(code), dataType: 'Branded', pageSize: '10', api_key: apiKey });
+/** A search of branded foods for one form of a barcode (see fdcQueriesFor). */
+export function fdcSearchUrl(query: string, apiKey: string): string {
+  const params = new URLSearchParams({ query, dataType: 'Branded', pageSize: '10', api_key: apiKey });
   return `${FDC_API_URL}/foods/search?${params}`;
 }
 
-/** FoodData Central stores UPC-A codes as 12 digits, so search for those. */
-export function fdcQueryFor(code: string): string {
-  return code.length === 13 && code.startsWith('0') ? code.slice(1) : code;
+/**
+ * The forms of a barcode to search for, in order. FoodData Central usually stores a UPC-A
+ * code as 12 digits but some records keep the 13-digit form (Welch's Mixed Fruit Fruit Snacks
+ * is 0034856840688), and search is a text match, so a 13-digit code that starts with 0 is
+ * searched as 12 digits first and as 13 digits only when that finds nothing.
+ */
+export function fdcQueriesFor(code: string): string[] {
+  return code.length === 13 && code.startsWith('0') ? [code.slice(1), code] : [code];
 }
 
 /** The public page for a food, for the source link. */

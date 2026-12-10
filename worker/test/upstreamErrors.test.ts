@@ -117,7 +117,7 @@ describe.each(FAILURES)('when DSLD does not answer (%s)', (_name, failure) => {
     const { res, body } = await get(ON_WHEY, d);
     expect(res.status).toBe(502);
     expect(body).toEqual({ status: 'upstream-error' });
-    expect(hosts(calls)).toEqual(['api.nal.usda.gov', 'api.ods.od.nih.gov']);
+    expect(hosts(calls)).toEqual(['api.nal.usda.gov', 'api.nal.usda.gov', 'api.ods.od.nih.gov']);
     expect(await count('source_misses')).toBe(1); // USDA's miss, not DSLD's
   });
 
@@ -137,7 +137,7 @@ describe.each(FAILURES)('when DSLD does not answer (%s)', (_name, failure) => {
     const later = deps([[USDA, ok(FIXTURES.usdaEmpty)], [DSLD_SEARCH, failure], OFF_HAS_IT], NOW + 90 * DAY);
     const { body } = await get(ON_WHEY, later.deps);
     expect(body).toMatchObject({ status: 'found', source: { id: 'dsld', url: 'https://dsld.od.nih.gov/label/41065' } });
-    expect(hosts(later.calls)).toEqual(['api.nal.usda.gov', 'api.ods.od.nih.gov']);
+    expect(hosts(later.calls)).toEqual(['api.nal.usda.gov', 'api.nal.usda.gov', 'api.ods.od.nih.gov']);
   });
 });
 
