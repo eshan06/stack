@@ -1,9 +1,11 @@
 """Read every USDA FoodData Central Branded Foods record into one JSON-lines file for build-usda.ts.
 
-    python3 extract_usda.py <usda-zip> <out.jsonl> <work-dir>
+    python3 extract_usda.py <usda-zip> <out.jsonl> <work-dir> <nutrient-ids>
 
 <usda-zip>  USDA FoodData Central "Branded Foods" CSV download (FoodData_Central_branded_food_csv_*.zip)
 <work-dir>  where to keep a scratch SQLite file while reading (several GB; removed at the end)
+<nutrient-ids> the FoodData Central nutrient ids to keep, comma-separated: every one the app
+            reads (src/core/usda.ts FDC_NUTRIENT), passed by build-usda.ts
 
 Unlike extract_labels.py, which keeps only what could be a swap candidate, this keeps every
 barcode, because any scan can be any food. For each barcode it keeps the newest record (FoodData
@@ -24,8 +26,6 @@ import zipfile
 
 csv.field_size_limit(10**9)
 
-# FoodData Central nutrient ids the app reads (src/core/usda.ts FDC_NUTRIENT).
-NUTRIENTS = (1003, 1008, 1258, 1093, 1235, 1086)
 BATCH = 50_000
 
 
@@ -48,7 +48,7 @@ def number(value):
 
 
 def main():
-    zip_path, out_path, work = sys.argv[1:4]
+    zip_path, out_path, work, nutrient_ids = sys.argv[1:5]
     os.makedirs(work, exist_ok=True)
     scratch = os.path.join(work, 'usda-extract.sqlite')
     if os.path.exists(scratch):
@@ -98,7 +98,7 @@ def main():
         batched(foods(), 'INSERT OR REPLACE INTO food VALUES (?,?,?)', db)
         print('food.csv read', file=sys.stderr)
 
-        wanted = {str(n) for n in NUTRIENTS}
+        wanted = {str(int(n)) for n in nutrient_ids.split(',')}
 
         def nutrients():
             for r in rows('food_nutrient.csv'):

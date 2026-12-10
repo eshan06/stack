@@ -30,6 +30,12 @@ export const FDC_NUTRIENT = {
   carbs: 1005,
 } as const;
 
+/**
+ * Every nutrient id the app reads, as the bulk extractors (worker/scripts/extract_*.py) take
+ * them, so a record from the bulk download reads the same as one from the API.
+ */
+export const FDC_NUTRIENT_IDS: string = Object.values(FDC_NUTRIENT).join(',');
+
 export type FdcNutrient = { nutrientId?: number; value?: number | null; unitName?: string };
 
 export type FdcFood = {

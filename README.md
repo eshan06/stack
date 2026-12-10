@@ -201,7 +201,7 @@ npm run candidates:load:local
 ```
 
 The build needs `python3`; its output (`worker/.candidates/`) is not committed.
-Run it again when either database publishes a release; a rules change needs no rebuild, because the API scores the stored rows again.
+Run it again when either database publishes a release, or when the app starts reading a label line the stored rows lack (rules 1.3 added the per-100 g lines); any other rules change needs no rebuild, because the API scores the stored rows again.
 
 ### USDA bulk data
 

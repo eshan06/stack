@@ -1,10 +1,12 @@
 """Read the two label databases' bulk downloads into one JSON-lines file for build-candidates.ts.
 
-    python3 extract_labels.py <usda-zip> <dsld-zip> <categories.json> <out.jsonl>
+    python3 extract_labels.py <usda-zip> <dsld-zip> <categories.json> <out.jsonl> <nutrient-ids>
 
 <usda-zip>       USDA FoodData Central "Branded Foods" CSV download (FoodData_Central_branded_food_csv_*.zip)
 <dsld-zip>       NIH DSLD "full database" JSON download (DSLD-full-database-JSON.zip)
 <categories.json> the USDA categories a candidate can be filed under (written by build-candidates.ts)
+<nutrient-ids>   the FoodData Central nutrient ids to keep, comma-separated: every one the app
+                 reads (src/core/usda.ts FDC_NUTRIENT), passed by build-candidates.ts
 
 This only narrows the downloads to what could be a candidate, so the build reads megabytes,
 not gigabytes. Every rule that decides what is a candidate is in src/core/candidates.ts:
@@ -26,12 +28,10 @@ import zipfile
 
 csv.field_size_limit(10**9)
 
-# FoodData Central nutrient ids the app reads (src/core/usda.ts FDC_NUTRIENT).
-NUTRIENTS = {1003, 1008, 1258, 1093, 1235, 1086}
 DSLD_FORMS = {'powder', 'bar', 'liquid'}
 
 
-def usda(zip_path, categories, out):
+def usda(zip_path, categories, nutrients, out):
     with zipfile.ZipFile(zip_path) as z:
         names = z.namelist()
 
@@ -88,7 +88,7 @@ def usda(zip_path, categories, out):
             if f is None:
                 continue
             nid = int(r['nutrient_id'])
-            if nid in NUTRIENTS:
+            if nid in nutrients:
                 try:
                     f['foodNutrients'].append({'nutrientId': nid, 'value': float(r['amount'])})
                 except ValueError:
@@ -128,10 +128,11 @@ def dsld(zip_path, out):
 
 
 def main():
-    usda_zip, dsld_zip, categories_path, out_path = sys.argv[1:5]
+    usda_zip, dsld_zip, categories_path, out_path, nutrient_ids = sys.argv[1:6]
     categories = set(json.load(open(categories_path)))
+    nutrients = {int(n) for n in nutrient_ids.split(',')}
     with open(out_path + '.tmp', 'w') as body:
-        u = usda(usda_zip, categories, body)
+        u = usda(usda_zip, categories, nutrients, body)
         print('USDA', u, file=sys.stderr)
         d = dsld(dsld_zip, body)
         print('DSLD', d, file=sys.stderr)
