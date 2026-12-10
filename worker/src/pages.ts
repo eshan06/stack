@@ -1,10 +1,11 @@
 /**
  * The public web pages the App Store listing links to: the privacy policy, the terms of use and
- * how stack scores. The words are the app's own (src/core/legal.ts and the method built from
+ * how stack scores, and a short home page for browsers, which Google's sign-in consent links to. The words are the app's own (src/core/legal.ts and the method built from
  * the rules), so the pages and the app can never say different things. Each question the app
  * shows as a row is a heading here, its one-line answer in bold, then the full answer; what
  * leaves the phone (13d) is a table on /privacy, and what a score is (13e) a section of /terms.
  *
+ *   GET /             home: what stack is, with links to the privacy policy and terms
  *   GET /privacy      privacy policy, with what leaves the phone
  *   GET /terms        terms of use, with what a score is and the disclosures
  *   GET /methodology  how stack scores
@@ -59,21 +60,20 @@ td:first-child { color: #F2F1EE; font-weight: 700; }
 footer { margin-top: 56px; color: #A7A8AD; font-size: 14px; }
 `;
 
-function shell(path: PagePath, title: string, body: string): string {
+function shell(path: PagePath | '/', title: string, body: string): string {
   const nav = (href: PagePath, text: string) => `<a href="${href}"${href === path ? ' aria-current="page"' : ''}>${text}</a>`;
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escape(title)} · stack</title>
+<title>${escape(path === '/' ? title : `${title} · stack`)}</title>
 <style>${STYLE}</style>
 </head>
 <body>
 <main>
 <nav><span class="mark">stack</span>${nav('/privacy', 'Privacy')}${nav('/terms', 'Terms')}${nav('/methodology', 'How we score')}</nav>
-${body}
-<footer>stack scores protein bars, powders and supplements. No account, no sign-up.</footer>
+${body}${path === '/' ? '' : '\n<footer>stack scores protein bars, powders and supplements.</footer>'}
 </main>
 </body>
 </html>
@@ -147,6 +147,20 @@ function methodologyBody(m: Methodology): string {
 }
 
 /** The page's HTML; the rules decide what the method page says. */
+/** The app's name, as the home page and Google's sign-in consent show it. */
+export const HOME_TITLE = 'stack: clean gains';
+
+/** The home page, for a browser that opens the API's address: what stack is, and its two policies. */
+export function renderHome(): string {
+  return shell(
+    '/',
+    HOME_TITLE,
+    `<h1>${escape(HOME_TITLE)}</h1>
+<p class="lede">An iPhone app that scores protein foods and supplements.</p>
+<p>Read the ${link('/privacy', 'privacy policy')} and the ${link('/terms', 'terms of use')}.</p>`,
+  );
+}
+
 export function renderPage(path: PagePath, rules: Rules): string {
   switch (path) {
     case '/privacy':

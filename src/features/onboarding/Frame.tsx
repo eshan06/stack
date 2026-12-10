@@ -135,6 +135,30 @@ export function FooterLink({ label, onPress, disabled, testID }: { label: string
   );
 }
 
+/**
+ * A footer link asked as a question: "Sign in later? Skip", "Already have an account? Sign in".
+ * The question in muted text and the action in bold, underlined, as one run of text with a real
+ * space between them, so the space always shows and the line wraps as one at large text sizes.
+ * The whole line is the button.
+ */
+export function FooterAsk({ question, action, onPress, disabled, testID }: { question: string; action: string; onPress: () => void; disabled?: boolean; testID?: string }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${question} ${action}`}
+      onPress={onPress}
+      disabled={disabled}
+      hitSlop={10}
+      testID={testID}
+      style={({ pressed }) => [styles.link, styles.askLink, (pressed || disabled) && { opacity: 0.6 }]}
+    >
+      <Text style={[styles.linkText, styles.askText]}>
+        <Text style={styles.askQuestion}>{question}</Text> <Text style={styles.askAction}>{action}</Text>
+      </Text>
+    </Pressable>
+  );
+}
+
 /** The screen's heading and the line under it. */
 export function Heading({ title, body, center, style }: { title: string; body?: string; center?: boolean; style?: StyleProp<ViewStyle> }) {
   return (
@@ -206,6 +230,11 @@ const styles = StyleSheet.create({
   fade: { position: 'absolute', left: 0, right: 0, top: -32, height: 32 },
   link: { marginTop: 18, height: 24, alignSelf: 'center', justifyContent: 'center' },
   linkText: { fontFamily: fonts.manrope700, fontSize: 15, color: colors.text },
+  // At large text sizes the line wraps, so it grows past the link's usual 24.
+  askLink: { height: undefined, minHeight: 24 },
+  askText: { textAlign: 'center' },
+  askQuestion: { color: colors.muted },
+  askAction: { fontFamily: fonts.manrope800, textDecorationLine: 'underline' },
   body: { marginTop: 10 },
   center: { textAlign: 'center' },
   // The boards' bubble row: the mascot 70 wide, 6 out past the content's edge and 4 down; the

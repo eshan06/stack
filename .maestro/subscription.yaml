@@ -1,6 +1,6 @@
 # A subscription's life through local StoreKit testing: a trial bought on the paywall, the
 # Subscription screen, a cancellation, the trial running out, a paid plan bought from the
-# "Your free trial is up" paywall, and Restore on Welcome after the app is reinstalled.
+# "Your free trial is up" paywall, and Restore from Welcome's sign-in sheet after the app is reinstalled.
 # Development builds on the simulator only (stack://dev/fresh, /cancel and /expire act on the
 # local test purchases).
 # Taps wait for the dev-only app-ready probe (src/ui/ReadyProbe.tsx), which shows once a screen takes touches.
@@ -129,7 +129,7 @@ name: Subscription, cancel, lapse and restore
     id: subscription-status
     text: "active\\. Yearly plan\\..*"
 
-# A reinstall: clearState also wipes the local StoreKit test purchases, so Restore on Welcome
+# A reinstall: clearState also wipes the local StoreKit test purchases, so Restore from Welcome
 # finds nothing here and says so. (A restore that finds the plan is checked by hand, by deleting
 # only the app's saved data; see the README's Subscriptions section.)
 - launchApp:
@@ -142,6 +142,13 @@ name: Subscription, cancel, lapse and restore
     file: subflows/ready.yaml
     env:
       READY: "/welcome"
+# Restore a purchase is in the sheet "Already have an account? Sign in" opens (accounts board 15).
+- tapOn:
+    id: sign-in
+- extendedWaitUntil:
+    visible:
+      id: sign-in-sheet
+    timeout: 10000
 - tapOn:
     id: restore
 # Local StoreKit testing may stand in for the App Store sign-in a restore asks for. The answer
@@ -158,4 +165,4 @@ name: Subscription, cancel, lapse and restore
     visible: "Nothing to restore"
     timeout: 15000
 - assertVisible:
-    id: welcome
+    id: sign-in-sheet

@@ -15,7 +15,11 @@
  *   here when EXPO_PUBLIC_REVENUECAT_IOS_KEY is RevenueCat's Test Store key, which crashes a
  *   release build on purpose;
  * - the build number, `ios.buildNumber`, from STACK_BUILD_NUMBER, which scripts/testflight.sh
- *   sets to a new number for every upload.
+ *   sets to a new number for every upload;
+ * - accounts (README, "Accounts"): the Sign in with Apple capability, which a free Personal Team
+ *   cannot have, so STACK_PERSONAL_TEAM=1 leaves it out of a build for your own iPhone; and
+ *   Google's return address, a URL scheme made from EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID. A Release
+ *   build stops here without that client, since its Sign in with Google could not work.
  */
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
@@ -69,8 +73,37 @@ export function testStoreBlock(env: BuildEnv): string | null {
   );
 }
 
+/** Why this build must stop, or null: a Release build (beta or public) without Google's iOS client. */
+export function signInBlock(env: BuildEnv): string | null {
+  if (!isReleaseBuild(env) || env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID) return null;
+  return (
+    `stack: this is a Release build (CONFIGURATION=${env.CONFIGURATION}) without EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID, ` +
+    "so its Sign in with Google could not work. Set it to the Google iOS OAuth client's id (README, \"Accounts\")."
+  );
+}
+
+/**
+ * Google's return address for an iOS client: its id reversed. The same as googleScheme in
+ * src/core/account.ts, which the app signs in with; Expo loads this file on its own, so it cannot
+ * import it (src/core/__tests__/accountConfig.test.ts keeps the two the same).
+ */
+export function googleUrlScheme(clientId: string): string {
+  return clientId.split('.').reverse().join('.');
+}
+
+/** The accounts' part of the config: Apple's capability and Google's URL scheme. */
+export function accountConfig(config: ExpoConfig, env: BuildEnv): Pick<ExpoConfig, 'scheme' | 'ios'> {
+  const google = env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
+  const base = config.scheme === undefined ? [] : Array.isArray(config.scheme) ? config.scheme : [config.scheme];
+  return {
+    // The app's own scheme stays first: links and expo-router use it.
+    scheme: google ? [...base, googleUrlScheme(google)] : config.scheme,
+    ios: { ...config.ios, usesAppleSignIn: env.STACK_PERSONAL_TEAM !== '1' },
+  };
+}
+
 export default ({ config }: ConfigContext): ExpoConfig => {
-  const blocked = placeholderBlock(process.env) ?? testStoreBlock(process.env);
+  const blocked = placeholderBlock(process.env) ?? testStoreBlock(process.env) ?? signInBlock(process.env);
   if (blocked) throw new Error(blocked);
   const plugins = [
     ...(config.plugins ?? []),
@@ -83,9 +116,15 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   if (organization && project && process.env.SENTRY_AUTH_TOKEN) {
     plugins.push(['@sentry/react-native', { organization, project }]);
   }
-  // Always set here, from the environment alone, so nothing else can turn the beta's skip on: a
-  // public release is by definition not the closed beta, and gets false.
+  const accounts = accountConfig(config as ExpoConfig, process.env);
   const buildNumber = process.env.STACK_BUILD_NUMBER?.trim();
-  const ios = buildNumber ? { ...config.ios, buildNumber } : config.ios;
-  return { ...(config as ExpoConfig), ios, plugins, extra: { ...config.extra, closedBeta: isClosedBeta(process.env) } };
+  return {
+    ...(config as ExpoConfig),
+    ...accounts,
+    ios: buildNumber ? { ...accounts.ios, buildNumber } : accounts.ios,
+    plugins,
+    // The closed beta flag is always set here, from the environment alone, so nothing else can
+    // turn the beta's skip on: a public release is by definition not the closed beta, and gets false.
+    extra: { ...config.extra, closedBeta: isClosedBeta(process.env) },
+  };
 };

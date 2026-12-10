@@ -1,7 +1,7 @@
 # Closed beta only: "Skip for now (beta)" on the paywall opens the app without a plan, from the
 # paywall after onboarding and from the "Your free trial is up" one, and is remembered across
-# launches. Needs Metro started with STACK_BETA=1 (README, "Closed beta"), so it lives outside
-# the top folder that `npm run e2e:ios` runs: `npm run e2e:ios:beta`.
+# launches. Needs a development build made with STACK_BETA=1 (README, "Closed beta"), so it
+# lives outside the top folder that `npm run e2e:ios` runs: `npm run e2e:ios:beta`.
 # Development builds on the simulator only (stack://dev links).
 appId: app.stackscan.stack
 name: Closed beta, skip the paywall

@@ -6,12 +6,15 @@ import { closedBetaFrom } from '../closedBeta';
 // and the app reads its `extra.closedBeta`. Rejects: the skip in a build without STACK_BETA=1.
 
 const config = { name: 'stack', slug: 'stack', plugins: [] };
+// A Release build needs Google's iOS client to build at all (app.config.ts, signInBlock).
+const GOOGLE_CLIENT = '123-abc.apps.googleusercontent.com';
 
 function extraFor(env: Record<string, string>) {
   const saved = { ...process.env };
   try {
     delete process.env.STACK_BETA;
     delete process.env.CONFIGURATION;
+    delete process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
     Object.assign(process.env, env);
     return appConfig({ config } as never).extra;
   } finally {
@@ -22,7 +25,7 @@ function extraFor(env: Record<string, string>) {
 describe('the closed beta flag', () => {
   it('is on only with STACK_BETA=1', () => {
     expect(closedBetaFrom(extraFor({ STACK_BETA: '1' }))).toBe(true);
-    expect(closedBetaFrom(extraFor({ CONFIGURATION: 'Release', STACK_BETA: '1' }))).toBe(true);
+    expect(closedBetaFrom(extraFor({ CONFIGURATION: 'Release', STACK_BETA: '1', EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID: GOOGLE_CLIENT }))).toBe(true);
     expect(closedBetaFrom(extraFor({}))).toBe(false);
     expect(closedBetaFrom(extraFor({ CONFIGURATION: 'Debug' }))).toBe(false);
     expect(closedBetaFrom(extraFor({ STACK_BETA: '0' }))).toBe(false);

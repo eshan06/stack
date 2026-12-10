@@ -39,6 +39,18 @@
       "name": "LOOKUP_LIMITER",
       "namespace_id": "1002",
       "simple": { "limit": 30, "period": 60 }
+    },
+    // Sign-in: at most 10 a minute from one connection.
+    {
+      "name": "SIGN_IN_LIMITER",
+      "namespace_id": "1004",
+      "simple": { "limit": 10, "period": 60 }
+    },
+    // Signed-in calls (backups, account): at most 60 a minute for one account.
+    {
+      "name": "ACCOUNT_LIMITER",
+      "namespace_id": "1005",
+      "simple": { "limit": 60, "period": 60 }
     }
   ],
   "vars": {
@@ -48,8 +60,13 @@
     // Open Food Facts asks apps to name themselves, with a way to reach them: the app's version
     // and the repository's address.
     "OFF_USER_AGENT": "stack/0.4.0 (https://github.com/eshan06/stack)",
-    "OPENAI_MODEL": "gpt-6-luna"
+    "OPENAI_MODEL": "gpt-6-luna",
+    // The app's bundle id: Apple identity tokens must name it, and it is the Sign in with Apple
+    // client id.
+    "APPLE_BUNDLE_ID": "app.stackscan.stack"
   }
-  // Secret, never in this file: USDA_API_KEY (`wrangler secret put USDA_API_KEY`).
-  // Local development reads it from .dev.vars (gitignored); see .dev.vars.example.
+  // Secrets, never in this file: USDA_API_KEY, OPENAI_API_KEY, SUBMITTER_SECRET, and for accounts
+  // APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_SIGN_IN_KEY, GOOGLE_IOS_CLIENT_ID and ACCOUNT_SECRET
+  // (`wrangler secret put <NAME>`; see "Deploying the API" in the README).
+  // Local development reads them from .dev.vars (gitignored); see .dev.vars.example.
 }

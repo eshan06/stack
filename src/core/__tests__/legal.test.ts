@@ -29,13 +29,23 @@ describe('the legal pages', () => {
   });
 
   it('puts the usage switch on the privacy policy, between purchases and children', () => {
-    expect(PRIVACY.rows.map((r) => r.id)).toEqual(['stays', 'leaves', 'photos', 'purchases', 'sharing', 'children']);
+    expect(PRIVACY.rows.map((r) => r.id)).toEqual(['stays', 'account', 'leaves', 'photos', 'purchases', 'sharing', 'children']);
   });
 
-  it('lists everything that leaves the phone, Report a problem included', () => {
+  it('lists everything that leaves the phone, Report a problem and the backup included', () => {
     expect(WHAT_LEAVES.lede).toBe('Only these things, and only for the reason next to each.');
-    expect(WHAT_LEAVES.rows.map((r) => r.what)).toContain('A problem you report');
-    expect(WHAT_LEAVES.rows).toHaveLength(6);
+    expect(WHAT_LEAVES.rows.map((r) => r.what)).toEqual(expect.arrayContaining(['A problem you report', 'Your backup, if you sign in']));
+    expect(WHAT_LEAVES.rows).toHaveLength(7);
+  });
+
+  it('says what signing in stores, where, and how to delete it, and never claims there is no account', () => {
+    const account = findTopic('account')?.topic.paragraphs.join(' ') ?? '';
+    expect(account).toContain('no name, no email address');
+    expect(account).toContain('Cloudflare');
+    expect(account).toContain('Delete account deletes the account and its backup from our server for good');
+    expect(findTopic('your-account')?.doc.id).toBe('terms');
+    const text = everyString({ PRIVACY, TERMS, WHAT_LEAVES, LEGAL_HUB });
+    for (const t of text) expect(t).not.toMatch(/no account|no sign-up/i);
   });
 
   it('never uses an em dash, and never rates the person', () => {

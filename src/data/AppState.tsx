@@ -38,6 +38,8 @@ type AppState = {
   setAvoid: (rule: CleanRule, on: boolean) => void;
   /** True when the rule counts in this user's own score. */
   isAvoiding: (rule: CleanRule) => boolean;
+  /** Sets the whole avoid list, from a backup (src/data/account/). */
+  replaceAvoidList: (list: AvoidList) => void;
   recent: RecentLookup[];
   remember: (entry: RecentLookup) => void;
   findRecent: (code: string) => RecentLookup | null;
@@ -112,6 +114,11 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const replaceAvoidList = useCallback((list: AvoidList) => {
+    setAvoidList(list);
+    void saveAvoidList(list);
+  }, []);
+
   const isAvoiding = useCallback(
     (rule: CleanRule) =>
       rule.applies === 'always' ||
@@ -156,6 +163,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       avoidList,
       setAvoid,
       isAvoiding,
+      replaceAvoidList,
       recent,
       remember,
       findRecent,
@@ -174,6 +182,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       avoidList,
       setAvoid,
       isAvoiding,
+      replaceAvoidList,
       recent,
       remember,
       findRecent,

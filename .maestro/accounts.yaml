@@ -1,0 +1,235 @@
+# Accounts through the API's local test mode (ACCOUNT_TEST_MODE=1; README, "Accounts"): signing
+# in on Save your progress, the backup after a change, Profile's account row, Account and Sign
+# out; then a new phone (a reinstall), where Welcome's "Already have an account? Sign in" finds
+# nothing for Google and brings the stack back for Apple, through Bringing your stack back and
+# Welcome back; then Delete account, after which nothing comes back.
+# Development builds only: the launch argument stackTestPerson picks who the test mode signs in
+# as, a new name each run so the local API's earlier runs never answer.
+# Taps wait for the dev-only app-ready probe (src/ui/ReadyProbe.tsx), which shows once a screen takes touches.
+appId: app.stackscan.stack
+name: Sign in, back up, sign out, bring it back, delete
+---
+- evalScript: ${output.person = 'maestro-' + new Date().getTime()}
+- launchApp:
+    clearState: true
+    arguments:
+      stackE2E: "1"
+      stackTestPerson: ${output.person}
+    permissions:
+      camera: allow
+      notifications: deny
+- runFlow:
+    file: subflows/link.yaml
+    env:
+      LINK: stack://dev/fresh
+- runFlow: subflows/onboard-to-save.yaml
+
+# Sign in with Apple (the test mode stands in for Apple's sheet), then the paywall.
+- tapOn:
+    id: sign-in-apple
+- extendedWaitUntil:
+    visible:
+      id: subscribe
+    timeout: 15000
+- runFlow: subflows/unlock.yaml
+
+# A week of scans and a stack, backed up a moment later.
+- runFlow:
+    file: subflows/seed.yaml
+    env:
+      LINK: stack://seed/1-week
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/"
+- tapOn:
+    id: open-profile
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/profile"
+- assertVisible: "ACCOUNT"
+# A row reads as one element: its title, then its line.
+- assertVisible:
+    id: open-account
+    text: "Signed in with Apple, .*"
+- extendedWaitUntil:
+    visible:
+      id: account-backed-up
+      text: "Backed up today at \\d{1,2}:\\d\\d [AP]M"
+    timeout: 15000
+- assertNotVisible: ".*No account, no sign-up.*"
+
+# Account, then Sign out: the stack stays, and Profile offers to save it again.
+- tapOn:
+    id: open-account
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/account"
+- assertVisible:
+    id: account-status
+    text: "Backed up\\. Today at \\d{1,2}:\\d\\d [AP]M\\. Your stack, scan history, avoid list and settings\\."
+- assertVisible: "Backs up after every change"
+- tapOn:
+    id: sign-out
+- extendedWaitUntil:
+    visible:
+      id: sign-out-sheet
+    timeout: 10000
+- assertVisible: "Sign out?"
+- assertVisible: "Your stack stays on this phone. New changes aren't backed up until you sign in again."
+# The sheet slides up: tap once it settles, as a busy phone otherwise taps where the button was.
+- waitForAnimationToEnd
+- tapOn:
+    id: confirm-sign-out
+- extendedWaitUntil:
+    visible:
+      id: open-sign-in
+      text: "Save your progress, Keep your stack on any phone"
+    timeout: 10000
+
+# A new phone: the reinstall starts on Welcome, signed out.
+- launchApp:
+    clearState: true
+    arguments:
+      stackE2E: "1"
+      stackTestPerson: ${output.person}
+- extendedWaitUntil:
+    visible:
+      id: welcome
+    timeout: 15000
+- assertVisible:
+    id: sign-in
+    text: "Already have an account\\? Sign in"
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/welcome"
+- tapOn:
+    id: sign-in
+- extendedWaitUntil:
+    visible:
+      id: sign-in-sheet
+    timeout: 10000
+- assertVisible: "Get your stack back."
+- assertVisible: "Sign in the same way you did before."
+- assertVisible: "Restore a purchase instead"
+
+# Google first: that account has nothing saved.
+- waitForAnimationToEnd
+- tapOn:
+    id: sign-in-google
+- extendedWaitUntil:
+    visible:
+      id: nothing-saved
+    timeout: 15000
+- assertVisible: "Nothing saved yet."
+- assertVisible: "This Google account has no stack backed up. If you used Apple last time, try that."
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/nothing-saved"
+- tapOn:
+    id: use-another-account
+
+# Then Apple: the stack comes back.
+- extendedWaitUntil:
+    visible:
+      id: sign-in-sheet
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn:
+    id: sign-in-apple
+- extendedWaitUntil:
+    visible:
+      id: welcome-back
+    timeout: 30000
+- assertVisible: "Welcome back."
+- assertVisible: "Everything's back on this phone."
+- assertVisible: "Your stack"
+- assertVisible: "\\d+ products?(, Clean \\d+)?"
+- assertVisible: "\\d+ scans?"
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/welcome-back"
+- tapOn:
+    id: continue
+# Signed in again, so Save your progress is skipped; the dev pass stands in for the plan.
+- extendedWaitUntil:
+    visible:
+      id: subscribe
+    timeout: 15000
+- runFlow: subflows/unlock.yaml
+- assertVisible:
+    id: stack-score
+
+# Delete account: the server's copy goes, the phone keeps its own.
+- tapOn:
+    id: open-profile
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/profile"
+- tapOn:
+    id: open-account
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/account"
+- tapOn:
+    id: delete-account
+- extendedWaitUntil:
+    visible:
+      id: delete-account-sheet
+    timeout: 10000
+- assertVisible: "Delete your account?"
+- assertVisible: "We delete your backup from our server for good and sign you out. Your stack stays on this phone."
+- assertVisible:
+    id: manage-subscription
+    text: "Your subscription keeps going\\. Manage it in the App Store\\."
+- waitForAnimationToEnd
+- tapOn:
+    id: confirm-delete-account
+- extendedWaitUntil:
+    visible: "Account deleted"
+    timeout: 15000
+- assertVisible: "This phone keeps its own copy."
+- assertVisible:
+    id: open-sign-in
+
+# Another new phone: the deleted account brings nothing back.
+- launchApp:
+    clearState: true
+    arguments:
+      stackE2E: "1"
+      stackTestPerson: ${output.person}
+- extendedWaitUntil:
+    visible:
+      id: welcome
+    timeout: 15000
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/welcome"
+- tapOn:
+    id: sign-in
+- extendedWaitUntil:
+    visible:
+      id: sign-in-sheet
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn:
+    id: sign-in-apple
+- extendedWaitUntil:
+    visible:
+      id: nothing-saved
+    timeout: 15000
+- assertVisible: "This Apple ID has no stack backed up. If you used Google last time, try that."
+- tapOn:
+    id: start-fresh
+- extendedWaitUntil:
+    visible:
+      id: onboarding-scan
+    timeout: 10000

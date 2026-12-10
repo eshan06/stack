@@ -32,6 +32,8 @@ if [[ -z "$revenuecat" && $upload == 1 ]]; then
   fail "set EXPO_PUBLIC_REVENUECAT_IOS_KEY to RevenueCat's App Store key (appl_...) so TestFlight sells through RevenueCat"
 fi
 
+[[ -n "${EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID:-}" ]] || fail "set EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID to Google's iOS client id; a release build stops without it (README, \"Accounts\")"
+
 if [[ $upload == 1 && -n "$(git -C "$root" status --porcelain)" ]]; then
   fail "the working tree has changes; upload from a commit so the build can be traced back to it"
 fi

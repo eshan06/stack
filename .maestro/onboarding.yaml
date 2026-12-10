@@ -1,9 +1,10 @@
 # First run to a free trial (the commit version): Welcome, a real scan, then the questions, each
 # asked by the mascot, which says each pick back (how often you train, how many labels a week,
 # what is stopping you, what you take, what you are after), the long-term charts, Building, the
-# plan said back, the result with the weekly target counted, the paywall with their stack on its
-# phone, a real purchase through local StoreKit testing, the reminder ask, and Home with this
-# week's labels counted toward the target and "Start your stack" built from the answers.
+# plan said back, the result with the weekly target counted, Save your progress skipped, the
+# paywall with their stack on its phone, a real purchase through local StoreKit testing, the
+# reminder ask, and Home with this week's labels counted toward the target and "Start your stack"
+# built from the answers.
 # Development builds on the simulator only: stack://dev/fresh forgets local test purchases.
 # Taps wait for the dev-only app-ready probe (src/ui/ReadyProbe.tsx), which shows once a screen takes touches.
 appId: app.stackscan.stack
@@ -300,6 +301,28 @@ name: Onboarding to a free trial
       READY: "/onboarding/result"
 - tapOn:
     id: next
+
+# Save your progress, the last step: Apple's and Google's buttons, then "Sign in later? Skip",
+# which goes on to the paywall signed out.
+- extendedWaitUntil:
+    visible:
+      id: onboarding-save
+    timeout: 10000
+- assertVisible: "Save your progress."
+- assertVisible: "Keep your stack and scan history on any phone."
+- assertVisible:
+    id: sign-in-apple
+- assertVisible:
+    id: sign-in-google
+- assertVisible:
+    id: skip-sign-in
+    text: "Sign in later\\? Skip"
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/onboarding/save"
+- tapOn:
+    id: skip-sign-in
 
 # The paywall: prices and the free days come from the store, never the app. Monthly is one small
 # link that swaps the lines in place.

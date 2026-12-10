@@ -60,7 +60,9 @@ describe('the release-build check', () => {
       delete process.env.STACK_BETA;
       expect(() => appConfig({ config } as never)).toThrow('still holds made-up numbers');
       process.env.STACK_BETA = '1';
+      process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID = '123-abc.apps.googleusercontent.com';
       expect(() => appConfig({ config } as never)).not.toThrow();
+      delete process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
       process.env.CONFIGURATION = 'Debug';
       delete process.env.STACK_BETA;
       expect(appConfig({ config } as never).name).toBe('stack');
@@ -78,6 +80,7 @@ describe('the release-build check', () => {
         // eslint-disable-next-line @typescript-eslint/no-require-imports -- a fresh copy, with the mock above
         const { default: emptied } = require('../../../app.config') as typeof import('../../../app.config');
         process.env.CONFIGURATION = 'Release';
+        process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID = '123-abc.apps.googleusercontent.com';
         delete process.env.STACK_BETA;
         expect(closedBetaFrom(emptied({ config } as never).extra)).toBe(false);
         process.env.STACK_BETA = '1';

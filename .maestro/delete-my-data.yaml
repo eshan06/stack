@@ -46,6 +46,8 @@ name: Delete my data empties the scan log
 - tapOn:
     id: delete-data
 - assertVisible: "Your stack, scan history, avoid list and settings go.*"
+# The sheet slides up: tap once it settles, as a busy phone otherwise taps where the button was.
+- waitForAnimationToEnd
 - tapOn:
     id: confirm-delete
 # The probe is at the top of Profile, which the flow scrolled away from.

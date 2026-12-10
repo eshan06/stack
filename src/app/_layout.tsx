@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 
 import { waitForActiveWith } from '../core/transitions';
 import { AccessProvider, useAccess } from '../data/Access';
+import { AccountProvider } from '../data/account/Account';
 import { untilAppActive } from '../data/appActive';
 import { AppStateProvider, useAppState } from '../data/AppState';
 import { LogStateProvider } from '../data/LogState';
@@ -46,11 +47,13 @@ export default function RootLayout() {
     <AppStateProvider>
       <AccessProvider>
         <LogStateProvider>
-          <StatusBar style="light" />
-          <WhenReady fontsReady={fontsReady}>
-            <RootStack />
-            <ReminderTaps />
-          </WhenReady>
+          <AccountProvider>
+            <StatusBar style="light" />
+            <WhenReady fontsReady={fontsReady}>
+              <RootStack />
+              <ReminderTaps />
+            </WhenReady>
+          </AccountProvider>
         </LogStateProvider>
       </AccessProvider>
     </AppStateProvider>

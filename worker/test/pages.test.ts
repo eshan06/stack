@@ -14,14 +14,34 @@ const deps: Deps = {
   now: () => Date.UTC(2026, 11, 7),
 };
 
-async function page(path: string, method = 'GET') {
-  const res = await handle(new Request(`https://api.test${path}`, { method }), deps);
+async function page(path: string, method = 'GET', headers: HeadersInit = {}) {
+  const res = await handle(new Request(`https://api.test${path}`, { method, headers }), deps);
   return { res, html: await res.text() };
 }
+
+// What Safari and Chrome send when someone opens a page.
+const BROWSER = { accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8' };
 
 describe('the public pages', () => {
   // The pages escape what they print, so compare against the escaped text.
   const esc = (text: string) => text.replace(/&/g, '&amp;').replace(/'/g, '&#39;');
+
+  it('serves a home page to a browser: the name, what the app is and both policies', async () => {
+    const { res, html } = await page('/', 'GET', BROWSER);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toBe('text/html; charset=utf-8');
+    // The API's JSON answers the same address, so a cache must tell the two apart.
+    expect(res.headers.get('vary')).toBe('Accept');
+    expect(html).toContain('<title>stack: clean gains</title>');
+    expect(html).toContain('<h1>stack: clean gains</h1>');
+    expect(html).toContain('<p class="lede">An iPhone app that scores protein foods and supplements.</p>');
+    expect(html).toContain('<a href="/privacy">privacy policy</a>');
+    expect(html).toContain('<a href="/terms">terms of use</a>');
+    // The same page frame as the policies, with no page of the nav marked as this one.
+    expect(html).toContain('<nav><span class="mark">stack</span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/methodology">How we score</a></nav>');
+    // Its one line says what the app is, so the policies' footer would only say it again.
+    expect(html).not.toContain('<footer>');
+  });
 
   it('serves the privacy policy in the words the app shows, with what leaves the phone', async () => {
     const { res, html } = await page('/privacy');

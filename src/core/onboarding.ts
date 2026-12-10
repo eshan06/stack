@@ -72,10 +72,10 @@ export function isBlocker(value: unknown): value is Blocker {
 }
 
 /**
- * Onboarding's screens, Welcome first and the result last, in the approved commit-version order
- * (boards 2, 3, 4, 5, 8, 10, 6, 7, 12, 13 and 14), as analytics names them. Each shows with the
- * step bar except Welcome and Building. Save your progress (board 15) comes after the result,
- * right before the paywall, once the sign-in work adds it.
+ * Onboarding's screens, Welcome first and Save your progress last, in the approved commit-version
+ * order (boards 2, 3, 4, 5, 8, 10, 6, 7, 12, 13 and 14, then Save your progress, board 15, as the
+ * accounts boards draw it), as analytics names them. Each shows with the step bar except Welcome
+ * and Building.
  */
 export const ONBOARDING_STEPS = [
   'welcome',
@@ -89,6 +89,7 @@ export const ONBOARDING_STEPS = [
   'building',
   'plan',
   'result',
+  'save',
 ] as const;
 export type OnboardingStep = (typeof ONBOARDING_STEPS)[number];
 

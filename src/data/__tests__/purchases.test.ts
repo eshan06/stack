@@ -1,12 +1,19 @@
 import type { CustomerInfo, PurchasesStoreProduct } from 'react-native-purchases';
 
 
+import Purchases from 'react-native-purchases';
+
 import { PLAN_IDS } from '../../core/plans';
-import { fromCustomerInfo, fromRevenueCatProduct } from '../purchases/revenueCat';
+import { fromCustomerInfo, fromRevenueCatProduct, revenueCatStore } from '../purchases/revenueCat';
 import { fromNativeProduct, fromNativeStatus } from '../purchases/storeKit';
 
-// The SDK's native side does not load under Jest; only its plain data is under test here.
-jest.mock('react-native-purchases', () => ({ __esModule: true, default: {}, INTRO_ELIGIBILITY_STATUS: {}, PURCHASES_ERROR_CODE: {} }));
+// The SDK's native side does not load under Jest: its plain data, and the calls made to it, are under test here.
+jest.mock('react-native-purchases', () => ({
+  __esModule: true,
+  default: { configure: jest.fn(), logIn: jest.fn(async () => ({})), logOut: jest.fn(async () => ({})), isAnonymous: jest.fn(async () => true) },
+  INTRO_ELIGIBILITY_STATUS: {},
+  PURCHASES_ERROR_CODE: {},
+}));
 
 describe('StoreKit 2 answers', () => {
   const yearly = {
@@ -71,5 +78,25 @@ describe('RevenueCat answers', () => {
     expect(fromRevenueCatProduct(product({ price: 0, period: 'P1W', cycles: 1 }), false)?.trial).toBeNull();
     expect(fromRevenueCatProduct(product({ price: 1.99, period: 'P1M', cycles: 1 }), true)?.trial).toBeNull();
     expect(fromRevenueCatProduct(product(null), true)?.trial).toBeNull();
+  });
+});
+
+// Public behavior: the subscription follows the account to a new phone (accounts boards' notes).
+// Oracle: RevenueCat's logIn moves the purchases to an app user ID; logOut makes a new anonymous
+// one, and is an error for a user already anonymous. Rejects: signing out calling logOut twice.
+describe('RevenueCat and the account', () => {
+  const sdk = Purchases as unknown as Record<'logIn' | 'logOut' | 'isAnonymous', jest.Mock>;
+  beforeEach(() => jest.clearAllMocks());
+
+  it('logs in with the account id on sign-in, and out on sign-out only when logged in', async () => {
+    const store = revenueCatStore('appl_test');
+    await store.identify('acct_1');
+    expect(sdk.logIn).toHaveBeenCalledWith('acct_1');
+    sdk.isAnonymous.mockResolvedValueOnce(false);
+    await store.identify(null);
+    expect(sdk.logOut).toHaveBeenCalledTimes(1);
+    sdk.isAnonymous.mockResolvedValueOnce(true);
+    await store.identify(null);
+    expect(sdk.logOut).toHaveBeenCalledTimes(1);
   });
 });

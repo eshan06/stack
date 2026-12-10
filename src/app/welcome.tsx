@@ -1,26 +1,42 @@
 /**
- * Welcome (approved M6 board 1, the handoff's Welcome, without chips): the wordmark, the mascot,
- * the promise, Get started, and Restore a purchase for someone who already subscribes on this
- * Apple Account (there are no accounts to sign in to).
+ * Welcome (approved M6 board 1, the handoff's Welcome, without chips; accounts board 14): the
+ * wordmark, the mascot, the promise, Get started, and "Already have an account? Sign in" for a
+ * new phone or a reinstall, whose sheet also holds Restore a purchase.
  */
+import { useFocusEffect } from 'expo-router';
+import { useCallback } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAccess } from '../data/Access';
-import { Frame, FooterLink } from '../features/onboarding/Frame';
-import { useRestore } from '../features/onboarding/useRestore';
+import { takeNotice } from '../features/account/accountCopy';
+import { FooterAsk, Frame } from '../features/onboarding/Frame';
 import { useStep } from '../features/onboarding/useStep';
 import { PillButton } from '../ui/components';
 import { Mascot } from '../ui/Mascot';
-import { Toast } from '../ui/Toast';
+import { Toast, useToast } from '../ui/Toast';
 import { colors, type, unbounded } from '../ui/theme';
 import { nav } from '../ui/nav';
 
 export default function Welcome() {
   const { height } = useWindowDimensions();
   const { ready } = useAccess();
-  const { restore, restoring, toast, toastBottom } = useRestore('welcome');
+  const insets = useSafeAreaInsets();
+  const [toast, show] = useToast();
   // A phone as short as an SE draws the mascot smaller, so nothing scrolls.
   const small = height < 740;
+
+  // Back from Bringing your stack back when the backup didn't come: say why.
+  useFocusEffect(
+    useCallback(() => {
+      const notice = takeNotice('restore-failed', 'restore-newer');
+      if (notice === 'restore-newer') {
+        show({ title: "Couldn't bring your stack back", detail: 'Update stack from the App Store, then sign in again.', icon: 'info', color: colors.caution });
+      } else if (notice === 'restore-failed') {
+        show({ title: "Couldn't bring your stack back", detail: 'Check your connection and sign in again.', icon: 'wifiOff', color: colors.bad });
+      }
+    }, [show]),
+  );
 
   // Shown only once the saved answers have loaded: before that, Welcome may be on its way out.
   const { advance } = useStep('welcome', ready);
@@ -39,10 +55,11 @@ export default function Welcome() {
             }}
             testID="get-started"
           />
-          <FooterLink label={restoring ? 'Restoring' : 'Restore a purchase'} onPress={restore} disabled={restoring} testID="restore" />
+          <FooterAsk question="Already have an account?" action="Sign in" onPress={() => nav.push('/onboarding/sign-in')} testID="sign-in" />
         </>
       }
-      overlay={<Toast message={toast} bottom={toastBottom} />}
+      // Above the footer's pill and link.
+      overlay={<Toast message={toast} bottom={Math.max(insets.bottom - 4, 16) + 112} />}
     >
       <Text style={[type.wordmark, styles.wordmark]} accessibilityRole="header">
         stack

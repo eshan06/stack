@@ -48,7 +48,12 @@ describe('the Test Store guard', () => {
   });
 
   it('fails the app config itself for a closed beta build with the Test Store key', () => {
-    const env = { CONFIGURATION: 'Release', STACK_BETA: '1', EXPO_PUBLIC_REVENUECAT_IOS_KEY: 'test_abc' };
+    const env = {
+      CONFIGURATION: 'Release',
+      STACK_BETA: '1',
+      EXPO_PUBLIC_REVENUECAT_IOS_KEY: 'test_abc',
+      EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID: '123-abc.apps.googleusercontent.com',
+    };
     expect(() => withEnv(env, () => appConfig({ config } as never))).toThrow('Test Store key');
     const appStore = { ...env, EXPO_PUBLIC_REVENUECAT_IOS_KEY: 'appl_abc' };
     expect(() => withEnv(appStore, () => appConfig({ config } as never))).not.toThrow();
@@ -58,11 +63,11 @@ describe('the Test Store guard', () => {
 describe('the build number', () => {
   it('comes from STACK_BUILD_NUMBER, keeping the rest of the iOS config', () => {
     const ios = withEnv({ STACK_BUILD_NUMBER: ' 202612091530 ' }, () => appConfig({ config } as never).ios);
-    expect(ios).toEqual({ bundleIdentifier: 'app.stackscan.stack', buildNumber: '202612091530' });
+    expect(ios).toEqual({ bundleIdentifier: 'app.stackscan.stack', usesAppleSignIn: true, buildNumber: '202612091530' });
   });
 
   it('stays as app.json has it without STACK_BUILD_NUMBER', () => {
     const ios = withEnv({ STACK_BUILD_NUMBER: undefined }, () => appConfig({ config } as never).ios);
-    expect(ios).toEqual({ bundleIdentifier: 'app.stackscan.stack' });
+    expect(ios).toEqual({ bundleIdentifier: 'app.stackscan.stack', usesAppleSignIn: true });
   });
 });

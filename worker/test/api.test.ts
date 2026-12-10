@@ -37,9 +37,13 @@ const EVERYWHERE_MISSING: [string, Answer][] = [
 ];
 
 describe('GET /', () => {
-  it('names the API and its rules version', async () => {
-    const { body } = await get('/', deps([]).deps);
-    expect(body).toEqual({ name: 'stack-api', rulesVersion: RULES.version });
+  it('names the API and its rules version to the app and other API clients', async () => {
+    for (const accept of [undefined, 'application/json', '*/*']) {
+      const { res, body } = await get('/', deps([]).deps, accept ? { accept } : {});
+      expect(res.headers.get('content-type')).toBe('application/json; charset=utf-8');
+      expect(res.headers.get('vary')).toBe('Accept');
+      expect(body).toEqual({ name: 'stack-api', rulesVersion: RULES.version });
+    }
   });
 });
 

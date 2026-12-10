@@ -3,7 +3,7 @@
  * and a Background sheet with 24 px top corners and a grabber slides up. Tapping the dim
  * closes it. Each sheet is its own route, presented as a transparent modal.
  */
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -18,7 +18,7 @@ import Animated, { FadeIn, SlideInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IconButton } from './components';
-import { colors, layout, type, unbounded } from './theme';
+import { colors, fonts, layout, type, unbounded } from './theme';
 import { nav } from './nav';
 
 /**
@@ -30,6 +30,7 @@ export function Sheet({
   footer,
   label,
   fill,
+  toast,
   testID,
 }: {
   children: ReactNode;
@@ -37,12 +38,18 @@ export function Sheet({
   footer?: ReactNode;
   label: string;
   fill?: boolean;
+  /**
+   * A toast for this sheet, its `bottom` counted up from the sheet's top edge: it floats over the
+   * dim and covers none of the sheet, and screen readers reach it with the sheet.
+   */
+  toast?: ReactNode;
   testID?: string;
 }) {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const top = insets.top + 10;
   const bottom = Math.max(insets.bottom, 16) + 14;
+  const [sheetHeight, setSheetHeight] = useState(0);
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={StyleSheet.absoluteFill}>
       <Animated.View entering={FadeIn.duration(180)} style={[StyleSheet.absoluteFill, styles.dim]}>
@@ -53,25 +60,33 @@ export function Sheet({
           onPress={() => nav.back()}
         />
       </Animated.View>
-      <Animated.View
-        entering={SlideInDown.duration(260)}
-        accessibilityViewIsModal
-        accessibilityLabel={label}
-        testID={testID}
-        style={[styles.sheet, fill ? { top } : { maxHeight: height - top }]}
-      >
-        <View style={styles.grabber} />
-        <ScrollView
-          style={fill ? styles.fill : undefined}
-          contentContainerStyle={[styles.content, !footer && { paddingBottom: bottom }]}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          bounces={false}
+      {/* The sheet and its toast; screen readers stay in here, never behind it. */}
+      <View accessibilityViewIsModal pointerEvents="box-none" style={StyleSheet.absoluteFill}>
+        <Animated.View
+          entering={SlideInDown.duration(260)}
+          accessibilityLabel={label}
+          testID={testID}
+          onLayout={toast ? (e) => setSheetHeight(e.nativeEvent.layout.height) : undefined}
+          style={[styles.sheet, fill ? { top } : { maxHeight: height - top }]}
         >
-          {children}
-        </ScrollView>
-        {footer ? <View style={[styles.footer, { paddingBottom: bottom }]}>{footer}</View> : null}
-      </Animated.View>
+          <View style={styles.grabber} />
+          <ScrollView
+            style={fill ? styles.fill : undefined}
+            contentContainerStyle={[styles.content, !footer && { paddingBottom: bottom }]}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            bounces={false}
+          >
+            {children}
+          </ScrollView>
+          {footer ? <View style={[styles.footer, { paddingBottom: bottom }]}>{footer}</View> : null}
+        </Animated.View>
+        {toast && sheetHeight > 0 ? (
+          <View pointerEvents="box-none" style={[styles.above, { bottom: sheetHeight }]}>
+            {toast}
+          </View>
+        ) : null}
+      </View>
     </KeyboardAvoidingView>
   );
 }
@@ -107,12 +122,30 @@ export function SheetHead({
   );
 }
 
+/** The quiet way out under a sheet's pill: "Keep it", "Stay signed in". */
+export function SheetLink({ label, onPress, disabled, testID }: { label: string; onPress: () => void; disabled?: boolean; testID?: string }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      disabled={disabled}
+      hitSlop={{ top: 10, bottom: 10, left: 16, right: 16 }}
+      testID={testID}
+      style={({ pressed }) => [styles.link, (pressed || disabled) && { opacity: 0.6 }]}
+    >
+      <Text style={styles.linkText}>{label}</Text>
+    </Pressable>
+  );
+}
+
 export const sheetType = StyleSheet.create({
   title: { ...unbounded(20, 25, -0.2), color: colors.text },
 });
 
 const styles = StyleSheet.create({
   dim: { backgroundColor: 'rgba(8,8,10,0.66)' },
+  link: { marginTop: 14, minHeight: 24, alignSelf: 'center', justifyContent: 'center' },
+  linkText: { fontFamily: fonts.manrope700, fontSize: 15, lineHeight: 24, color: colors.text, textAlign: 'center' },
   sheet: {
     position: 'absolute',
     left: 0,
@@ -137,6 +170,8 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(167,168,173,0.4)',
   },
   fill: { flex: 1 },
+  /** A line along the sheet's top edge that a toast sits on. */
+  above: { position: 'absolute', left: 0, right: 0, height: 0 },
   content: { paddingHorizontal: layout.side },
   footer: { paddingHorizontal: layout.side, paddingTop: 12 },
   head: { marginTop: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },

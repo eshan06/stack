@@ -1,17 +1,17 @@
 /**
  * Onboarding, the result (approved commit-version board 14): one big statement of how they will
  * look or feel, for the first goal picked, by a target date, then the weekly target counted to
- * that date, then the paywall. With no goal, the stack's own Clean target and date instead, which
- * are real. No grams, pounds or bodies; the target date is a placeholder
- * (src/core/placeholders.ts).
+ * that date. With no goal, the stack's own Clean target and date instead, which are real. No
+ * grams, pounds or bodies; the target date is a placeholder (src/core/placeholders.ts).
  *
- * Continue is where "Save your progress" (board 15) goes, right before the paywall, once
- * accounts exist; until then it opens the paywall.
+ * Continue opens Save your progress (board 15), right before the paywall, or the paywall itself
+ * for someone already signed in.
  */
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { whenIdle } from '../../core/transitions';
 import { useAccess } from '../../data/Access';
+import { useAccount } from '../../data/account/Account';
 import { track } from '../../data/telemetry';
 import { resultLabels, resultText } from '../../features/onboarding/answers';
 import { Frame } from '../../features/onboarding/Frame';
@@ -25,6 +25,7 @@ import { nav } from '../../ui/nav';
 
 export default function TheResult() {
   const { workouts, weekly, goals, blockers, kinds, finishOnboarding } = useAccess();
+  const account = useAccount();
   const estimate = useEstimate();
   const { progress, advance } = useStep('result');
   const text = resultText(goals, estimate, new Date());
@@ -35,7 +36,11 @@ export default function TheResult() {
   const go = () => {
     track({ name: 'onboarding_answers', props: { workouts, weekly, goals, blockers, kinds } });
     advance();
-    void nav.push('/paywall');
+    if (account.status !== 'signed-in') {
+      nav.push('/onboarding/save');
+      return;
+    }
+    nav.push('/paywall');
     // Onboarding closes once the paywall has faded in over it.
     void whenIdle(finishOnboarding);
   };

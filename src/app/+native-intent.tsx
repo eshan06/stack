@@ -4,7 +4,9 @@
  *   /scan?code=<barcode>;
  * - the development seed link stack://seed/<name> goes to Home, /?seed=<name>;
  * - the development link stack://dev/<pass> sets a stand-in subscription status
- *   (src/data/devPass.ts) and goes to the first screen of what the gate opens.
+ *   (src/data/devPass.ts) and goes to the first screen of what the gate opens;
+ * - the development link stack://dev/account/<name> sets who the local test mode signs in as
+ *   (src/data/account/testProvider.ts).
  * A stop-over screen that redirected at once started its transition, then got replaced in the
  * middle of it, and the native transition kept reporting progress to views that were already
  * gone (iOS logged "Sending `onAnimatedValueUpdate` with no listeners registered"). For the same
@@ -28,6 +30,14 @@ function shown(target: string): string {
 export async function redirectSystemPath({ path }: { path: string; initial: boolean }): Promise<string> {
   try {
     if (__DEV__) {
+      // Required here, not imported, so a release build leaves the test mode out entirely.
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { setTestPerson, testPersonFromPath } = require('../data/account/testProvider') as typeof import('../data/account/testProvider');
+      const person = testPersonFromPath(path);
+      if (person) {
+        await setTestPerson(person);
+        return await whenIdle(() => shown('/'));
+      }
       const pass = devPassFromPath(path);
       if (pass) {
         await applyDevPass(pass);

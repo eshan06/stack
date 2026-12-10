@@ -18,4 +18,10 @@ export type SubscriptionStore = {
   manage(): Promise<void>;
   /** Called when a renewal, cancellation, refund or purchase elsewhere changes the status. */
   onChange(listener: () => void): () => void;
+  /**
+   * Ties purchases to the signed-in account (its own random id, never the provider's), so the
+   * subscription follows the account to another phone; `null` on sign-out. Only RevenueCat keeps
+   * accounts: StoreKit alone ties purchases to the Apple Account, and does nothing here.
+   */
+  identify(accountId: string | null): Promise<void>;
 };

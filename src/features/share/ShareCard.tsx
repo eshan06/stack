@@ -1,7 +1,7 @@
 /**
  * The share card (handoff BuddyDark-Share): the mascot in shades over a tilted card with the
  * stack score, up to four products with their Clean scores, and "Can you beat it?". The card
- * says what the number averages; no handle, as the app has no accounts.
+ * says what the number averages; no handle, as an account, when there is one, has no name.
  */
 import type { ComponentRef, Ref } from 'react';
 import { StyleSheet, Text, View } from 'react-native';

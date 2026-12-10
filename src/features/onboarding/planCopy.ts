@@ -99,16 +99,18 @@ export function statusFor(e: Entitlement, product: StoreProduct | null, now: num
   };
 }
 
-/** Profile's card (approved M6 board 12): the plan in one line, then what happens next. */
+/**
+ * Profile's card (approved M6 board 12, without its "No account, no sign-up." now that there are
+ * accounts: accounts board 5): the plan in one line, then what happens next.
+ */
 export function profileLines(e: Entitlement, product: StoreProduct | null, now: number): { title: string; detail: string } {
-  const tail = 'No account, no sign-up.';
   const plan = planOf(e.productId) === 'monthly' ? 'Monthly plan' : 'Yearly plan';
   const when = e.expiresAt !== undefined ? dateMaybeYear(e.expiresAt, now) : null;
   if (e.trial && when) {
-    if (e.willRenew === false) return { title: `Free trial, until ${when}`, detail: `Cancelled, so no charge. ${tail}` };
-    return { title: `Free trial, until ${when}`, detail: product ? `Then ${product.displayPrice} ${perPeriod(product.period)}. ${tail}` : tail };
+    if (e.willRenew === false) return { title: `Free trial, until ${when}`, detail: 'Cancelled, so no charge.' };
+    return { title: `Free trial, until ${when}`, detail: product ? `Then ${product.displayPrice} ${perPeriod(product.period)}.` : 'Free for now.' };
   }
-  if (!when) return { title: plan, detail: tail };
-  if (e.willRenew === false) return { title: `${plan}, until ${when}`, detail: `It won't renew. ${tail}` };
-  return { title: plan, detail: `Renews ${when}. ${tail}` };
+  if (!when) return { title: plan, detail: 'Active.' };
+  if (e.willRenew === false) return { title: `${plan}, until ${when}`, detail: "It won't renew." };
+  return { title: plan, detail: `Renews ${when}.` };
 }
