@@ -155,7 +155,13 @@ describe('bringing the stack back on a new phone', () => {
     jest.advanceTimersByTime(RETRY_MS);
     await settled();
     await engine.whenSynced();
-    expect(server.puts.length > before || server.backup?.log.scans.length === 2).toBe(retries);
+    if (retries) {
+      expect(server.puts).toHaveLength(before + 1);
+      expect(server.backup?.log.scans.map((s) => s.code).sort()).toEqual(['1', '2']);
+    } else {
+      expect(server.puts).toHaveLength(before);
+      expect(server.backup?.log.scans.map((s) => s.code)).toEqual(['1']);
+    }
   });
 
   it('signs out and says restore-failed when the backup cannot be downloaded', async () => {
