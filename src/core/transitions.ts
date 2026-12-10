@@ -1,12 +1,14 @@
 /**
  * The one place navigation waits for the native stack.
- * react-native-screens reports a transition's progress through native-driven animated values;
- * changing the stack in the middle of one redraws every screen, which drops and re-adds those
- * values' listeners, and iOS then logs "Sending `onAnimatedValueUpdate` with no listeners
- * registered" (in a development build its banner takes the next tap). So every navigation
- * (src/ui/nav.tsx), every gate change (src/ui/RootStack.tsx) and every deep link goes through
- * whenIdle(), which runs it once, after the running transitions end (and END_TAIL_MS more), in the
- * order it was asked.
+ * react-native-screens reports a transition's progress through native-driven animated values,
+ * and iOS logs "Sending `onAnimatedValueUpdate` with no listeners registered" (in a development
+ * build its banner takes the next tap) when one arrives after its listeners are gone. Two things
+ * remove them mid-fade:
+ * - A screen removed while its fade runs. So every navigation (src/ui/nav.tsx), every gate change
+ *   (src/ui/RootStack.tsx) and every deep link goes through whenIdle(), which runs it once, after
+ *   the running transitions end (and END_TAIL_MS more), in the order it was asked.
+ * - A screen re-rendered while its fade runs, which rebuilds its animated props and refs. The
+ *   patches in patches/ (react-native-screens, expo-router) keep those identical across renders.
  */
 
 /** A transition that never reports its end (its screen was removed) is forgotten after this long. */
