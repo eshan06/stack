@@ -17,6 +17,11 @@ export type PublicJwk = JsonWebKey & { kid?: string; alg?: string; use?: string 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
+/** UTF-8 bytes in an ArrayBuffer of their own (TextEncoder's type allows a shared buffer). */
+function utf8(text: string): Bytes {
+  return new Uint8Array(encoder.encode(text));
+}
+
 export function base64url(bytes: Uint8Array): string {
   let s = '';
   for (const b of bytes) s += String.fromCharCode(b);
@@ -47,7 +52,7 @@ export function parseJwt(token: string): Jwt | null {
     return {
       header: jsonPart(parts[0]),
       claims: jsonPart(parts[1]),
-      signed: encoder.encode(`${parts[0]}.${parts[1]}`),
+      signed: utf8(`${parts[0]}.${parts[1]}`),
       signature: fromBase64url(parts[2]),
     };
   } catch {
@@ -75,7 +80,7 @@ export async function verifyRs256(jwt: Jwt, key: PublicJwk): Promise<boolean> {
 async function signWith(header: Record<string, unknown>, claims: JwtClaims, sign: (data: Bytes) => Promise<ArrayBuffer>): Promise<string> {
   const head = base64url(encoder.encode(JSON.stringify(header)));
   const body = base64url(encoder.encode(JSON.stringify(claims)));
-  const signature = await sign(encoder.encode(`${head}.${body}`));
+  const signature = await sign(utf8(`${head}.${body}`));
   return `${head}.${body}.${base64url(new Uint8Array(signature))}`;
 }
 
