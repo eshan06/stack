@@ -198,8 +198,13 @@ export function makeWorker(outbound: Fetch = (input, init) => fetch(input, init)
     // Every minute: score stored candidates again after a rules change (one row read when none need
     // it), forget expired sessions and sign-in nonces, and retry revoking deleted Apple sign-ins.
     scheduled: async (_controller, env) => {
-      await rescoreCandidates(env.DB, RULES);
-      await tidyAccounts(env, { fetch: outbound }, Date.now());
+      const jobs = await Promise.allSettled([
+        rescoreCandidates(env.DB, RULES),
+        tidyAccounts(env, { fetch: outbound }, Date.now()),
+      ]);
+      const failures = jobs.flatMap((j) => (j.status === 'rejected' ? [j.reason] : []));
+      if (failures.length === 1) throw failures[0];
+      if (failures.length > 1) throw new AggregateError(failures, 'both scheduled jobs failed');
     },
   };
 }

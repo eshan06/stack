@@ -16,7 +16,7 @@ import {
   type IdentityConfig,
   type KeyFinder,
 } from '../src/identity';
-import { handle } from '../src/index';
+import { handle, makeWorker } from '../src/index';
 import { base64url, sha256Hex, signRs256, type PublicJwk } from '../src/jwt';
 import { open } from '../src/secretBox';
 
@@ -648,6 +648,27 @@ describe('the scheduled job', () => {
     expect(await count('sessions')).toBe(1);
     await tidyAccounts(d.env, d, NOW + SESSION_MS + 1);
     expect(await count('sessions')).toBe(0);
+  });
+
+  it('still tidies when re-scoring fails, and still reports the failure', async () => {
+    const broken = {
+      ...env,
+      DB: new Proxy(db(), {
+        get(target, key) {
+          const value = Reflect.get(target, key, target);
+          if (key !== 'prepare') return typeof value === 'function' ? value.bind(target) : value;
+          return (sql: string) => {
+            if (sql.includes('candidate_state')) throw new Error('rescore down');
+            return target.prepare(sql);
+          };
+        },
+      }),
+    } as unknown as Env;
+    await db().prepare('INSERT INTO sign_in_nonces (nonce_hash, expires_at) VALUES (?1, 1)').bind('old-nonce').run();
+    expect(await count('sign_in_nonces')).toBe(1);
+    const run = makeWorker().scheduled!({} as ScheduledController, broken, {} as ExecutionContext);
+    await expect(run).rejects.toThrow('rescore down');
+    expect(await count('sign_in_nonces')).toBe(0);
   });
 });
 
