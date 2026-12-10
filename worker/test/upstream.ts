@@ -9,6 +9,7 @@ import dsldEmpty from '../../src/core/__fixtures__/upstream/dsld-search-empty.js
 import offBarebells from '../../src/core/__fixtures__/upstream/off-0850000429093.json';
 import offMissing from '../../src/core/__fixtures__/upstream/off-0089999417303.json';
 import usdaEmpty from '../../src/core/__fixtures__/upstream/usda-search-empty.json';
+import usdaWelchs from '../../src/core/__fixtures__/upstream/usda-search-0034856840688.json';
 import usdaPureProtein from '../../src/core/__fixtures__/upstream/usda-search-749826579481.json';
 import type { Fetch } from '../src/env';
 
@@ -21,6 +22,7 @@ export type Answer = { status: number; body: unknown } | 'network-error' | 'time
 export const FIXTURES = {
   usdaPureProtein,
   usdaEmpty,
+  usdaWelchs,
   dsldSearchOn,
   dsldEmpty,
   dsldLabel289172,

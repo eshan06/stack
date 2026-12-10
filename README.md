@@ -273,6 +273,9 @@ Deploying is a separate step, taken by the project owner; nothing in this reposi
    Wrangler prints the address, such as `https://stack-api.<your-subdomain>.workers.dev`.
 10. Build the app with `EXPO_PUBLIC_API_URL` set to that address.
 
+The first deploy that searches USDA for both the 12- and 13-digit form of a barcode needs one more step.
+Barcodes USDA missed before it are remembered as misses for a week, so clear them once, in `worker/`, right after deploying: `npx wrangler d1 execute stack --remote --command "DELETE FROM source_misses WHERE source = 'usda'"`.
+
 To turn Open Food Facts off in an emergency, set `OFF_READS_PER_MINUTE` to `0` and deploy; lookups it would have answered say "busy" instead.
 
 ## Subscriptions

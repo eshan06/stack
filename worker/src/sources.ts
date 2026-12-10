@@ -21,7 +21,7 @@ import {
   type DsldSearchResponse,
 } from '../../src/core/dsld';
 import { offApiUrl, parseOffResponse, type OffResponse, type ParseOutcome } from '../../src/core/openFoodFacts';
-import { fdcSearchUrl, parseFdcFood, pickFdcFood, type FdcFood, type FdcParseOutcome, type FdcSearchResponse } from '../../src/core/usda';
+import { fdcQueriesFor, fdcSearchUrl, parseFdcFood, pickFdcFood, type FdcFood, type FdcParseOutcome, type FdcSearchResponse } from '../../src/core/usda';
 import { takeRead } from './budget';
 import type { Deps } from './env';
 
@@ -124,12 +124,17 @@ export async function fromUsda(deps: Deps, gtin: string): Promise<SourceResult<F
   const missedAt = await lastMiss(deps, 'usda', gtin);
   if (isRecentMiss(deps, missedAt)) return { kind: 'miss' };
 
-  const res = await getJson<FdcSearchResponse>(deps, fdcSearchUrl(gtin, deps.env.USDA_API_KEY));
-  if (!res || res.status !== 200 || !res.body) {
-    logUpstreamError('usda', res?.status);
-    return lastAnswer(cached, missedAt);
+  // The 12-digit form first, then the 13-digit one only on a miss (fdcQueriesFor).
+  let food: FdcFood | null = null;
+  for (const query of fdcQueriesFor(gtin)) {
+    const res = await getJson<FdcSearchResponse>(deps, fdcSearchUrl(query, deps.env.USDA_API_KEY));
+    if (!res || res.status !== 200 || !res.body) {
+      logUpstreamError('usda', res?.status);
+      return lastAnswer(cached, missedAt);
+    }
+    food = pickFdcFood(gtin, res.body);
+    if (food) break;
   }
-  const food = pickFdcFood(gtin, res.body);
   if (!food) {
     await recordMiss(deps, 'usda', gtin);
     return { kind: 'miss' };
