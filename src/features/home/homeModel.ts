@@ -116,3 +116,12 @@ export function weekTarget(read: number, target: WeeklyTarget | null): { count: 
   }
   return { count: `${read} of ${target}`, rest: 'labels', spoken: `${read} of ${target} labels read`, reached: read >= target };
 }
+
+/**
+ * What VoiceOver says for the stack card's button: "Stack score 71 out of 100, 6 products. One
+ * swap from great." With no Clean score: "No Clean score yet, 2 products."
+ */
+export function stackCardSpoken(clean: number | null, count: string, line: string | null): string {
+  if (clean === null) return `No Clean score yet, ${count}.`;
+  return `Stack score ${clean} out of 100, ${count}.${line ? ` ${line}` : ''}`;
+}

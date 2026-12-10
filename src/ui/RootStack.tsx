@@ -19,7 +19,7 @@ import { homeOf, setDrawnGate } from './drawnGate';
 import { colors } from './theme';
 
 /** Sheets draw over the screen under them and animate themselves. */
-const SHEETS = ['how/[code]', 'rule/[id]', 'check/[id]', 'report', 'delete-data', 'sign-in', 'sign-out', 'delete-account'];
+const SHEETS = ['how/[code]', 'rule/[id]', 'check/[id]', 'report', 'delete-data', 'sign-in', 'sign-out', 'delete-account', 'stack-score'];
 const SHEET_OPTIONS = { presentation: 'transparentModal', animation: 'none', contentStyle: { backgroundColor: 'transparent' } } as const;
 /** The app itself: open once a plan is active. */
 const APP = [

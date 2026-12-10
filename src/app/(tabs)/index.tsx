@@ -1,9 +1,10 @@
 /**
  * Home (approved M6 boards 8 and 8b, commit-version board 18): the stack score card with the swap
- * that helps most, this week's card (the labels read toward the weekly target, the change from
- * last week, the last eight weeks and the week strip), which opens Progress, the count tiles and
- * the last three scans. Before anything is scanned (board 8) this
- * week's card comes first, then the score card waiting for a first scan and Start your stack.
+ * that helps most, whose score opens the score pane (board H08); this week's card (the labels read
+ * toward the weekly target, the change from last week, the last eight weeks and the week strip),
+ * which opens Progress, the count tiles and the last three scans. Before anything is scanned
+ * (board 8) this week's card comes first, then the score card waiting for a first scan and Start
+ * your stack.
  */
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -68,6 +69,7 @@ export default function HomeScreen() {
         line={log.stackScore.clean === null ? null : stackLine(log.stackScore.clean, log.stack)}
         fix={fix}
         onSwap={() => nav.navigate('/swaps')}
+        onOpen={() => nav.push('/stack-score')}
       />
     ) : (
       <EmptyStackCard hasScans={hasScans} onScan={() => nav.push('/scan')} onPick={() => nav.navigate('/stack')} />

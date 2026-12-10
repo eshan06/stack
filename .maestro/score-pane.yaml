@@ -1,0 +1,83 @@
+# The score pane (boards H08 and H09): tapping the stack score card on Home opens a sheet with
+# the score, the person's numbers and each product's pull on the average; Open Stack goes to the
+# Stack tab. Starts from the seeded 3-weeks log: three products saved, Clean 88.
+# Development builds only (the seed link), and no API needed: seeds use the bundled catalog.
+appId: app.stackscan.stack
+name: Stack score card opens the score pane
+---
+- launchApp:
+    clearState: true
+    permissions:
+      camera: allow
+- runFlow: subflows/unlock.yaml
+- runFlow:
+    file: subflows/seed.yaml
+    env:
+      LINK: stack://seed/3-weeks
+- assertVisible:
+    id: stack-score
+    text: "88"
+
+# The card's score is one button, read as the score, the count and the line.
+- assertVisible:
+    id: open-stack-score
+    text: "Stack score 88 out of 100, 3 products\\..*"
+- tapOn:
+    id: open-stack-score
+- extendedWaitUntil:
+    visible:
+      id: stack-score-pane
+    timeout: 5000
+- assertVisible:
+    id: pane-score
+    text: "88"
+- assertVisible: "Your 3 products, averaged."
+- assertVisible: "YOUR NUMBERS"
+- assertVisible:
+    id: pane-week
+    text: "This week: Clean \\d+.*Opens Progress"
+- assertVisible:
+    id: pane-scanned
+    text: "scanned: \\d+\\. \\d+ swaps? made"
+
+# Each product's pull on the average, highest Clean first.
+- scrollUntilVisible:
+    element:
+      id: pane-row-2
+    direction: DOWN
+- assertVisible: "WHAT MOVES IT"
+- assertVisible: "Above 88 lifts it"
+- assertVisible:
+    id: pane-row-0
+    text: ".*Clean \\d+, (plus|minus) \\d+\\.\\d on the average\\. Opens it"
+
+# Close returns to Home as it was.
+- swipe:
+    direction: DOWN
+- swipe:
+    direction: DOWN
+- waitForAnimationToEnd
+- tapOn:
+    id: sheet-close
+- extendedWaitUntil:
+    notVisible:
+      id: stack-score-pane
+    timeout: 3000
+- assertVisible:
+    id: stack-score
+    text: "88"
+
+# Open it again and go to Stack.
+- tapOn:
+    id: open-stack-score
+- extendedWaitUntil:
+    visible:
+      id: pane-open-stack
+    timeout: 5000
+- tapOn:
+    id: pane-open-stack
+- extendedWaitUntil:
+    visible: "Average of 3 products"
+    timeout: 5000
+- assertNotVisible:
+    id: stack-score-pane
