@@ -2,7 +2,7 @@
  * See all: every no-price pick for this product, up to 50, in the order the Swaps list was in
  * (Clean then Gains, or most protein).
  */
-import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
@@ -15,6 +15,7 @@ import { useSwaps, type SwapSubject } from '../../../features/swaps/useSwaps';
 import { Card } from '../../../ui/components';
 import { colors, layout, type } from '../../../ui/theme';
 import { TopScrim } from '../../../ui/TopScrim';
+import { nav, Redirect } from '../../../ui/nav';
 
 export default function AllNoPrice() {
   const insets = useSafeAreaInsets();
@@ -49,7 +50,7 @@ export default function AllNoPrice() {
     );
   }
 
-  const open = (p: ShownPick) => router.push({ pathname: '/swaps/[key]/[code]', params: { key: key!, kind: subject, code: p.key } });
+  const open = (p: ShownPick) => nav.push({ pathname: '/swaps/[key]/[code]', params: { key: key!, kind: subject, code: p.key } });
   const store = (p: ShownPick) => void makeSwap(view.fromCode, p.key, searchLink(p.noPrice!.candidate));
 
   return (

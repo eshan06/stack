@@ -3,7 +3,6 @@
  * and a Background sheet with 24 px top corners and a grabber slides up. Tapping the dim
  * closes it. Each sheet is its own route, presented as a transparent modal.
  */
-import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import {
   KeyboardAvoidingView,
@@ -20,6 +19,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IconButton } from './components';
 import { colors, layout, type, unbounded } from './theme';
+import { nav } from './nav';
 
 /**
  * `fill`: the sheet reaches up to just under the status bar (How this score works, Report).
@@ -50,7 +50,7 @@ export function Sheet({
           accessibilityLabel="Close"
           accessibilityRole="button"
           style={StyleSheet.absoluteFill}
-          onPress={() => router.back()}
+          onPress={() => nav.back()}
         />
       </Animated.View>
       <Animated.View
@@ -80,7 +80,7 @@ export function Sheet({
 export function SheetHead({
   title,
   sub,
-  onClose = () => router.back(),
+  onClose = () => nav.back(),
 }: {
   title: string;
   sub?: string;

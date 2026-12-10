@@ -5,7 +5,6 @@
  * checks on every label. The first goal picked, in list order, sets the result's headline, and
  * every goal picked is said back on the plan.
  */
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -18,6 +17,7 @@ import { useStep } from '../../features/onboarding/useStep';
 import { PillButton, TintIcon } from '../../ui/components';
 import { Mascot } from '../../ui/Mascot';
 import { colors } from '../../ui/theme';
+import { nav } from '../../ui/nav';
 
 const ASKING = { head: 'What are you after?', body: "Pick any. I'll point out what on each label helps, and what doesn't." };
 const EVERY = everySaid('goal', new Date());
@@ -36,7 +36,7 @@ export default function WhatYouAreAfter() {
   return (
     <Frame
       testID="onboarding-goal"
-      back={{ label: 'Back', onPress: () => router.back() }}
+      back={{ label: 'Back', onPress: () => nav.back() }}
       progress={progress}
       footer={
         <PillButton
@@ -44,7 +44,7 @@ export default function WhatYouAreAfter() {
           onPress={() => {
             setGoals(scoresOnly ? [] : GOALS.filter((g) => goals.includes(g)));
             advance();
-            router.push('/onboarding/long-term');
+            nav.push('/onboarding/long-term');
           }}
           testID="next"
         />

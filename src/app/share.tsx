@@ -2,7 +2,6 @@
  * Show off your stack (handoff BuddyDark-Share): the tilted card with the stack score, then
  * Share to Stories and Challenge a friend. Both capture the card as an image on the phone.
  */
-import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,6 +12,7 @@ import { colors, fonts, layout } from '../ui/theme';
 import { useLog } from '../data/LogState';
 import { ShareCard, type CardHandle } from '../features/share/ShareCard';
 import { challengeFriend, shareCardImage, shareCardToStories, storiesReady } from '../features/share/sharing';
+import { nav } from '../ui/nav';
 
 export default function ShareScreen() {
   const insets = useSafeAreaInsets();
@@ -42,7 +42,7 @@ export default function ShareScreen() {
   return (
     <View style={styles.screen} testID="share">
       <View style={[styles.bar, { top: insets.top + 6 }]}>
-        <IconButton icon="close" label="Close" strokeWidth={2.2} onPress={() => router.back()} testID="close-share" />
+        <IconButton icon="close" label="Close" strokeWidth={2.2} onPress={() => nav.back()} testID="close-share" />
         <Text style={styles.title} accessibilityRole="header">
           Show off your stack
         </Text>

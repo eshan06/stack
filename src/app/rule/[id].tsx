@@ -3,7 +3,7 @@
  * why we deduct, the evidence grade and the sources, each a link. Opened without a product
  * (from the method or the avoid list) it explains the rule alone.
  */
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -17,6 +17,7 @@ import { Icon } from '../../ui/Icon';
 import { Dot, GradeMeter, PressRow } from '../../ui/parts';
 import { Sheet, sheetType } from '../../ui/Sheet';
 import { colors, fonts, tint, type } from '../../ui/theme';
+import { nav } from '../../ui/nav';
 
 function host(url: string): string {
   return url
@@ -118,7 +119,7 @@ export default function RuleDetail() {
           size={40}
           iconSize={18}
           strokeWidth={2.2}
-          onPress={() => router.back()}
+          onPress={() => nav.back()}
           testID="sheet-close"
         />
       </View>
@@ -144,7 +145,7 @@ export default function RuleDetail() {
       {avoidable ? (
         <Pressable
           accessibilityRole="link"
-          onPress={() => router.push('/avoid-list')}
+          onPress={() => nav.push('/avoid-list')}
           style={styles.avoid}
           testID="open-avoid-list"
         >

@@ -3,16 +3,16 @@
  * "tap one for the full text"), laid out as 13d and 13e are: the question, its one-line answer,
  * then the answer in full.
  */
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
 import { findTopic } from '../../core/legal';
-import { whenIdle } from '../../core/transitions';
 import { LegalHeading } from '../../features/legal/LegalParts';
 import { BarPage } from '../../ui/BarPage';
 import { Card } from '../../ui/components';
 import { colors, fonts } from '../../ui/theme';
+import { nav } from '../../ui/nav';
 
 export default function LegalTopic() {
   const { topic: id } = useLocalSearchParams<{ topic: string }>();
@@ -21,7 +21,7 @@ export default function LegalTopic() {
   const found = hit && !hit.topic.page ? hit : null;
   useEffect(() => {
     // A link to a question that no longer exists goes back rather than showing an empty page.
-    if (!found) void whenIdle(() => router.back());
+    if (!found) void nav.back();
   }, [found]);
   if (!found) return null;
   const { doc, topic } = found;

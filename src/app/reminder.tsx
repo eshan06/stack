@@ -3,12 +3,10 @@
  * before: notification permission is asked for the one reminder it is for. "Remind me" shows the
  * system prompt; "Not now" goes straight to Home. Either can be changed in Subscription.
  */
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { longDate, planOf, reminderAt, shortDate } from '../core/plans';
-import { whenIdle } from '../core/transitions';
 import { useAccess } from '../data/Access';
 import { reminderPlan } from '../data/trialReminder';
 import { Frame, FooterLink, Heading } from '../features/onboarding/Frame';
@@ -17,6 +15,7 @@ import { PillButton } from '../ui/components';
 import { Icon } from '../ui/Icon';
 import { Mascot } from '../ui/Mascot';
 import { colors, type } from '../ui/theme';
+import { nav } from '../ui/nav';
 
 export default function ReminderAsk() {
   const { entitlement, plans, setReminder } = useAccess();
@@ -30,7 +29,7 @@ export default function ReminderAsk() {
     if (busy) return;
     setBusy(true);
     await setReminder(on);
-    await whenIdle(() => router.replace('/'));
+    await nav.replace('/');
   };
 
   return (

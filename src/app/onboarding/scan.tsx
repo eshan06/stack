@@ -4,7 +4,6 @@
  * any question. The mascot side-eyes it.
  */
 import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -17,6 +16,7 @@ import { gainsLine, signed } from '../../ui/copy';
 import { Mascot } from '../../ui/Mascot';
 import { Dot, Points } from '../../ui/parts';
 import { bandColor, colors, fonts, tint, type, unbounded } from '../../ui/theme';
+import { nav } from '../../ui/nav';
 
 export default function ScanDemo() {
   const { rules } = useAppState();
@@ -29,7 +29,7 @@ export default function ScanDemo() {
       label="Next"
       onPress={() => {
         advance();
-        router.push('/onboarding/workouts');
+        nav.push('/onboarding/workouts');
       }}
       testID="next"
     />
@@ -37,7 +37,7 @@ export default function ScanDemo() {
   if (!demo) {
     // Only a rules change that stops scoring this bar gets here; the step is skipped rather than faked.
     return (
-      <Frame back={{ label: 'Back', onPress: () => router.back() }} progress={progress} footer={next} testID="onboarding-scan">
+      <Frame back={{ label: 'Back', onPress: () => nav.back() }} progress={progress} footer={next} testID="onboarding-scan">
         <Heading title="Here's what a scan shows." body="Two scores from the label, and every flag with why." />
       </Frame>
     );
@@ -46,7 +46,7 @@ export default function ScanDemo() {
   const color = bandColor[clean.band];
 
   return (
-    <Frame back={{ label: 'Back', onPress: () => router.back() }} progress={progress} footer={next} testID="onboarding-scan">
+    <Frame back={{ label: 'Back', onPress: () => nav.back() }} progress={progress} footer={next} testID="onboarding-scan">
       <Heading title="Here's what a scan shows." body="A real bar, scored with the public method. Every flag says why, with its sources." />
       <View style={styles.card} testID="demo-card">
         <LinearGradient pointerEvents="none" colors={[tint(color, 0.22), tint(colors.surface, 0)]} style={styles.glow} />

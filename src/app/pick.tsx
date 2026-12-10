@@ -2,7 +2,6 @@
  * Add a product to the stack: scan one, or pick from what this phone has scanned, newest first.
  * A tap adds or removes the product, with the same toast and Undo as a result screen.
  */
-import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -17,6 +16,7 @@ import { useLog } from '../data/LogState';
 import type { LoggedProduct } from '../data/logView';
 import { ListCard, ProductRow } from '../features/stack/parts';
 import { formOf, modeWord, savedDetail, whenLine } from '../features/stack/stackCopy';
+import { nav } from '../ui/nav';
 
 export default function PickScreen() {
   const insets = useSafeAreaInsets();
@@ -74,7 +74,7 @@ export default function PickScreen() {
   return (
     <View style={styles.screen}>
       <Page title="Add a product" back="Back" testID="pick">
-        <PillButton label="Scan a product" icon="barcode" onPress={() => router.push('/scan')} style={styles.scan} testID="pick-scan" />
+        <PillButton label="Scan a product" icon="barcode" onPress={() => nav.push('/scan')} style={styles.scan} testID="pick-scan" />
         {scanned.length > 0 ? (
           <>
             <Text style={[type.label, styles.label]}>FROM YOUR SCANS</Text>

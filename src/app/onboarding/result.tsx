@@ -8,7 +8,6 @@
  * Continue is where "Save your progress" (board 15) goes, right before the paywall, once
  * accounts exist; until then it opens the paywall.
  */
-import { router } from 'expo-router';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { whenIdle } from '../../core/transitions';
@@ -22,6 +21,7 @@ import { PillButton } from '../../ui/components';
 import { Icon } from '../../ui/Icon';
 import { Mascot } from '../../ui/Mascot';
 import { colors, fonts, type, unbounded } from '../../ui/theme';
+import { nav } from '../../ui/nav';
 
 export default function TheResult() {
   const { workouts, weekly, goals, blockers, kinds, finishOnboarding } = useAccess();
@@ -35,7 +35,7 @@ export default function TheResult() {
   const go = () => {
     track({ name: 'onboarding_answers', props: { workouts, weekly, goals, blockers, kinds } });
     advance();
-    router.push('/paywall');
+    void nav.push('/paywall');
     // Onboarding closes once the paywall has faded in over it.
     void whenIdle(finishOnboarding);
   };
@@ -43,7 +43,7 @@ export default function TheResult() {
   return (
     <Frame
       testID="onboarding-result"
-      back={{ label: 'Back', onPress: () => router.back() }}
+      back={{ label: 'Back', onPress: () => nav.back() }}
       progress={progress}
       footer={
         <>

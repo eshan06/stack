@@ -3,8 +3,9 @@
  * label photos), Back returns to the scanner; opened from Home, the stack or Scan history, it
  * returns there. "Scan another" always ends on the scanner.
  */
-import { router, useNavigation } from 'expo-router';
+import { useNavigation } from 'expo-router';
 import { useCallback } from 'react';
+import { nav } from '../../ui/nav';
 
 export function useLeaveResult(): { back: () => void; scanAnother: () => void } {
   const navigation = useNavigation();
@@ -14,10 +15,9 @@ export function useLeaveResult(): { back: () => void; scanAnother: () => void } 
     return routes.some((r) => r.name === 'scan');
   }, [navigation]);
   const back = useCallback(() => {
-    if (fromScanner()) router.dismissTo('/scan');
-    else if (router.canGoBack()) router.back();
-    else router.replace('/');
+    if (fromScanner()) void nav.dismissTo('/scan');
+    else void nav.back('/');
   }, [fromScanner]);
-  const scanAnother = useCallback(() => router.dismissTo('/scan'), []);
+  const scanAnother = useCallback(() => void nav.dismissTo('/scan'), []);
   return { back, scanAnother };
 }

@@ -4,7 +4,6 @@
  * the checked label is shared for the next person who scans it, marked as contributed, with
  * the date and no name. Without a barcode it stays on this phone.
  */
-import { router } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Image, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View, type TextInputInstance } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
@@ -25,6 +24,7 @@ import { Icon } from '../../ui/Icon';
 import { colors, fonts, layout, tint, type } from '../../ui/theme';
 import { useLayoutHeight } from '../../ui/useLayoutHeight';
 import { TopScrim } from '../../ui/TopScrim';
+import { nav } from '../../ui/nav';
 
 type Field = 'name' | 'serving' | 'ingredients' | 'caffeine' | `row-${number}`;
 
@@ -195,7 +195,7 @@ export default function CheckWhatIRead() {
     saved.current = true;
     if (photos) deletePhotos(photos.panel, photos.ingredients);
     setPendingLabel(null);
-    router.replace({ pathname: '/supplement/[key]', params: { key } });
+    nav.replace({ pathname: '/supplement/[key]', params: { key } });
   }, [draft, saving, code, rules, avoidList, rememberSupplement, setPendingLabel, photos]);
 
   if (!pendingLabel || !draft) return null;
@@ -223,10 +223,10 @@ export default function CheckWhatIRead() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.topBar}>
-          <IconButton icon="back" label="Back" strokeWidth={2.2} onPress={() => router.back()} />
+          <IconButton icon="back" label="Back" strokeWidth={2.2} onPress={() => nav.back()} />
           <Pressable
             accessibilityRole="button"
-            onPress={() => router.replace({ pathname: '/label/capture', params: code ? { code } : {} })}
+            onPress={() => nav.replace({ pathname: '/label/capture', params: code ? { code } : {} })}
             style={({ pressed }) => [styles.retake, pressed && { opacity: 0.7 }]}
             testID="retake"
           >

@@ -8,7 +8,7 @@
  */
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
 import * as Haptics from 'expo-haptics';
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Linking, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -17,7 +17,6 @@ import { normalizeBarcode, type NormalizedBarcode } from '../core/barcode';
 import { computeClean } from '../core/clean';
 import { computeGains, isUnscorable } from '../core/gains';
 import { computeSafety } from '../core/safety';
-import { whenIdle } from '../core/transitions';
 import { lookupProduct, lookupSupplement, type ErrorReason } from '../data/api';
 import { track } from '../data/telemetry';
 import { useAppState, type ScanMode } from '../data/AppState';
@@ -32,6 +31,7 @@ import { ModeSwitch } from '../features/scan/ModeSwitch';
 import { closeScanner, ScanTopBar } from '../features/scan/ScanTopBar';
 import { Brackets } from '../ui/components';
 import { colors, layout } from '../ui/theme';
+import { nav, type Href } from '../ui/nav';
 
 const BARCODE_TYPES = ['ean13', 'upc_a', 'upc_e', 'ean8'] as const;
 
@@ -47,7 +47,7 @@ type Lookup = {
 };
 
 /** Pushes once the stack is still, so the lookup's own fade never overlaps the next screen's. */
-const goTo = (href: Parameters<typeof router.push>[0]) => whenIdle(() => router.push(href));
+const goTo = (href: Href) => nav.push(href);
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -292,7 +292,7 @@ export default function ScanScreen() {
         <ModeSwitch
           mode={mode}
           onMode={setMode}
-          onLabel={() => router.push('/label/capture')}
+          onLabel={() => nav.push('/label/capture')}
           bottom={Math.max(insets.bottom, 16) + 42}
         />
       )}

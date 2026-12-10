@@ -16,12 +16,10 @@
  * links opens the app without a plan, since TestFlight cannot load the plans until the App Store
  * agreements are in place. Never in a public release.
  */
-import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import type { PlanKey } from '../core/plans';
-import { whenIdle } from '../core/transitions';
 import { useAccess } from '../data/Access';
 import { track } from '../data/telemetry';
 import { Frame } from '../features/onboarding/Frame';
@@ -33,6 +31,7 @@ import { Card, PillButton, TintIcon } from '../ui/components';
 import { Icon } from '../ui/Icon';
 import { Toast, useToast } from '../ui/Toast';
 import { colors, fonts, type, unbounded } from '../ui/theme';
+import { nav } from '../ui/nav';
 
 /** The phone's height on the board; shorter on a phone with less room above the footer. */
 const PHONE_H = 372;
@@ -70,11 +69,10 @@ export default function Paywall() {
     const { result, entitlement } = await purchase(plan);
     setBuying(false);
     if (result === 'purchased' && entitlement) {
-      // The reminder ask opens over the paywall, not in its place. Replacing would take the paywall
-      // out of the app while its fade-out still runs, and the native stack then reports that fade's
-      // progress to listeners that are gone ("Sending `onAnimatedValueUpdate` with no listeners
-      // registered"). The gate removes the paywall underneath once the fade has ended.
-      if (entitlement.trial && reminder === null) await whenIdle(() => router.push('/reminder'));
+      // The reminder ask opens over the paywall, not in its place, and the gate removes the paywall
+      // underneath once the ask's fade has ended. Committing during that fade redraws this screen
+      // only: the root stack waits for the settled gate (src/ui/RootStack.tsx).
+      if (entitlement.trial && reminder === null) await nav.push('/reminder');
       commit(entitlement);
     } else if (result === 'pending') {
       show({ title: 'Waiting for approval', detail: 'The app opens once the purchase is approved.', icon: 'clock', color: colors.caution });
@@ -140,10 +138,10 @@ export default function Paywall() {
         </Text>
       ) : null}
       <View style={styles.links}>
-        <Pressable accessibilityRole="link" onPress={() => router.push('/legal/terms')} hitSlop={8} testID="open-terms">
+        <Pressable accessibilityRole="link" onPress={() => nav.push('/legal/terms')} hitSlop={8} testID="open-terms">
           <Text style={styles.link}>Terms</Text>
         </Pressable>
-        <Pressable accessibilityRole="link" onPress={() => router.push('/legal/privacy')} hitSlop={8} testID="open-privacy">
+        <Pressable accessibilityRole="link" onPress={() => nav.push('/legal/privacy')} hitSlop={8} testID="open-privacy">
           <Text style={styles.link}>Privacy</Text>
         </Pressable>
       </View>

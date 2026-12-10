@@ -3,7 +3,6 @@
  * biggest gain to the stack score first. A card opens that product's full swap list. With no
  * stack it points to the Stack tab; when nothing beats the stack it says so and lists it.
  */
-import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '../../ui/Icon';
@@ -26,6 +25,7 @@ import {
   useHeaderTop,
 } from '../../features/stack/parts';
 import { dateLine, entryForm, formOf, modeWord, stackScoreAside } from '../../features/stack/stackCopy';
+import { nav } from '../../ui/nav';
 
 /** "A", "A or B", "A, B or C". */
 function orList(names: readonly string[]): string {
@@ -116,7 +116,7 @@ export default function SwapsTab() {
         testID="swaps-empty"
         title="No swaps yet."
         body="Swaps come from your stack. Add what you take and I'll find cleaner picks, cheapest per gram first."
-        primary={{ label: 'Go to your stack', onPress: () => router.navigate('/stack'), testID: 'go-to-stack' }}
+        primary={{ label: 'Go to your stack', onPress: () => nav.navigate('/stack'), testID: 'go-to-stack' }}
       />
     );
   } else if (ranked.length === 0) {

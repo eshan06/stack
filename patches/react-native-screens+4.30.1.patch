@@ -1,0 +1,144 @@
+diff --git a/node_modules/react-native-screens/src/components/Screen.tsx b/node_modules/react-native-screens/src/components/Screen.tsx
+index be75a7d..eac166d 100644
+--- a/node_modules/react-native-screens/src/components/Screen.tsx
++++ b/node_modules/react-native-screens/src/components/Screen.tsx
+@@ -76,14 +76,64 @@ export const InnerScreen = React.forwardRef<ScreenInstance, ScreenProps>(
+     React.useImperativeHandle(ref, () => innerRef.current!, []);
+     const prevActivityState = usePrevious(props.activityState);
+ 
+-    const setRef = (ref: ViewConfig | null) => {
++    // The ref callback must keep one identity: a new one makes React Native's animated component
++    // run its ref cleanup, which detaches the screen's native listeners mid-fade.
++    const onComponentRef = React.useRef(props.onComponentRef);
++    onComponentRef.current = props.onComponentRef;
++    const setRef = React.useCallback((ref: ViewConfig | null) => {
+       innerRef.current = ref;
+-      props.onComponentRef?.(ref);
+-    };
++      onComponentRef.current?.(ref);
++    }, []);
+ 
+     const closing = React.useRef(new Animated.Value(0)).current;
+     const progress = React.useRef(new Animated.Value(0)).current;
+     const goingForward = React.useRef(new Animated.Value(0)).current;
++    const handleRef = React.useCallback((ref: ViewConfig | null) => {
++      // Workaround is necessary to prevent React Native from hiding frozen screens.
++      // See this PR: https://github.com/grahammendick/navigation/pull/860
++      if (ref?.viewConfig?.validAttributes?.style) {
++        ref.viewConfig.validAttributes.style = {
++          ...ref.viewConfig.validAttributes.style,
++          display: null,
++        };
++      } else if (ref?._viewConfig?.validAttributes?.style) {
++        ref._viewConfig.validAttributes.style = {
++          ...ref._viewConfig.validAttributes.style,
++          display: null,
++        };
++      } else if (ref?.__viewConfig?.validAttributes?.style) {
++        ref.__viewConfig.validAttributes.style = {
++          ...ref.__viewConfig.validAttributes.style,
++          display: null,
++        };
++      }
++      setRef(ref);
++    }, [setRef]);
++    // Every event, array and plain-object prop of an Animated component is compared by identity, and
++    // a new one makes React Native detach and re-attach the screen's native listeners. Mid-fade, that
++    // drops progress updates ("Sending onAnimatedValueUpdate with no listeners registered"), so build
++    // each once and rebuild it only when its content changes.
++    const onTransitionProgress = React.useMemo(
++      () =>
++        Animated.event(
++          [{ nativeEvent: { progress, closing, goingForward } }],
++          { useNativeDriver: true },
++        ),
++      [progress, closing, goingForward],
++    );
++    const gestureStart = props.gestureResponseDistance?.start ?? -1;
++    const gestureEnd = props.gestureResponseDistance?.end ?? -1;
++    const gestureTop = props.gestureResponseDistance?.top ?? -1;
++    const gestureBottom = props.gestureResponseDistance?.bottom ?? -1;
++    const stableGestureResponseDistance = React.useMemo(
++      () => ({ start: gestureStart, end: gestureEnd, top: gestureTop, bottom: gestureBottom }),
++      [gestureStart, gestureEnd, gestureTop, gestureBottom],
++    );
++    const detentsKey = JSON.stringify(props.sheetAllowedDetents ?? [1.0]);
++    const stableSheetAllowedDetents = React.useMemo(
++      () => resolveSheetAllowedDetents(JSON.parse(detentsKey)),
++      [detentsKey],
++    );
+ 
+     const {
+       enabled = screensEnabled(),
+@@ -116,8 +166,7 @@ export const InnerScreen = React.forwardRef<ScreenInstance, ScreenProps>(
+     } = rest;
+ 
+     if (enabled && isNativePlatformSupported) {
+-      const resolvedSheetAllowedDetents =
+-        resolveSheetAllowedDetents(sheetAllowedDetents);
++      const resolvedSheetAllowedDetents = stableSheetAllowedDetents;
+       const resolvedSheetLargestUndimmedDetent =
+         resolveSheetLargestUndimmedDetent(
+           sheetLargestUndimmedDetentIndex,
+@@ -180,27 +229,6 @@ export const InnerScreen = React.forwardRef<ScreenInstance, ScreenProps>(
+         }
+       }
+ 
+-      const handleRef = (ref: ViewConfig | null) => {
+-        // Workaround is necessary to prevent React Native from hiding frozen screens.
+-        // See this PR: https://github.com/grahammendick/navigation/pull/860
+-        if (ref?.viewConfig?.validAttributes?.style) {
+-          ref.viewConfig.validAttributes.style = {
+-            ...ref.viewConfig.validAttributes.style,
+-            display: null,
+-          };
+-        } else if (ref?._viewConfig?.validAttributes?.style) {
+-          ref._viewConfig.validAttributes.style = {
+-            ...ref._viewConfig.validAttributes.style,
+-            display: null,
+-          };
+-        } else if (ref?.__viewConfig?.validAttributes?.style) {
+-          ref.__viewConfig.validAttributes.style = {
+-            ...ref.__viewConfig.validAttributes.style,
+-            display: null,
+-          };
+-        }
+-        setRef(ref);
+-      };
+ 
+       const freeze =
+         freezeOnBlur &&
+@@ -247,31 +275,11 @@ export const InnerScreen = React.forwardRef<ScreenInstance, ScreenProps>(
+             fullScreenSwipeEnabled={parseBooleanToOptionalBooleanNativeProp(
+               fullScreenSwipeEnabled,
+             )}
+-            gestureResponseDistance={{
+-              start: gestureResponseDistance?.start ?? -1,
+-              end: gestureResponseDistance?.end ?? -1,
+-              top: gestureResponseDistance?.top ?? -1,
+-              bottom: gestureResponseDistance?.bottom ?? -1,
+-            }}
++            gestureResponseDistance={stableGestureResponseDistance}
+             // This prevents showing blank screen when navigating between multiple screens with freezing
+             // https://github.com/software-mansion/react-native-screens/pull/1208
+             ref={handleRef}
+-            onTransitionProgress={
+-              !isNativeStack
+-                ? undefined
+-                : Animated.event(
+-                    [
+-                      {
+-                        nativeEvent: {
+-                          progress,
+-                          closing,
+-                          goingForward,
+-                        },
+-                      },
+-                    ],
+-                    { useNativeDriver: true },
+-                  )
+-            }
++            onTransitionProgress={!isNativeStack ? undefined : onTransitionProgress}
+             bottomScrollEdgeEffect={scrollEdgeEffects?.bottom}
+             leftScrollEdgeEffect={scrollEdgeEffects?.left}
+             rightScrollEdgeEffect={scrollEdgeEffects?.right}

@@ -3,7 +3,7 @@
  * (start at 100, each rule with what the label says and what it cost) and a Gains tab (the
  * three parts, then the one-scale score and the category scale).
  */
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -26,6 +26,7 @@ import { Icon } from '../../ui/Icon';
 import { Badge, Bar, Chevron, LabelRow, LevelMeter, Points, PressRow } from '../../ui/parts';
 import { Sheet, SheetHead } from '../../ui/Sheet';
 import { bandColor, colors, fonts, type, unbounded } from '../../ui/theme';
+import { nav } from '../../ui/nav';
 
 type Tab = 'clean' | 'gains';
 
@@ -106,7 +107,7 @@ function BreakdownRow({
 
 function CleanTab({ scored }: { scored: ScoredProduct }) {
   const { product, clean } = scored;
-  const openRule = (id: string) => router.push({ pathname: '/rule/[id]', params: { id, code: product.code } });
+  const openRule = (id: string) => nav.push({ pathname: '/rule/[id]', params: { id, code: product.code } });
   const standard = clean.findings.filter((f) => f.rule.applies !== 'opt-in');
   const additives = standard.filter((f) => f.rule.group === 'additives');
   const additivesFound = additives.filter((f) => f.status === 'deducts');
@@ -308,13 +309,13 @@ export default function HowScoreWorks() {
       <Segmented tab={tab} onChange={setTab} clean={scored.clean.yourScore} gains={scored.gains.score} />
       {tab === 'clean' ? <CleanTab scored={scored} /> : <GainsTab scored={scored} />}
       <Card style={styles.links}>
-        <PressRow first role="link" onPress={() => router.push('/methodology')} testID="read-method">
+        <PressRow first role="link" onPress={() => nav.push('/methodology')} testID="read-method">
           <Icon name="book" size={18} color={colors.muted} />
           <Text style={[type.rowTitle, styles.text]}>Read the full method</Text>
           <Text style={type.secondary}>v{methodVersion(rules)}</Text>
           <Chevron />
         </PressRow>
-        <PressRow onPress={() => router.push({ pathname: '/report', params: { code } })} testID="report-link">
+        <PressRow onPress={() => nav.push({ pathname: '/report', params: { code } })} testID="report-link">
           <Icon name="flag" size={18} color={colors.muted} />
           <Text style={[type.rowTitle, styles.text]}>Something look wrong?</Text>
           <Text style={type.secondary}>Report it</Text>

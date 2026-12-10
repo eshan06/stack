@@ -3,7 +3,6 @@
  * the scanner in the right mode and ticked once a product of that kind is in the stack. It goes
  * away once every kind picked is in.
  */
-import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -15,6 +14,7 @@ import { useAppState } from '../../data/AppState';
 import type { StackEntry } from '../../data/logView';
 import { ListCard, SectionHead } from '../stack/parts';
 import { CheckRow, KIND_COPY, KindSwatch } from '../onboarding/parts';
+import { nav } from '../../ui/nav';
 
 const HOW: Record<Kind, string> = {
   powder: 'Scan the tub',
@@ -62,7 +62,7 @@ export function StartList({ list, style }: { list: { kind: Kind; done: boolean }
                 ? undefined
                 : () => {
                     setMode(scanModeFor(r.kind));
-                    router.push('/scan');
+                    nav.push('/scan');
                   }
             }
             testID={`start-${r.kind}`}

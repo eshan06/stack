@@ -5,7 +5,6 @@
  * curve are placeholders (src/core/placeholders.ts) until the beta measures them. Its button
  * starts Building your stack, so it says so.
  */
-import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { PLACEHOLDERS } from '../../core/placeholders';
@@ -13,6 +12,7 @@ import { ChartCard } from '../../features/onboarding/ChartCard';
 import { TwoLineChart } from '../../features/onboarding/Charts';
 import { Frame, Heading } from '../../features/onboarding/Frame';
 import { useStep } from '../../features/onboarding/useStep';
+import { nav } from '../../ui/nav';
 import { PillButton } from '../../ui/components';
 import { keepHyphens } from '../../ui/copy';
 import { type } from '../../ui/theme';
@@ -23,14 +23,14 @@ export default function LongTermResults() {
   return (
     <Frame
       testID="onboarding-long-term"
-      back={{ label: 'Back', onPress: () => router.back() }}
+      back={{ label: 'Back', onPress: () => nav.back() }}
       progress={progress}
       footer={
         <PillButton
           label="Build my stack"
           onPress={() => {
             advance();
-            router.push('/onboarding/plan');
+            nav.push('/onboarding/plan');
           }}
           testID="next"
         />

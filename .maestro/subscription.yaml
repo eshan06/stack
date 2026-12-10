@@ -9,8 +9,6 @@ name: Subscription, cancel, lapse and restore
 ---
 - launchApp:
     clearState: true
-    arguments:
-      stackE2E: "1"
     permissions:
       camera: allow
       notifications: deny
@@ -136,8 +134,6 @@ name: Subscription, cancel, lapse and restore
 # only the app's saved data; see the README's Subscriptions section.)
 - launchApp:
     clearState: true
-    arguments:
-      stackE2E: "1"
 - extendedWaitUntil:
     visible:
       id: welcome

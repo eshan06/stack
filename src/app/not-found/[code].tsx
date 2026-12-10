@@ -4,7 +4,7 @@
  * mode it offers to read the label from two photos instead of the tips. Failed lookups
  * (offline, down, busy) stay on Scan instead.
  */
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -13,6 +13,7 @@ import { Card, IconButton, PillButton, Row, RowText, SectionLabel, TintIcon } fr
 import type { IconName } from '../../ui/Icon';
 import { Mascot } from '../../ui/Mascot';
 import { colors, fonts, layout, type } from '../../ui/theme';
+import { nav } from '../../ui/nav';
 
 export type MissReason = 'not-found' | 'incomplete' | 'unscorable';
 
@@ -80,7 +81,7 @@ export default function NotFoundScreen() {
         bounces={false}
       >
         <View style={styles.topBar}>
-          <IconButton icon="back" label="Back to scanner" strokeWidth={2.2} onPress={() => router.back()} />
+          <IconButton icon="back" label="Back to scanner" strokeWidth={2.2} onPress={() => nav.back()} />
         </View>
         {/* Mockup: mascot 112 wide at top 66, overlapping the top bar row. */}
         <View style={styles.mascot}>
@@ -142,15 +143,15 @@ export default function NotFoundScreen() {
             <PillButton
               label="Snap the label"
               icon="camera"
-              onPress={() => router.push({ pathname: '/label/capture', params: barcode ? { code: barcode.code } : {} })}
+              onPress={() => nav.push({ pathname: '/label/capture', params: barcode ? { code: barcode.code } : {} })}
               testID="snap-the-label"
             />
-            <Pressable accessibilityRole="button" onPress={() => router.back()} style={styles.textButton} testID="scan-something-else">
+            <Pressable accessibilityRole="button" onPress={() => nav.back()} style={styles.textButton} testID="scan-something-else">
               <Text style={styles.textButtonText}>Scan something else</Text>
             </Pressable>
           </>
         ) : (
-          <PillButton label="Scan something else" onPress={() => router.back()} testID="scan-something-else" />
+          <PillButton label="Scan something else" onPress={() => nav.back()} testID="scan-something-else" />
         )}
       </ScrollView>
     </View>

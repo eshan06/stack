@@ -3,8 +3,9 @@
  * stack://lookup/<barcode>?mode=supplement looks it up as a supplement.
  * The app rewrites these links before routing (+native-intent.tsx), so this route is a fallback.
  */
-import { Redirect, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
+import { Redirect } from '../../ui/nav';
 
 export default function LookupLink() {
   const { code, mode } = useLocalSearchParams<{ code: string; mode?: string }>();

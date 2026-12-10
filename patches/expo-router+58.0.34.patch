@@ -1,0 +1,50 @@
+diff --git a/node_modules/expo-router/build/react-navigation/native-stack/views/NativeStackView.native.js b/node_modules/expo-router/build/react-navigation/native-stack/views/NativeStackView.native.js
+index a41e100..c8fd756 100644
+--- a/node_modules/expo-router/build/react-navigation/native-stack/views/NativeStackView.native.js
++++ b/node_modules/expo-router/build/react-navigation/native-stack/views/NativeStackView.native.js
+@@ -206,18 +206,11 @@ const SceneView = ({ index, focused, route, descriptor, previousDescriptor, next
+         headerBack
+     });
+     const isHeaderTransparent = (0, _headerAppearance.getPlatformHeaderTransparent)(headerTransparent);
+-    const onHeaderHeightChange = hasCustomHeader ? undefined : // are created after the first notifications about the header height
+-    // from the native side, `onHeaderHeightChange` event does not notify
+-    // `animatedHeaderHeight` about initial values on appearing screens at the moment.
+-    _reactnative().Animated.event([
+-        {
+-            nativeEvent: {
+-                headerHeight: rawAnimatedHeaderHeight
+-            }
+-        }
+-    ], {
+-        useNativeDriver,
+-        listener: (e)=>{
++    // Built once per screen: a new event on every render makes React Native re-attach the screen's
++    // native listeners, which drops transition progress updates mid-fade. The listener reads the
++    // latest render's values through a ref.
++    const headerHeightListener = _react().useRef(null);
++    headerHeightListener.current = (e)=>{
+             if (e.nativeEvent && typeof e.nativeEvent === 'object' && 'headerHeight' in e.nativeEvent && typeof e.nativeEvent.headerHeight === 'number') {
+                 const headerHeight = e.nativeEvent.headerHeight;
+                 // Only debounce if header has large title or search bar
+@@ -242,8 +235,20 @@ const SceneView = ({ index, focused, route, descriptor, previousDescriptor, next
+                     }
+                 }
+             }
++        };
++    const headerHeightEvent = _react().useMemo(()=>_reactnative().Animated.event([
++        {
++            nativeEvent: {
++                headerHeight: rawAnimatedHeaderHeight
++            }
+         }
+-    });
++    ], {
++        useNativeDriver,
++        listener: (e)=>headerHeightListener.current?.(e)
++    }), [
++        rawAnimatedHeaderHeight
++    ]);
++    const onHeaderHeightChange = hasCustomHeader ? undefined : headerHeightEvent;
+     return /*#__PURE__*/ (0, _jsxruntime().jsx)(_native.NavigationProvider, {
+         route: route,
+         navigation: navigation,

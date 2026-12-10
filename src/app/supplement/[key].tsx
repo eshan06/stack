@@ -5,7 +5,7 @@
  * that decided it and the sources.
  */
 import { LinearGradient } from 'expo-linear-gradient';
-import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -28,6 +28,7 @@ import { bandColor, colors, fonts, layout, tint, type } from '../../ui/theme';
 import { useLayoutHeight } from '../../ui/useLayoutHeight';
 import { Toast, useToast } from '../../ui/Toast';
 import { TopScrim } from '../../ui/TopScrim';
+import { nav, Redirect } from '../../ui/nav';
 
 export default function SupplementResult() {
   const insets = useSafeAreaInsets();
@@ -48,7 +49,7 @@ export default function SupplementResult() {
   const band = clean ? bandFor(clean.yourScore) : 'caution';
   const color = clean ? bandColor[band] : colors.muted;
   const bottomPad = Math.max(insets.bottom - 4, 16);
-  const openCheck = (id: string) => router.push({ pathname: '/check/[id]', params: { id, key: entry.key } });
+  const openCheck = (id: string) => nav.push({ pathname: '/check/[id]', params: { id, key: entry.key } });
   const scoreLabel = !clean
     ? 'No Clean score: this label lists no nutrients or ingredients to score'
     : personal
@@ -85,7 +86,7 @@ export default function SupplementResult() {
           </Text>
           <Pressable
             accessibilityRole="button"
-            onPress={() => router.push('/methodology')}
+            onPress={() => nav.push('/methodology')}
             testID="how-it-works"
             style={({ pressed }) => [
               styles.chip,
@@ -172,7 +173,7 @@ export default function SupplementResult() {
         {isPreworkout(entry.label, catalog.rules) ? (
           <PillButton
             label={findLabel('preworkout')}
-            onPress={() => router.push({ pathname: '/swaps/[key]', params: { key: entry.key, kind: 'supplement' } })}
+            onPress={() => nav.push({ pathname: '/swaps/[key]', params: { key: entry.key, kind: 'supplement' } })}
             onLayout={onPillLayout}
             testID="find-swap"
           />

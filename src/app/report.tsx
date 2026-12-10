@@ -3,7 +3,7 @@
  * carries the barcode, app version and rules version, and nothing about the person.
  * Opened from a result, or from Profile, where it reports the last product looked up.
  */
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 
@@ -18,6 +18,7 @@ import { Icon } from '../ui/Icon';
 import { PressRow } from '../ui/parts';
 import { Sheet, SheetHead } from '../ui/Sheet';
 import { colors, fonts, type, unbounded } from '../ui/theme';
+import { nav } from '../ui/nav';
 
 const REASON_TEXT: Record<ReportReason, string> = {
   'wrong-product': 'Wrong product',
@@ -67,7 +68,7 @@ export default function ReportProblem() {
         <Text style={[type.body, styles.empty]}>
           Scan the product first. Its result has a link to report it, with the barcode filled in.
         </Text>
-        <PillButton label="Back to scanning" onPress={() => router.dismissTo('/scan')} style={styles.emptyButton} />
+        <PillButton label="Back to scanning" onPress={() => nav.dismissTo('/scan')} style={styles.emptyButton} />
       </Sheet>
     );
   }
@@ -87,7 +88,7 @@ export default function ReportProblem() {
             We read every report. Fixes show up in the method&apos;s change log.
           </Text>
         </View>
-        <PillButton label="Done" onPress={() => router.back()} style={styles.emptyButton} testID="report-done" />
+        <PillButton label="Done" onPress={() => nav.back()} style={styles.emptyButton} testID="report-done" />
       </Sheet>
     );
   }

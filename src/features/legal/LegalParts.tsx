@@ -1,5 +1,5 @@
 /** The pieces the legal pages share (approved M6 boards 13a to 13e). */
-import { router, type Href } from 'expo-router';
+import { type Href } from 'expo-router';
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -8,6 +8,7 @@ import { Row } from '../../ui/components';
 import { Chevron, Dot, PressRow } from '../../ui/parts';
 import { colors, fonts, tint, type, unbounded } from '../../ui/theme';
 import { LegalTint, TONES } from './LegalIcon';
+import { nav } from '../../ui/nav';
 
 /** Where a question row opens: its own page, or its full answer. */
 export function topicHref(id: string, page?: 'what-leaves' | 'scores'): Href {
@@ -44,7 +45,7 @@ export function ShortVersion({ points }: { points: ShortPoint[] }) {
 /** A question and its one-line answer; opens the full answer. */
 export function QuestionRow({ question, answer, href, first, testID }: { question: string; answer: string; href: Href; first?: boolean; testID?: string }) {
   return (
-    <PressRow first={first} height={58} role="link" label={`${question} ${answer}`} onPress={() => router.push(href)} testID={testID}>
+    <PressRow first={first} height={58} role="link" label={`${question} ${answer}`} onPress={() => nav.push(href)} testID={testID}>
       <View style={styles.text}>
         <Text style={type.rowTitle}>{question}</Text>
         <Text style={[type.secondary, styles.answer]}>{answer}</Text>

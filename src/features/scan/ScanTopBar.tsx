@@ -1,13 +1,12 @@
-import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { IconButton } from '../../ui/components';
 import { layout, type } from '../../ui/theme';
+import { nav } from '../../ui/nav';
 
 /** Back to where the scanner was opened from, or Home when it was opened by a link. */
 export function closeScanner() {
-  if (router.canGoBack()) router.back();
-  else router.replace('/');
+  void nav.back('/');
 }
 
 /** Wordmark between two 44 px buttons: Close scanner on the left and the flash on the right. */

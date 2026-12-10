@@ -4,8 +4,6 @@ name: Privacy policy, terms and disclosures
 ---
 - launchApp:
     clearState: true
-    arguments:
-      stackE2E: "1"
     permissions:
       camera: allow
 - runFlow: subflows/unlock.yaml

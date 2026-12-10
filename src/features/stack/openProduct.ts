@@ -3,7 +3,6 @@
  * the result screens read the product from memory, so it is put back there first. Nothing is
  * logged, so opening a product from the stack or Scan history never counts as a scan.
  */
-import { router } from 'expo-router';
 import { useCallback } from 'react';
 
 import type { SourceInfo } from '../../core/api';
@@ -15,6 +14,7 @@ import type { SupplementSource } from '../../data/api';
 import { PHOTO_KEY, useAppState } from '../../data/AppState';
 import type { LoggedProduct } from '../../data/logView';
 import type { ProductRow } from '../../data/scanLog';
+import { nav } from '../../ui/nav';
 
 const PUBLIC_DOMAIN = { license: 'Public domain (CC0 1.0)', licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' };
 
@@ -65,8 +65,8 @@ export function useOpenProduct(): (product: LoggedProduct) => void {
   return useCallback(
     (p: LoggedProduct) => {
       const key = restore(p);
-      if (p.mode === 'food') router.push({ pathname: '/result/[code]', params: { code: key } });
-      else router.push({ pathname: '/supplement/[key]', params: { key } });
+      if (p.mode === 'food') nav.push({ pathname: '/result/[code]', params: { code: key } });
+      else nav.push({ pathname: '/supplement/[key]', params: { key } });
     },
     [restore],
   );
@@ -78,7 +78,7 @@ export function useOpenSwaps(): (product: LoggedProduct) => void {
   return useCallback(
     (p: LoggedProduct) => {
       const key = restore(p);
-      router.push({ pathname: '/swaps/[key]', params: { key, kind: p.mode } });
+      nav.push({ pathname: '/swaps/[key]', params: { key, kind: p.mode } });
     },
     [restore],
   );

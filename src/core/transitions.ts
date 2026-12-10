@@ -1,11 +1,14 @@
 /**
- * The one place programmatic navigation waits for the native stack.
- * react-native-screens reports a transition's progress through native-driven animated values;
- * navigating in the middle of one leaves those values without listeners (iOS logs
- * "Sending `onAnimatedValueUpdate` with no listeners registered") and can swallow the next tap.
- * So deep links, the scanner's push after a lookup and anything else that navigates from an effect
- * or callback goes through whenIdle(), which runs it once, after the running transitions end,
- * in the order it was asked.
+ * The one place navigation waits for the native stack.
+ * react-native-screens reports a transition's progress through native-driven animated values,
+ * and iOS logs "Sending `onAnimatedValueUpdate` with no listeners registered" (in a development
+ * build its banner takes the next tap) when one arrives after its listeners are gone. Two things
+ * remove them mid-fade:
+ * - A screen removed while its fade runs. So every navigation (src/ui/nav.tsx), every gate change
+ *   (src/ui/RootStack.tsx) and every deep link goes through whenIdle(), which runs it once, after
+ *   the running transitions end (and END_TAIL_MS more), in the order it was asked.
+ * - A screen re-rendered while its fade runs, which rebuilds its animated props and refs. The
+ *   patches in patches/ (react-native-screens, expo-router) keep those identical across renders.
  */
 
 /** A transition that never reports its end (its screen was removed) is forgotten after this long. */
@@ -18,6 +21,13 @@ export const TRANSITION_TIMEOUT_MS = 1500;
  */
 export const SETTLE_MS = 500;
 const SETTLING = '(settling)';
+/**
+ * iOS reports a fade's end before its last progress update: react-native-screens' viewDidAppear
+ * sends the appear event (`transitionEnd`) and then progress 1.0. A redraw run on `transitionEnd`
+ * itself can race that update and warn, so the app stays busy this long after a transition ends.
+ */
+export const END_TAIL_MS = 150;
+const ENDING = '(ending)';
 
 const running = new Map<string, ReturnType<typeof setTimeout>>();
 let waiters: (() => void)[] = [];
@@ -59,7 +69,18 @@ export function transitionEnded(key: string = 'unknown'): void {
   const timer = running.get(key);
   if (timer) clearTimeout(timer);
   running.delete(key);
+  if (key !== SETTLING && key !== ENDING) startEnding();
   release();
+}
+
+/** Starts the tail after a transition's end, replacing a pending one so the last end counts. */
+function startEnding(): void {
+  const old = running.get(ENDING);
+  if (old) clearTimeout(old);
+  running.set(
+    ENDING,
+    setTimeout(() => transitionEnded(ENDING), END_TAIL_MS),
+  );
 }
 
 /**

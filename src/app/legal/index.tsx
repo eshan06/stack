@@ -2,7 +2,7 @@
  * Privacy, terms and disclosures (approved M6 board 13a), from Profile. Its two documents are
  * also reachable from the paywall, so they open before a plan is bought.
  */
-import { router, type Href } from 'expo-router';
+import { type Href } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { DISCLOSURES, LEGAL_HUB } from '../../core/legal';
@@ -11,6 +11,7 @@ import { BarPage } from '../../ui/BarPage';
 import { Card, Row } from '../../ui/components';
 import { Chevron, PressRow } from '../../ui/parts';
 import { colors, type, unbounded } from '../../ui/theme';
+import { nav } from '../../ui/nav';
 
 export default function Legal() {
   return (
@@ -42,7 +43,7 @@ export default function Legal() {
 
 function HubRow({ glyph, title, detail, href, first, testID }: { glyph: LegalGlyph; title: string; detail: string; href: Href; first?: boolean; testID: string }) {
   return (
-    <PressRow first={first} height={62} role="link" label={title} onPress={() => router.push(href)} testID={testID}>
+    <PressRow first={first} height={62} role="link" label={title} onPress={() => nav.push(href)} testID={testID}>
       <LegalTint glyph={glyph} color={colors.muted} alpha={0.12} size={36} iconSize={18} strokeWidth={2} />
       <View style={styles.text}>
         <Text style={type.rowTitle}>{title}</Text>

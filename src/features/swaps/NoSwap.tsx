@@ -4,7 +4,6 @@
  * products clear each test. When the label database could not be reached, it says that instead
  * of claiming nothing qualifies, and offers to try again.
  */
-import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -16,6 +15,7 @@ import { colors, fonts, layout, type } from '../../ui/theme';
 import { beatRows, checkedLine, doCount } from './swapCopy';
 import { scoreColor, SwapTopBar, swapStyles, useBarBottom } from './SwapParts';
 import type { SwapsView } from './useSwaps';
+import { nav } from '../../ui/nav';
 
 export function NoSwap({ view, title, offline, onRetry }: { view: SwapsView; title: string; offline?: boolean; onRetry?: () => void }) {
   const insets = useSafeAreaInsets();
@@ -84,9 +84,9 @@ export function NoSwap({ view, title, offline, onRetry }: { view: SwapsView; tit
         {offline && onRetry ? (
           <PillButton label="Try again" onPress={onRetry} testID="try-again" />
         ) : (
-          <PillButton label="Scan another" onPress={() => router.dismissTo('/')} testID="scan-another" />
+          <PillButton label="Scan another" onPress={() => nav.dismissTo('/')} testID="scan-another" />
         )}
-        <Text accessibilityRole="button" onPress={() => router.back()} style={styles.backLink} testID="back-to-result">
+        <Text accessibilityRole="button" onPress={() => nav.back()} style={styles.backLink} testID="back-to-result">
           Back to result
         </Text>
       </View>

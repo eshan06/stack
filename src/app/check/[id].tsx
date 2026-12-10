@@ -3,7 +3,7 @@
  * status, the lines on this label that decided it, how we rate it and the sources, each a link.
  * Opened without a label (from the method) it explains the check alone.
  */
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -18,6 +18,7 @@ import { Icon } from '../../ui/Icon';
 import { Dot, PressRow } from '../../ui/parts';
 import { Sheet, sheetType } from '../../ui/Sheet';
 import { colors, fonts, type, unbounded } from '../../ui/theme';
+import { nav } from '../../ui/nav';
 
 const TONE = { pass: colors.good, caution: colors.caution, fail: colors.bad } as const;
 
@@ -132,7 +133,7 @@ function ReportLink({ code }: { code: string | null }) {
   return (
     <Pressable
       accessibilityRole="link"
-      onPress={() => router.push({ pathname: '/report', params: code ? { code } : {} })}
+      onPress={() => nav.push({ pathname: '/report', params: code ? { code } : {} })}
       style={styles.report}
       testID="report-check"
     >
@@ -250,7 +251,7 @@ export default function CheckDetail() {
             <Text style={[type.secondary, { marginTop: 4 }]}>{method.sub}</Text>
           )}
         </View>
-        <IconButton icon="close" label="Close" size={40} iconSize={18} strokeWidth={2.2} onPress={() => router.back()} testID="sheet-close" />
+        <IconButton icon="close" label="Close" size={40} iconSize={18} strokeWidth={2.2} onPress={() => nav.back()} testID="sheet-close" />
       </View>
 
       {check && result ? (

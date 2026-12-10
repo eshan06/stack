@@ -7,8 +7,6 @@ name: Save to and remove from the stack
 ---
 - launchApp:
     clearState: true
-    arguments:
-      stackE2E: "1"
     permissions:
       camera: allow
 - runFlow: subflows/unlock.yaml

@@ -3,7 +3,6 @@
  * with its best swap. Swipe a row left, or tap Edit, to remove it; the toast says what that did
  * to the score and offers Undo. Share opens the share card.
  */
-import { router } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
@@ -17,6 +16,7 @@ import { useOpenProduct } from '../../features/stack/openProduct';
 import { EmptyState, ListCard, NavFade, SectionHead, TabHeader, useHeaderTop } from '../../features/stack/parts';
 import { AddRow, StackRow, StackScoreCard } from '../../features/stack/StackParts';
 import { dateLine } from '../../features/stack/stackCopy';
+import { nav } from '../../ui/nav';
 
 /** Lowest Clean first; products with no Clean score last. */
 function lowestFirst(a: StackEntry, b: StackEntry): number {
@@ -62,7 +62,7 @@ export default function StackScreen() {
     [log, showToast],
   );
 
-  const addProduct = () => router.push('/pick');
+  const addProduct = () => nav.push('/pick');
   const empty = log.loaded && rows.length === 0;
 
   return (
@@ -76,7 +76,7 @@ export default function StackScreen() {
           title="Stack"
           button={
             rows.length > 0 && log.stackScore.clean !== null
-              ? { icon: 'share', label: 'Share your stack', onPress: () => router.push('/share'), testID: 'share-stack' }
+              ? { icon: 'share', label: 'Share your stack', onPress: () => nav.push('/share'), testID: 'share-stack' }
               : undefined
           }
         />
@@ -85,7 +85,7 @@ export default function StackScreen() {
             testID="stack-empty"
             title="Nothing saved yet."
             body="Add what you actually take: your protein, your bars, your pre-workout. I average their Clean scores into one number."
-            primary={{ label: 'Scan a product', onPress: () => router.push('/scan'), testID: 'stack-scan' }}
+            primary={{ label: 'Scan a product', onPress: () => nav.push('/scan'), testID: 'stack-scan' }}
             secondary={log.scans.length > 0 ? { label: 'Pick from your scans', onPress: addProduct, testID: 'stack-pick' } : undefined}
           />
         ) : rows.length > 0 ? (

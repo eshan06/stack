@@ -4,7 +4,6 @@
  * mascot, which says the picks back with what it does about them. Each one picked comes back on
  * the plan with what stack does about it.
  */
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -14,6 +13,7 @@ import { blockersSaid, everySaid } from '../../features/onboarding/answers';
 import { Frame, Says } from '../../features/onboarding/Frame';
 import { BLOCKER_COPY, BlockerIcon, PickTile } from '../../features/onboarding/parts';
 import { useStep } from '../../features/onboarding/useStep';
+import { nav } from '../../ui/nav';
 import { PillButton } from '../../ui/components';
 import { Mascot } from '../../ui/Mascot';
 
@@ -31,7 +31,7 @@ export default function WhatsStoppingYou() {
   return (
     <Frame
       testID="onboarding-stopping"
-      back={{ label: 'Back', onPress: () => router.back() }}
+      back={{ label: 'Back', onPress: () => nav.back() }}
       progress={progress}
       footer={
         <PillButton
@@ -40,7 +40,7 @@ export default function WhatsStoppingYou() {
           onPress={() => {
             setBlockers(BLOCKERS.filter((b) => blockers.includes(b)));
             advance();
-            router.push('/onboarding/take');
+            nav.push('/onboarding/take');
           }}
           testID="next"
         />

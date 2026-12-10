@@ -11,8 +11,6 @@ name: Onboarding to a free trial
 ---
 - launchApp:
     clearState: true
-    arguments:
-      stackE2E: "1"
     permissions:
       camera: allow
       notifications: deny
@@ -241,9 +239,14 @@ name: Onboarding to a free trial
 - tapOn:
     id: next
 
-# Building ticks off the answers for under 4 seconds, then the plan shows by itself. A busy runner
-# can miss it between two steps, so the flow only needs the plan to follow; Building's rows, the
-# weekly target among them, are pinned in answers.test.ts.
+# Building ticks off the answers, then the plan shows by itself.
+# Building shows for about 3 seconds, and a tap on a large phone can take longer than that, so
+# this look is best effort; src/features/onboarding/__tests__/buildingPlan.test.tsx checks its
+# order and timing.
+- extendedWaitUntil:
+    visible: "Building your stack.*"
+    timeout: 4000
+    optional: true
 - extendedWaitUntil:
     visible:
       id: onboarding-plan

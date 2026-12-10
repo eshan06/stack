@@ -4,7 +4,7 @@
  * with points, evidence and sources, then the avoid list, where data comes from and the
  * change log. Each rule opens its detail with every source.
  */
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
 import { useAnimatedRef, type AnimatedRef } from 'react-native-reanimated';
@@ -17,13 +17,14 @@ import { Icon } from '../ui/Icon';
 import { Page } from '../ui/Page';
 import { Chevron, GradeMini, LabelRow, PressRow } from '../ui/parts';
 import { colors, fonts, type } from '../ui/theme';
+import { nav } from '../ui/nav';
 
 function RuleRow({ rule, first, grade }: { rule: MethodRule; first: boolean; grade: boolean }) {
   return (
     <PressRow
       first={first}
       height={58}
-      onPress={() => router.push({ pathname: '/rule/[id]', params: { id: rule.id } })}
+      onPress={() => nav.push({ pathname: '/rule/[id]', params: { id: rule.id } })}
       testID={`method-${rule.id}`}
     >
       <View style={styles.text}>
@@ -73,7 +74,7 @@ export default function Methodology() {
             key={c.id}
             first={i === 0}
             height={58}
-            onPress={() => router.push({ pathname: '/check/[id]', params: { id: c.id } })}
+            onPress={() => nav.push({ pathname: '/check/[id]', params: { id: c.id } })}
             testID={`method-check-${c.id}`}
           >
             <View style={styles.text}>

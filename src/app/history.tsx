@@ -3,7 +3,7 @@
  * first. With ?week=<its Sunday>, the products that week's score averaged: each once, a repeat
  * marked "counted once", and one swapped away from shown with both scores.
  */
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
@@ -21,6 +21,7 @@ import { EmptyState, ListCard, ProductRow, Score, scoreColor } from '../features
 import { dayHeading, formOf, modeWord, products } from '../features/stack/stackCopy';
 import { SCRIM, SwapTopBar, useBarBottom } from '../features/swaps/SwapParts';
 import { TopScrim } from '../ui/TopScrim';
+import { nav } from '../ui/nav';
 
 export default function HistoryScreen() {
   const { week } = useLocalSearchParams<{ week?: string }>();
@@ -79,7 +80,7 @@ function AllScans({ onScroll, padding }: { onScroll: ReturnType<typeof useAnimat
             testID="history-empty"
             title="Nothing scanned yet."
             body="Every scan lands here, newest first. It stays on this phone."
-            primary={{ label: 'Scan something', onPress: () => router.push('/scan'), testID: 'history-scan' }}
+            primary={{ label: 'Scan something', onPress: () => nav.push('/scan'), testID: 'history-scan' }}
           />
         ) : undefined
       }
