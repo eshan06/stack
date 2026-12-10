@@ -3,15 +3,21 @@
  * as two numbers, the change from last week when both weeks are full, the chart with a
  * Clean/Gains switch and a 12 weeks/All range, then every week, newest first, each opening the
  * products it averaged. Every number names what it averages; none is a health score.
+ *
+ * Opened from a monthly check-in (`?checkin=<its Sunday>`, approved M7 boards 3a and 3b), the two
+ * numbers give way to the month's card and the swap that helps most now, and the chart shades the
+ * check-in's 4 weeks.
  */
-import { useState } from 'react';
+import { useLocalSearchParams } from 'expo-router';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { checkinMonth, monthChange, parseCheckinDay } from '../core/checkin';
 import { chartWeeks, countFor, ticksFor, valueFor, weekChange, type ChartRange, type WeekPoint } from '../core/progress';
 import { methodVersion, type ScoreKind } from '../core/rules';
-import { shortDate, weekRange } from '../core/weeks';
+import { addDays, shortDate, weekRange } from '../core/weeks';
 import { TintIcon } from '../ui/components';
 import { Icon } from '../ui/Icon';
 import { Mascot } from '../ui/Mascot';
@@ -19,7 +25,10 @@ import { Chevron } from '../ui/parts';
 import { colors, fonts, layout, type, unbounded } from '../ui/theme';
 import { TopScrim } from '../ui/TopScrim';
 import { useAppState } from '../data/AppState';
+import { rankedSwaps } from '../data/logView';
 import { useLog } from '../data/LogState';
+import { track } from '../data/telemetry';
+import { FixCard, MonthCard } from '../features/progress/MonthCard';
 import { chartSummary, ProgressChart, shortVersion } from '../features/progress/ProgressChart';
 import { ListCard, Score, scoreColor } from '../features/stack/parts';
 import { products, stackHeadLine } from '../features/stack/stackCopy';
@@ -140,8 +149,25 @@ export default function ProgressScreen() {
   const { width } = useWindowDimensions();
   const { rules } = useAppState();
   const log = useLog();
+  const { checkin } = useLocalSearchParams<{ checkin?: string }>();
+  const day = parseCheckinDay(checkin);
+  const { history, scoreOf, installWeek, today } = log;
+  // A check-in that has come: on or before today, after the week stack was installed.
+  const month = useMemo(
+    () => (day && installWeek && day > installWeek && day <= today ? checkinMonth({ day, scans: history.scans, stackEvents: history.stackEvents, scoreOf }) : null),
+    [day, installWeek, today, history, scoreOf],
+  );
   const [kind, setKind] = useState<ScoreKind>('clean');
-  const [range, setRange] = useState<ChartRange>('recent');
+  // Until the person picks one: all weeks when an older check-in's 4 weeks start before the last
+  // 12, else the last 12. Worked out every render, as the log can load after the screen opens.
+  const [picked, setRange] = useState<ChartRange | null>(null);
+  const range: ChartRange = picked ?? (month && month.start < (chartWeeks(log.progress, 'recent').weeks[0]?.start ?? '') ? 'all' : 'recent');
+  const opened = month?.day ?? null;
+  useEffect(() => {
+    if (month) track({ name: 'checkin_opened', props: { scans: month.scans, change: monthChange(month) } });
+    // Once for each check-in opened, not again as the log changes under it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [opened]);
   const scrollY = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((event) => {
     scrollY.value = event.contentOffset.y;
@@ -154,6 +180,8 @@ export default function ProgressScreen() {
   const change = weekChange(progress, kind);
   const chartWidth = width - layout.side * 2 - 24;
   const word = WORD[kind];
+  const fix = rankedSwaps(log.stack)[0] ?? null;
+  const shade = month ? { from: month.start, to: addDays(month.day, -7), label: '4 WEEKS' } : null;
 
   return (
     <View style={styles.screen} testID="progress">
@@ -163,7 +191,13 @@ export default function ProgressScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.content, { paddingTop: barBottom + 16, paddingBottom: Math.max(insets.bottom, 16) + 24 }]}
       >
-        {now ? (
+        {month ? (
+          <>
+            <MonthCard month={month} log={log} onScan={() => nav.push('/scan')} onPick={() => nav.navigate('/stack')} />
+            {fix ? <FixCard fix={fix} onSwap={() => nav.navigate('/swaps')} /> : null}
+          </>
+        ) : null}
+        {now && !month ? (
           <>
             <View style={styles.heads}>
               <HeadCard
@@ -192,7 +226,10 @@ export default function ProgressScreen() {
                 </>
               ) : null}
             </View>
-
+          </>
+        ) : null}
+        {now ? (
+          <>
             <View style={styles.chartCard}>
               <View style={styles.controls}>
                 <Segments
@@ -217,7 +254,7 @@ export default function ProgressScreen() {
                 />
               </View>
               <View style={styles.chart} accessible accessibilityRole="image" accessibilityLabel={`${chartSummary(weeks, kind, ticks)}${progress.weeks.length === 1 ? ` ${WEEK_ONE}` : ''}`} testID="progress-chart">
-                <ProgressChart width={chartWidth} weeks={weeks} slots={slots} kind={kind} ticks={ticks} />
+                <ProgressChart width={chartWidth} weeks={weeks} slots={slots} kind={kind} ticks={ticks} shade={shade} />
                 {progress.weeks.length === 1 ? (
                   <View style={styles.weekOne}>
                     <Mascot width={44} />

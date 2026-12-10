@@ -18,6 +18,8 @@ export const KEYS = {
   access: 'stack.access.v1',
   /** Development builds only: a stand-in subscription status for tests (src/data/devPass.ts). */
   devPass: 'stack.dev-pass.v1',
+  /** Development builds only: true while the store seed's made-up catalog is in use (src/data/storeWorld.ts). */
+  devStoreWorld: 'stack.dev-store-world.v1',
   /** Privacy, Share usage and crash reports: absent means on, the default (src/data/telemetry.ts). */
   telemetry: 'stack.telemetry.v1',
   /** The signed-in account and its backup's revision; absent when signed out (src/data/account/accountStore.ts). */

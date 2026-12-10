@@ -1,0 +1,1 @@
+A health check for gym food. Scan a bar, a tub or a pre-workout: Clean rates the ingredients, Gains the protein value, and pre-workouts get safety checks.

@@ -1,0 +1,114 @@
+# The monthly stack check-in on the store seed's 12 weeks (src/data/storeWorld.ts): the link a
+# check-in notification opens shows Progress as "Your stack, a month on." with the score as the
+# 4 weeks began and ended, what moved it and the swap to make now; Progress opened from Home
+# keeps its two numbers; Profile's switch asks for notifications and names the next check-in.
+# The numbers are pinned in src/data/__tests__/seed.test.ts too. Dates move with today.
+# Development builds only (the seed link), and no API needed.
+appId: app.stackscan.stack
+name: The monthly check-in opens its month on Progress
+---
+- launchApp:
+    clearState: true
+    permissions:
+      camera: allow
+      notifications: allow
+- runFlow: subflows/unlock.yaml
+- runFlow:
+    file: subflows/seed.yaml
+    env:
+      LINK: stack://seed/store
+
+# The check-in 8 weeks in, as its notification opens it.
+- runScript: scripts/checkin-day.js
+- openLink: stack://progress?checkin=${output.checkin}
+- extendedWaitUntil:
+    visible: "Open"
+    timeout: 4000
+    optional: true
+- tapOn:
+    text: "Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: month-card
+    timeout: 15000
+- assertVisible: "Your stack, a month on\\."
+- assertVisible:
+    id: month-range
+    text: "\\w+ \\d+ to \\w+ \\d+"
+- assertVisible:
+    id: month-score
+    text: "Stack score 58 to 69, up 11"
+- assertVisible:
+    id: month-chip
+    text: "\\+11"
+- assertVisible:
+    id: month-line
+    text: "Stack score, 5 products\\. 30 scans in these 4 weeks\\."
+- assertVisible:
+    id: moved-2000000001173
+    text: "Summit Crunch Protein Bar, Frosted Brownie\\. Out of your stack, \\w+ \\d+\\. Clean 32"
+- assertVisible:
+    id: moved-2000000001128
+    text: "Northfield Greek Yogurt, Vanilla\\. Into your stack, \\w+ \\d+\\. Clean 90"
+- assertNotVisible:
+    id: head-week
+- scrollUntilVisible:
+    element:
+      id: month-fix
+    direction: DOWN
+- assertVisible: "Swap your Summit Whey Protein, Birthday Cake"
+- assertVisible: "Clean 42 · \\+9 to your score"
+- scrollUntilVisible:
+    element:
+      id: progress-chart
+    direction: DOWN
+- assertVisible:
+    id: progress-chart
+    text: "Clean by week: .* 81 so far\\. Stack 71\\."
+- tapOn:
+    id: month-swap
+- extendedWaitUntil:
+    visible:
+      id: swaps-tab
+    timeout: 10000
+
+# Progress from Home keeps its two numbers, with no month card.
+- runFlow:
+    file: subflows/seed.yaml
+    env:
+      LINK: stack://seed/store
+- tapOn:
+    id: open-progress
+- extendedWaitUntil:
+    visible:
+      id: head-week
+      text: "This week: Clean 81, 8 products scanned"
+    timeout: 15000
+- assertNotVisible:
+    id: month-card
+- tapOn:
+    id: back
+
+# Profile: off until a yes, then on with the next check-in's date.
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/"
+- tapOn:
+    id: open-profile
+- extendedWaitUntil:
+    visible:
+      id: checkin-row
+    timeout: 10000
+- assertVisible:
+    id: checkin-detail
+    text: "Your stack score, every 4 weeks"
+- tapOn:
+    id: checkin-toggle
+- extendedWaitUntil:
+    visible:
+      id: checkin-detail
+      # The date line keeps no-break spaces (src/app/profile.tsx), so "." stands for those.
+      text: "Every 4 weeks\\. Next:.Sun,.\\w+.\\d+"
+    timeout: 10000

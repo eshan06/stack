@@ -6,7 +6,7 @@
  */
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import type { Progress } from '../../core/progress';
@@ -173,9 +173,9 @@ export function EmptyStackCard({ hasScans, onScan, onPick }: { hasScans: boolean
  * The score card's 48 px button, its label a size under the 56 px pill's. Like the pill, it is at
  * least 48 px tall and grows when large text wraps the label, so the whole label always shows.
  */
-function CardPill({ label, onPress, testID }: { label: string; onPress: () => void; testID: string }) {
+export function CardPill({ label, onPress, testID, style }: { label: string; onPress: () => void; testID: string; style?: StyleProp<ViewStyle> }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} testID={testID} style={({ pressed }) => [styles.cardPill, pressed && { opacity: 0.85 }]}>
+    <Pressable accessibilityRole="button" onPress={onPress} testID={testID} style={({ pressed }) => [styles.cardPill, style, pressed && { opacity: 0.85 }]}>
       <PillLabel label={label} color={colors.ink} textStyle={styles.cardPillText} />
     </Pressable>
   );

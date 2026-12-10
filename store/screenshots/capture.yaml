@@ -1,0 +1,99 @@
+# Captures the six App Store screens from the real app (store/README.md), on the store seed's
+# made-up 12 weeks (src/data/storeWorld.ts). Run it with capture.sh, which sets the status bar.
+# Not one of the Maestro flows in .maestro: it checks nothing, it only takes pictures.
+appId: app.stackscan.stack
+name: App Store screenshots
+---
+- launchApp:
+    clearState: true
+    permissions:
+      camera: allow
+- runFlow: ../../.maestro/subflows/unlock.yaml
+- runFlow:
+    file: ../../.maestro/subflows/seed.yaml
+    env:
+      LINK: stack://seed/store
+- runFlow:
+    file: ../../.maestro/subflows/ready.yaml
+    env:
+      READY: "/"
+- extendedWaitUntil:
+    visible:
+      id: stack-score
+      text: "71"
+    timeout: 15000
+- takeScreenshot: captures/01-home
+
+# The stack, lowest Clean first.
+- tapOn:
+    id: tab-stack
+- runFlow:
+    file: ../../.maestro/subflows/ready.yaml
+    env:
+      READY: "/stack"
+- takeScreenshot: captures/04-stack
+
+# The tub, scored, then its swaps.
+- tapOn:
+    id: stack-row-0
+- runFlow:
+    file: ../../.maestro/subflows/ready.yaml
+    env:
+      READY: "/result/.*"
+- extendedWaitUntil:
+    visible:
+      id: clean-score
+    timeout: 10000
+- takeScreenshot: captures/02-score
+- tapOn:
+    id: find-swap
+- runFlow:
+    file: ../../.maestro/subflows/ready.yaml
+    env:
+      READY: "/swaps/.*"
+- takeScreenshot: captures/03-swap
+
+# Progress, from Home.
+- tapOn:
+    id: back
+- tapOn:
+    id: back
+- tapOn:
+    id: tab-home
+- runFlow:
+    file: ../../.maestro/subflows/ready.yaml
+    env:
+      READY: "/"
+- tapOn:
+    id: open-progress
+- runFlow:
+    file: ../../.maestro/subflows/ready.yaml
+    env:
+      READY: "/progress"
+- extendedWaitUntil:
+    visible:
+      id: progress-chart
+    timeout: 10000
+- takeScreenshot: captures/05-progress
+- tapOn:
+    id: back
+
+# The check-in 8 weeks in, as its notification opens it.
+- runScript: ../../.maestro/scripts/checkin-day.js
+- openLink: stack://progress?checkin=${output.checkin}
+- extendedWaitUntil:
+    visible: "Open"
+    timeout: 4000
+    optional: true
+- tapOn:
+    text: "Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: month-card
+    timeout: 15000
+- runFlow:
+    file: ../../.maestro/subflows/ready.yaml
+    env:
+      READY: "/progress"
+- takeScreenshot: captures/06-month

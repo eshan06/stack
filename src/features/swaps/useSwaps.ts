@@ -18,6 +18,7 @@ import { labelKey, supplementTitle, type SupplementLabel } from '../../core/supp
 import { fetchCandidates } from '../../data/api';
 import { makeCandidateCache } from './candidateCache';
 import { useAppState } from '../../data/AppState';
+import { storeCandidates } from '../../data/storeWorld';
 import { productTitle } from '../../ui/copy';
 
 export type SwapSubject = 'food' | 'supplement';
@@ -53,7 +54,7 @@ function useSubject(kind: SwapSubject, key: string | undefined): Product | Suppl
 }
 
 export function useSwaps(kind: SwapSubject, key: string | undefined): SwapsView | null {
-  const { catalog, rules, avoidList } = useAppState();
+  const { catalog, rules, avoidList, storeDay } = useAppState();
   const subject = useSubject(kind, key);
   const [attempt, setAttempt] = useState(0);
   const [response, setResponse] = useState<{ path: string; body: CandidatesResponse | null } | null>(null);
@@ -72,8 +73,10 @@ export function useSwaps(kind: SwapSubject, key: string | undefined): SwapsView 
   }, [kind, subject, catalog, rules, avoidList]);
 
   const path = priced ? candidatesPath(priced.swaps) : null;
+  // Development builds only: the store seed's made-up label database answers instead of the API.
+  const storeBody = useMemo(() => (__DEV__ && storeDay && path ? storeCandidates(path, rules, storeDay) : null), [storeDay, path, rules]);
   useEffect(() => {
-    if (!path) return;
+    if (!path || storeBody) return;
     let live = true;
     void cache.get(path).then((body) => {
       if (live) setResponse({ path, body });
@@ -81,7 +84,7 @@ export function useSwaps(kind: SwapSubject, key: string | undefined): SwapsView 
     return () => {
       live = false;
     };
-  }, [path, attempt]);
+  }, [path, attempt, storeBody]);
 
   const retry = useCallback(() => {
     setResponse(null);
@@ -90,7 +93,7 @@ export function useSwaps(kind: SwapSubject, key: string | undefined): SwapsView 
 
   const noPrice = useMemo<NoPriceState>(() => {
     if (!priced || !path) return { status: 'loading' };
-    const body = response?.path === path ? response.body : cache.arrived(path);
+    const body = storeBody ?? (response?.path === path ? response.body : cache.arrived(path));
     if (body === undefined) return { status: 'loading' };
     if (body === null) return { status: 'failed' };
     const { swaps } = priced;
@@ -103,7 +106,7 @@ export function useSwaps(kind: SwapSubject, key: string | undefined): SwapsView 
       picks,
       counts: { checked: swaps.checked + db.checked, passClean: swaps.passClean + db.passClean, passSecond: swaps.passSecond + db.passSecond },
     };
-  }, [priced, response, path, catalog, rules, avoidList]);
+  }, [priced, response, path, storeBody, catalog, rules, avoidList]);
 
   if (!priced) return null;
   return { ...priced, noPrice, retry };

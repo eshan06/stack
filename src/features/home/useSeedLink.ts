@@ -16,7 +16,7 @@ export type SeedLinkState = { seeding: boolean; failed: string | null };
 
 export function useSeedLink(): SeedLinkState {
   const params = useLocalSearchParams<{ seed?: string; at?: string }>();
-  const { ready, rules, catalog, avoidList } = useAppState();
+  const { ready, rules, catalog, avoidList, setStoreWorld } = useAppState();
   // The opening last written (or failed), so rules or the catalog arriving later never seed again.
   const [written, setWritten] = useState<string | null>(null);
   const started = useRef<string | null>(null);
@@ -34,13 +34,15 @@ export function useSeedLink(): SeedLinkState {
     writeSeed(seedPlan(name, { catalog, rules, avoid: avoidList, now, offset: offsetAt(now) }))
       .then((done) => {
         if (!done) throw new Error('the scan log could not be opened');
+        // The store seed's swaps are made up too; any other seed goes back to the real catalog.
+        setStoreWorld(name === 'store');
       })
       .catch((e: unknown) => {
         console.warn('seed failed', e);
         setFailed(e instanceof Error ? e.message : String(e));
       })
       .finally(() => setWritten(key));
-  }, [name, key, ready, rules, catalog, avoidList]);
+  }, [name, key, ready, rules, catalog, avoidList, setStoreWorld]);
 
   return { seeding: pending !== null, failed };
 }

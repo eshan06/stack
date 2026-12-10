@@ -6,12 +6,17 @@ import { DatabaseSync } from 'node:sqlite';
 
 import catalogJson from '../../../catalog/catalog.json';
 import { RULES } from '../../core/__fixtures__/rules';
+import { candidatesPath, databaseCounts, findNoPriceSwaps } from '../../core/candidates';
 import { parseCatalog, type Catalog } from '../../core/catalog';
 import { EMPTY_AVOID_LIST } from '../../core/clean';
+import { checkinMonth } from '../../core/checkin';
 import { isFull } from '../../core/progress';
-import { buildLogView } from '../logView';
+import { findFoodSwaps } from '../../core/swaps';
+import { addDays } from '../../core/weeks';
+import { buildLogView, rankedSwaps } from '../logView';
 import { makeScanLog, migrate, type LogDb } from '../scanLog';
 import { replaySeed, seedPlan, SEEDS, writeSeedInTurn, type SeedName } from '../seed';
+import { STORE_FOODS, storeCandidates, storeCatalog } from '../storeWorld';
 
 function nodeDb(): LogDb {
   const raw = new DatabaseSync(':memory:');
@@ -30,12 +35,15 @@ const NY = -300;
 const NOW = Date.UTC(2026, 11, 12, 23, 0);
 
 async function seeded(name: SeedName, now = NOW) {
-  const ctx = { catalog: CATALOG, rules: RULES, avoid: EMPTY_AVOID_LIST, now, offset: NY };
+  // The store seed swaps in its made-up catalog, as the app does while it is open.
+  const catalog = name === 'store' ? storeCatalog(CATALOG, '2026-12-12') : CATALOG;
+  const ctx = { catalog, rules: RULES, avoid: EMPTY_AVOID_LIST, now, offset: NY };
   const db = nodeDb();
   await migrate(db);
-  await replaySeed(db, seedPlan(name, ctx));
+  const plan = seedPlan(name, ctx);
+  await replaySeed(db, plan);
   const history = await makeScanLog(db).history();
-  return { history, view: buildLogView(history, { rules: RULES, avoid: EMPTY_AVOID_LIST, catalog: CATALOG, now, nowOffset: NY }) };
+  return { plan, history, view: buildLogView(history, { rules: RULES, avoid: EMPTY_AVOID_LIST, catalog, now, nowOffset: NY }) };
 }
 
 describe('seed plans', () => {
@@ -107,7 +115,7 @@ describe('seed plans', () => {
 });
 
 describe('the numbers .maestro/progress.yaml and the hand checks expect', () => {
-  const expected: Record<Exclude<SeedName, 'empty' | 'swap-day'>, { week: object; stack: object }> = {
+  const expected: Record<Exclude<SeedName, 'empty' | 'swap-day' | 'store'>, { week: object; stack: object }> = {
     '1-week': { week: { n: 4, clean: 84, nGains: 4, gains: 88 }, stack: { n: 2, clean: 94, nGains: 2, gains: 99 } },
     '3-weeks': { week: { n: 6, clean: 91, nGains: 5, gains: 77 }, stack: { n: 3, clean: 88, nGains: 3, gains: 90 } },
     '20-weeks': { week: { n: 7, clean: 90, nGains: 7, gains: 58 }, stack: { n: 4, clean: 89, nGains: 4, gains: 76 } },
@@ -296,5 +304,90 @@ describe('writeSeedInTurn', () => {
     ]);
     expect(state.deepest).toBe(1);
     expect(state.open).toBe(0);
+  });
+});
+
+describe('the store seed, for the App Store screenshots (store/README.md)', () => {
+  it('climbs over 12 weeks, as the approved frames tell it', async () => {
+    const { view } = await seeded('store');
+    expect(view.progress.weeks.map((w) => w.average.clean)).toEqual([47, 51, 55, 51, 56, 59, 62, 69, 74, 74, 77, 81]);
+    expect(view.progress.weeks.map((w) => w.stack.clean)).toEqual([49, 49, 58, 58, 64, 69, 69, 69, 71, 71, 71, 71]);
+    expect(view.stackScore).toMatchObject({ n: 6, clean: 71 });
+    expect(view.installWeek).toBe('2026-09-20');
+  });
+
+  it("puts this week's scans before 9:41 in the morning, as under the screenshots' status bar", async () => {
+    // Captured on a Saturday at 10 PM or at 10 AM, or on a Wednesday at 10 PM, in New York: this
+    // week's moved scans read as this morning, today's own afternoon scans too.
+    for (const now of [Date.UTC(2026, 11, 13, 3, 0), Date.UTC(2026, 11, 12, 15, 0), Date.UTC(2026, 11, 10, 3, 0)]) {
+      const midnight = now - ((now - 5 * 3600_000) % 86_400_000);
+      const ctx = { catalog: CATALOG, rules: RULES, avoid: EMPTY_AVOID_LIST, now, offset: NY };
+      const plan = seedPlan('store', ctx);
+      const today = plan.filter((e) => e.kind === 'scan' && e.at >= midnight);
+      expect(today.length).toBeGreaterThan(0);
+      for (const e of today) expect(e.at).toBeLessThan(midnight + 9.5 * 3600_000);
+      expect(plan.map((e) => e.at)).toEqual([...plan.map((e) => e.at)].sort((x, y) => x - y));
+      const { view } = await seeded('store', now);
+      expect(view.progress.weeks.map((w) => w.average.clean).slice(-1)).toEqual([81]);
+    }
+  });
+
+  it('puts the birthday-cake tub first to fix, +9 to the stack', async () => {
+    const { view } = await seeded('store');
+    const [fix] = rankedSwaps(view.stack);
+    expect([fix.title, fix.scores?.clean, fix.swap.title, fix.swap.gain]).toEqual(['Summit Whey Protein, Birthday Cake', 42, 'Iron Bloom Whey Isolate, Vanilla', 9]);
+  });
+
+  it('reads 58 to 69 at the check-in 8 weeks in, with what moved it', async () => {
+    const { view, history } = await seeded('store');
+    const month = checkinMonth({ day: addDays('2026-09-20', 56), scans: history.scans, stackEvents: history.stackEvents, scoreOf: view.scoreOf });
+    expect([month.day, month.before.clean, month.after.clean, month.scans]).toEqual(['2026-11-15', 58, 69, 30]);
+    expect(month.moved.map((m) => [view.titleFor(m), m.action, m.day])).toEqual([
+      ['Summit Crunch Protein Bar, Frosted Brownie', 'remove', '2026-10-20'],
+      ['Northfield Greek Yogurt, Vanilla', 'add', '2026-10-27'],
+    ]);
+  });
+
+  it('shows made-up brands only, under barcodes no real product carries', async () => {
+    const { view } = await seeded('store');
+    const brands = new Set(['Summit', 'Summit Crunch', 'Peak Fury', 'Iron Bloom', 'Northfield', 'Oat & Whey']);
+    for (const p of view.products.values()) {
+      expect(p.code).toMatch(/^20\d{11}$/);
+      expect(brands.has(p.row.brand ?? '')).toBe(true);
+    }
+    for (const e of storeCatalog(CATALOG, '2026-12-12').products) {
+      expect(e.code).toMatch(/^20\d{11}$/);
+      expect(brands.has(e.brand)).toBe(true);
+      expect(e.store.url).toMatch(/^https:\/\/example\.com\//);
+    }
+  });
+
+  it("answers Swaps' label database with made-up powders only, and other kinds with none", () => {
+    const catalog = storeCatalog(CATALOG, '2026-12-12');
+    const swaps = findFoodSwaps(STORE_FOODS.scw, catalog, RULES, new Date(Date.UTC(2026, 11, 12)), EMPTY_AVOID_LIST)!;
+    const path = candidatesPath(swaps);
+    expect(path).toBe('/v1/candidates/powder/dairy?gains=76');
+    const body = storeCandidates(path, RULES, '2026-12-12');
+    const exclude = new Set([...catalog.products.map((e) => e.code), STORE_FOODS.scw.code]);
+    const picks = findNoPriceSwaps(swaps, body.candidates, RULES, catalog.rules.minClean, exclude);
+    expect(picks.map((p) => p.candidate.brand)).toEqual(['Northfield', 'Iron Bloom', 'Oat & Whey']);
+    for (const p of picks) {
+      expect(p.candidate.code).toMatch(/^20\d{11}$/);
+      expect(p.clean.score).toBeGreaterThan(42);
+    }
+    expect(databaseCounts(body, 42, catalog.rules.minClean)).toEqual({ checked: 3, passClean: 3, passSecond: 3 });
+    for (const other of ['/v1/candidates/bar/dairy?gains=60', '/v1/candidates/powder/plant?gains=70', '/v1/candidates/preworkout?passed=0']) {
+      expect(storeCandidates(other, RULES, '2026-12-12').candidates).toEqual([]);
+    }
+  });
+
+  it("keeps this week's eight products in this week, whatever the day, and nothing after now", async () => {
+    // Sunday just after midnight, Wednesday morning, and Saturday evening in New York.
+    for (const now of [Date.UTC(2026, 11, 6, 5, 30), Date.UTC(2026, 11, 9, 14, 0), NOW]) {
+      const { plan, view } = await seeded('store', now);
+      expect(plan.every((e) => e.at <= now)).toBe(true);
+      expect(view.progress.weeks).toHaveLength(12);
+      expect(view.progress.weeks[11].average).toMatchObject({ n: 8, clean: 81 });
+    }
   });
 });

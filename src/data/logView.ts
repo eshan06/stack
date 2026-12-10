@@ -8,7 +8,7 @@ import { catalogProduct, catalogSupplement, type Catalog, type CatalogEntry } fr
 import type { AvoidList } from '../core/clean';
 import { scoreLogged, type LoggedScores } from '../core/logged';
 import { displayName, type Product } from '../core/product';
-import { buildProgress, countWeekByDay, methodChanges, type LoggedSwap, type Progress } from '../core/progress';
+import { buildProgress, countWeekByDay, methodChanges, type LoggedSwap, type Progress, type ScoreOf } from '../core/progress';
 import type { Rules } from '../core/rules';
 import { averageOf, productKey, stackAt, swapGain, type Average, type Mode, type ProductRef, type Scores } from '../core/stack';
 import { findFoodSwaps, findPreworkoutSwaps, type SwapPick } from '../core/swaps';
@@ -55,6 +55,10 @@ export type LogView = {
   titleFor: (ref: ProductRef) => string | null;
   /** The catalog's entry for a code, for a swap target the log never stored. */
   entryFor: (code: string) => CatalogEntry | undefined;
+  /** A product's scores under the rules and avoid list in use now, from the log or the catalog. */
+  scoreOf: ScoreOf;
+  /** The week stack was first opened in, the first rules version it used; null before that. */
+  installWeek: Day | null;
 };
 
 export type ViewContext = { rules: Rules; avoid: AvoidList; catalog: Catalog; now: number; nowOffset: number };
@@ -100,13 +104,14 @@ export function buildLogView(history: LogHistory, ctx: ViewContext): LogView {
 
   const swaps: LoggedSwap[] = history.swaps.map((s) => ({ from: s.from, to: targetOf(s.to), at: s.at, offset: s.offset }));
   const seen = history.rulesSeen.map((r) => ({ ...r, offset: ctx.nowOffset }));
+  const installed = seen.length ? seen.reduce((a, b) => (b.at < a.at ? b : a)) : null;
   const progress = buildProgress({
     scans: history.scans,
     swaps,
     stackEvents: history.stackEvents,
     scoreOf,
     changes: methodChanges(seen, rules.changes),
-    installed: seen.length ? { at: seen[0].at, offset: seen[0].offset } : null,
+    installed: installed ? { at: installed.at, offset: installed.offset } : null,
     now: ctx.now,
     nowOffset: ctx.nowOffset,
   });
@@ -159,6 +164,8 @@ export function buildLogView(history: LogHistory, ctx: ViewContext): LogView {
       return entry ? entryTitle(entry) : null;
     },
     entryFor: (code) => catalogByCode.get(code),
+    scoreOf,
+    installWeek: installed ? weekAt(installed.at, installed.offset) : null,
   };
 }
 

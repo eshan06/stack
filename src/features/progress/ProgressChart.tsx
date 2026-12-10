@@ -3,14 +3,15 @@
  * weeks run on and broken at an empty week; the stack score as a dashed step line behind; guides
  * at 80 and 50, the verdict bands. A week under 3 products, or this week so far, is drawn
  * hollow. A rules change that moved this score adds a "v1.2" tick on the day the phone first
- * used it. Geometry follows the boards: 166 high, scores 40 to 100 from y 22 to 138.
+ * used it. Geometry follows the boards: 166 high, scores 40 to 100 from y 22 to 138. Opened from a
+ * monthly check-in, the check-in's 4 weeks are shaded behind the points (approved M7 board 3).
  */
 import type { ReactNode } from 'react';
 import { Circle, Line, Path, Rect, Svg, Text as SvgText } from 'react-native-svg';
 
 import { isFull, slotOf, valueFor, type MethodTick, type WeekPoint } from '../../core/progress';
 import type { ScoreKind } from '../../core/rules';
-import { addDays, shortDate, weekday } from '../../core/weeks';
+import { addDays, shortDate, weekday, type Day } from '../../core/weeks';
 import { colors, fonts } from '../../ui/theme';
 import { scoreColor } from '../stack/parts';
 
@@ -62,12 +63,15 @@ export function ProgressChart({
   slots,
   kind,
   ticks,
+  shade,
 }: {
   width: number;
   weeks: readonly WeekPoint[];
   slots: number;
   kind: ScoreKind;
   ticks: readonly MethodTick[];
+  /** Weeks to shade, by their Sundays, with a label over them: a check-in's 4 weeks. */
+  shade?: { from: Day; to: Day; label: string } | null;
 }) {
   const x1 = width - RIGHT;
   const step = (x1 - X0) / (slots - 1);
@@ -76,6 +80,21 @@ export function ProgressChart({
   const X = (i: number) => X0 + i * step;
   const short = weeks.length < slots;
   const out: ReactNode[] = [];
+
+  if (shade) {
+    const a = Math.max(slotOf(first, shade.from), 0);
+    const b = Math.min(slotOf(first, shade.to), slots - 1);
+    if (a <= b) {
+      const xa = Math.max(X(a) - step / 2, 26);
+      const xb = Math.min(X(b) + step / 2, width);
+      out.push(
+        <Rect key="shade" x={f(xa)} y={18} width={f(xb - xa)} height={124} rx={10} fill="rgba(242,241,238,0.06)" />,
+        <SvgText key="shadeLabel" x={f((xa + xb) / 2)} y={12} textAnchor="middle" fill={colors.muted} fontSize={10.5} fontFamily={fonts.manrope800} letterSpacing={0.6}>
+          {shade.label}
+        </SvgText>,
+      );
+    }
+  }
 
   for (const g of [80, 50]) {
     out.push(
