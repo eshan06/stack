@@ -22,7 +22,7 @@ import { dirname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 
-import type { FdcFood } from '../../src/core/usda';
+import { FDC_NUTRIENT_IDS, type FdcFood } from '../../src/core/usda';
 import { bulkCode, newerRecord, usdaBulkStatements, type UsdaBulkRow } from '../src/usdaBulk';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -50,7 +50,7 @@ async function main(): Promise<void> {
     if (!usda) throw new Error('Give --usda <zip> (or --records <file> from an earlier run).');
     file = join(out, 'usda.jsonl');
     console.error('Reading the download (several minutes)...');
-    const run = spawnSync('python3', ['-I', join(WORKER, 'scripts', 'extract_usda.py'), resolve(usda), file, out], { stdio: 'inherit' });
+    const run = spawnSync('python3', ['-I', join(WORKER, 'scripts', 'extract_usda.py'), resolve(usda), file, out, FDC_NUTRIENT_IDS], { stdio: 'inherit' });
     if (run.status !== 0) throw new Error('extract_usda.py failed');
   }
 

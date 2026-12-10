@@ -11,8 +11,9 @@
  *
  * Which labels are kept, and how they are scored, is src/core/candidates.ts: this script only
  * reads the downloads (through extract_labels.py, which needs python3), applies it, and writes
- * the rows. Run it when either database publishes a new release; a rules change needs no new
- * build, because the API scores the stored rows again on its own.
+ * the rows. Run it when either database publishes a new release, or when the app starts reading
+ * a label line the stored rows lack; any other rules change needs no new build, because the API
+ * scores the stored rows again on its own.
  *
  * Options: --out <dir> (default .candidates), --today YYYY-MM-DD (default today),
  * --labels <file> to reuse an extract from an earlier run.
@@ -40,6 +41,7 @@ import {
 import { parseCatalog } from '../../src/core/catalog';
 import type { DsldLabel } from '../../src/core/dsld';
 import { parseRules } from '../../src/core/rules';
+import { FDC_NUTRIENT_IDS } from '../../src/core/usda';
 import { candidateInserts } from '../src/candidateSql';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -76,7 +78,7 @@ async function main(): Promise<void> {
     writeFileSync(categories, JSON.stringify([...new Set(Object.values(USDA_CATEGORIES).flat())]));
     labels = join(out, 'labels.jsonl');
     console.error('Reading the downloads (several minutes)...');
-    const run = spawnSync('python3', ['-I', join(WORKER, 'scripts', 'extract_labels.py'), resolve(usda), resolve(dsld), categories, labels], {
+    const run = spawnSync('python3', ['-I', join(WORKER, 'scripts', 'extract_labels.py'), resolve(usda), resolve(dsld), categories, labels, FDC_NUTRIENT_IDS], {
       stdio: 'inherit',
     });
     if (run.status !== 0) throw new Error('extract_labels.py failed');
