@@ -1,0 +1,172 @@
+{
+ "totalHits": 1,
+ "currentPage": 1,
+ "totalPages": 1,
+ "pageList": [
+  1
+ ],
+ "foodSearchCriteria": {
+  "dataType": [
+   "Branded"
+  ],
+  "query": "049000054552",
+  "generalSearchInput": "049000054552",
+  "pageNumber": 1,
+  "numberOfResultsPerPage": 50,
+  "pageSize": 10,
+  "requireAllWords": false,
+  "foodTypes": [
+   "Branded"
+  ]
+ },
+ "foods": [
+  {
+   "fdcId": 1625721,
+   "description": "SPRITE, LEMON-LIME SODA, LEMON-LIME",
+   "dataType": "Branded",
+   "gtinUpc": "049000054552",
+   "publishedDate": "2021-03-19",
+   "brandOwner": "Coca-Cola USA Operations",
+   "brandName": "SPRITE",
+   "ingredients": "CARBONATED WATER, HIGH FRUCTOSE CORN SYRUP, CITRIC ACID, NATURAL FLAVORS, SODIUM CITRATE, SODIUM BENZOATE (TO PROTECT TASTE).",
+   "marketCountry": "United States",
+   "foodCategory": "Soda",
+   "modifiedDate": "2019-08-21",
+   "dataSource": "LI",
+   "servingSizeUnit": "ml",
+   "servingSize": 251,
+   "householdServingFullText": "8.5 OZA",
+   "tradeChannels": [
+    "NO_TRADE_CHANNEL"
+   ],
+   "allHighlightFields": "<b>GTIN/UPC</b>: <em>049000054552</em>",
+   "score": -423.36118,
+   "microbes": [],
+   "foodNutrients": [
+    {
+     "nutrientId": 1003,
+     "nutrientName": "Protein",
+     "nutrientNumber": "203",
+     "unitName": "G",
+     "derivationCode": "LCCS",
+     "derivationDescription": "Calculated from value per serving size measure",
+     "derivationId": 70,
+     "value": 0,
+     "foodNutrientSourceId": 9,
+     "foodNutrientSourceCode": "12",
+     "foodNutrientSourceDescription": "Manufacturer's analytical; partial documentation",
+     "rank": 600,
+     "indentLevel": 1,
+     "foodNutrientId": 19487267
+    },
+    {
+     "nutrientId": 1004,
+     "nutrientName": "Total lipid (fat)",
+     "nutrientNumber": "204",
+     "unitName": "G",
+     "derivationCode": "LCCD",
+     "derivationDescription": "Calculated from a daily value percentage per serving size measure",
+     "derivationId": 75,
+     "value": 0,
+     "foodNutrientSourceId": 9,
+     "foodNutrientSourceCode": "12",
+     "foodNutrientSourceDescription": "Manufacturer's analytical; partial documentation",
+     "rank": 800,
+     "indentLevel": 1,
+     "foodNutrientId": 19487268,
+     "percentDailyValue": 0
+    },
+    {
+     "nutrientId": 1005,
+     "nutrientName": "Carbohydrate, by difference",
+     "nutrientNumber": "205",
+     "unitName": "G",
+     "derivationCode": "LCCS",
+     "derivationDescription": "Calculated from value per serving size measure",
+     "derivationId": 70,
+     "value": 10.8,
+     "foodNutrientSourceId": 9,
+     "foodNutrientSourceCode": "12",
+     "foodNutrientSourceDescription": "Manufacturer's analytical; partial documentation",
+     "rank": 1110,
+     "indentLevel": 2,
+     "foodNutrientId": 19487269,
+     "percentDailyValue": 9
+    },
+    {
+     "nutrientId": 1008,
+     "nutrientName": "Energy",
+     "nutrientNumber": "208",
+     "unitName": "KCAL",
+     "derivationCode": "LCCS",
+     "derivationDescription": "Calculated from value per serving size measure",
+     "derivationId": 70,
+     "value": 40,
+     "foodNutrientSourceId": 9,
+     "foodNutrientSourceCode": "12",
+     "foodNutrientSourceDescription": "Manufacturer's analytical; partial documentation",
+     "rank": 300,
+     "indentLevel": 1,
+     "foodNutrientId": 19487270
+    },
+    {
+     "nutrientId": 2000,
+     "nutrientName": "Total Sugars",
+     "nutrientNumber": "269",
+     "unitName": "G",
+     "derivationCode": "LCCS",
+     "derivationDescription": "Calculated from value per serving size measure",
+     "derivationId": 70,
+     "value": 10.8,
+     "foodNutrientSourceId": 9,
+     "foodNutrientSourceCode": "12",
+     "foodNutrientSourceDescription": "Manufacturer's analytical; partial documentation",
+     "rank": 1510,
+     "indentLevel": 3,
+     "foodNutrientId": 19487271
+    },
+    {
+     "nutrientId": 1093,
+     "nutrientName": "Sodium, Na",
+     "nutrientNumber": "307",
+     "unitName": "MG",
+     "derivationCode": "LCCS",
+     "derivationDescription": "Calculated from value per serving size measure",
+     "derivationId": 70,
+     "value": 18,
+     "foodNutrientSourceId": 9,
+     "foodNutrientSourceCode": "12",
+     "foodNutrientSourceDescription": "Manufacturer's analytical; partial documentation",
+     "rank": 5800,
+     "indentLevel": 1,
+     "foodNutrientId": 19487272,
+     "percentDailyValue": 2
+    }
+   ],
+   "finalFoodInputFoods": [],
+   "foodMeasures": [],
+   "foodAttributes": [
+    {
+     "value": "10",
+     "name": "Added Brand/Sub Brand Information",
+     "id": 1659120
+    }
+   ],
+   "foodAttributeTypes": [
+    {
+     "name": "Update Log",
+     "description": "Changes that were made to this food",
+     "id": 998,
+     "foodAttributes": [
+      {
+       "value": "10",
+       "name": "Added Brand/Sub Brand Information",
+       "id": 1659120
+      }
+     ]
+    }
+   ],
+   "foodVersionIds": []
+  }
+ ]
+}

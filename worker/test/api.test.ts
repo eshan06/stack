@@ -115,6 +115,20 @@ describe('GET /v1/products/:barcode', () => {
     expect(later.calls).toHaveLength(1);
   });
 
+  it('asks USDA again for a copy stored before rules 1.3, which has no per-100 g values', async () => {
+    await get('/v1/products/749826579481', deps([[USDA, ok(FIXTURES.usdaPureProtein)]]).deps);
+    const row = await (env as unknown as Env).DB.prepare('SELECT outcome_json FROM usda_products').first<{ outcome_json: string }>();
+    const stored = JSON.parse(row!.outcome_json);
+    expect(stored.product.per100g).toMatchObject({ kcal: 410, satFatG: 3.85 });
+    const { servingG: _g, per100g: _p, kind: _k, ...old } = stored.product;
+    await (env as unknown as Env).DB.prepare('UPDATE usda_products SET outcome_json = ?1').bind(JSON.stringify({ ...stored, product: old })).run();
+
+    const later = deps([[USDA, ok(FIXTURES.usdaPureProtein)]], {}, NOW + 24 * 3600 * 1000);
+    const { body } = await get('/v1/products/749826579481', later.deps);
+    expect(later.calls).toHaveLength(1);
+    expect(body?.product.per100g).toMatchObject({ kcal: 410 });
+  });
+
   it('searches USDA again with the 13-digit code when the 12-digit one finds nothing', async () => {
     const { deps: d, calls } = deps([
       [`${USDA}?query=034856840688&`, ok(FIXTURES.usdaEmpty)],

@@ -8,8 +8,9 @@
  * Pure TypeScript with no React Native imports, so the server can share it.
  */
 
+import { offFoodKind } from './foodKind';
 import { tidyName } from './names';
-import { labelRound, type Product, type ProductCategory } from './product';
+import { labelRound, type Per100g, type Product, type ProductCategory } from './product';
 
 export const OFF_BASE_URL = 'https://world.openfoodfacts.org';
 
@@ -145,6 +146,38 @@ function kcalPerServing(n: Record<string, Num>, grams: number | null): number | 
   return per100 === null || grams === null ? null : (per100 * grams) / 100;
 }
 
+/**
+ * One nutrient per 100 g (or 100 mL): the per-100 g value on the record, else the serving
+ * value scaled up by the serving size.
+ */
+function per100(n: Record<string, Num>, key: string, grams: number | null, scale = 1): number | null {
+  const value = num(n[`${key}_100g`]);
+  if (value !== null) return value * scale;
+  const serving = num(n[`${key}_serving`]);
+  return serving === null || grams === null || grams <= 0 ? null : (serving * 100 * scale) / grams;
+}
+
+function kcalPer100(n: Record<string, Num>, grams: number | null): number | null {
+  const value = kcalFor(n, '100g');
+  if (value !== null) return value;
+  const serving = kcalFor(n, 'serving');
+  return serving === null || grams === null || grams <= 0 ? null : (serving * 100) / grams;
+}
+
+/** The record's values per 100 g or 100 mL, for the everyday score. */
+export function offPer100g(n: Record<string, Num>, grams: number | null): Per100g {
+  return {
+    kcal: kcalPer100(n, grams),
+    sugarsG: per100(n, 'sugars', grams),
+    satFatG: per100(n, 'saturated-fat', grams),
+    fatG: per100(n, 'fat', grams),
+    carbsG: per100(n, 'carbohydrates', grams),
+    sodiumMg: per100(n, 'sodium', grams, 1000),
+    fiberG: per100(n, 'fiber', grams),
+    proteinG: per100(n, 'proteins', grams),
+  };
+}
+
 export function parseOffResponse(code: string, response: OffResponse): ParseOutcome {
   const p = response.product;
   if (response.status !== 1 || !p) return { kind: 'not-found' };
@@ -159,6 +192,7 @@ export function parseOffResponse(code: string, response: OffResponse): ParseOutc
   if (protein === null || kcal === null) return { kind: 'incomplete', name, brand };
 
   const round = (v: number | null, f: (x: number) => number) => (v === null ? null : f(v));
+  const ingredients = text(p.ingredients_text_en) ?? text(p.ingredients_text);
   return {
     kind: 'product',
     product: {
@@ -173,8 +207,11 @@ export function parseOffResponse(code: string, response: OffResponse): ParseOutc
       satFatG: round(perServing(n, 'saturated-fat', grams), labelRound.fat),
       sodiumMg: round(perServing(n, 'sodium', grams, 1000), labelRound.sodium),
       sugarAlcoholG: round(perServing(n, 'polyols', grams), labelRound.grams),
-      ingredients: text(p.ingredients_text_en) ?? text(p.ingredients_text),
+      ingredients,
       source: 'off',
+      servingG: grams === null ? null : labelRound.serving(grams),
+      per100g: offPer100g(n, grams),
+      kind: offFoodKind(p.categories_tags ?? [], text(p.serving_size), ingredients),
     },
   };
 }

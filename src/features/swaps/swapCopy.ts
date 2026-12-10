@@ -7,7 +7,7 @@ import type { CatalogEntry, LabelRef, ProteinForm, SwapCategory } from '../../co
 import type { CleanFinding, CleanResult } from '../../core/clean';
 import type { GainsResult } from '../../core/gains';
 import type { SafetyCard } from '../../core/safety';
-import type { DropRow, SwapPick, Swaps } from '../../core/swaps';
+import { NUTRITION_ROW, nutritionPoints, type DropRow, type SwapPick, type Swaps } from '../../core/swaps';
 import { foundList, MINUS } from '../../ui/copy';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -208,6 +208,7 @@ function amountText(value: number | undefined, unit: 'g' | 'mg'): string {
 
 /** The line under one "What you drop" row: amounts for nutrients, what was found for ingredients. */
 export function dropDetail(row: DropRow, yours: CleanResult, pick: CleanResult): string {
+  if (row.ruleId === NUTRITION_ROW) return `${MINUS}${nutritionPoints(yours)} in yours, ${MINUS}${nutritionPoints(pick)} in this one`;
   const a = finding(yours, row.ruleId);
   const b = finding(pick, row.ruleId);
   if (!a) return '';

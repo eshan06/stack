@@ -18,11 +18,13 @@ The other seventy were picked by a fixed, seeded script from FoodData Central's 
 Within each rule, the script took at most one product per brand and never the same label twice.
 One pick, a beef protein bar, was swapped for another bar while beef protein isolate had no quality band; its label is now a unit test in `src/core/__tests__/gains.test.ts`.
 
+Since rules 1.3, 8 of the 100 are everyday foods, under 5 g of protein per 100 kcal, scored per 100 g with the Nutri-Score 2023 formula; C1 to C3 apply only to the other 92.
+
 | Rule | Deducts for | Products |
 |---|---|---|
-| C1 | added sugars | 35 |
-| C2 | saturated fat | 71 |
-| C3 | sodium | 64 |
+| C1 | added sugars | 31 |
+| C2 | saturated fat | 63 |
+| C3 | sodium | 61 |
 | C4 | dyes | 11 |
 | C5 | Red No. 3 | 4 |
 | C6 | titanium dioxide | 6 |
@@ -35,7 +37,9 @@ One pick, a beef protein bar, was swapped for another bar while beef protein iso
 | C10 | seed oils | 44 |
 | C11 | carrageenan | 13 |
 
-12 products have a nutrient that is not on record, almost always added sugars, so the test also covers how a gap is handled: it takes nothing off and is listed.
+12 products have a nutrient that is not on record.
+11 have no added-sugar line, so their total sugars count instead, as rules 1.3 says.
+One has no saturated fat line, so the test also covers how a gap is handled: it takes nothing off and is listed.
 
 ## How the expected values were worked out
 
@@ -47,14 +51,15 @@ The expected values come from a separate worksheet, not from the app.
 - Whole nuts, seeds, grains and dates are not protein sources, even when they add a few grams.
 - The arithmetic, the label rounding and the ingredient matching for every Clean rule were written again from the method text, with their own term lists.
 - A seed oil counts wherever the label names it, including inside an oil group such as "vegetable oils (palm, soybean)".
+- The everyday foods' formula points and where they land on 0 to 100 came from a separate script that applies the published Nutri-Score 2023 tables to each record's per-100 g values, written for the rules 1.3 review, not from the app.
 
 Where the worksheet and the app first disagreed, each case was read against the label and the method, and whichever side was wrong was fixed.
 That review found three gaps in the app (blend names read as a source, two seed proteins missed, rapeseed inside an oil group missed) and two in the worksheet (seed oils inside oil groups, and listing oils in label order).
 
 For every product the test checks:
-- the label rounding of added sugars, saturated fat, sodium and sugar alcohols;
+- the label rounding of added sugars, saturated fat, sodium and sugar alcohols, and that the per-100 g values the everyday score reads are the record's own;
 - the main protein source, quality factor, raw score, cap and Gains score;
-- the Clean score and exactly which rules deduct, with how many points;
+- the Clean score and exactly which rules deduct, with how many points, and for an everyday food its formula points and where they land on 0 to 100;
 - which avoid-list rules match and what they found, that they never change the standard score, and that each pick takes 5 points off your own score.
 
 ## Worked examples
@@ -214,15 +219,16 @@ Q is the quality factor and Raw the score on one scale before bars are stretched
 
 ## Clean, all 100 products
 
-Amounts are per serving, as the label prints them.
+Amounts are per serving, as the label prints them; "(total sugars)" marks a label with no added-sugar line, whose total sugars count instead.
 Deductions show the rule, its points and the level or what was found.
+An everyday food's per-serving amounts are shown but not scored: its row starts with its formula points per 100 g and where they land on 0 to 100, which is where its score starts.
 Avoid-list matches never change this score; they only change your own score when you pick them.
 
 | # | Product | Added sugars g | Saturated fat g | Sodium mg | Deductions | Clean | Avoid-list matches |
 |---|---|---|---|---|---|---|---|
 | 1 | Quest Birthday Cake Protein Bar, Birthday Cake | 0 | 4 | 250 | C2 −15 (high), C3 −3 (medium), C7 −5 (sucralose) | **77** | C8 erythritol |
 | 2 | One Almond Bliss Flavored Protein Bar, Almond Bliss | 0 | 7 | 115 | C2 −15 (high), C7 −5 (sucralose) | **80** | none |
-| 3 | Pure Protein Bars, Chocolate Peanut Caramel | not on record | 3.5 | 180 | C2 −5 (medium), C3 −3 (medium), C7 −5 (sucralose) | **87** | C11 carrageenan |
+| 3 | Pure Protein Bars, Chocolate Peanut Caramel | 2 (total sugars) | 3.5 | 180 | C2 −5 (medium), C3 −3 (medium), C7 −5 (sucralose) | **87** | C11 carrageenan |
 | 4 | Barebells Caramel-Cashew Protein Bar, Caramel-Cashew | 0 | 4 | 50 | C2 −15 (high), C7 −5 (sucralose, acesulfame K) | **80** | C10 sunflower oil, peanut oil |
 | 5 | Built Coconut Puff Protein Bars, Coconut Puff | 6 | 1.5 | 90 | C1 −10 (medium), C2 −5 (medium) | **85** | none |
 | 6 | RXBAR 12 g. Protein Bar, Apple Cinnamon | 0 | 1 | 125 | C3 −3 (medium) | **97** | none |
@@ -232,24 +238,24 @@ Avoid-list matches never change this score; they only change your own score when
 | 10 | think! Brownie Crunch High Protein Bars, Brownie Crunch | 0 | 3 | 190 | C2 −5 (medium), C3 −3 (medium) | **92** | C10 sunflower oil |
 | 11 | Atkins Chocolate Peanut Butter Flavored Protein Meal Bars, Chocolate Peanut Butter | 0 | 8 | 260 | C2 −15 (high), C3 −3 (medium), C7 −5 (sucralose) | **77** | C10 peanut oil |
 | 12 | Gatorade Cookies And Creme Protein Bars, Cookies And Creme | 29 | 10 | 200 | C1 −25 (high), C2 −15 (high), C3 −3 (medium) | **57** | C10 soybean oil |
-| 13 | Larabar Peanut Butter Chocolate Chip Bars, Peanut Butter Chocolate Chip | 4 | 3 | 70 | C1 −10 (medium), C2 −5 (medium) | **85** | none |
-| 14 | Perfect Bar Almond Butter Protein Bars, Almond Butter | 12 | 1.5 | 45 | C1 −25 (high), C2 −5 (medium) | **70** | none |
-| 15 | MET-Rx Protein Plus Protein Bar, Chocolate Chocolate Chunk | not on record | 7 | 95 | C2 −15 (high), C7 −5 (sucralose) | **80** | C10 canola oil, C11 carrageenan |
+| 13 | Larabar Peanut Butter Chocolate Chip Bars, Peanut Butter Chocolate Chip | 4 | 3 | 70 | per 100 g: 18 formula points, 25 on 0 to 100 | **25** | none |
+| 14 | Perfect Bar Almond Butter Protein Bars, Almond Butter | 12 | 1.5 | 45 | per 100 g: 13 formula points, 42 on 0 to 100 | **42** | none |
+| 15 | MET-Rx Protein Plus Protein Bar, Chocolate Chocolate Chunk | 1 (total sugars) | 7 | 95 | C2 −15 (high), C7 −5 (sucralose) | **80** | C10 canola oil, C11 carrageenan |
 | 16 | Now Whey Protein Isolate 25 g Protein Powder, Unflavored, Unflavored | 0 | 0 | 45 | none | **100** | none |
 | 17 | Isopure Zero Carb Protein Powder, Unflavored, Unflavored | 0 | not on record | 160 | C3 −3 (medium) | **97** | none |
-| 18 | Pure Protein Protein Powder | not on record | 1.5 | 100 | C2 −5 (medium), C7 −5 (sucralose, acesulfame K) | **90** | none |
-| 19 | Quest Protein Powder, Chocolate Milkshake | not on record | 0 | 170 | C3 −3 (medium), C7 −5 (sucralose, stevia) | **92** | none |
-| 20 | Muscle Milk Protein Powder, Chocolate | not on record | 2 | 105 | C2 −5 (medium), C7 −5 (sucralose, acesulfame K) | **90** | C10 sunflower oil, canola oil, C11 carrageenan |
+| 18 | Pure Protein Protein Powder | 2 (total sugars) | 1.5 | 100 | C2 −5 (medium), C7 −5 (sucralose, acesulfame K) | **90** | none |
+| 19 | Quest Protein Powder, Chocolate Milkshake | 1 (total sugars) | 0 | 170 | C3 −3 (medium), C7 −5 (sucralose, stevia) | **92** | none |
+| 20 | Muscle Milk Protein Powder, Chocolate | 2 (total sugars) | 2 | 105 | C2 −5 (medium), C7 −5 (sucralose, acesulfame K) | **90** | C10 sunflower oil, canola oil, C11 carrageenan |
 | 21 | Now Pea Protein 24 g Protein Powder, Pure Unflavored, Pure Unflavored | 0 | 0 | 320 | C3 −3 (medium) | **97** | none |
-| 22 | Growing Naturals Brown Rice Protein Powder, Chocolate | not on record | 0 | 40 | C7 −5 (stevia) | **95** | C10 sunflower oil |
+| 22 | Growing Naturals Brown Rice Protein Powder, Chocolate | 2 (total sugars) | 0 | 40 | C7 −5 (stevia) | **95** | C10 sunflower oil |
 | 23 | Now Organic Hemp Protein Powder | 0 | 0 | 0 | none | **100** | none |
 | 24 | Bob'S Red Mill Gluten Free Soy Protein Powder | 0 | 0 | 190 | C3 −3 (medium) | **97** | none |
-| 25 | Orgain Plant Based Protein Powder, Chocolate | not on record | 0 | 180 | C3 −3 (medium), C7 −5 (stevia) | **92** | C10 sunflower oil, C8 erythritol |
-| 26 | MET-Rx Meal Replacement Protein Powder, Extreme Chocolate | not on record | 1.5 | 420 | C2 −5 (medium), C3 −3 (medium), C7 −5 (sucralose, acesulfame K) | **87** | C10 sunflower oil, C11 carrageenan |
-| 27 | Gatorade Chocolate Flavored Whey Protein Powder, Chocolate | not on record | 1 | 320 | C3 −3 (medium), C7 −5 (sucralose) | **92** | C11 carrageenan |
+| 25 | Orgain Plant Based Protein Powder, Chocolate | 1 (total sugars) | 0 | 180 | C3 −3 (medium), C7 −5 (stevia) | **92** | C10 sunflower oil, C8 erythritol |
+| 26 | MET-Rx Meal Replacement Protein Powder, Extreme Chocolate | 2 (total sugars) | 1.5 | 420 | C2 −5 (medium), C3 −3 (medium), C7 −5 (sucralose, acesulfame K) | **87** | C10 sunflower oil, C11 carrageenan |
+| 27 | Gatorade Chocolate Flavored Whey Protein Powder, Chocolate | 25 (total sugars) | 1 | 320 | C1 −25 (high), C3 −3 (medium), C7 −5 (sucralose) | **67** | C11 carrageenan |
 | 28 | Bob'S Red Mill Almond Protein Powder, Almond | 0 | 0 | 25 | none | **100** | none |
-| 29 | Muscle Milk High Protein Gainer Powder Drink Mix | not on record | 2 | 100 | C2 −5 (medium), C7 −5 (sucralose, acesulfame K) | **90** | C10 sunflower oil, canola oil |
-| 30 | Humann Protein Powder Drink Mix, Chocolate | not on record | 0.5 | 140 | C3 −3 (medium), C7 −5 (stevia) | **92** | none |
+| 29 | Muscle Milk High Protein Gainer Powder Drink Mix | 3 (total sugars) | 2 | 100 | C1 −10 (medium), C2 −5 (medium), C7 −5 (sucralose, acesulfame K) | **80** | C10 sunflower oil, canola oil |
+| 30 | Humann Protein Powder Drink Mix, Chocolate | 8 (total sugars) | 0.5 | 140 | C1 −10 (medium), C3 −3 (medium), C7 −5 (stevia) | **82** | none |
 | 31 | ON Deliciously Whipped Protein Snack | 3 | 4 | 170 | C1 −10 (medium), C2 −15 (high), C3 −3 (medium), C4 −10 (Red 40, Yellow 5, Yellow 6, Blue 1, Blue 2), C5 −20 (Red 3), C7 −5 (sucralose) | **37** | C10 sunflower oil |
 | 32 | Optimum Nutrition Chocolate Frosted Donut Protein Cake Bites, Chocolate Frosted Donut | 1 | 4.5 | 150 | C2 −15 (high), C3 −3 (medium), C4 −10 (Red 40, Yellow 5, Yellow 6, Blue 1, Blue 2), C5 −20 (Red 3), C7 −5 (sucralose) | **47** | C10 sunflower oil |
 | 33 | BSN Birthday Cake Remix Flavored Protein Crisp Packed Bars, Birthday Cake Remix | 2 | 4.5 | 160 | C2 −15 (high), C3 −3 (medium), C4 −10 (Red 40, Yellow 5, Yellow 6, Blue 1), C5 −20 (Red 3), C7 −5 (sucralose) | **47** | none |
@@ -267,13 +273,13 @@ Avoid-list matches never change this score; they only change your own score when
 | 45 | Gatorade Peanut Butter Chocolate Flavored Protein Bar, Peanut Butter Chocolate | 24 | 9 | 340 | C1 −25 (high), C2 −15 (high), C3 −3 (medium) | **57** | none |
 | 46 | THE Best BAR Ever Dark Chocolate Peanut Butter Protein Bar, Dark Chocolate Peanut Butter | 10 | 4 | 200 | C1 −25 (high), C2 −15 (high), C3 −3 (medium), C7 −5 (monk fruit) | **52** | none |
 | 47 | Anabar White Chocolate Cinnamon Swirl Crunch Protein-packed Candy Bar, White Chocolate Cinnamon Swirl Crunch | 15 | 4 | 125 | C1 −25 (high), C2 −15 (high), C3 −3 (medium) | **57** | C10 cottonseed oil, soybean oil, canola oil |
-| 48 | Perfect BAR Salted Caramel Protein Bar, Salted Caramel | 11 | 3.5 | 130 | C1 −25 (high), C2 −5 (medium), C3 −3 (medium) | **67** | none |
+| 48 | Perfect BAR Salted Caramel Protein Bar, Salted Caramel | 11 | 3.5 | 130 | per 100 g: 20 formula points, 23 on 0 to 100 | **23** | none |
 | 49 | Nugo Chocolate Coconut Protein Bars, Chocolate Coconut | 15 | 4 | 120 | C1 −25 (high), C2 −15 (high), C3 −3 (medium) | **57** | none |
 | 50 | Promax Double Fudge Brownie Flavored Protein Bar, Double Fudge Brownie | 28 | 6 | 210 | C1 −25 (high), C2 −15 (high), C3 −3 (medium) | **57** | C11 carrageenan |
 | 51 | Meijer Nut & Salted Caramel Protein Chewy Bars, Nut & Salted Caramel | 5 | 2.5 | 75 | C1 −10 (medium), C2 −5 (medium) | **85** | C10 canola oil |
-| 52 | Eatpastry Chocolate Chip Protein Cookie Dough, Chocolate Chip | 9 | 7 | 60 | C1 −10 (medium), C2 −15 (high) | **75** | none |
+| 52 | Eatpastry Chocolate Chip Protein Cookie Dough, Chocolate Chip | 9 | 7 | 60 | per 100 g: 16 formula points, 32 on 0 to 100 | **32** | none |
 | 53 | Power Crunch Key Lime Pie Protein Energy Bars, Key Lime Pie | 6 | 7 | 100 | C1 −10 (medium), C2 −15 (high), C7 −5 (stevia, monk fruit) | **70** | C10 canola oil |
-| 54 | Kind Peanut Butter Banana Dark Chocolate Breakfast Protein Bars, Peanut Butter Banana Dark Chocolate | 7 | 2 | 125 | C1 −10 (medium), C2 −5 (medium), C3 −3 (medium) | **82** | C10 canola oil, peanut oil |
+| 54 | Kind Peanut Butter Banana Dark Chocolate Breakfast Protein Bars, Peanut Butter Banana Dark Chocolate | 7 | 2 | 125 | per 100 g: 13 formula points, 42 on 0 to 100 | **42** | C10 canola oil, peanut oil |
 | 55 | ONE Vanilla Latte Coffee Shop Protein Bars, Vanilla Latte | 0 | 5 | 220 | C2 −15 (high), C3 −3 (medium), C7 −5 (sucralose) | **77** | none |
 | 56 | Jimmy! Caramel, Chocolate, Nut Protein Bar, Caramel, Chocolate, Nut | 3 | 4 | 300 | C1 −10 (medium), C2 −15 (high), C3 −3 (medium) | **72** | C10 peanut oil |
 | 57 | Vital Proteins Stay Vital Collagen 8 g, Protein 13 g, Sugar 4 g, Fiber 11 g Bar, Brownie Sea Salt, Brownie Sea Salt | 2 | 4 | 100 | C2 −15 (high), C7 −5 (monk fruit) | **80** | none |
@@ -281,7 +287,7 @@ Avoid-list matches never change this score; they only change your own score when
 | 59 | Optimum Nutrition Chocolate Raspberry Creme Protein Wafers, Chocolate Raspberry Creme | 5 | 6 | 95 | C1 −10 (medium), C2 −15 (high), C7 −5 (sucralose) | **70** | C10 sunflower oil |
 | 60 | think! S'mores Protein+ 150 Calorie Bar, S'mores | 4 | 2 | 170 | C1 −10 (medium), C2 −5 (medium), C3 −3 (medium) | **82** | C10 sunflower oil |
 | 61 | Skinny Jimmy! Chocolate Peanut Butter High Protein Bar, Chocolate Peanut Butter | 2 | 2 | 80 | C2 −5 (medium) | **95** | C10 peanut oil |
-| 62 | Annie's Peanut Butter Cookie Dough Protein Bar, Peanut Butter | 9 | 2.5 | 110 | C1 −10 (medium), C2 −5 (medium) | **85** | none |
+| 62 | Annie's Peanut Butter Cookie Dough Protein Bar, Peanut Butter | 9 | 2.5 | 110 | per 100 g: 19 formula points, 24 on 0 to 100 | **24** | none |
 | 63 | Bulletproof Peanut Butter Chocolate Chip Protein Crisp Bar, Peanut Butter Chocolate Chip | 0 | 2.5 | 310 | C2 −5 (medium), C3 −3 (medium), C7 −5 (stevia, monk fruit) | **87** | C8 erythritol |
 | 64 | FitCrunch Caramel Peanut Whey Protein Baked Bars, Caramel Peanut | 5 | 8 | 490 | C1 −10 (medium), C2 −15 (high), C3 −10 (high), C7 −5 (sucralose) | **60** | C9 16 g, C11 carrageenan |
 | 65 | Sinister Labs Peanut Butter Crunch Flavor Double Layer High Protein Crunch Bars, Peanut Butter Crunch | 7 | 8 | 490 | C1 −10 (medium), C2 −15 (high), C3 −10 (high), C7 −5 (sucralose) | **60** | C10 soybean oil, sunflower oil |
@@ -306,7 +312,7 @@ Avoid-list matches never change this score; they only change your own score when
 | 84 | FitCrunch Milk & Cookies Whey Protein Baked Bars, Milk & Cookies | 5 | 14 | 270 | C1 −10 (medium), C2 −15 (high), C3 −3 (medium), C6 −10 (titanium dioxide), C7 −5 (sucralose) | **57** | C10 sunflower oil, soybean oil, C9 20 g |
 | 85 | Thinkthin Cookies and Creme High Protein Bars, Cookies and Creme | 0 | 4 | 180 | C2 −15 (high), C3 −3 (medium) | **82** | C10 sunflower oil, C9 22 g |
 | 86 | GNC Marvel, 100% Whey Protein 24g Powder, High-flying S'mores, High-flying S'mores | 2 | 1.5 | 190 | C2 −5 (medium), C3 −3 (medium), C4 −10 (Blue 1), C7 −5 (sucralose, acesulfame K) | **77** | C11 carrageenan |
-| 87 | Fiber ONE Caramel Nut Protein Chewy Bars, Caramel Nut | 1 | 3.5 | 130 | C2 −5 (medium), C3 −3 (medium), C7 −5 (stevia) | **87** | C10 canola oil, C8 erythritol, C11 carrageenan |
+| 87 | Fiber ONE Caramel Nut Protein Chewy Bars, Caramel Nut | 1 | 3.5 | 130 | per 100 g: 14 formula points, 39 on 0 to 100, C7 −5 (stevia) | **34** | C10 canola oil, C8 erythritol, C11 carrageenan |
 | 88 | Finish First Strawberry Milkshake Flavored Protein Powder Drink Mix, Strawberry Milkshake | 1 | 1 | 160 | C3 −3 (medium), C7 −5 (sucralose, acesulfame K) | **92** | C10 sunflower oil, C11 carrageenan |
 | 89 | Vega Plant-based Protein 20 g Real Food Smoothie Drink Mix, Chocolate Peanut Butter Blast, Chocolate Peanut Butter Blast | 0 | 2 | 260 | C2 −5 (medium), C3 −3 (medium), C7 −5 (stevia) | **87** | C10 sunflower oil |
 | 90 | Naturesplus Chocolate Flavored High Protein Energy Meal, Chocolate | 14 | 0 | 70 | C1 −25 (high) | **75** | none |
@@ -314,7 +320,7 @@ Avoid-list matches never change this score; they only change your own score when
 | 92 | Healthy Skoop Mocha Plant-powered Energy Protein with Caffeine, Mocha | 2 | 0 | 200 | C3 −3 (medium), C7 −5 (stevia) | **92** | none |
 | 93 | Optimum Nutrition Vanilla Creme Protein Wafers, Vanilla Creme | 2 | 6 | 105 | C2 −15 (high), C7 −5 (sucralose) | **80** | C10 sunflower oil |
 | 94 | Meijer Chocolate Chip Granola Protein-rich Bars, Chocolate Chip Granola | 0 | 3.5 | 210 | C2 −5 (medium), C3 −3 (medium), C7 −5 (sucralose) | **87** | C10 soybean oil |
-| 95 | Wella BAR Almond Sour Cherry Almond Butter & Honey Chilled Organic Protein Bar, Almond Sour Cherry; Almond Butter & Honey | 6 | 2.5 | 15 | C1 −10 (medium), C2 −5 (medium) | **85** | C10 sunflower oil |
+| 95 | Wella BAR Almond Sour Cherry Almond Butter & Honey Chilled Organic Protein Bar, Almond Sour Cherry; Almond Butter & Honey | 6 | 2.5 | 15 | per 100 g: 13 formula points, 42 on 0 to 100 | **42** | C10 sunflower oil |
 | 96 | RXBAR 7g. Protein Bar, Peanut Butter Chocolate | 0 | 1 | 65 | none | **100** | none |
 | 97 | Finish First Chocolate Cake Batter Syntha-6 Protein Powder Drink Mix, Chocolate Cake Batter | 1 | 2 | 270 | C2 −5 (medium), C3 −3 (medium), C7 −5 (sucralose, acesulfame K) | **87** | C10 sunflower oil |
 | 98 | BSN Chocolate Peanut Butter Flavored Syntha-6 Ultra Premium Protein Matrix Protein Powder Drink Mix, Chocolate Peanut Butter | 1 | 2 | 220 | C2 −5 (medium), C3 −3 (medium), C7 −5 (sucralose, acesulfame K) | **87** | C10 sunflower oil, canola oil |
@@ -397,13 +403,22 @@ How the worksheet reads a label:
 "Low-scoring" means the bad band every score shares: a Clean score under 50, which the Result calls "Better as a treat."
 `src/core/__tests__/swaps.test.ts` fails unless every low-scoring golden food gets at least two better priced swaps, from at least two stores, so one sold-out product or one missed price check cannot leave it with none.
 It scores your Clean with no avoid list, on the catalog as shipped, on Dec 7, 2026.
+The one exception is the Larabar: it lists no protein source, so there is no protein form for a swap to keep, and it has no Swaps screen.
 
 | Barcode | Product | Clean | Priced picks | Stores | Cheapest pick per gram of protein |
 |---|---|---|---|---|---|
+| 021908122854 | Larabar Peanut Butter Chocolate Chip Bars | 25 | none | none | no protein source listed, so no Swaps screen |
+| 855569210083 | Perfect Bar Almond Butter Protein Bars | 42 | 22 | 4 | Pure Protein Chocolate Deluxe Protein Bar, Clean 90, $0.09/g |
 | 748927055726 | ON Deliciously Whipped Protein Snack | 37 | 14 | 3 | Pure Protein Chocolate Deluxe Protein Bar, Clean 90, $0.09/g |
 | 748927959277 | Optimum Nutrition Chocolate Frosted Donut Protein Cake Bites | 47 | 10 | 2 | Pure Protein Chocolate Deluxe Protein Bar, Clean 90, $0.09/g |
 | 834266909650 | BSN Birthday Cake Remix Flavored Protein Crisp Packed Bars | 47 | 10 | 2 | Pure Protein Chocolate Deluxe Protein Bar, Clean 90, $0.09/g |
 | 048107244569 | GNC Confetti Cake Blondie Protein | 47 | 22 | 4 | Pure Protein Chocolate Deluxe Protein Bar, Clean 90, $0.09/g |
+| 855569110925 | Perfect BAR Salted Caramel Protein Bar | 23 | 22 | 4 | Pure Protein Chocolate Deluxe Protein Bar, Clean 90, $0.09/g |
+| 895430002232 | Eatpastry Chocolate Chip Protein Cookie Dough | 32 | 10 | 2 | No Cow Cookies 'N Cream Protein Bar, Clean 87, $0.12/g |
+| 602652204074 | Kind Peanut Butter Banana Dark Chocolate Breakfast Protein Bars | 42 | 10 | 2 | No Cow Cookies 'N Cream Protein Bar, Clean 87, $0.12/g |
+| 013562110483 | Annie's Peanut Butter Cookie Dough Protein Bar | 24 | 22 | 4 | Pure Protein Chocolate Deluxe Protein Bar, Clean 90, $0.09/g |
+| 016000411494 | Fiber ONE Caramel Nut Protein Chewy Bars | 34 | 22 | 4 | Pure Protein Chocolate Deluxe Protein Bar, Clean 90, $0.09/g |
+| 0759035902062 | Wella BAR Almond Sour Cherry Almond Butter & Honey Chilled Organic Protein Bar | 42 | 22 | 4 | Pure Protein Chocolate Deluxe Protein Bar, Clean 90, $0.09/g |
 
 No golden pre-workout is in the bad band.
 The worst are the three that carry a stimulant FDA has acted on and read as pre-workouts (DSLD 3416, 204923 and 210046); the test fails unless each gets a safer swap.

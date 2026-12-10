@@ -90,6 +90,15 @@ export function logUpstreamError(source: string, status: number | undefined): vo
   console.warn(`${source} did not answer: ${status === undefined ? 'no response' : `HTTP ${status}`}`);
 }
 
+/**
+ * A product stored before rules 1.3 has no per-100 g values, which everyday foods are scored on.
+ * It is read from its source again, as a copy past its time would be; if the source does not
+ * answer, the old copy still stands.
+ */
+export function parsedBeforePer100g(outcome: FdcParseOutcome | DsldParseOutcome): boolean {
+  return outcome.kind === 'product' && outcome.product.per100g === undefined;
+}
+
 export async function recordMiss(deps: Deps, source: string, gtin: string): Promise<void> {
   await deps.env.DB.prepare(
     'INSERT INTO source_misses (source, gtin, checked_at) VALUES (?1, ?2, ?3) ON CONFLICT (source, gtin) DO UPDATE SET checked_at = ?3',
@@ -120,7 +129,7 @@ export async function fromUsda(deps: Deps, gtin: string): Promise<SourceResult<F
   const cached: Hit<FdcParseOutcome> | null = row
     ? { kind: 'hit', outcome: JSON.parse(row.outcome_json) as FdcParseOutcome, id: row.fdc_id, fetchedAt: row.fetched_at }
     : null;
-  if (cached && deps.now() - cached.fetchedAt < TTL.usda) return cached;
+  if (cached && deps.now() - cached.fetchedAt < TTL.usda && !parsedBeforePer100g(cached.outcome)) return cached;
   const missedAt = await lastMiss(deps, 'usda', gtin);
   if (isRecentMiss(deps, missedAt)) return { kind: 'miss' };
 
@@ -181,7 +190,7 @@ export async function fromDsld(deps: Deps, gtin: string): Promise<SourceResult<D
   const cached: Hit<DsldParseOutcome> | null = row
     ? { kind: 'hit', outcome: JSON.parse(row.outcome_json) as DsldParseOutcome, id: row.dsld_id, fetchedAt: row.fetched_at }
     : null;
-  if (cached && deps.now() - cached.fetchedAt < TTL.dsld) return cached;
+  if (cached && deps.now() - cached.fetchedAt < TTL.dsld && !parsedBeforePer100g(cached.outcome)) return cached;
   const missedAt = await lastMiss(deps, 'dsld', gtin);
   if (isRecentMiss(deps, missedAt)) return { kind: 'miss' };
 

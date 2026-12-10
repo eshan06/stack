@@ -1,14 +1,21 @@
 import { RULES } from '../../core/__fixtures__/rules';
 import { computeClean, type CleanResult } from '../../core/clean';
 import { computeGains, type GainsResult } from '../../core/gains';
+import cheetosSearch from '../../core/__fixtures__/upstream/usda-search-028400589895.json';
+import { parseFdcFood, pickFdcFood, type FdcSearchResponse } from '../../core/usda';
 import {
+  andList,
   breakdownLine,
+  everydayNote,
+  everydayNutrients,
   findingLine,
   foundList,
   gainsLine,
   gapsLine,
   keepHyphens,
   lookupErrorBody,
+  missingList,
+  per100,
   productName,
   productTitle,
   servingText,
@@ -96,6 +103,52 @@ describe('result wording, as the approved Result board reads', () => {
     expect(gapsLine({ ...clean, gaps: ['ingredients', 'satFatG', 'sodiumMg'] })).toBe(
       'Not on record, so not counted: the ingredient list, saturated fat and sodium.',
     );
+  });
+
+  it('says when total sugars stood in for a missing added-sugar line', () => {
+    const sugar = { ...finding('C1'), amount: 4, level: 'medium' as const, totalSugars: true as const };
+    expect(findingLine(sugar, 'powder')).toBe('4 g total sugars per serving. Medium.');
+    expect(breakdownLine(sugar, 'powder')).toBe('4 g total sugars per serving, high at 10 g');
+    const withTotal = { ...clean, gaps: [], findings: [sugar] };
+    expect(gapsLine(withTotal)).toBe('No added-sugar line on record, so total sugars count instead.');
+    expect(gapsLine({ ...withTotal, gaps: ['ingredients'] })).toBe(
+      'No added-sugar line on record, so total sugars count instead. Not on record, so not counted: the ingredient list.',
+    );
+  });
+});
+
+describe('everyday food wording, as the approved Hot Cheetos mock reads', () => {
+  const food = pickFdcFood('0028400589895', cheetosSearch as FdcSearchResponse)!;
+  const parsed = parseFdcFood('0028400589895', food);
+  if (parsed.kind !== 'product') throw new Error('incomplete');
+  const cheetos = computeClean(parsed.product, RULES.clean) as CleanResult;
+  const cheetosGains = computeGains(parsed.product, RULES.gains) as GainsResult;
+
+  it('names calories, sugar, saturated fat and salt per 100 g, with a word each', () => {
+    expect(everydayNutrients(cheetos.everyday!).map((l) => [l.title, l.detail, l.level])).toEqual([
+      ['High calories', '607 kcal per 100 g', 'high'],
+      ['No sugar', '0 g per 100 g', 'low'],
+      ['High saturated fat', '5.4 g per 100 g', 'high'],
+      ['High salt', '893 mg sodium per 100 g', 'high'],
+    ]);
+  });
+
+  it('says low rather than no when there is some, and per 100 mL for a drink', () => {
+    const e = { ...cheetos.everyday!, kind: 'beverage' as const, per100: { ...cheetos.everyday!.per100, sugarsG: 2.4 }, levels: { ...cheetos.everyday!.levels, sugarsG: 'low' as const } };
+    expect(everydayNutrients(e)[1]).toMatchObject({ title: 'Low sugar', detail: '2.4 g per 100 mL' });
+    expect(per100('water')).toBe('per 100 mL');
+  });
+
+  it('writes the note and the Gains line for a food that is not a protein food', () => {
+    expect(everydayNote('food')).toBe('Scored per 100 g, like every snack and drink. Protein foods are scored per serving.');
+    expect(everydayNote('beverage')).toBe('Scored per 100 mL, like every snack and drink. Protein foods are scored per serving.');
+    expect(gainsLine(cheetosGains, 1, false)).toBe('1 g protein. Not a protein food.');
+  });
+
+  it('names what a record lacks', () => {
+    expect(missingList(['sodiumMg'])).toBe('sodium');
+    expect(missingList(['kcal', 'satFatG', 'sodiumMg'])).toBe('calories, saturated fat and sodium');
+    expect(andList([])).toBe('');
   });
 });
 

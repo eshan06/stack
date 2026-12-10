@@ -266,6 +266,21 @@ describe('the saved stack', () => {
     expect(onChange).toHaveBeenCalledTimes(5);
   });
 
+  it('replaces a stored product with a newer copy without logging a scan, and only one it has', async () => {
+    const db = nodeDb();
+    await migrate(db);
+    let t = 1000;
+    const onChange = jest.fn();
+    const log = makeScanLog(db, { now: () => t++, onChange });
+    await log.logScan(SCAN, PRODUCT);
+    const newer = { ...PRODUCT, name: 'C4 Original Icy Blue Razz', data: { rows: [1] }, sourceInfo: { id: 'dsld' } };
+    expect(await log.updateProduct(newer)).toBe(true);
+    expect(await log.updateProduct({ ...newer, code: '0000000000017' })).toBe(false);
+    expect(await log.count()).toMatchObject({ scans: 1, products: 1 });
+    expect((await log.history()).products).toEqual([{ ...newer, savedAt: 1001 }]);
+    expect(onChange).toHaveBeenCalledTimes(3);
+  });
+
   it('reads the whole history: scans with their offsets, products with their labels, rules versions oldest first', async () => {
     const db = nodeDb();
     await migrate(db);

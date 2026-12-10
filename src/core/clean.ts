@@ -1,10 +1,15 @@
 /**
  * The Clean score: what else comes with the protein, 0 to 100.
  *
- * Every product starts at 100 and loses points for what its label shows, by the rules in
- * rules/rules.json ("clean"): added sugars, saturated fat and sodium by FDA's proposed
- * package-front cut-offs, certain dyes and additives, and the non-nutritive sweetener class.
- * The method and its sources are in docs/methodology.md.
+ * Products are scored on one of two tracks, by the rules in rules/rules.json ("clean"):
+ * - Protein foods, with at least 5 g of protein per 100 kcal (and every supplement label),
+ *   start at 100 and lose points per serving for added sugars, saturated fat and sodium by
+ *   FDA's proposed package-front cut-offs. A label with no added-sugar line uses total sugars.
+ * - Everyday foods, everything else, are scored per 100 g (100 mL for a drink) with the
+ *   published Nutri-Score 2023 formula placed on 0 to 100 (nutriScore.ts). A record without
+ *   calories, sugars, saturated fat or sodium per 100 g is not scored.
+ * On both tracks certain dyes and additives, and the non-nutritive sweetener class, then take
+ * their points off. The method and its sources are in docs/methodology.md.
  *
  * Two scores come out:
  * - The standard score: the same for everyone, the one the method publishes.
@@ -15,10 +20,12 @@
  * Pure TypeScript with no React Native imports, so the server can share it.
  */
 
+import { fvlPercent, isRedMeatLed } from './foodKind';
 import { bandFor, type ScoreBand } from './gains';
-import type { Product } from './product';
+import { energyPoints, isDrink, nutriScorePoints, saltFromSodium, scoreFromPoints, type NutriPoints } from './nutriScore';
+import { labelRound, type FoodKind, type Product } from './product';
 import { cleanIngredients } from './proteinSources';
-import type { CleanRule, CleanRules, IngredientRule, MatchName, NutrientKey } from './rules';
+import type { CleanRule, CleanRules, EverydayRules, IngredientRule, LevelCutoff, MatchName, NutrientKey } from './rules';
 
 /** The user's avoid list: opt-in rule ids picked, switchable rule ids switched off. */
 export type AvoidList = { picked: string[]; switchedOff: string[] };
@@ -43,26 +50,72 @@ export type CleanFinding = {
   /** For nutrient rules: the amount per serving and its level. */
   amount?: number;
   level?: Level;
+  /** Added sugars only: the label has no added-sugar line, so total sugars were used. */
+  totalSugars?: true;
   /** For ingredient rules: what was found, as named on screen, in label order. */
   found: string[];
 };
 
+/** Protein foods are scored per serving; everyday foods per 100 g or 100 mL. */
+export type CleanTrack = 'protein' | 'everyday';
+
+/** The four values an everyday food cannot be scored without, per 100 g or 100 mL. */
+export type EverydayNeed = 'kcal' | 'sugarsG' | 'satFatG' | 'sodiumMg';
+export const EVERYDAY_NEEDS: readonly EverydayNeed[] = ['kcal', 'sugarsG', 'satFatG', 'sodiumMg'];
+
+/** How an everyday food scored, per 100 g or 100 mL. */
+export type EverydayResult = {
+  kind: FoodKind;
+  per100: {
+    kcal: number;
+    sugarsG: number;
+    satFatG: number;
+    /** Total fat, when on record: the formula reads it for fats, oils, nuts and seeds. */
+    fatG: number | null;
+    sodiumMg: number;
+    saltG: number;
+    fiberG: number;
+    proteinG: number;
+    /** Fruit, vegetables and legumes, percent. */
+    fvlPct: number;
+  };
+  points: NutriPoints;
+  /** The formula's points on the 0 to 100 scale, before the ingredient rules. */
+  base: number;
+  /** Low, medium or high, as the result names them. */
+  levels: { kcal: Level; sugarsG: Level; satFatG: Level; saltG: Level };
+};
+
 export type CleanResult = {
+  track: CleanTrack;
+  /** Everyday foods only: the formula's working. */
+  everyday: EverydayResult | null;
   /** The standard score, the same for everyone. */
   score: number;
   band: ScoreBand;
   /** Your score, with your avoid list applied. Equal to score when the list changes nothing. */
   yourScore: number;
   yourBand: ScoreBand;
-  /** Every rule, in rules order, with what it found. */
+  /**
+   * Every rule that applies, in rules order, with what it found. Everyday foods have no
+   * nutrient rules: the formula covers sugars, saturated fat and sodium.
+   */
   findings: CleanFinding[];
   /** Label data the score needed but did not have. */
   gaps: ('ingredients' | NutrientKey)[];
 };
 
-export type CleanUnscorable = { unscorable: 'no-label-data' };
+export type CleanUnscorable =
+  | { unscorable: 'no-label-data' }
+  /** An everyday food whose record lacks one of these per 100 g. */
+  | { unscorable: 'missing-data'; missing: EverydayNeed[] };
 
-export type CleanInput = Pick<Product, 'addedSugarG' | 'satFatG' | 'sodiumMg' | 'sugarAlcoholG' | 'ingredients'>;
+/**
+ * A product, or a supplement label. A supplement label has no calories or protein to place it,
+ * and is scored as a protein food.
+ */
+export type CleanInput = Pick<Product, 'addedSugarG' | 'satFatG' | 'sodiumMg' | 'sugarAlcoholG' | 'ingredients'> &
+  Partial<Pick<Product, 'proteinG' | 'kcal' | 'servingG' | 'per100g' | 'kind'>>;
 
 /** Words that join several oils into one phrase: "sunflower and/or safflower oil". */
 const OIL_WORD = /\boils?\b/;
@@ -152,6 +205,21 @@ function counts(rule: CleanRule, avoid: AvoidList): { standard: boolean; yours: 
   }
 }
 
+/** Which track a product is scored on. */
+export function cleanTrack(input: CleanInput, rules: Pick<CleanRules, 'everyday'>): CleanTrack {
+  const { proteinG, kcal } = input;
+  if (proteinG === undefined || kcal === undefined) return 'protein';
+  return proteinG > 0 && kcal > 0 && (100 * proteinG) / kcal >= rules.everyday.proteinFoodAt ? 'protein' : 'everyday';
+}
+
+/** Total sugars in one serving, as a label would print them, when the record has them. */
+function sugarsPerServing(input: CleanInput): number | null {
+  const per100 = input.per100g?.sugarsG ?? null;
+  const serving = input.servingG ?? null;
+  if (per100 === null || serving === null || serving <= 0) return null;
+  return labelRound.grams((per100 * serving) / 100);
+}
+
 function judge(rule: CleanRule, input: CleanInput, avoid: AvoidList): CleanFinding {
   const { standard, yours } = counts(rule, avoid);
   const finding = (status: CleanFinding['status'], points: number, extra: Partial<CleanFinding> = {}): CleanFinding => ({
@@ -164,11 +232,17 @@ function judge(rule: CleanRule, input: CleanInput, avoid: AvoidList): CleanFindi
   });
 
   if (rule.kind === 'nutrient') {
-    const amount = input[rule.nutrient];
+    let amount = input[rule.nutrient];
+    let extra: Partial<CleanFinding> = {};
+    if (amount === null && rule.nutrient === 'addedSugarG') {
+      // No added-sugar line: total sugars are the most the label can hold, never less.
+      amount = sugarsPerServing(input);
+      if (amount !== null) extra = { totalSugars: true };
+    }
     if (amount === null) return finding('unknown', 0);
     const level = levelFor(amount, rule.lowMax, rule.highMin);
     const points = level === 'low' ? 0 : rule.points[level];
-    return finding(points > 0 && (standard || yours) ? 'deducts' : 'clear', points, { amount, level });
+    return finding(points > 0 && (standard || yours) ? 'deducts' : 'clear', points, { amount, level, ...extra });
   }
 
   let matched: boolean;
@@ -189,29 +263,138 @@ function judge(rule: CleanRule, input: CleanInput, avoid: AvoidList): CleanFindi
   return finding(rule.infoAlways ? 'info' : 'clear', rule.points, extra);
 }
 
+/** Low at the cut-off or less, high above it. */
+function cutoffLevel(value: number, cut: LevelCutoff): Level {
+  if (value <= cut.low) return 'low';
+  return value > cut.high ? 'high' : 'medium';
+}
+
 /**
- * Scores a product. Nutrient amounts are per serving as the label prints them. A missing
- * amount takes nothing off and is listed in `gaps`; a product with no ingredient list and
- * none of the nutrients cannot be scored.
+ * The words the result shows: sugars, saturated fat and salt by the UK front-of-pack cut-offs
+ * per 100 g or 100 mL, and high too when a big serving holds more than the portion cut-off;
+ * calories by the formula's energy points.
+ */
+export function everydayLevels(
+  per100: Pick<EverydayResult['per100'], 'kcal' | 'sugarsG' | 'satFatG' | 'saltG'>,
+  kind: FoodKind,
+  servingG: number | null,
+  rules: EverydayRules,
+): EverydayResult['levels'] {
+  const cut = isDrink(kind) ? rules.levels.beverage : rules.levels.food;
+  const big = servingG !== null && servingG > cut.portion.above;
+  const level = (key: 'sugarsG' | 'satFatG' | 'saltG') => {
+    const base = cutoffLevel(per100[key], cut[key]);
+    return big && (per100[key] * servingG!) / 100 > cut.portion[key] ? 'high' : base;
+  };
+  return {
+    kcal: cutoffLevel(energyPoints(per100.kcal, kind, rules.nutriScore), rules.levels.energyPoints),
+    sugarsG: level('sugarsG'),
+    satFatG: level('satFatG'),
+    saltG: level('saltG'),
+  };
+}
+
+/**
+ * The values an everyday food is scored on, per 100 g or 100 mL. A record with no fat has no
+ * saturated fat, and one with no carbohydrate no sugars; fiber, protein and fruit default to
+ * none, which can only lower the score.
+ */
+function everydayValues(input: CleanInput): { values: Omit<EverydayResult['per100'], 'saltG' | 'fvlPct'> } | { missing: EverydayNeed[] } {
+  const p = input.per100g ?? null;
+  const values = {
+    kcal: p?.kcal ?? null,
+    sugarsG: p?.sugarsG ?? (p?.carbsG === 0 ? 0 : null),
+    satFatG: p?.satFatG ?? (p?.fatG === 0 ? 0 : null),
+    sodiumMg: p?.sodiumMg ?? null,
+  };
+  const missing = EVERYDAY_NEEDS.filter((k) => values[k] === null);
+  if (missing.length > 0) return { missing };
+  const serving = input.servingG ?? null;
+  const proteinFromServing = serving !== null && serving > 0 && input.proteinG !== undefined ? (input.proteinG * 100) / serving : 0;
+  return {
+    values: {
+      kcal: values.kcal!,
+      sugarsG: values.sugarsG!,
+      satFatG: values.satFatG!,
+      sodiumMg: values.sodiumMg!,
+      fatG: p?.fatG ?? null,
+      fiberG: p?.fiberG ?? 0,
+      proteinG: p?.proteinG ?? proteinFromServing,
+    },
+  };
+}
+
+/** Sums the points the findings take off, and makes the result. */
+function result(
+  rules: CleanRules,
+  input: CleanInput,
+  track: CleanTrack,
+  everyday: EverydayResult | null,
+  findings: CleanFinding[],
+  gaps: CleanResult['gaps'],
+): CleanResult {
+  const start = everyday ? everyday.base : rules.start;
+  const total = (key: 'standardPoints' | 'yourPoints') =>
+    findings.reduce((sum, f) => sum + (f.status === 'deducts' ? f[key] : 0), 0);
+  const clamp = (points: number) => Math.max(rules.floor, Math.min(100, start - points));
+  const score = clamp(total('standardPoints'));
+  const yourScore = clamp(total('yourPoints'));
+  if (input.ingredients === null && !gaps.includes('ingredients')) gaps.unshift('ingredients');
+  return { track, everyday, score, band: bandFor(score), yourScore, yourBand: bandFor(yourScore), findings, gaps };
+}
+
+function computeEveryday(input: CleanInput, rules: CleanRules, avoid: AvoidList): CleanResult | CleanUnscorable {
+  const got = everydayValues(input);
+  if ('missing' in got) return { unscorable: 'missing-data', missing: got.missing };
+  const { values } = got;
+  const kind: FoodKind = input.kind ?? 'food';
+  const e = rules.everyday;
+
+  const findings = rules.rules.filter((r) => r.kind !== 'nutrient').map((rule) => judge(rule, input, avoid));
+  // A drink's sweeteners count in the formula too, whatever the avoid list says.
+  const sweeteners = findings.some((f) => f.rule.group === 'sweeteners' && f.found.length > 0);
+  const fvlPct = fvlPercent(input.ingredients);
+  const points = nutriScorePoints({ ...values, fvlPct, sweeteners, redMeat: isRedMeatLed(input.ingredients) }, kind, e.nutriScore);
+  const per100 = {
+    kcal: values.kcal,
+    sugarsG: values.sugarsG,
+    satFatG: values.satFatG,
+    fatG: values.fatG,
+    sodiumMg: values.sodiumMg,
+    saltG: saltFromSodium(values.sodiumMg),
+    fiberG: values.fiberG,
+    proteinG: values.proteinG,
+    fvlPct,
+  };
+  const everyday: EverydayResult = {
+    kind,
+    per100,
+    points,
+    base: scoreFromPoints(points.total, kind, e.toScore),
+    levels: everydayLevels(per100, kind, input.servingG ?? null, e),
+  };
+  return result(rules, input, 'everyday', everyday, findings, []);
+}
+
+/**
+ * Scores a product. On the protein track nutrient amounts are per serving as the label prints
+ * them: a missing amount takes nothing off and is listed in `gaps`, and a product with no
+ * ingredient list and none of the nutrients cannot be scored. On the everyday track a product
+ * missing calories, sugars, saturated fat or sodium per 100 g cannot be scored.
  */
 export function computeClean(input: CleanInput, rules: CleanRules, avoid: AvoidList = EMPTY_AVOID_LIST): CleanResult | CleanUnscorable {
+  if (cleanTrack(input, rules) === 'everyday') return computeEveryday(input, rules, avoid);
+
   const nutrientRules = rules.rules.filter((r) => r.kind === 'nutrient');
-  if (input.ingredients === null && nutrientRules.every((r) => input[r.nutrient] === null)) {
+  const findings = rules.rules.map((rule) => judge(rule, input, avoid));
+  const known = (key: NutrientKey) => findings.some((f) => f.rule.kind === 'nutrient' && f.rule.nutrient === key && f.status !== 'unknown');
+  if (input.ingredients === null && nutrientRules.every((r) => !known(r.nutrient))) {
     return { unscorable: 'no-label-data' };
   }
 
-  const findings = rules.rules.map((rule) => judge(rule, input, avoid));
-  const total = (key: 'standardPoints' | 'yourPoints') =>
-    findings.reduce((sum, f) => sum + (f.status === 'deducts' ? f[key] : 0), 0);
-  const clamp = (points: number) => Math.max(rules.floor, Math.min(100, rules.start - points));
-  const score = clamp(total('standardPoints'));
-  const yourScore = clamp(total('yourPoints'));
-
   const gaps: CleanResult['gaps'] = [];
-  if (input.ingredients === null) gaps.push('ingredients');
-  for (const r of nutrientRules) if (input[r.nutrient] === null && !gaps.includes(r.nutrient)) gaps.push(r.nutrient);
-
-  return { score, band: bandFor(score), yourScore, yourBand: bandFor(yourScore), findings, gaps };
+  for (const r of nutrientRules) if (!known(r.nutrient) && !gaps.includes(r.nutrient)) gaps.push(r.nutrient);
+  return result(rules, input, 'protein', null, findings, gaps);
 }
 
 /** Findings that take points off your score, biggest first, then in rules order. */

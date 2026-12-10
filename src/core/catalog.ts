@@ -18,7 +18,7 @@
  * Pure TypeScript with no React Native imports, so the server can share it.
  */
 import { normalizeBarcode } from './barcode';
-import type { Product } from './product';
+import { FOOD_KINDS, PER100G_KEYS, type Product } from './product';
 import { Checker, type Obj } from './rules';
 import type { FactRow, SupplementLabel } from './supplement';
 
@@ -34,7 +34,9 @@ export const PROTEIN_FORMS = ['dairy', 'plant', 'other'] as const;
 export type ProteinForm = (typeof PROTEIN_FORMS)[number];
 
 /** A food label's numbers per serving, as printed, and its ingredient list. */
-export type FoodLabel = Pick<Product, 'proteinG' | 'kcal' | 'addedSugarG' | 'satFatG' | 'sodiumMg' | 'sugarAlcoholG' | 'ingredients'>;
+export type FoodLabel = Pick<Product, 'proteinG' | 'kcal' | 'addedSugarG' | 'satFatG' | 'sodiumMg' | 'sugarAlcoholG' | 'ingredients'> &
+  /** Needed for a label scored as an everyday food (under 5 g of protein per 100 kcal). */
+  Partial<Pick<Product, 'servingG' | 'per100g' | 'kind'>>;
 
 /** A Supplement Facts label, as the safety checks read it. */
 export type PreworkoutLabel = Pick<SupplementLabel, 'servingG' | 'servingWord' | 'rows' | 'otherIngredients' | 'statements'>;
@@ -131,6 +133,16 @@ function checkFoodLabel(c: Checker, value: unknown, path: string): void {
   for (const key of ['addedSugarG', 'satFatG', 'sodiumMg'] as const) c.num(o[key], `${path}.${key}`, { min: 0, max: 5000 });
   if (o.sugarAlcoholG !== null) c.num(o.sugarAlcoholG, `${path}.sugarAlcoholG`, { min: 0, max: 5000 });
   c.str(o.ingredients, `${path}.ingredients`);
+  // The same holds per 100 g, for a label scored as an everyday food.
+  if (o.per100g === undefined && o.servingG === undefined && o.kind === undefined) return;
+  c.num(o.servingG, `${path}.servingG`, { min: 1, max: 2000 });
+  c.oneOf(o.kind, FOOD_KINDS, `${path}.kind`);
+  const per100 = c.obj(o.per100g, `${path}.per100g`);
+  if (!per100) return;
+  for (const key of PER100G_KEYS) {
+    const required = key === 'kcal' || key === 'sugarsG' || key === 'satFatG' || key === 'sodiumMg';
+    if (required || per100[key] !== null) c.num(per100[key], `${path}.per100g.${key}`, { min: 0, max: key === 'kcal' ? 900 : 100000 });
+  }
 }
 
 function checkRows(c: Checker, value: unknown, path: string): void {

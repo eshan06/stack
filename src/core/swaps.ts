@@ -292,18 +292,37 @@ export function findPreworkoutSwaps(
 /** One rule's change in Clean points between your product and a pick: positive is points won back. */
 export type DropRow = { ruleId: string; title: string; points: number };
 
+/** The row that stands for calories, sugar, fat and salt when an everyday food is compared. */
+export const NUTRITION_ROW = 'nutrition';
+
+/**
+ * The points a result loses to its nutrition: the sugar, fat and sodium rules for a protein
+ * food, and what the formula takes off 100 for an everyday food.
+ */
+export function nutritionPoints(r: CleanResult): number {
+  if (r.everyday) return 100 - r.everyday.base;
+  return r.findings.reduce((sum, f) => sum + (f.rule.kind === 'nutrient' && f.status === 'deducts' ? f.yourPoints : 0), 0);
+}
+
 /**
  * "What you drop": every Clean rule whose points differ between yours and the pick, biggest
  * change first. Each row is the points your product loses to that rule minus the pick's, so
- * the rows add up to the difference in Clean score.
+ * the rows add up to the difference in Clean score. When either is an everyday food, its
+ * sugar, fat and salt are one row, since the two are not counted the same way.
  */
 export function dropRows(yours: CleanResult, pick: CleanResult): DropRow[] {
   const points = (r: CleanResult, id: string) => {
     const f = r.findings.find((x) => x.rule.id === id);
     return f && f.status === 'deducts' ? f.yourPoints : 0;
   };
-  return yours.findings
-    .map((f) => ({ ruleId: f.rule.id, title: f.rule.title, points: points(yours, f.rule.id) - points(pick, f.rule.id) }))
-    .filter((r) => r.points !== 0)
-    .sort((a, b) => Math.abs(b.points) - Math.abs(a.points) || b.points - a.points);
+  const perRule = yours.track === 'protein' && pick.track === 'protein';
+  const rows: DropRow[] = [];
+  if (!perRule) rows.push({ ruleId: NUTRITION_ROW, title: 'Calories, sugar, fat and salt', points: nutritionPoints(yours) - nutritionPoints(pick) });
+  const seen = new Set<string>();
+  for (const f of [...yours.findings, ...pick.findings]) {
+    if (seen.has(f.rule.id) || (!perRule && f.rule.kind === 'nutrient')) continue;
+    seen.add(f.rule.id);
+    rows.push({ ruleId: f.rule.id, title: f.rule.title, points: points(yours, f.rule.id) - points(pick, f.rule.id) });
+  }
+  return rows.filter((r) => r.points !== 0).sort((a, b) => Math.abs(b.points) - Math.abs(a.points) || b.points - a.points);
 }

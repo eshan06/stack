@@ -67,6 +67,15 @@ describe('candidateFromFdc', () => {
     });
   });
 
+  it('keeps the per-100 g values and kind, which an everyday food is scored on', () => {
+    const out = candidateFromFdc(pureProtein(), TODAY);
+    expect(out.ok && out.candidate.category !== 'preworkout' && out.candidate.label).toMatchObject({
+      servingG: 39,
+      per100g: { kcal: 410, sugarsG: 5.13, satFatG: 3.85, sodiumMg: 256, proteinG: 64.1 },
+      kind: 'food',
+    });
+  });
+
   it('drops a label USDA published more than 4 years ago, or marked discontinued', () => {
     expect(freshSince(TODAY)).toBe('2022-12-07');
     expect(candidateFromFdc(pureProtein({ publishedDate: '2022-12-06' }), TODAY)).toEqual({ ok: false, skip: 'stale' });
@@ -174,6 +183,16 @@ describe('candidateRow', () => {
     expect(row.scored_with).toBe(scoredWith(RULES));
     expect(row.clean).toEqual(expect.any(Number));
     expect(JSON.parse(row.doc).proteinForm).toBe('dairy');
+  });
+
+  it('scores an everyday candidate per 100 g, and leaves one built before rules 1.3 without a Clean score', () => {
+    const a = (candidateFromFdc(pureProtein(), TODAY) as { candidate: FoodCandidate }).candidate;
+    // 2 g protein in 200 kcal: an everyday food.
+    const snack: FoodCandidate = { ...a, label: { ...a.label, proteinG: 2, kcal: 200, per100g: { ...a.label.per100g!, kcal: 480, proteinG: 4 } } };
+    expect(candidateRow(snack, RULES).clean).toEqual(expect.any(Number));
+    const { servingG, per100g, kind, ...before } = snack.label;
+    expect([servingG, per100g?.kcal, kind]).toEqual([39, 480, 'food']);
+    expect(candidateRow({ ...snack, label: before }, RULES).clean).toBeNull();
   });
 });
 

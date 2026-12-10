@@ -23,6 +23,7 @@ import { useAppState, type ScanMode } from '../data/AppState';
 import { scanLog } from '../data/scanLogStore';
 import { foodRecord, recordScan, supplementRecord } from '../data/scanRecords';
 import { BottomFade, NoCameraBackdrop } from '../features/scan/backdrops';
+import { missingParam } from '../features/scan/missing';
 import { CameraOff } from '../features/scan/CameraOff';
 import { CameraPermission } from '../features/scan/CameraPermission';
 import { LookingItUp, type LookupStep } from '../features/scan/LookingItUp';
@@ -139,12 +140,19 @@ export default function ScanScreen() {
       switch (outcome.kind) {
         case 'found': {
           // The phone scores with its own rules; the API's scores are only for other clients.
-          if (
-            isUnscorable(computeGains(outcome.product, rules.gains)) ||
-            isUnscorable(computeClean(outcome.product, rules.clean))
-          ) {
-            track({ name: 'scan', props: { mode: 'food', found: false, source: outcome.source.name, why: 'unscorable' } });
-            goTo({ pathname: '/not-found/[code]', params: { code, why: 'unscorable' } });
+          // Numbers that cannot both be right come first; then a record missing what Clean needs.
+          const gains = computeGains(outcome.product, rules.gains);
+          const clean = computeClean(outcome.product, rules.clean);
+          if (isUnscorable(gains) || isUnscorable(clean)) {
+            const missing = !isUnscorable(gains) && isUnscorable(clean) ? (clean.unscorable === 'missing-data' ? clean.missing : 'label') : null;
+            const why = missing ? 'missing-data' : 'unscorable';
+            track({ name: 'scan', props: { mode: 'food', found: false, source: outcome.source.name, why } });
+            goTo({
+              pathname: '/not-found/[code]',
+              params: missing
+                ? { code, why, source: outcome.source.name, missing: missingParam(missing), kind: outcome.product.kind ?? 'food' }
+                : { code, why },
+            });
             return;
           }
           track({ name: 'scan', props: { mode: 'food', found: true, source: outcome.source.name } });

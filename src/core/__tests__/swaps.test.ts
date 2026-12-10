@@ -9,7 +9,7 @@ import { normalizeBarcode } from '../barcode';
 import { catalogProduct, parseCatalog, storeDomain, type Catalog, type FoodEntry, type FoodLabel } from '../catalog';
 import { computeClean, type CleanResult } from '../clean';
 import type { DsldLabel } from '../dsld';
-import { bandFor } from '../gains';
+import { bandFor, computeGains, type GainsResult } from '../gains';
 import type { Product } from '../product';
 import type { ProteinSourceId } from '../proteinSources';
 import { dropRows, findFoodSwaps, findPreworkoutSwaps, proteinFormOf, swapCategoryFor } from '../swaps';
@@ -138,7 +138,7 @@ describe('findFoodSwaps', () => {
   });
 
   it('never suggests a worse product: lower Gains, Clean not higher, or Clean under 50 are all left out', () => {
-    const lessProtein = bar('7', { proteinG: 8, kcal: 200 }); // cleaner, but Gains drops
+    const lessProtein = bar('7', { proteinG: 12, kcal: 200 }); // cleaner, but Gains drops
     const sameJunk = bar('8', { addedSugarG: 14, satFatG: 7, sodiumMg: 250, ingredients: YOURS.ingredients! }); // Clean not higher
     const swaps = findFoodSwaps(YOURS, catalogOf(lessProtein, sameJunk), RULES, TODAY)!;
     expect(swaps.picks).toEqual([]);
@@ -209,6 +209,25 @@ describe('dropRows', () => {
     expect(rows.reduce((s, r) => s + r.points, 0)).toBe(pick.yourScore - yours.yourScore);
     for (let i = 1; i < rows.length; i++) expect(Math.abs(rows[i - 1].points)).toBeGreaterThanOrEqual(Math.abs(rows[i].points));
   });
+  it('folds sugar, fat and salt into one row when one side is an everyday food, and still adds up', () => {
+    // A candy-like bar: 4 g protein in 200 kcal, so it is scored per 100 g.
+    const candy: Product = {
+      ...YOURS,
+      proteinG: 4,
+      kcal: 200,
+      ingredients: 'Sugar, corn syrup, palm oil, whey protein isolate, Red 40',
+      servingG: 45,
+      per100g: { kcal: 444, sugarsG: 50, satFatG: 9, fatG: 18, carbsG: 66, sodiumMg: 200, fiberG: 1, proteinG: 9 },
+      kind: 'food',
+    };
+    const yours = computeClean(candy, RULES.clean) as CleanResult;
+    const pick = computeClean(catalogProduct(bar('17')), RULES.clean) as CleanResult;
+    expect([yours.track, pick.track]).toEqual(['everyday', 'protein']);
+    const rows = dropRows(yours, pick);
+    expect(rows[0]).toEqual({ ruleId: 'nutrition', title: 'Calories, sugar, fat and salt', points: 100 - yours.everyday!.base });
+    expect(rows.map((r) => r.ruleId)).toEqual(['nutrition', 'C4']);
+    expect(rows.reduce((sum, r) => sum + r.points, 0)).toBe(pick.yourScore - yours.yourScore);
+  });
 });
 
 // ------------------------------------------------------------------ pre-workouts
@@ -249,10 +268,18 @@ describe('findPreworkoutSwaps', () => {
 describe('golden swaps', () => {
   type Golden = Product & { barcode: string; servingSize: string };
   const foods = (golden as unknown as Golden[]).map((g) => ({ ...g, code: g.barcode, servingLabel: g.servingSize, source: 'usda' as const }));
-  const low = foods.filter((p) => bandFor((computeClean(p, RULES.clean) as CleanResult).yourScore) === 'bad');
+  const bad = foods.filter((p) => bandFor((computeClean(p, RULES.clean) as CleanResult).yourScore) === 'bad');
+  // Swaps keep the protein form, so a food that lists no protein source has none to compare.
+  const formless = (p: Product) => proteinFormOf(computeGains(p, RULES.gains) as GainsResult) === null;
+  const low = bad.filter((p) => !formless(p));
 
   it('has low-scoring foods to test', () => {
-    expect(low.length).toBeGreaterThanOrEqual(4);
+    expect(low.length).toBeGreaterThanOrEqual(10);
+  });
+
+  it('has no Swaps screen for a low-scoring food that lists no protein source (Larabar)', () => {
+    expect(bad.filter(formless).map((p) => p.barcode)).toEqual(['021908122854']);
+    expect(findFoodSwaps(bad.find(formless)!, CATALOG, RULES, TODAY)).toBeNull();
   });
 
   it.each(low.map((p) => [p.name, p] as const))('%s gets a better swap, from two stores', (_name, product) => {

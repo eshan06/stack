@@ -143,10 +143,10 @@ describe('the 70 cap for free amino acids and creatine', () => {
 
 describe('unscorable labels', () => {
   it('needs protein and calories', () => {
-    expect(computeGains({ proteinG: 0, kcal: 200, ingredients: null, category: 'bar' }, RULES.gains)).toEqual({
+    expect(computeGains({ proteinG: 20, kcal: 0, ingredients: null, category: 'bar' }, RULES.gains)).toEqual({
       unscorable: 'missing-numbers',
     });
-    expect(computeGains({ proteinG: 20, kcal: 0, ingredients: null, category: 'bar' }, RULES.gains)).toEqual({
+    expect(computeGains({ proteinG: -1, kcal: 100, ingredients: null, category: 'bar' }, RULES.gains)).toEqual({
       unscorable: 'missing-numbers',
     });
     expect(computeGains({ proteinG: NaN, kcal: 100, ingredients: null, category: 'bar' }, RULES.gains)).toEqual({
@@ -159,6 +159,23 @@ describe('unscorable labels', () => {
     expect(computeGains({ proteinG: 20, kcal: 8, ingredients: null, category: 'powder' }, RULES.gains)).toEqual({
       unscorable: 'numbers-do-not-add-up',
     });
+  });
+});
+
+describe('a label with no protein', () => {
+  it('scores 0, not an error: a soda, candy or chips', () => {
+    // Coca-Cola: 0 g protein, 240 kcal a bottle. Diet Coke: 0 g and 0 kcal.
+    for (const kcal of [240, 0]) {
+      const r = computeGains({ proteinG: 0, kcal, ingredients: 'CARBONATED WATER, HIGH FRUCTOSE CORN SYRUP', category: 'other' }, RULES.gains);
+      expect(isUnscorable(r)).toBe(false);
+      if (isUnscorable(r)) return;
+      expect([r.score, r.band, r.raw, r.proteinPer100Kcal, r.capped]).toEqual([0, 'bad', 0, 0, false]);
+    }
+  });
+
+  it('still lists the protein sources it names', () => {
+    const r = computeGains({ proteinG: 0, kcal: 15, ingredients: 'Water, whey protein isolate', category: 'other' }, RULES.gains);
+    expect(!isUnscorable(r) && r.sources.map((s) => s.id)).toEqual(['whey']);
   });
 });
 

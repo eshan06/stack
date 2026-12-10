@@ -1,5 +1,7 @@
 import catalogJson from '../../../catalog/catalog.json';
+import { RULES } from '../__fixtures__/rules';
 import {
+  catalogProduct,
   daysSince,
   isNewerCatalog,
   parseCatalog,
@@ -10,7 +12,12 @@ import {
   storeLink,
   type Catalog,
   type CatalogEntry,
+  type FoodEntry,
+  type FoodLabel,
 } from '../catalog';
+
+import { cleanTrack, computeClean } from '../clean';
+import { computeGains, isUnscorable } from '../gains';
 
 const TODAY = new Date(2026, 11, 7);
 
@@ -38,6 +45,17 @@ describe('the shipped catalog', () => {
   it('keeps powders mostly dairy, as the plan has them: 22 dairy, 12 plant, 2 other', () => {
     const powders = (form: string) => count((e) => e.category === 'powder' && e.proteinForm === form);
     expect([powders('dairy'), powders('plant'), powders('other')]).toEqual([22, 12, 2]);
+  });
+
+  it('scores every food under the shipped rules, with per-100 g values for each everyday food', () => {
+    const foods = catalog.products.filter((e) => e.category !== 'preworkout');
+    const everyday = foods.filter((e) => cleanTrack(e.label as FoodLabel, RULES.clean) === 'everyday');
+    expect(everyday.map((e) => e.code)).toEqual(['0855569110925', '0855569110680']);
+    for (const e of everyday) expect((e.label as FoodLabel).per100g).toBeTruthy();
+    for (const e of foods) {
+      const product = catalogProduct(e as FoodEntry);
+      expect([e.code, isUnscorable(computeClean(product, RULES.clean)), isUnscorable(computeGains(product, RULES.gains))]).toEqual([e.code, false, false]);
+    }
   });
 
   it('never links to Amazon and starts every link plain: no program approved, no tracking template', () => {
@@ -157,6 +175,24 @@ describe('parseCatalog', () => {
     const noSugarAlcohols = copy();
     (noSugarAlcohols.products.find((e) => e.category === 'bar')!.label as Record<string, unknown>).sugarAlcoholG = null;
     expect(parseCatalog(noSugarAlcohols).ok).toBe(true);
+  });
+
+  it('checks per-100 g values when a food label has them: an everyday food needs its four lines', () => {
+    const withPer100 = (change: (label: Record<string, unknown> & { per100g: Record<string, unknown> }) => void) => {
+      const c = copy();
+      const label = c.products.find((e) => (e.label as FoodLabel | null)?.per100g)!.label as Record<string, unknown> & { per100g: Record<string, unknown> };
+      change(label);
+      const parsed = parseCatalog(c);
+      return parsed.ok ? 'ok' : parsed.errors.join('\n');
+    };
+    expect(withPer100(() => {})).toBe('ok');
+    expect(withPer100((l) => (l.per100g.fiberG = null))).toBe('ok');
+    for (const key of ['kcal', 'sugarsG', 'satFatG', 'sodiumMg']) {
+      expect(withPer100((l) => (l.per100g[key] = null))).toContain(`.per100g.${key}`);
+    }
+    expect(withPer100((l) => (l.per100g.kcal = 1200))).toContain('.per100g.kcal');
+    expect(withPer100((l) => (l.kind = 'snack'))).toContain('.kind');
+    expect(withPer100((l) => delete l.servingG)).toContain('.servingG');
   });
 
   it('refuses a drop limit that is not after the old limit, and a partial servings count', () => {

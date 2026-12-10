@@ -158,6 +158,8 @@ function completeFoodLabel(p: Product): FoodLabel | null {
     sodiumMg: p.sodiumMg,
     sugarAlcoholG: p.sugarAlcoholG,
     ingredients: p.ingredients,
+    // What an everyday food is scored on; a label without them can still be a protein food.
+    ...(p.per100g ? { servingG: p.servingG ?? null, per100g: p.per100g, kind: p.kind ?? 'food' } : {}),
   };
 }
 
@@ -308,7 +310,7 @@ const hasBannedStimulant = (card: SafetyCard) => card.checks.some((c) => c.id ==
  * Bump when a change to this engine's code (not the rules data) changes a candidate's protein
  * form or scores, so the server scores every stored candidate again.
  */
-export const CANDIDATE_ENGINE = 1;
+export const CANDIDATE_ENGINE = 2;
 
 /** What the stored scores were worked out with: the rules version and the engine. */
 export function scoredWith(rules: Pick<Rules, 'version'>): string {

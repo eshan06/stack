@@ -3,6 +3,7 @@
 A barcode scanner for people who lift.
 Point your phone at a protein bar or a tub of protein and get two scores from its label, each from 0 to 100.
 - **Clean** rates what else comes with the protein: added sugars, saturated fat, sodium, dyes, additives and sweeteners.
+  A protein food (5 g of protein per 100 kcal or more) is rated per serving; any other food, from chips to soda, per 100 g with the published Nutri-Score 2023 formula, on the same 0 to 100 scale.
 - **Gains** rates how useful the protein is for building muscle.
 
 "stack" is a working name.
@@ -25,6 +26,7 @@ There is a hard paywall (see "Subscriptions"), and an optional account, with App
   Until then it scores only for you.
 - **Result:** the Clean score with what it deducted for and why, the Gains score, and what is good about the product.
   Every flag opens its detail: why the rule exists, how strong the evidence is, and links to its sources.
+  A food whose record lacks calories, sugars, saturated fat or sodium per 100 g says "Not enough label data" instead of a guessed score.
 - **Avoid list:** seed oils, erythritol, sugar alcohols and carrageenan are off by default.
   Each one you pick takes 5 points off your own Clean score and is marked on the Result; the standard score never changes.
   Sweeteners can be switched off for your score too.
@@ -441,6 +443,7 @@ The Maestro flows in `.maestro/` need [Maestro](https://docs.maestro.dev) and a 
 Each flow but `onboarding.yaml` and `subscription.yaml` skips the paywall with `stack://dev/open` (`.maestro/subflows/unlock.yaml`).
 The flows run with React Native's warning notifications on, as any development session has them, so a warning during a flow covers the bottom of the screen and fails it; screens change only through `src/ui/nav.tsx`, which waits for the running transition, so the app raises none.
 - `test-link-score.yaml` opens two products by test link and checks their Gains scores.
+- `everyday-scores.yaml` opens a snack, a 0 g protein drink, a product with no sugar line and a protein bar by test link, and checks that the first two are scored per 100 g, the third says "Not enough label data" and the bar is still scored per serving.
 - `avoid-list.yaml` reads a bar's Clean score, picks Seed oils in the avoid list, and checks that only your own score drops by 5.
 - `supplement-checks.yaml` opens a pre-workout by test link in Supplement mode, checks its safety checks, and opens a check's sheet with its source links.
 - `label-photo.yaml` reaches Not found yet in Supplement mode, picks the two sample photos, reads them on the simulator, checks the label and gets its safety checks; start the API with `--var LABEL_READER:fixture` for it.

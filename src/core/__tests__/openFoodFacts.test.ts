@@ -30,6 +30,10 @@ describe('parseOffResponse', () => {
         sodiumMg: null,
         sugarAlcoholG: null,
         source: 'off',
+        servingG: 60,
+        // The record's own per-100 g values; the rest are not on it.
+        per100g: { kcal: 333, sugarsG: null, satFatG: null, fatG: null, carbsG: null, sodiumMg: null, fiberG: null, proteinG: 33.3 },
+        kind: 'food',
       },
     });
   });

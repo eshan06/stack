@@ -45,6 +45,25 @@ it('reads a complete label per serving, with saturated fat from the nested row',
   );
 });
 
+it('works out per-100 g values from the serving weight, for the everyday score', () => {
+  const out = parseDsldLabel(CODE, older);
+  if (out.kind !== 'product') throw new Error('incomplete');
+  expect(out.product.servingG).toBe(30.4);
+  expect(out.product.kind).toBe('food');
+  const per100 = out.product.per100g!;
+  // 120 kcal and 24 g protein in 30.4 g, unrounded.
+  expect(per100.kcal).toBeCloseTo(394.74, 2);
+  expect(per100.proteinG).toBeCloseTo(78.95, 2);
+  expect(per100.sodiumMg).toBeCloseTo(427.63, 2);
+  expect(per100.fiberG).toBeNull();
+});
+
+it('reads a liquid label as a drink', () => {
+  const liquid = { ...older, physicalState: { langualCodeDescription: 'Liquid' } };
+  const out = parseDsldLabel(CODE, liquid);
+  expect(out.kind === 'product' && out.product.kind).toBe('beverage');
+});
+
 it('reads the protein source a newer panel lists as its own row, ahead of other ingredients', () => {
   // Momentous Essential Protein: "Whey Protein Isolate" is a facts-panel row, not an other ingredient.
   const label = JSON.parse(readFileSync(join(__dirname, '../__fixtures__/supplements/dsld-323024.json'), 'utf8')) as DsldLabel;

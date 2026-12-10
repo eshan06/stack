@@ -60,7 +60,7 @@ export default function Methodology() {
           {section.intro ? <Text style={[type.secondary, styles.sectionIntro]}>{section.intro}</Text> : null}
           <Card style={styles.card}>
             {section.rules.map((r, i) => (
-              <RuleRow key={r.id} rule={r} first={i === 0} grade={section.id === 'clean' || section.id === 'avoid'} />
+              <RuleRow key={r.id} rule={r} first={i === 0} grade={section.id === 'clean' || section.id === 'everyday' || section.id === 'avoid'} />
             ))}
           </Card>
         </View>
