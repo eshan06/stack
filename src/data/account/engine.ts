@@ -183,6 +183,17 @@ export class AccountEngine {
     return this.latest ?? this.runSync(true);
   }
 
+  /**
+   * Waits for the sign-in's backup to come down. When it cannot (offline, down, busy, from a newer
+   * app), signs out again so trying again starts clean, and says which notice Welcome shows.
+   */
+  async restore(): Promise<{ kind: 'restored' } | { kind: 'failed'; notice: 'restore-failed' | 'restore-newer' }> {
+    const result = await this.whenSynced();
+    if (result.kind === 'synced' || result.kind === 'unchanged') return { kind: 'restored' };
+    await this.signOut();
+    return { kind: 'failed', notice: result.kind === 'unreadable' ? 'restore-newer' : 'restore-failed' };
+  }
+
   /** Backs up anything waiting (a few seconds at most), then signs out; the phone keeps its copy. */
   async signOut(): Promise<void> {
     const now = this.signed;

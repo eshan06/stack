@@ -20,15 +20,14 @@ import * as api from './accountApi';
 import { forgetAccount, loadAccount, saveAccount, saveSession } from './accountStore';
 import { AccountEngine, type AccountView, type SignInFrom, type SignInResult } from './engine';
 import { credentialFrom } from './providers';
-import type { SyncResult } from './sync';
 
 export type { AccountView, SignInFrom, SignInResult } from './engine';
 
 type Account = AccountView & {
   /** Opens the provider's sheet and signs in. Welcome finds an account but never makes one. */
   signIn: (provider: Provider, from: SignInFrom) => Promise<SignInResult>;
-  /** The backup routine started last, or a new one: Bringing your stack back waits on it. */
-  whenSynced: () => Promise<SyncResult>;
+  /** Bringing your stack back: waits for the backup to come down, or signs out and says why. */
+  restore: () => ReturnType<AccountEngine['restore']>;
   /** Backs up anything waiting (a few seconds at most), then signs out; the phone keeps its copy. */
   signOut: () => Promise<void>;
   /** Deletes the account and its backup on the API, then signs out. */
@@ -74,16 +73,16 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     };
   }, [engine]);
 
-  const value = useMemo<Account>(
+  const actions = useMemo(
     () => ({
-      ...view,
-      signIn: (provider, from) => engine.signIn(provider, from),
-      whenSynced: () => engine.whenSynced(),
+      signIn: (provider: Provider, from: SignInFrom) => engine.signIn(provider, from),
+      restore: () => engine.restore(),
       signOut: () => engine.signOut(),
       deleteAccount: () => engine.deleteAccount(),
     }),
-    [view, engine],
+    [engine],
   );
+  const value = useMemo<Account>(() => ({ ...view, ...actions }), [view, actions]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 

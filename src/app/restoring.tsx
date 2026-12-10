@@ -17,24 +17,22 @@ import { nav } from '../ui/nav';
 export default function Restoring() {
   const account = useAccount();
   const insets = useSafeAreaInsets();
-  const { whenSynced, signOut } = account;
+  const { restore } = account;
 
   useEffect(() => {
     let live = true;
-    void whenSynced().then(async (result) => {
-      if (!live) return;
-      if (result.kind === 'synced' || result.kind === 'unchanged') {
+    void restore().then((result) => {
+      if (result.kind === 'restored') {
         nav.replace('/welcome-back');
         return;
       }
-      postNotice(result.kind === 'unreadable' ? 'restore-newer' : 'restore-failed');
-      await signOut();
+      postNotice(result.notice);
       if (live) nav.back();
     });
     return () => {
       live = false;
     };
-  }, [whenSynced, signOut]);
+  }, [restore]);
 
   const provider = account.status === 'signed-in' ? PROVIDER_NAMES[account.provider] : null;
   return (

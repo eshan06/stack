@@ -115,6 +115,44 @@ describe('signing in', () => {
   });
 });
 
+describe('bringing the stack back on a new phone', () => {
+  it('reports restored and stays signed in when the backup comes down', async () => {
+    const { engine, server, log } = setup({ who: 'person-2' });
+    server.accounts.set('person-2', 'acct');
+    server.save(backupOf(['1', '2']));
+    await engine.signIn('google', 'welcome');
+    expect(await engine.restore()).toEqual({ kind: 'restored' });
+    expect(engine.getView()).toMatchObject({ status: 'signed-in' });
+    expect(log.rows.scans.map((s) => s.code)).toEqual(['1', '2']);
+  });
+
+  it('signs out and says restore-failed when the backup cannot be downloaded', async () => {
+    const { engine, server, stored } = setup({ who: 'person-2' });
+    server.accounts.set('person-2', 'acct');
+    server.save(backupOf(['1']));
+    await engine.signIn('google', 'welcome');
+    server.failing = { kind: 'down' };
+    expect(await engine.restore()).toEqual({ kind: 'failed', notice: 'restore-failed' });
+    expect(engine.getView()).toEqual({ status: 'signed-out' });
+    expect(stored.signed).toBeNull();
+  });
+
+  it('signs out and says restore-newer when the backup is from a newer app', async () => {
+    const { engine, server, stored } = setup({ who: 'person-2' });
+    server.accounts.set('person-2', 'acct');
+    server.save(backupOf(['1']));
+    const real = server.api.bind(server);
+    jest.spyOn(server, 'api').mockImplementation((session: string) => ({
+      ...real(session),
+      getBackup: async () => ({ kind: 'unreadable' as const }),
+    }));
+    await engine.signIn('google', 'welcome');
+    expect(await engine.restore()).toEqual({ kind: 'failed', notice: 'restore-newer' });
+    expect(engine.getView()).toEqual({ status: 'signed-out' });
+    expect(stored.signed).toBeNull();
+  });
+});
+
 describe('backing up', () => {
   it('a moment after the last of a burst of changes, once', async () => {
     const { engine, server, log } = setup();
