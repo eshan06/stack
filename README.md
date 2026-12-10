@@ -350,7 +350,7 @@ Release builds need these, set up by the project owner; none of their keys are c
 ## Accounts
 
 Signing in is optional, with Apple or Google only: no email and password.
-It backs up the scan log (the stack, scan history, swaps and Progress), the avoid list and the onboarding answers (`src/core/backup.ts`), so they come back on a new phone or after a reinstall.
+It backs up the scan log (the stack, scan history, swaps and Progress), the avoid list and the onboarding answers except the gender and the why, which stay on the phone (`src/core/backup.ts`), so they come back on a new phone or after a reinstall.
 Label photos are never backed up, and neither is the subscription, which Apple keeps; RevenueCat logs in with the account's ID, so the plan follows it.
 
 - **Where:** Save your progress, after the result and before the paywall, as Cal AI places it; Profile's Account row for someone who skipped; and Welcome's "Already have an account? Sign in", which finds an account but never makes one.
@@ -389,7 +389,7 @@ Every one is in one file, `src/core/placeholders.json`, and `src/core/placeholde
 | `planBeforeClean` | "Your plan is ready": the stack's Clean score today, a typical product of each kind with a swap (bar 60, powder 70, shake 55, pre-workout 65), averaged; the score after the swaps beside it is real |
 | `resultTargetWeeks` | The result: the target date for looking or feeling the part, 12 weeks out |
 
-Everything else onboarding shows is real: the typical products, the stack's Clean path and the swaps' prices come from the catalog and the app's own engine (`src/core/estimate.ts`), and the weekly target's totals are the person's own pick times the weeks.
+Everything else onboarding shows is real: the typical products, the stack's Clean path and the swaps' prices come from the catalog and the app's own engine (`src/core/estimate.ts`), and the weekly count is the person's own pick.
 
 A public release cannot ship them by accident.
 `app.config.ts` stops any iOS build in a Release configuration while `src/core/placeholders.json` has an entry, naming them, and `src/core/__tests__/placeholders.test.ts` fails when run with that build's environment.
