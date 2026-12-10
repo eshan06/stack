@@ -415,6 +415,7 @@ Remove it once the store sells plans in TestFlight.
 ## TestFlight
 
 `npm run testflight` (`scripts/testflight.sh`) builds the closed beta on a Mac and uploads it to App Store Connect.
+`npm run testflight:release` (`scripts/testflight.sh --release`) builds the public release the same way: the only kind of build to submit for App Review.
 It needs Xcode signed in to an Apple ID on team `H535678UF8` (`ios.appleTeamId` in `app.json`) and that team's Apple Distribution certificate in the keychain; signing is automatic (`store/ExportOptions.plist`).
 Run it from a commit with no changes, with these in the environment:
 
@@ -427,10 +428,13 @@ Run it from a commit with no changes, with these in the environment:
 | `EXPO_PUBLIC_POSTHOG_KEY`, `EXPO_PUBLIC_POSTHOG_HOST` | Optional: anonymous beta metrics |
 | `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` | Optional: readable crash reports (see "Going live") |
 
-The script sets `STACK_BETA=1`, so every build it makes is the closed beta, and gives each upload a new build number (`STACK_BUILD_NUMBER`, the UTC date and time, such as `202612091530`); the version is `version` in `app.json`.
+Without `--release` the script sets `STACK_BETA=1`, so the build is the closed beta, on `version` in `app.json` (`0.x`).
+With `--release` it sets `STACK_PUBLIC_RELEASE=1` and never `STACK_BETA`, so the build has no paywall skip, stops while `src/core/placeholders.json` holds anything (see "Placeholder numbers"), and is on the public version line, `PUBLIC_VERSION` in `app.config.ts` (`1.0.0` and up), so App Store Connect's build picker tells the two apart.
+A build cannot be both: `app.config.ts` stops one that sets both variables.
+Each upload gets a new build number (`STACK_BUILD_NUMBER`, the UTC date and time, such as `202612091530`).
 Any Release build stops with RevenueCat's Test Store key (`test_...`), because RevenueCat's SDK crashes release builds that use it, TestFlight included.
 It also stops without `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`, and Sign in with Apple needs that capability on the App ID, which automatic signing adds.
-`scripts/testflight.sh --no-upload` builds and signs only, leaving the `.ipa` in `ios/build`.
+`--no-upload`, with or without `--release`, builds and signs only, leaving the `.ipa` in `ios/build`.
 The app declares no non-exempt encryption (`ios.config.usesNonExemptEncryption`), so App Store Connect does not ask about export compliance.
 Once App Store Connect has processed the build, it shows under TestFlight, ready for internal testers.
 

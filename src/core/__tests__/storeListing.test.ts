@@ -36,6 +36,13 @@ describe('the App Store listing', () => {
     expect(keywords).not.toMatch(/\s/);
   });
 
+  it('ends with working Terms and Privacy links, the public pages the app\'s words are served on', () => {
+    // Oracle: Apple's Schedule 2 and guideline 3.1.2 (a subscription listing links its terms and
+    // privacy policy) and 2.1(a) (no placeholder text). The API serves both pages (worker/src/pages.ts).
+    expect(description).toMatch(/\nTerms of Use: https:\/\/stack-api\.stack-worker\.workers\.dev\/terms\nPrivacy Policy: https:\/\/stack-api\.stack-worker\.workers\.dev\/privacy$/);
+    expect(all).not.toMatch(/link needed/i);
+  });
+
   it('has six screenshot headlines, each two lines', () => {
     expect(headlines).toHaveLength(6);
     for (const [, head] of frames) expect(head.split('<br>')).toHaveLength(2);

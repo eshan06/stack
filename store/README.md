@@ -53,8 +53,9 @@ It also checks the rules the listing keeps:
 
 ## Before submitting
 
-- The description ends with "Terms of Use" and "Privacy Policy" lines that still need their links: the policies are in the app, but not yet on a public page.
-  App Store Connect also asks for a privacy policy URL and a support URL.
+- The description ends with "Terms of Use" and "Privacy Policy" links to the API's public pages, which show the same words as the app (`src/core/legal.ts`).
+  In App Store Connect, the Privacy Policy URL is https://stack-api.stack-worker.workers.dev/privacy and the Support URL is https://stack-api.stack-worker.workers.dev/support.
+  Deploy the API whenever `src/core/legal.ts` changes, so the public pages match the app.
 - The name "stack: clean gains" was free in a US App Store search when it was chosen, but App Store Connect decides: a name can be held by an app that is not out yet.
 - App Store Connect's App Privacy answers must cover the optional Sign in with Apple or Google backup, as the in-app privacy policy describes it.
 - There is no rating to show yet, and none is ever made up.

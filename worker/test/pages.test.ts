@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
-import { DISCLOSURES, PRIVACY, SCORES, TERMS, WHAT_LEAVES } from '../../src/core/legal';
+import { DISCLOSURES, PRIVACY, SCORES, SUPPORT_EMAIL, TERMS, WHAT_LEAVES } from '../../src/core/legal';
 import { buildMethodology } from '../../src/core/methodology';
 import type { Deps, Env } from '../src/env';
 import { handle } from '../src/index';
@@ -24,7 +24,7 @@ const BROWSER = { accept: 'text/html,application/xhtml+xml,application/xml;q=0.9
 
 describe('the public pages', () => {
   // The pages escape what they print, so compare against the escaped text.
-  const esc = (text: string) => text.replace(/&/g, '&amp;').replace(/'/g, '&#39;');
+  const esc = (text: string) => text.replace(/&/g, '&amp;').replace(/'/g, '&#39;').replace(/"/g, '&quot;');
 
   it('serves a home page to a browser: the name, what the app is and both policies', async () => {
     const { res, html } = await page('/', 'GET', BROWSER);
@@ -38,7 +38,9 @@ describe('the public pages', () => {
     expect(html).toContain('<a href="/privacy">privacy policy</a>');
     expect(html).toContain('<a href="/terms">terms of use</a>');
     // The same page frame as the policies, with no page of the nav marked as this one.
-    expect(html).toContain('<nav><span class="mark">stack</span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/methodology">How we score</a></nav>');
+    expect(html).toContain(
+      '<nav><span class="mark">stack</span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/methodology">How we score</a><a href="/support">Support</a></nav>',
+    );
     // Its one line says what the app is, so the policies' footer would only say it again.
     expect(html).not.toContain('<footer>');
   });
@@ -48,7 +50,8 @@ describe('the public pages', () => {
     expect(res.status).toBe(200);
     expect(res.headers.get('content-type')).toBe('text/html; charset=utf-8');
     expect(html).toContain('<h1>Privacy policy</h1>');
-    expect(html).toContain('Updated Dec 14, 2026. A plain-words draft, not reviewed by a lawyer.');
+    expect(html).toContain('<p class="meta">Updated Dec 10, 2026.</p>');
+    expect(html).not.toContain('draft');
     for (const p of PRIVACY.short) expect(html).toContain(esc(p.text));
     for (const r of PRIVACY.rows) {
       expect(html).toContain(`<h2>${esc(r.question)}</h2>`);
@@ -59,6 +62,9 @@ describe('the public pages', () => {
       expect(html).toContain(`<td>${esc(r.what)}</td><td>${esc(r.why)}</td>`);
       expect(html).toContain(`<td data-label="Kept">${esc(r.kept)}</td>`);
     }
+    // Under the table: every service named protects the data as well as the policy (Apple 5.1.1(i)).
+    expect(html).toContain(`<p>${esc(WHAT_LEAVES.note)}</p>`);
+    expect(html).toContain(`email ${SUPPORT_EMAIL}`);
     // The table belongs to the privacy policy only.
     expect((await page('/terms')).html).not.toContain(esc(WHAT_LEAVES.rows[0].what));
   });
@@ -75,6 +81,21 @@ describe('the public pages', () => {
     for (const x of SCORES.isnt) expect(html).toContain(`<strong>${esc(x.title)}</strong> ${esc(x.body)}`);
     expect(html).toContain('<a href="/methodology">How we score</a>');
     for (const d of DISCLOSURES) expect(html).toContain(`<h3>${d.title}</h3><p>${esc(d.body)}</p>`);
+    expect(html).toContain(`email ${SUPPORT_EMAIL}`);
+  });
+
+  it('serves a support page, the App Store Support URL: the address and how to delete your data', async () => {
+    const { res, html } = await page('/support');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toBe('text/html; charset=utf-8');
+    expect(html).toContain('<title>Support · stack</title>');
+    expect(html).toContain('<h1>Support</h1>');
+    expect(html).toContain(`<a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a>`);
+    expect(html).toContain('<a href="/support" aria-current="page">Support</a>');
+    expect(html).toContain('<h2>Delete your data</h2>');
+    expect(html).toContain('Profile, Delete my data');
+    expect(html).toContain('Profile, Account, Delete account');
+    expect(html).toContain('Cancel in Settings, your name, Subscriptions');
   });
 
   it('serves the method built from the rules, with every rule and source', async () => {

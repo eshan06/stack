@@ -1,9 +1,14 @@
 #!/usr/bin/env bash
-# Builds the closed beta (STACK_BETA=1) for iPhone and uploads it to App Store Connect, where it
-# shows up in TestFlight once Apple has processed it. README, "TestFlight", says what it needs.
+# Builds stack for iPhone and uploads it to App Store Connect, where it shows up in TestFlight once
+# Apple has processed it. README, "TestFlight", says what it needs.
 #
-#   scripts/testflight.sh              build, sign and upload
-#   scripts/testflight.sh --no-upload  build and sign only, leaving the .ipa in ios/build
+#   scripts/testflight.sh                 the closed beta (STACK_BETA=1), on app.json's 0.x version
+#   scripts/testflight.sh --release       the public release for App Review (STACK_PUBLIC_RELEASE=1),
+#                                         version 1.0.0 and up: no beta skip, and it stops while
+#                                         src/core/placeholders.json holds anything
+#   add --no-upload                       build and sign only, leaving the .ipa in ios/build
+#
+# Only a --release build may be submitted for review: a beta build carries the paywall's skip.
 #
 # Signing is automatic, with the Apple Distribution certificate and the Apple ID that Xcode
 # already has for team H535678UF8 (store/ExportOptions.plist); nothing here makes keys or
@@ -12,16 +17,29 @@ set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 upload=1
-case "${1:-}" in
-  '') ;;
-  --no-upload) upload=0 ;;
-  *) echo "usage: scripts/testflight.sh [--no-upload]" >&2; exit 2 ;;
-esac
+release=0
+for arg in "$@"; do
+  case "$arg" in
+    --no-upload) upload=0 ;;
+    --release) release=1 ;;
+    *) echo "usage: scripts/testflight.sh [--release] [--no-upload]" >&2; exit 2 ;;
+  esac
+done
 
 fail() { echo "testflight: $*" >&2; exit 1; }
 
-# TestFlight builds are the closed beta: placeholders and the paywall's beta skip are allowed in.
-export STACK_BETA=1
+if [[ $release == 1 ]]; then
+  # The public release: never the closed beta, so app.config.ts's placeholder guard applies, the
+  # paywall has no skip, and the version is the public line (PUBLIC_VERSION in app.config.ts).
+  unset STACK_BETA
+  export STACK_PUBLIC_RELEASE=1
+  kind="public release"
+else
+  # The closed beta: placeholders and the paywall's beta skip are allowed in.
+  unset STACK_PUBLIC_RELEASE
+  export STACK_BETA=1
+  kind="closed beta"
+fi
 
 api="${EXPO_PUBLIC_API_URL:-}"
 [[ "$api" == https://* ]] || fail "set EXPO_PUBLIC_API_URL to the deployed API (https://...); a phone cannot reach localhost"
@@ -77,7 +95,7 @@ info="$out/stack.xcarchive/Products/Applications/stack.app/Info.plist"
 version="$(plutil -extract CFBundleShortVersionString raw "$info")"
 build="$(plutil -extract CFBundleVersion raw "$info")"
 if [[ $upload == 1 ]]; then
-  echo "testflight: uploaded version $version ($build); it appears in TestFlight once App Store Connect has processed it"
+  echo "testflight: uploaded the $kind, version $version ($build); it appears in TestFlight once App Store Connect has processed it"
 else
-  echo "testflight: built version $version ($build) in $out/export"
+  echo "testflight: built the $kind, version $version ($build) in $out/export"
 fi

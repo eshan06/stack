@@ -1,12 +1,32 @@
-import { DISCLOSURES, findTopic, LEGAL_HUB, PRIVACY, SCORES, TERMS, updatedLine, WHAT_LEAVES } from '../legal';
+import { DISCLOSURES, findTopic, LEGAL_HUB, PRIVACY, SCORES, SUPPORT_EMAIL, TERMS, updatedLine, WHAT_LEAVES } from '../legal';
 
 const everyString = (value: unknown): string[] =>
   typeof value === 'string' ? [value] : value && typeof value === 'object' ? Object.values(value).flatMap(everyString) : [];
 
 describe('the legal pages', () => {
-  it('dates both documents and says they are a draft', () => {
-    expect(updatedLine()).toBe('Updated Dec 14, 2026. A plain-words draft, not reviewed by a lawyer.');
-    expect(LEGAL_HUB.lede).toBe('Plain words. Updated Dec 14, 2026.');
+  // Oracle: Apple's guideline 2.1(a) (no placeholder or draft content) and 5.1.1(i) (the policy
+  // says who to contact, and that third parties give the same protection).
+  it('dates both documents, with no draft wording', () => {
+    expect(updatedLine()).toBe('Updated Dec 10, 2026.');
+    expect(LEGAL_HUB.lede).toBe('Plain words. Updated Dec 10, 2026.');
+    const text = everyString({ PRIVACY, TERMS, WHAT_LEAVES, LEGAL_HUB });
+    for (const t of text) expect(t).not.toMatch(/draft|lawyer/i);
+  });
+
+  it('says who "we" are and gives the support address, in the policy and the terms', () => {
+    expect(SUPPORT_EMAIL).toBe('eshanpost1@gmail.com');
+    const who = findTopic('who')?.topic.paragraphs.join(' ') ?? '';
+    expect(who).toContain('one independent developer');
+    expect(who).toContain('"We", "us" and "our" in this policy mean that developer');
+    expect(who).toContain(SUPPORT_EMAIL);
+    expect(findTopic('children')?.topic.paragraphs.join(' ')).toContain(`email ${SUPPORT_EMAIL}`);
+    expect(findTopic('fair')?.topic.paragraphs.join(' ')).toContain(`email ${SUPPORT_EMAIL}`);
+    // Report a problem can't be answered (it strips email addresses), so it is no longer the contact.
+    expect(everyString({ PRIVACY, TERMS }).join(' ')).not.toContain('For questions, use Profile, Report a problem');
+  });
+
+  it('says every service named protects the data as well as this policy does', () => {
+    expect(WHAT_LEAVES.note).toContain('protects it at least as well as this policy does');
   });
 
   it('gives every question a full answer: its own page or paragraphs, never both or neither', () => {
@@ -28,8 +48,8 @@ describe('the legal pages', () => {
     expect(findTopic('nope')).toBeNull();
   });
 
-  it('puts the usage switch on the privacy policy, between purchases and children', () => {
-    expect(PRIVACY.rows.map((r) => r.id)).toEqual(['stays', 'account', 'leaves', 'photos', 'purchases', 'sharing', 'children']);
+  it('puts the usage switch on the privacy policy, between purchases and children, and who we are last', () => {
+    expect(PRIVACY.rows.map((r) => r.id)).toEqual(['stays', 'account', 'leaves', 'photos', 'purchases', 'sharing', 'children', 'who']);
   });
 
   it('lists everything that leaves the phone, Report a problem and the backup included', () => {
