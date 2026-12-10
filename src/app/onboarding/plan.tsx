@@ -12,7 +12,7 @@
  * the weekly target first, including what the swaps really save on prices when "Clean stuff
  * costs more" was picked. Back goes to "stack creates long-term results", past Building.
  */
-import { router, useNavigation, type NativeStackNavigationProp } from 'expo-router';
+import { useNavigation, type NativeStackNavigationProp } from 'expo-router';
 import { memo, useEffect, useState } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, {
@@ -42,6 +42,7 @@ import { Card, PillButton, TintIcon } from '../../ui/components';
 import { Icon } from '../../ui/Icon';
 import { Mascot } from '../../ui/Mascot';
 import { colors, fonts, tint, type, unbounded, unboundedFigures } from '../../ui/theme';
+import { nav } from '../../ui/nav';
 
 export default function YourPlan() {
   const [phase, setPhase] = useState<'building' | 'ready'>('building');
