@@ -2,9 +2,12 @@ import {
   BAR_STEPS,
   barFill,
   BLOCKERS,
+  GENDERS,
   isBlocker,
+  isGender,
   isKind,
   isWeeklyTarget,
+  isWhy,
   isWorkouts,
   kindOf,
   ONBOARDING_STEPS,
@@ -13,6 +16,7 @@ import {
   startList,
   trainingDaysAYear,
   WEEKLY_TARGETS,
+  WHYS,
   WORKOUTS,
 } from '../onboarding';
 
@@ -76,15 +80,22 @@ describe('onboarding v2 answers and steps', () => {
     expect([isWeeklyTarget(5), isWeeklyTarget('all'), isWeeklyTarget(4), isWeeklyTarget('5'), isWeeklyTarget(null)]).toEqual([true, true, false, false, false]);
   });
 
-  it('asks in the approved commit-version order, with no proof screen between the questions, and Save your progress last', () => {
-    expect(ONBOARDING_STEPS).toEqual(['welcome', 'scan', 'workouts', 'weekly', 'stopping', 'take', 'goal', 'long-term', 'building', 'plan', 'result', 'save']);
+  it('knows the genders, with prefer not to say, and the reasons why', () => {
+    expect(GENDERS).toEqual(['male', 'female', 'unsaid']);
+    expect([isGender('female'), isGender('other'), isGender(null)]).toEqual([true, false, false]);
+    expect(WHYS).toEqual(['confident', 'event', 'health', 'perform', 'other']);
+    expect([isWhy('event'), isWhy('fun'), isWhy(2)]).toEqual([true, false, false]);
   });
 
-  it('fills the step bar an equal share more on each of the ten screens that have it', () => {
-    expect(BAR_STEPS).toEqual(['scan', 'workouts', 'weekly', 'stopping', 'take', 'goal', 'long-term', 'plan', 'result', 'save']);
-    expect(BAR_STEPS.map((s) => Math.round(barFill(s) * 1000) / 100)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  it('asks in the approved onboarding v3 order: the gender first, the why right after the goal, and Save your progress last', () => {
+    expect(ONBOARDING_STEPS).toEqual(['welcome', 'gender', 'scan', 'workouts', 'weekly', 'stopping', 'take', 'goal', 'why', 'long-term', 'building', 'plan', 'result', 'save']);
+  });
+
+  it('fills the step bar an equal share more on each of the twelve screens that have it', () => {
+    expect(BAR_STEPS).toEqual(['gender', 'scan', 'workouts', 'weekly', 'stopping', 'take', 'goal', 'why', 'long-term', 'plan', 'result', 'save']);
+    expect(BAR_STEPS.map((s) => Math.round(barFill(s) * 12 * 1000) / 1000)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
     // The result stops just short of full, since Save your progress follows it.
-    expect(barFill('result')).toBeCloseTo(9 / 10);
+    expect(barFill('result')).toBeCloseTo(11 / 12);
     expect(barFill('save')).toBe(1);
     // Welcome and Building have no step bar.
     expect([barFill('welcome'), barFill('building')]).toEqual([0, 0]);

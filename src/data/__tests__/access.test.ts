@@ -76,6 +76,15 @@ describe('saved access', () => {
     expect(parseSavedAccess({ onboarded: true, weekly: 7 }).weekly).toBeNull();
   });
 
+  it('keeps the gender and the why on this phone, and reads an older save or junk as not asked', async () => {
+    const saved = { ...FRESH, onboarded: true, gender: 'female' as const, why: 'event' as const };
+    await saveAccess(saved);
+    expect(await loadAccess()).toEqual(saved);
+    expect(parseSavedAccess({ ...saved, gender: 'unsaid' }).gender).toBe('unsaid');
+    expect(parseSavedAccess({ onboarded: true })).toMatchObject({ gender: null, why: null });
+    expect(parseSavedAccess({ onboarded: true, gender: 'other', why: 'fun' })).toMatchObject({ gender: null, why: null });
+  });
+
   it('remembers a beta skip across launches, and reads anything else as not skipped', async () => {
     const saved = { ...FRESH, onboarded: true, betaSkipped: true };
     await saveAccess(saved);

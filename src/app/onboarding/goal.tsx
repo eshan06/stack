@@ -1,6 +1,6 @@
 /**
- * Onboarding, "What are you after?" (approved commit-version board 6), the last question, after
- * "What's in your stack?". Any of four goals, each saying what stack looks for on a label for it;
+ * Onboarding, "What are you after?" (approved commit-version board 6), after "What's in your
+ * stack?" and before "Why does it matter to you?" (onboarding v3 board 11). Any of four goals, each saying what stack looks for on a label for it;
  * "Just the scores" clears them. The mascot asks, then says the goals back with what it flags and
  * checks on every label. The first goal picked, in list order, sets the result's headline, and
  * every goal picked is said back on the plan.
@@ -44,7 +44,7 @@ export default function WhatYouAreAfter() {
           onPress={() => {
             setGoals(scoresOnly ? [] : GOALS.filter((g) => goals.includes(g)));
             advance();
-            nav.push('/onboarding/long-term');
+            nav.push('/onboarding/why');
           }}
           testID="next"
         />

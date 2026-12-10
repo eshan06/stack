@@ -98,6 +98,12 @@ describe('reading a backup from the API', () => {
       expect(parseBackup({ format: 1, log: {}, settings: { answers: { weekly } } })?.settings.answers.weekly).toBe(weekly);
     }
   });
+
+  it('never carries the gender or the why, which stay on the phone (onboarding v3)', () => {
+    expect(Object.keys(NO_ANSWERS).sort()).toEqual(['blockers', 'goals', 'kinds', 'weekly', 'workouts']);
+    const parsed = parseBackup({ format: 1, log: {}, settings: { answers: { ...NO_ANSWERS, gender: 'female', why: 'event' } } });
+    expect(parsed?.settings.answers).toEqual(NO_ANSWERS);
+  });
 });
 
 describe('merging two copies', () => {

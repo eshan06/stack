@@ -32,7 +32,7 @@ export default function NothingSaved() {
       footer={
         <>
           <PillButton label="Use another account" onPress={() => void another()} testID="use-another-account" />
-          <FooterLink label="Start fresh" onPress={() => nav.replace('/onboarding/scan')} testID="start-fresh" />
+          <FooterLink label="Start fresh" onPress={() => nav.replace('/onboarding/gender')} testID="start-fresh" />
         </>
       }
     >

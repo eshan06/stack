@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
-import type { Blocker, Goal, Kind, WeeklyTarget, Workouts } from '../../core/onboarding';
+import type { Blocker, Gender, Goal, Kind, WeeklyTarget, Why, Workouts } from '../../core/onboarding';
 import { TintIcon } from '../../ui/components';
 import { Icon, type IconName } from '../../ui/Icon';
 import { Swatch, type SwatchForm } from '../../ui/Swatch';
@@ -28,6 +28,29 @@ export const GOAL_COPY: Record<Goal, Look> = {
   lean: { icon: 'target', color: colors.caution, title: 'Look leaner', detail: 'Less added sugar, more protein per calorie' },
   energy: { icon: 'flash', color: colors.bad, title: 'More energy to train', detail: 'Pre-workouts that pass the safety checks' },
   muscle: { icon: 'dumbbell', color: colors.good, title: 'Recover and build muscle', detail: 'More protein, from better sources' },
+};
+
+/**
+ * "Which fits you?" (onboarding v3 board 3): each answer's tile, a letter or the lock in its
+ * circle, and the word the plan's training row starts with (none for prefer not to say).
+ */
+export const GENDER_COPY: Record<Gender, { title: string; detail?: string; letter?: string; said: string | null }> = {
+  male: { title: 'Male', letter: 'M', said: 'Male' },
+  female: { title: 'Female', letter: 'F', said: 'Female' },
+  unsaid: { title: 'Prefer not to say', detail: 'Your plan works the same', said: null },
+};
+
+/**
+ * "Why does it matter to you?" (onboarding v3 board 11): each reason's tile, what the plan says
+ * it as ("You said you want to feel more confident."), and the words Building and the result
+ * give it ("Built for more confidence"). Something else is never said back.
+ */
+export const WHY_COPY: Record<Why, Look & { want: string | null; built: string | null }> = {
+  confident: { icon: 'sun', color: colors.caution, title: 'Feel more confident', detail: 'In how I look and feel', want: 'feel more confident', built: 'Built for more confidence' },
+  event: { icon: 'calendar', color: colors.bad, title: 'Something coming up', detail: 'A trip, a meet, a big day', want: "be ready for what's coming up", built: "Built for what's coming up" },
+  health: { icon: 'heart', color: colors.good, title: 'Long-term health', detail: 'Habits that last', want: 'stay healthy for the long run', built: 'Built for the long run' },
+  perform: { icon: 'dumbbell', color: colors.good, title: 'Perform better', detail: 'Stronger sessions in the gym', want: 'perform better in the gym', built: 'Built for better sessions' },
+  other: { icon: 'pencil', color: colors.muted, title: 'Something else', detail: 'My own reason', want: null, built: null },
 };
 
 /** "How often do you train?" (board 4): each answer, and how many dots its icon has. */
@@ -142,6 +165,18 @@ export function WeeklyIcon({ target, on }: { target: WeeklyTarget; on: boolean }
   );
 }
 
+/** A gender's icon (onboarding v3 board 3): its letter, or the lock, in a tinted circle, Sage when picked. */
+export function GenderIcon({ gender, on }: { gender: Gender; on: boolean }) {
+  const color = on ? colors.good : colors.muted;
+  const letter = GENDER_COPY[gender].letter;
+  if (!letter) return <TintIcon icon="lock" color={color} alpha={on ? 0.16 : 0.12} size={40} iconSize={20} strokeWidth={2.2} />;
+  return (
+    <View style={[styles.dots, { backgroundColor: tint(color, on ? 0.16 : 0.12) }]}>
+      <Text style={[styles.number, { color }]}>{letter}</Text>
+    </View>
+  );
+}
+
 /** A blocker's icon (board 8): Sand when picked. */
 export function BlockerIcon({ blocker, on }: { blocker: Blocker; on: boolean }) {
   return <TintIcon icon={BLOCKER_COPY[blocker].icon} color={on ? colors.caution : colors.muted} alpha={on ? 0.16 : 0.12} size={40} iconSize={20} strokeWidth={2.1} />;
@@ -223,7 +258,8 @@ export function PickTile({
 }: {
   lead: ReactNode;
   title: string;
-  detail: string;
+  /** The line under the title; a tile with none centres its title (onboarding v3 board 3). */
+  detail?: string;
   on: boolean;
   onPress: () => void;
   height?: number;
@@ -234,7 +270,7 @@ export function PickTile({
     <Pressable
       accessibilityRole={radio ? 'radio' : 'checkbox'}
       accessibilityState={radio ? { selected: on } : { checked: on }}
-      accessibilityLabel={`${title}. ${detail}`}
+      accessibilityLabel={detail ? `${title}. ${detail}` : title}
       onPress={onPress}
       testID={testID}
       style={({ pressed }) => [styles.tile, { minHeight: height }, on && styles.tileOn, pressed && { opacity: 0.7 }]}
@@ -242,7 +278,7 @@ export function PickTile({
       {lead}
       <View style={styles.text}>
         <Text style={type.rowTitle}>{title}</Text>
-        <Text style={[type.secondary, styles.detail]}>{detail}</Text>
+        {detail ? <Text style={[type.secondary, styles.detail]}>{detail}</Text> : null}
       </View>
       {radio ? <RadioDot on={on} /> : <CheckBox on={on} />}
     </Pressable>

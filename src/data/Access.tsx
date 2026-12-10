@@ -11,7 +11,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { AppState as RNAppState } from 'react-native';
 
 import type { BackupAnswers } from '../core/backup';
-import type { Blocker, Goal, Kind, WeeklyTarget, Workouts } from '../core/onboarding';
+import type { Blocker, Gender, Goal, Kind, WeeklyTarget, Why, Workouts } from '../core/onboarding';
 import { planOf, type Entitlement, type PlanKey, type Plans } from '../core/plans';
 import { CLOSED_BETA } from './closedBeta';
 import { endedAt, endedKind, FRESH, gateFor, loadAccess, saveAccess, type Gate, type SavedAccess } from './accessStore';
@@ -33,6 +33,10 @@ type Access = {
   /** "How many labels a week?": null until answered. */
   weekly: WeeklyTarget | null;
   blockers: Blocker[];
+  /** "Which fits you?": null until answered. On this phone only: never in the backup or analytics. */
+  gender: Gender | null;
+  /** "Why does it matter to you?": null until answered. On this phone only, like the gender. */
+  why: Why | null;
   entitlement: Entitlement;
   /** Set when the paywall shows because a trial or plan lapsed. */
   ended: 'trial' | 'plan' | null;
@@ -49,6 +53,8 @@ type Access = {
   setWorkouts: (workouts: Workouts) => void;
   setWeekly: (weekly: WeeklyTarget) => void;
   setBlockers: (blockers: Blocker[]) => void;
+  setGender: (gender: Gender) => void;
+  setWhy: (why: Why) => void;
   /** The last onboarding step: from here the app opens on the paywall, not Welcome. */
   finishOnboarding: () => void;
   /**
@@ -273,9 +279,11 @@ export function AccessProvider({ children }: { children: ReactNode }) {
   const setWorkouts = useCallback((workouts: Workouts) => update((s) => ({ ...s, workouts })), [update]);
   const setWeekly = useCallback((weekly: WeeklyTarget) => update((s) => ({ ...s, weekly })), [update]);
   const setBlockers = useCallback((blockers: Blocker[]) => update((s) => ({ ...s, blockers })), [update]);
+  const setGender = useCallback((gender: Gender) => update((s) => ({ ...s, gender })), [update]);
+  const setWhy = useCallback((why: Why) => update((s) => ({ ...s, why })), [update]);
   const finishOnboarding = useCallback(() => update((s) => ({ ...s, onboarded: true })), [update]);
   const forgetAnswers = useCallback(async () => {
-    update((s) => ({ ...s, kinds: [], goals: [], workouts: null, weekly: null, blockers: [], reminder: null, checkin: null }));
+    update((s) => ({ ...s, kinds: [], goals: [], workouts: null, weekly: null, blockers: [], gender: null, why: null, reminder: null, checkin: null }));
   }, [update]);
   const restoreAnswers = useCallback(
     (a: BackupAnswers) => update((s) => ({ ...s, kinds: a.kinds, goals: a.goals, workouts: a.workouts, weekly: a.weekly, blockers: a.blockers })),
@@ -308,6 +316,8 @@ export function AccessProvider({ children }: { children: ReactNode }) {
       workouts: saved.workouts,
       weekly: saved.weekly,
       blockers: saved.blockers,
+      gender: saved.gender,
+      why: saved.why,
       entitlement: saved.entitlement,
       ended: endedKind(saved),
       endedAt: endedAt(saved, now),
@@ -320,6 +330,8 @@ export function AccessProvider({ children }: { children: ReactNode }) {
       setWorkouts,
       setWeekly,
       setBlockers,
+      setGender,
+      setWhy,
       finishOnboarding,
       purchase,
       commit,
@@ -345,6 +357,8 @@ export function AccessProvider({ children }: { children: ReactNode }) {
       setWorkouts,
       setWeekly,
       setBlockers,
+      setGender,
+      setWhy,
       finishOnboarding,
       purchase,
       commit,

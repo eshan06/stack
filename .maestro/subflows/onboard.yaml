@@ -1,5 +1,6 @@
-# Walks onboarding from Welcome to the paywall with the fewest taps: 3 to 5 workouts a week, 5
-# labels a week, prices as the blocker, protein bars, no goal, and Save your progress skipped.
+# Walks onboarding from Welcome to the paywall with the fewest taps: prefer not to say, 3 to 5
+# workouts a week, 5 labels a week, prices as the blocker, protein bars, no goal, Something else
+# as the why, and Save your progress skipped with Not now.
 # onboarding.yaml checks each screen; this only moves through them. Each step waits for its
 # screen to take touches.
 appId: app.stackscan.stack

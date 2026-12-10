@@ -229,7 +229,8 @@ name: Sign in, back up, sign out, bring it back, delete
 - assertVisible: "This Apple ID has no stack backed up. If you used Google last time, try that."
 - tapOn:
     id: start-fresh
+# Start fresh goes to the first question.
 - extendedWaitUntil:
     visible:
-      id: onboarding-scan
+      id: onboarding-gender
     timeout: 10000

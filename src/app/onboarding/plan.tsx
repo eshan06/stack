@@ -8,9 +8,11 @@
  * the circles are the one moving thing in onboarding (timing in building.ts), and with Reduce
  * Motion they show full at once.
  *
- * The plan: the stack's Clean target, then each answer said back with what stack does with it,
- * the weekly target first, including what the swaps really save on prices when "Clean stuff
- * costs more" was picked. Back goes to "stack creates long-term results", past Building.
+ * The plan (onboarding v3 board 15): the why said back, then the hero, the stack's Clean score today
+ * (a placeholder for the beta) in Sand and after every swap (real) in Sage, then the answers said
+ * back with what stack does with each, the weekly target first and only the leading worry, with
+ * what the swaps really save on prices when "Clean stuff costs more" was picked. Back goes to
+ * "stack creates long-term results", past Building.
  */
 import { useNavigation, type NativeStackNavigationProp } from 'expo-router';
 import { memo, useEffect, useState } from 'react';
@@ -30,10 +32,9 @@ import Animated, {
 import Svg, { Circle } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { shortDate } from '../../core/plans';
 import { useAccess } from '../../data/Access';
 import { useAppState } from '../../data/AppState';
-import { buildingRows, planRows, type BuildingRow, type PlanRow } from '../../features/onboarding/answers';
+import { buildingRows, planRows, planTarget, planWhy, type BuildingRow, type PlanRow } from '../../features/onboarding/answers';
 import { BUILD_MS, HOLD_MS, percentOf, rowFill, rowState, START_FALLBACK_MS, STILL_MS, type RowState } from '../../features/onboarding/building';
 import { Frame } from '../../features/onboarding/Frame';
 import { useEstimate } from '../../features/onboarding/useEstimate';
@@ -41,7 +42,7 @@ import { useStep } from '../../features/onboarding/useStep';
 import { Card, PillButton, TintIcon } from '../../ui/components';
 import { Icon } from '../../ui/Icon';
 import { Mascot } from '../../ui/Mascot';
-import { colors, fonts, tint, type, unbounded, unboundedFigures } from '../../ui/theme';
+import { colors, fonts, type, unbounded, unboundedFigures } from '../../ui/theme';
 import { nav } from '../../ui/nav';
 
 export default function YourPlan() {
@@ -243,7 +244,8 @@ function Ready({ progress, onNext }: { progress: number; onNext: () => void }) {
   const access = useAccess();
   const estimate = useEstimate();
   const rows = planRows(access, estimate, new Date());
-  const target = estimate && estimate.swaps.length > 0 ? estimate : null;
+  const why = planWhy(access.why);
+  const target = planTarget(estimate);
   // A phone as short as an SE (Welcome's rule) tightens the spacing so nothing hides under the footer.
   const small = useWindowDimensions().height < 740;
 
@@ -261,13 +263,37 @@ function Ready({ progress, onNext }: { progress: number; onNext: () => void }) {
         <Text style={[type.screenTitle, styles.center, styles.readyTitle]} accessibilityRole="header">
           Your plan is ready.
         </Text>
+        {why ? (
+          <Text style={[type.body, styles.why, small && styles.whySmall]} lineBreakStrategyIOS="push-out" testID="plan-why">
+            {why.before}
+            <Text style={styles.whyBold}>{why.bold}</Text>
+            {why.after}
+          </Text>
+        ) : null}
         {target ? (
-          <View style={styles.pillRow}>
-            <View style={styles.pill} accessible testID="plan-target">
-              <Text style={styles.pillText}>
-                Clean {target.path[0]} to {target.path[target.path.length - 1]} by {shortDate(target.dates[target.dates.length - 1])}
-              </Text>
-            </View>
+          <View
+            style={[styles.hero, small && styles.heroSmall]}
+            accessible
+            accessibilityLabel={`Your stack's Clean score: ${target.before} typical today, ${target.after} yours by ${target.by}. ${target.swaps}`}
+            testID="plan-target"
+          >
+            <Card style={styles.heroCard}>
+              <Text style={[type.label, styles.center]}>{"YOUR STACK'S CLEAN SCORE"}</Text>
+              <View style={styles.heroRow}>
+                <View style={styles.heroSide}>
+                  <Text style={[styles.heroNumber, { color: colors.caution }]}>{target.before}</Text>
+                  <Text style={[type.secondary, styles.heroCaption]}>Typical today</Text>
+                </View>
+                <View style={styles.heroArrow}>
+                  <Icon name="arrow" size={22} color={colors.muted} strokeWidth={2.2} />
+                </View>
+                <View style={styles.heroSide}>
+                  <Text style={[styles.heroNumber, { color: colors.good }]}>{target.after}</Text>
+                  <Text style={[type.secondary, styles.heroCaption]}>Yours by {target.by}</Text>
+                </View>
+              </View>
+              <Text style={[type.secondary, styles.center, styles.heroSwaps]}>{target.swaps}</Text>
+            </Card>
           </View>
         ) : null}
         <Text style={[type.label, styles.planLabel, small && styles.planLabelSmall]}>{"WHAT YOU TOLD ME, WHAT I'LL DO"}</Text>
@@ -319,9 +345,20 @@ const styles = StyleSheet.create({
   readyMark: { alignSelf: 'center', width: 40, height: 40, borderRadius: 20, backgroundColor: colors.good, alignItems: 'center', justifyContent: 'center' },
   center: { textAlign: 'center' },
   readyTitle: { marginTop: 14 },
-  pillRow: { marginTop: 14, alignItems: 'center' },
-  pill: { height: 34, paddingHorizontal: 14, borderRadius: 999, backgroundColor: tint(colors.good, 0.12), justifyContent: 'center' },
-  pillText: { fontFamily: fonts.manrope800, fontSize: 14, color: colors.good, fontVariant: ['tabular-nums'] },
+  // The why, centred under the title (onboarding v3 board 15), its reason in bold.
+  why: { marginTop: 10, marginHorizontal: 12, textAlign: 'center' },
+  whySmall: { marginTop: 8 },
+  // The hero: Clean today, an arrow, Clean after the swaps, 44 high figures in Sand and Sage.
+  hero: { marginTop: 24 },
+  heroSmall: { marginTop: 16 },
+  heroCard: { paddingTop: 16, paddingBottom: 15, paddingHorizontal: 16 },
+  heroRow: { marginTop: 10, flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-start', gap: 18 },
+  heroSide: { alignItems: 'center' },
+  heroArrow: { marginTop: 11 },
+  heroNumber: { ...unboundedFigures(44, 44, -1.76), fontVariant: ['tabular-nums'] },
+  heroCaption: { marginTop: 6 },
+  heroSwaps: { marginTop: 12 },
+  whyBold: { fontFamily: fonts.manrope800, color: colors.text },
   planLabel: { marginTop: 29 },
   planLabelSmall: { marginTop: 18 },
   planCard: { marginTop: 10, paddingHorizontal: 16, paddingVertical: 2 },

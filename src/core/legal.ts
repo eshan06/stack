@@ -72,7 +72,7 @@ export const PRIVACY: LegalDoc = {
       question: 'What stays on this phone?',
       answer: 'Almost everything. Delete my data clears it.',
       paragraphs: [
-        'Your stack, scan history, avoid list and settings stay on this phone. Your onboarding answers do too, except that while sharing is on, one anonymous event lists how often you train, your goals, what stops you and the product kinds you picked.',
+        'Your stack, scan history, avoid list and settings stay on this phone. Your onboarding answers do too, except that while sharing is on, one anonymous event lists how often you train, your goals, what stops you and the product kinds you picked. Your gender and why your goal matters to you never leave this phone.',
         'Signing in is optional, and everything works without it. We never ask for your name, email, phone number, contacts or location.',
         'Profile, Delete my data clears all of it from this phone and starts a new random ID. Deleting the app does the same. Signed in, Delete my data also signs you out, and your backup stays until you delete your account. Neither cancels a subscription: do that in Settings.',
       ],
@@ -83,7 +83,7 @@ export const PRIVACY: LegalDoc = {
       question: 'If you sign in?',
       answer: 'A backup on our server. Delete it any time.',
       paragraphs: [
-        'You can sign in with Apple or Google, at the end of onboarding or in Profile. Signed in, your stack, scan history, avoid list, settings and onboarding answers are backed up to our server a moment after each change, so they come back when you sign in on a new phone. Label photos are never backed up, and neither is your subscription, which Apple keeps.',
+        'You can sign in with Apple or Google, at the end of onboarding or in Profile. Signed in, your stack, scan history, avoid list, settings and onboarding answers (all but your gender and why your goal matters) are backed up to our server a moment after each change, so they come back when you sign in on a new phone. Label photos are never backed up, and neither is your subscription, which Apple keeps.',
         'Our server keeps the backup, an ID that Apple or Google makes for stack, the day the account was made, and a random key for each phone signed in to it. We ask Apple and Google for nothing else: no name, no email address, and there is no password. For Apple, it also keeps a code that lets it end the sign-in when you delete your account.',
         'Our server runs on Cloudflare, and the backup is kept in its database there, until you delete your account. Signed in, RevenueCat gets your account ID in place of the random one, so your plan follows you to a new phone.',
         'Signing out stops the backups and keeps everything on this phone. Profile, Account, Delete account deletes the account and its backup from our server for good, at once, and ends the Sign in with Apple for stack. This phone keeps its own copy until you use Delete my data.',

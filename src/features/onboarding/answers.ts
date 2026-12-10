@@ -8,22 +8,26 @@ import type { Estimate } from '../../core/estimate';
 import { numberWord } from '../../core/estimate';
 import {
   BLOCKERS,
+  GENDERS,
   GOALS,
   KINDS,
   perYear,
   trainingDaysAYear,
   WEEKLY_TARGETS,
+  WHYS,
   WORKOUTS,
   type Blocker,
+  type Gender,
   type Goal,
   type Kind,
   type WeeklyTarget,
+  type Why,
   type Workouts,
 } from '../../core/onboarding';
 import { PLACEHOLDERS } from '../../core/placeholders';
 import { shortDate } from '../../core/plans';
 import type { IconName } from '../../ui/Icon';
-import { BLOCKER_COPY, GOAL_COPY, WORKOUT_COPY } from './parts';
+import { BLOCKER_COPY, GENDER_COPY, GOAL_COPY, WHY_COPY, WORKOUT_COPY } from './parts';
 
 export type Answers = {
   workouts: Workouts | null;
@@ -31,6 +35,8 @@ export type Answers = {
   goals: readonly Goal[];
   blockers: readonly Blocker[];
   kinds: readonly Kind[];
+  gender: Gender | null;
+  why: Why | null;
 };
 
 /** A sentence's first letter up. */
@@ -71,6 +77,31 @@ export const WEEKLY_AHEAD_WEEKS = 4;
 /** The date a whole number of weeks after today, at the same local time. */
 function weeksAfter(today: Date, weeks: number): number {
   return new Date(today.getFullYear(), today.getMonth(), today.getDate() + weeks * 7).getTime();
+}
+
+/** "Which fits you?" (onboarding v3 board 3), asked: what the answer is for, and that it stays here. */
+export const GENDER_ASKING: Said = { head: 'Which fits you?', body: 'It only shapes how your plan reads. It never leaves this phone.' };
+
+/** "Which fits you?" said back: the answer stays on the phone, and only words the plan. */
+export function genderSaid(g: Gender): Said {
+  if (g === 'unsaid') return { head: 'No problem.', body: 'Your plan works just the same without it.' };
+  return { head: 'Got it.', body: 'It stays on this phone. I only use it to word your plan.' };
+}
+
+/** "Why does it matter to you?" (onboarding v3 board 11), asked. */
+export const WHY_ASKING: Said = { head: 'Why does it matter to you?', body: "Pick the closest. I'll keep it front and center on your plan." };
+
+const WHY_SAID: Record<Why, Said> = {
+  confident: { head: 'Confidence, then.', body: 'Every swap is one less label to second-guess.' },
+  event: { head: 'Something to aim for.', body: 'Your biggest swaps go first, so they count by then.' },
+  health: { head: 'In it for the long run.', body: "I'll keep your stack clean week after week." },
+  perform: { head: 'Better sessions, then.', body: "I'll check what fuels the work on every label." },
+  other: { head: 'Fair enough.', body: "Your reason, your plan. I'll keep it simple." },
+};
+
+/** "Why does it matter to you?" said back. */
+export function whySaid(w: Why): Said {
+  return WHY_SAID[w];
 }
 
 /** "How often do you train?" (board 4), said back: "3 to 5 a week." */
@@ -175,7 +206,9 @@ function everyChoice<T>(options: readonly T[]): T[][] {
  * Every line the mascot can say back on a question, whatever is picked: its bubble keeps the room
  * of the tallest, so the answers stay put as picks change.
  */
-export function everySaid(question: 'workouts' | 'weekly' | 'stopping' | 'take' | 'goal', today: Date): Said[] {
+export function everySaid(question: 'gender' | 'workouts' | 'weekly' | 'stopping' | 'take' | 'goal' | 'why', today: Date): Said[] {
+  if (question === 'gender') return GENDERS.map(genderSaid);
+  if (question === 'why') return WHYS.map(whySaid);
   const lines: (Said | null)[] =
     question === 'workouts'
       ? WORKOUTS.map(workoutsSaid)
@@ -210,7 +243,9 @@ export function buildingRows(a: Answers, catalogSize: number): BuildingRow[] {
     rows.push({ key: 'blockers', title: "What's stopping you", detail: up(blockers.map((b) => BLOCKER_COPY[b].short).join(', ')) });
   }
   rows.push({ key: 'swaps', title: 'Your swaps', detail: `Checking all ${catalogSize} products in the catalog` });
-  rows.push({ key: 'plan', title: 'Your plan', detail: 'Up next', now: 'Putting it together', done: 'Ready' });
+  // The why comes back as what the plan is built for (onboarding v3 board 14).
+  const built = a.why ? WHY_COPY[a.why].built : null;
+  rows.push({ key: 'plan', title: 'Your plan', detail: 'Up next', now: 'Putting it together', done: built ?? 'Ready' });
   return rows;
 }
 
@@ -221,8 +256,29 @@ export type PlanRow = { key: string; icon: IconName; color: 'good' | 'caution' |
 const BLOCKER_TONE: Record<Blocker, PlanRow['color']> = { labels: 'muted', compare: 'good', price: 'bad', trust: 'caution', time: 'muted' };
 
 /**
+ * The plan's hero (onboarding v3 board 15): the stack's Clean score today, a placeholder for a
+ * typical product of each kind with a swap (PLACEHOLDERS.planBeforeClean), never above the real
+ * estimate's own start, then the real score after every swap and its date. Null when nothing
+ * picked has a swap.
+ */
+export function planTarget(estimate: Pick<Estimate, 'path' | 'dates' | 'swaps'> | null): { before: number; after: number; by: string; swaps: string } | null {
+  if (!estimate || estimate.swaps.length === 0) return null;
+  const made = estimate.swaps.map((s) => PLACEHOLDERS.planBeforeClean[s.kind]);
+  const before = Math.min(Math.round(made.reduce((a, b) => a + b, 0) / made.length), estimate.path[0]);
+  const n = estimate.swaps.length;
+  return {
+    before,
+    after: estimate.path[estimate.path.length - 1],
+    by: shortDate(estimate.dates[estimate.dates.length - 1]),
+    swaps: n === 1 ? 'One swap, lined up first.' : `${numberWord(n)} swaps, the biggest first.`,
+  };
+}
+
+/**
  * "WHAT YOU TOLD ME, WHAT I'LL DO": each answer, with what stack does with it. The weekly target
- * leads, with what it adds up to in its first four weeks.
+ * leads, with what it adds up to in its first four weeks. Onboarding v3 board 15 keeps it short:
+ * what is in the stack shows only when the hero has no swaps to count, and of the worries only the
+ * first, the one answered with a real number when there is one.
  */
 export function planRows(a: Answers, estimate: Pick<Estimate, 'swaps' | 'saving'> | null, today: Date): PlanRow[] {
   const rows: PlanRow[] = [];
@@ -240,11 +296,14 @@ export function planRows(a: Answers, estimate: Pick<Estimate, 'swaps' | 'saving'
     );
   }
   if (a.workouts) {
+    // The gender words this row and nothing else: "Female, 3 to 5 workouts a week" (onboarding v3 board 15).
+    const gender = a.gender ? GENDER_COPY[a.gender].said : null;
+    const said = WORKOUT_COPY[a.workouts].said;
     rows.push({
       key: 'workouts',
       icon: 'dumbbell',
       color: 'good',
-      said: WORKOUT_COPY[a.workouts].said,
+      said: gender ? `${gender}, ${said}` : said,
       does: `Sized to ${trainingDaysAYear(a.workouts)} training days a year.`,
     });
   }
@@ -262,27 +321,17 @@ export function planRows(a: Answers, estimate: Pick<Estimate, 'swaps' | 'saving'
   );
   const kinds = inOrder(KIND_SAY_ORDER, a.kinds);
   const swaps = estimate?.swaps.length ?? 0;
-  rows.push(
-    kinds.length === 0
-      ? { key: 'kinds', icon: 'swaps', color: 'good', said: 'Nothing yet', does: "I'll start with your first scan." }
-      : {
-          key: 'kinds',
-          icon: 'swaps',
-          color: 'good',
-          said: up(joinWords(kinds.map((k) => KIND_NAME[k]))),
-          does:
-            swaps === 0
-              ? 'Scan each one and I line up its swaps.'
-              : swaps === 1
-                ? 'One swap lined up.'
-                : `${numberWord(swaps)} swaps lined up, the biggest first.`,
-        },
-  );
+  if (swaps === 0)
+    rows.push(
+      kinds.length === 0
+        ? { key: 'kinds', icon: 'swaps', color: 'good', said: 'Nothing yet', does: "I'll start with your first scan." }
+        : { key: 'kinds', icon: 'swaps', color: 'good', said: up(joinWords(kinds.map((k) => KIND_NAME[k]))), does: 'Scan each one and I line up its swaps.' },
+    );
   // A worry answered with a real number leads: "Clean stuff costs more" with what the swaps save.
   const saves = estimate !== null && estimate.saving >= 0.01;
   const blockers = inOrder(BLOCKERS, a.blockers);
   if (saves && blockers.includes('price')) blockers.sort((x, y) => Number(y === 'price') - Number(x === 'price'));
-  for (const b of blockers) {
+  for (const b of blockers.slice(0, 1)) {
     const c = BLOCKER_COPY[b];
     rows.push({
       key: b,
@@ -295,7 +344,23 @@ export function planRows(a: Answers, estimate: Pick<Estimate, 'swaps' | 'saving'
   return rows;
 }
 
+/**
+ * The plan's opening line (onboarding v3 board 15), the why said back: "You said you want to
+ * **feel more confident**. Here's how I get you there." Null with no why, or Something else.
+ */
+export function planWhy(why: Why | null): { before: string; bold: string; after: string } | null {
+  const want = why ? WHY_COPY[why].want : null;
+  if (!want) return null;
+  return { before: 'You said you want to ', bold: want, after: ". Here's how I get you there." };
+}
+
 // ---------------------------------------------------------------- 14. The result
+
+/**
+ * The goals in the order the result says them (onboarding v3 board 16): the most tangible first,
+ * looking leaner, building muscle, more energy, and feeling better last.
+ */
+export const RESULT_ORDER: readonly Goal[] = ['lean', 'muscle', 'energy', 'feel'];
 
 /** The headline in three parts, the middle one in Sage, and the line under it. */
 export type ResultText = { before: string; highlight: string; after: string; sub: string };
@@ -308,15 +373,18 @@ export function targetDate(today: Date): string {
   return `${MONTH_NAMES[d.getMonth()]} ${d.getDate()}`;
 }
 
+/** How the result says a second goal, by the same date: "Building muscle by March 8, too". */
+const SECOND: Record<Goal, string> = { lean: 'Looking leaner', muscle: 'Building muscle', energy: 'More energy to train', feel: 'Feeling better' };
+
 /**
- * The line under the result's headline that counts the weekly target to the target date: "60
- * labels read by then, at 5 a week". The weeks are the target date's, a placeholder; the rest is
- * the person's own pick. Null when the target was never asked.
+ * The second goal picked, in RESULT_ORDER, under the headline (onboarding v3 board 16), with its
+ * own icon and line from "What are you after?". Null when one goal or none was picked.
  */
-export function resultLabels(weekly: WeeklyTarget | null): string | null {
-  if (weekly === null) return null;
-  if (weekly === 'all') return 'Every label you buy, read by then';
-  return `${weekly * PLACEHOLDERS.resultTargetWeeks} labels read by then, at ${weekly} a week`;
+export function resultSecond(goals: readonly Goal[], today: Date): { icon: IconName; color: string; title: string; detail: string } | null {
+  const second = RESULT_ORDER.filter((g) => goals.includes(g))[1];
+  if (!second) return null;
+  const c = GOAL_COPY[second];
+  return { icon: c.icon, color: c.color, title: `${SECOND[second]} by ${targetDate(today)}, too`, detail: `${c.detail}.` };
 }
 
 function swapCount(n: number, rest: string): string {
@@ -324,12 +392,13 @@ function swapCount(n: number, rest: string): string {
 }
 
 /**
- * For the first goal picked, in list order, how they will look or feel by the target date. With
- * no goal, the stack's own Clean target and date, which are real. No grams, pounds or bodies.
+ * For the first goal picked, most tangible first (RESULT_ORDER), how they will look or feel by the
+ * target date. With no goal, the stack's own Clean target and date, which are real. No grams,
+ * pounds or bodies.
  */
 export function resultText(goals: readonly Goal[], estimate: Pick<Estimate, 'path' | 'dates' | 'swaps'> | null, today: Date): ResultText {
   const date = targetDate(today);
-  const first = GOALS.find((g) => goals.includes(g));
+  const first = RESULT_ORDER.find((g) => goals.includes(g));
   const n = estimate?.swaps.length ?? 0;
   const tail = ' is a realistic target.';
   switch (first) {

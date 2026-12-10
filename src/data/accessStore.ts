@@ -3,7 +3,22 @@
  * last subscription status the store gave, so the right first screen shows at once, even offline.
  * The store's own answer always wins once it arrives.
  */
-import { isBlocker, isGoal, isKind, isWeeklyTarget, isWorkouts, type Blocker, type Goal, type Kind, type WeeklyTarget, type Workouts } from '../core/onboarding';
+import {
+  isBlocker,
+  isGender,
+  isGoal,
+  isKind,
+  isWeeklyTarget,
+  isWhy,
+  isWorkouts,
+  type Blocker,
+  type Gender,
+  type Goal,
+  type Kind,
+  type WeeklyTarget,
+  type Why,
+  type Workouts,
+} from '../core/onboarding';
 import type { Entitlement } from '../core/plans';
 import { NO_ENTITLEMENT } from '../core/plans';
 import { KEYS, readJson, writeJson } from './storage';
@@ -20,6 +35,10 @@ export type SavedAccess = {
   weekly: WeeklyTarget | null;
   /** "What's stopping you?" answers. */
   blockers: Blocker[];
+  /** "Which fits you?": null until answered. On this phone only: never backed up or sent. */
+  gender: Gender | null;
+  /** "Why does it matter to you?": null until answered. On this phone only, like the gender. */
+  why: Why | null;
   /** The store's last answer, and when it gave it. */
   entitlement: Entitlement;
   checkedAt: number | null;
@@ -44,6 +63,8 @@ export const FRESH: SavedAccess = {
   workouts: null,
   weekly: null,
   blockers: [],
+  gender: null,
+  why: null,
   entitlement: NO_ENTITLEMENT,
   checkedAt: null,
   lastActive: null,
@@ -102,6 +123,8 @@ export function parseSavedAccess(raw: unknown): SavedAccess {
     workouts: isWorkouts(s.workouts) ? s.workouts : null,
     weekly: isWeeklyTarget(s.weekly) ? s.weekly : null,
     blockers,
+    gender: isGender(s.gender) ? s.gender : null,
+    why: isWhy(s.why) ? s.why : null,
     entitlement: entitlementFrom(s.entitlement),
     checkedAt: typeof s.checkedAt === 'number' ? s.checkedAt : null,
     lastActive: lastActive?.active ? lastActive : null,

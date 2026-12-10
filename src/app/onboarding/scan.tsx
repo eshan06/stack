@@ -1,7 +1,7 @@
 /**
  * Onboarding, "Here's what a scan shows" (approved M6 board 2, onboarding v2 board 2): one real
- * bar, scored by the engine and rules in use right now, with its three biggest deductions, before
- * any question. The mascot side-eyes it.
+ * bar, scored by the engine and rules in use right now, with its three biggest deductions, after
+ * the gender (onboarding v3 board 3) and before the other questions. The mascot side-eyes it.
  */
 import { LinearGradient } from 'expo-linear-gradient';
 import { useMemo } from 'react';
