@@ -1,7 +1,9 @@
 /**
  * Opens a product the scan log kept on its result screen, as if it had just been looked up:
  * the result screens read the product from memory, so it is put back there first. Nothing is
- * logged, so opening a product from the stack or Scan history never counts as a scan.
+ * logged, so opening a product from the stack or Scan history never counts as a scan. A food
+ * saved before rules 1.3 that cannot be scored without per-100 g values is looked up again
+ * first (refreshSaved.ts).
  */
 import { useCallback } from 'react';
 
@@ -13,7 +15,9 @@ import type { SupplementLabel } from '../../core/supplement';
 import type { SupplementSource } from '../../data/api';
 import { PHOTO_KEY, useAppState } from '../../data/AppState';
 import type { LoggedProduct } from '../../data/logView';
+import { needsRefresh, refreshOne } from '../../data/refreshSaved';
 import type { ProductRow } from '../../data/scanLog';
+import { scanLog } from '../../data/scanLogStore';
 import { nav } from '../../ui/nav';
 
 const PUBLIC_DOMAIN = { license: 'Public domain (CC0 1.0)', licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' };
@@ -43,19 +47,26 @@ export function storedSupplementSource(row: ProductRow): SupplementSource {
 }
 
 /** Puts a logged product back in memory, as the result and swaps screens read it; resolves its key. */
-function useRestore(): (product: LoggedProduct) => string {
-  const { remember, rememberSupplement } = useAppState();
+function useRestore(): (product: LoggedProduct) => Promise<string> {
+  const { remember, rememberSupplement, rules } = useAppState();
   return useCallback(
-    (p: LoggedProduct) => {
+    async (p: LoggedProduct) => {
       if (p.mode === 'food') {
-        remember({ product: p.row.data as Product, source: storedFoodSource(p.row), at: Date.now() });
+        let product = p.row.data as Product;
+        let source = storedFoodSource(p.row);
+        if (needsRefresh(p.row, rules)) {
+          const log = await scanLog();
+          const got = log ? await refreshOne(log, p.code).catch(() => null) : null;
+          if (got && got !== 'stop') ({ product, source } = got);
+        }
+        remember({ product, source, at: Date.now() });
         return p.code;
       }
       const key = p.code || PHOTO_KEY;
       rememberSupplement({ key, label: p.row.data as SupplementLabel, source: storedSupplementSource(p.row), at: Date.now(), own: p.row.source === 'label-photo' });
       return key;
     },
-    [remember, rememberSupplement],
+    [remember, rememberSupplement, rules],
   );
 }
 
@@ -64,9 +75,10 @@ export function useOpenProduct(): (product: LoggedProduct) => void {
   const restore = useRestore();
   return useCallback(
     (p: LoggedProduct) => {
-      const key = restore(p);
-      if (p.mode === 'food') nav.push({ pathname: '/result/[code]', params: { code: key } });
-      else nav.push({ pathname: '/supplement/[key]', params: { key } });
+      void restore(p).then((key) => {
+        if (p.mode === 'food') nav.push({ pathname: '/result/[code]', params: { code: key } });
+        else nav.push({ pathname: '/supplement/[key]', params: { key } });
+      });
     },
     [restore],
   );
@@ -77,8 +89,7 @@ export function useOpenSwaps(): (product: LoggedProduct) => void {
   const restore = useRestore();
   return useCallback(
     (p: LoggedProduct) => {
-      const key = restore(p);
-      nav.push({ pathname: '/swaps/[key]', params: { key, kind: p.mode } });
+      void restore(p).then((key) => nav.push({ pathname: '/swaps/[key]', params: { key, kind: p.mode } }));
     },
     [restore],
   );

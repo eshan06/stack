@@ -1,21 +1,24 @@
 /**
  * Not found yet (approved designs M2 3 and M3 2). The same layout explains the rarer outcomes:
- * a record without protein and calories, and numbers that cannot both be right. In Supplement
- * mode it offers to read the label from two photos instead of the tips. Failed lookups
- * (offline, down, busy) stay on Scan instead.
+ * a record without protein and calories, numbers that cannot both be right, and a record
+ * without the label lines its score needs. In Supplement mode it offers to read the label from
+ * two photos instead of the tips. Failed lookups (offline, down, busy) stay on Scan instead.
  */
 import { useLocalSearchParams } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatBarcode, normalizeBarcode } from '../../core/barcode';
+import type { FoodKind } from '../../core/product';
+import { readKind, readMissing, type Missing } from '../../features/scan/missing';
+import { missingList, per100 } from '../../ui/copy';
 import { Card, IconButton, PillButton, Row, RowText, SectionLabel, TintIcon } from '../../ui/components';
 import type { IconName } from '../../ui/Icon';
 import { Mascot } from '../../ui/Mascot';
 import { colors, fonts, layout, type } from '../../ui/theme';
 import { nav } from '../../ui/nav';
 
-export type MissReason = 'not-found' | 'incomplete' | 'unscorable';
+export type MissReason = 'not-found' | 'incomplete' | 'unscorable' | 'missing-data';
 
 const TIPS: { icon: IconName; title: string; detail: string }[] = [
   { icon: 'box', title: 'Scanned the box?', detail: 'Multipacks often carry their own code. Try a single bar.' },
@@ -28,7 +31,13 @@ const PHOTO_STEPS = [
   { title: 'You check what I read', detail: "Others see it once a second photo matches" },
 ];
 
-function messageFor(why: MissReason, source: string | undefined, supplement: boolean): { title: string; body: string; tips: boolean } {
+function messageFor(
+  why: MissReason,
+  source: string | undefined,
+  supplement: boolean,
+  missing: Missing,
+  kind: FoodKind,
+): { title: string; body: string; tips: boolean } {
   if (supplement) {
     return why === 'incomplete'
       ? {
@@ -55,6 +64,12 @@ function messageFor(why: MissReason, source: string | undefined, supplement: boo
         body: "The protein and calories on file can't both be right, so I won't score it.",
         tips: false,
       };
+    case 'missing-data':
+      return {
+        title: 'Not enough label data.',
+        body: `${source ?? 'The database'} has this barcode, but not its ${missing === 'label' ? 'sugar, fat, sodium or ingredients' : `${missingList(missing)} ${per100(kind)}`}, so I won't guess a score.`,
+        tips: false,
+      };
     default:
       return {
         title: 'Never seen this one.',
@@ -66,10 +81,17 @@ function messageFor(why: MissReason, source: string | undefined, supplement: boo
 
 export default function NotFoundScreen() {
   const insets = useSafeAreaInsets();
-  const { code, why, source, mode } = useLocalSearchParams<{ code: string; why?: MissReason; source?: string; mode?: string }>();
+  const { code, why, source, mode, missing, kind } = useLocalSearchParams<{
+    code: string;
+    why?: MissReason;
+    source?: string;
+    mode?: string;
+    missing?: string;
+    kind?: string;
+  }>();
   const barcode = normalizeBarcode(code);
   const supplement = mode === 'supplement';
-  const message = messageFor(why ?? 'not-found', source, supplement);
+  const message = messageFor(why ?? 'not-found', source, supplement, readMissing(missing), readKind(kind));
 
   return (
     <View style={styles.screen} testID="not-found">
@@ -89,10 +111,12 @@ export default function NotFoundScreen() {
         </View>
 
         <View style={styles.copy}>
-          <Text style={[type.screenTitle, styles.center]} accessibilityRole="header">
+          <Text style={[type.screenTitle, styles.center]} accessibilityRole="header" lineBreakStrategyIOS="push-out">
             {message.title}
           </Text>
-          <Text style={[type.body, styles.center, styles.lede]}>{message.body}</Text>
+          <Text style={[type.body, styles.center, styles.lede]} lineBreakStrategyIOS="push-out">
+            {message.body}
+          </Text>
         </View>
 
         {barcode ? (

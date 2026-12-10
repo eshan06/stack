@@ -9,7 +9,7 @@
  *   3-weeks        three weeks, the first one thin (hollow point)
  *   20-weeks       twenty weeks with a gap, a swap and stack changes
  *   swap-day       a bar scanned the day before today and swapped today: Home's strip counts the swap on the scan's day
- *   method-change  the 20 weeks, with rules v1.2 first seen five days ago: a tick on Gains
+ *   method-change  the 20 weeks, with the current rules first seen five days ago: a tick on each score they moved
  *   store          the App Store screenshots' 12 weeks, made-up brands only (src/data/storeWorld.ts)
  */
 import { catalogProduct, catalogSupplement, type Catalog, type CatalogEntry } from '../core/catalog';
@@ -190,7 +190,8 @@ export function seedPlan(name: SeedName, ctx: Ctx): SeedEvent[] {
 
   const weeks = name === '3-weeks' ? 3 : 20;
   const first = addDays(thisWeek, -7 * (weeks - 1));
-  // The method change: v1.2 first seen five days ago; everything before was scanned under v1.1.
+  // The method change: the current rules first seen five days ago; everything before was scanned
+  // under the version before them.
   const change = name === 'method-change' ? at(addDays(today, -5), 9, 30, ctx.offset) : null;
   const older = ctx.rules.changes.find((c) => c.version !== latest)?.version ?? latest;
   const versionAt = (when: number) => (change !== null && when < change ? older : latest);

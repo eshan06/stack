@@ -53,6 +53,10 @@ describe('parseFdcFood', () => {
         sugarAlcoholG: null,
         ingredients: expect.stringContaining('ULTRAFILTERED WHEY PROTEIN CONCENTRATE'),
         source: 'usda',
+        servingG: 39,
+        // Kept per 100 g as the record stores them, for the everyday score.
+        per100g: { kcal: 410, sugarsG: 5.13, satFatG: 3.85, fatG: 6.41, carbsG: 20.5, sodiumMg: 256, fiberG: 0, proteinG: 64.1 },
+        kind: 'food',
       },
     });
   });

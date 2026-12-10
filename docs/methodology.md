@@ -1,6 +1,6 @@
 # How stack scores
 
-Method v1.2 (rules 1.2.0), updated Dec 7, 2026.
+Method v1.3 (rules 1.3.0), updated Dec 9, 2026.
 
 <!-- Generated from rules/rules.json by src/core/methodology.ts. Edit those, then run: npm run docs:methodology -->
 
@@ -59,11 +59,16 @@ Sources:
 - [Burd et al.: Food-first protein for recovery](https://pmc.ncbi.nlm.nih.gov/articles/PMC6445816/), Sports Med, 2019
 - [ISSN position stand: protein and exercise](https://pubmed.ncbi.nlm.nih.gov/28642676/), Jäger et al., 2017
 
-## Clean: starts at 100
+## Clean: protein foods
+
+A product with at least 5 g of protein per 100 kcal, where Gains starts to give credit, is a protein food.
+It starts at 100 and loses points for sugar, fat and sodium per serving.
+The dye, Red No. 3, titanium dioxide and sweetener rules count for every food.
 
 ### Added sugars (C1): −25
 
-FDA's proposed package-front cut-offs rate added sugars as low at 2.5 g or less a serving and high at 10 g or more.
+For protein foods, FDA's proposed package-front cut-offs rate added sugars as low at 2.5 g or less a serving and high at 10 g or more.
+If the label has no added-sugar line, total sugars count instead.
 The US Dietary Guidelines recommend limiting added sugars.
 We deduct 10 for medium and 25 for high.
 
@@ -78,7 +83,7 @@ Sources:
 
 ### Saturated fat (C2): −15
 
-FDA's proposed package-front cut-offs rate saturated fat as low at 1 g or less a serving and high at 4 g or more.
+For protein foods, FDA's proposed package-front cut-offs rate saturated fat as low at 1 g or less a serving and high at 4 g or more.
 The American Heart Association advises choosing unsaturated fats in its place.
 Palm and coconut oils count only through this number.
 We deduct 5 for medium and 15 for high.
@@ -95,7 +100,7 @@ Sources:
 
 ### Sodium (C3): −10
 
-FDA's proposed package-front cut-offs rate sodium as low at 115 mg or less a serving and high at 460 mg or more.
+For protein foods, FDA's proposed package-front cut-offs rate sodium as low at 115 mg or less a serving and high at 460 mg or more.
 We deduct 3 for medium and 10 for high.
 
 Evidence: **Strong**.
@@ -124,8 +129,7 @@ Sources:
 
 ### Red No. 3 (C5): −20
 
-FDA revoked the authorization of Red No.
-3 in food; food use ends after Jan 15, 2027.
+FDA revoked the authorization of Red No. 3 in food; food use ends after Jan 15, 2027.
 FDA says the reason, a finding in male rats, does not apply to people.
 We rate it as a regulatory fact and deduct 20.
 
@@ -167,6 +171,35 @@ Sources:
 - [WHO: non-sugar sweeteners](https://www.who.int/news/item/15-05-2023-who-advises-not-to-use-non-sugar-sweeteners-for-weight-control-in-newly-released-guideline), Guideline, May 15, 2023
 - [US Dietary Guidelines 2025-2030](https://www.realfood.gov/documents/DGA.pdf), Jan 6, 2026
 - [FDA: sweeteners in food](https://www.fda.gov/food/food-additives-petitions/aspartame-and-other-sweeteners-food), Updated Feb 27, 2025
+
+## Clean: everyday foods
+
+Everything else, from chips to soda, is scored per 100 g, or 100 mL for a drink, so a small serving cannot hide a dense food.
+
+### Everyday foods (E1): 0 to 100
+
+A product with less than 5 g of protein per 100 kcal is an everyday food, not a protein food.
+It is scored per 100 g, or per 100 mL for a drink, so a small serving can't hide a dense food.
+We use the published Nutri-Score 2023 formula: points for calories, sugars, saturated fat and salt, minus points for fiber, protein, and fruit, vegetables and legumes.
+Drinks, and fats, oils, nuts and seeds, use the formula's own versions, and a drink with sweeteners gets its 4 points for them.
+Fruit and vegetables count only for a product that is one of them, or 100% juice, since labels rarely print the share.
+The points are placed on 0 to 100 so the formula's two best grades land at 80 to 100, its middle grade at 50 to 79 and its two worst under 50.
+The dye, Red No. 3, titanium dioxide and sweetener rules then take their points off, as for every food.
+If the record has no calories, sugars, saturated fat or sodium, we say so instead of scoring it.
+On the result, sugars, saturated fat and salt are called low, medium or high by the UK's front-of-pack cut-offs, and calories by the formula's energy points.
+Nutri-Score is a registered trademark of Santé publique France.
+We use its published formula only: stack is not affiliated with Santé publique France and does not show the Nutri-Score logo or grades.
+
+Evidence: **Moderate**.
+Designed by public health researchers, run by seven European governments and tested in many studies.
+Critics say it can rate some processed foods too well.
+
+Sources:
+
+- [Nutri-Score: Questions and answers](https://www.ral.de/app/uploads/2024/12/nutri-score-faq.pdf), Approved by Santé publique France, Mar 17, 2025
+- [Santé publique France: Nutri-Score regulation of use](https://www.santepubliquefrance.fr/media/files/02-determinants-de-sante/nutrition-et-activite-physique/nutri-score/reglement-usage-en), Terms of use
+- [Open Food Facts: Nutri-Score 2023 code](https://github.com/openfoodfacts/openfoodfacts-server/blob/main/lib/ProductOpener/Nutriscore.pm), Open source
+- [UK: Front of pack nutrition labelling guidance](https://www.gov.uk/government/publications/front-of-pack-nutrition-labelling-guidance), Department of Health and Social Care, 2016
 
 ## Your avoid list
 
@@ -378,6 +411,10 @@ Averages round half up.
 
 ## Changes
 
+- **1.3.0**, Dec 9, 2026: Clean scores two kinds of food.
+  Protein foods, with at least 5 g of protein per 100 kcal, keep the per-serving rules, and use total sugars when a label has no added-sugar line.
+  Everyday foods, such as snacks, candy and drinks, are scored per 100 g with the published Nutri-Score 2023 formula, then lose the same additive points.
+  A food with no protein gets Gains 0 instead of an error, and a food whose record lacks calories, sugars, saturated fat or sodium says so instead of getting a score.
 - **1.2.0**, Dec 7, 2026: Ultra-filtered milk, the base of shakes such as Slate and Fairlife, counts as milk protein.
   A shake whose label lists it now gets a Gains score instead of none.
 - **1.1.0**, Dec 6, 2026: Supplement safety checks: testing seal, heavy metals, proprietary blend, caffeine and banned stimulants.

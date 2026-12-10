@@ -196,6 +196,10 @@ export function parseDsldLabel(code: string, label: DsldLabel): DsldParseOutcome
   const serving = dsldServing(label);
   const form = (label.physicalState?.langualCodeDescription ?? '').toLowerCase();
   const round = (v: number | null, f: (n: number) => number) => (v === null ? null : f(v));
+  const g = serving.grams;
+  const per100 = (v: number | null) => (v === null || g === null || g <= 0 ? null : (v * 100) / g);
+  const satFat = amount(label, named('saturated fat'), 'g');
+  const sodium = amount(label, named('sodium'), 'mg');
 
   return {
     kind: 'product',
@@ -208,11 +212,27 @@ export function parseDsldLabel(code: string, label: DsldLabel): DsldParseOutcome
       proteinG: labelRound.grams(protein),
       kcal: labelRound.kcal(kcal),
       addedSugarG: round(amount(label, named('added sugars', 'includes added sugars'), 'g'), labelRound.grams),
-      satFatG: round(amount(label, named('saturated fat'), 'g'), labelRound.fat),
-      sodiumMg: round(amount(label, named('sodium'), 'mg'), labelRound.sodium),
+      satFatG: round(satFat, labelRound.fat),
+      sodiumMg: round(sodium, labelRound.sodium),
       sugarAlcoholG: round(amount(label, named('sugar alcohol', 'sugar alcohols'), 'g'), labelRound.grams),
       ingredients: foodIngredients(label),
       source: 'dsld',
+      servingG: g,
+      // A Supplement Facts label is per serving; per 100 g needs the serving's weight.
+      per100g:
+        g === null
+          ? null
+          : {
+              kcal: per100(kcal),
+              sugarsG: per100(amount(label, named('total sugars', 'sugars', 'sugar'), 'g')),
+              satFatG: per100(satFat),
+              fatG: per100(amount(label, named('total fat', 'fat'), 'g')),
+              carbsG: per100(amount(label, named('total carbohydrate', 'total carbohydrates', 'carbohydrate', 'carbohydrates'), 'g')),
+              sodiumMg: per100(sodium),
+              fiberG: per100(amount(label, named('dietary fiber', 'total dietary fiber', 'fiber'), 'g')),
+              proteinG: per100(protein),
+            },
+      kind: /liquid/.test(form) ? 'beverage' : 'food',
     },
   };
 }

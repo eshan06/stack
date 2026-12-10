@@ -31,6 +31,7 @@ import { BUNDLED_RULES, loadRules, refreshRules, type ActiveRules } from './rule
 import { deleteEverything } from './deleteData';
 import { deletePhotos } from '../features/label/photos';
 import { deleteScanLogFile, scanLog } from './scanLogStore';
+import { refreshSavedProducts } from './refreshSaved';
 
 type AppState = {
   ready: boolean;
@@ -121,6 +122,18 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       if (freshCatalog && !cancelled) setActiveCatalog(freshCatalog);
       const log = await scanLog();
       await log?.rulesSeen((fresh ?? rules).rules.version);
+      // Foods saved before rules 1.3 get their per-100 g values; recent lookups take the new copy.
+      if (log && !cancelled) {
+        await refreshSavedProducts(log, (fresh ?? rules).rules, ({ product, source }) => {
+          if (cancelled) return;
+          setRecent((list) => {
+            if (!list.some((r) => r.product.code === product.code)) return list;
+            const next = list.map((r) => (r.product.code === product.code ? { ...r, product, source } : r));
+            void saveRecent(next);
+            return next;
+          });
+        }).catch((e: unknown) => console.warn('saved products not refreshed', e));
+      }
     })();
     return () => {
       cancelled = true;

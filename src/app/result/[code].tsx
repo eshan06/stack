@@ -2,6 +2,7 @@
  * Result (approved designs 2a and 2b): the Clean score is the headline, the Gains score sits
  * in the card under it, then what costs points ("The catch") and what is good. With an avoid
  * list on, the headline is the user's own Clean score and a chip shows the standard one.
+ * An everyday food's catch and good describe it per 100 g (the rules 1.3 review's mock).
  * Every row opens its explanation.
  */
 import { LinearGradient } from 'expo-linear-gradient';
@@ -10,7 +11,7 @@ import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { isPersonal, type CleanFinding } from '../../core/clean';
+import { isPersonal, type CleanFinding, type CleanResult } from '../../core/clean';
 import { proteinFormOf, swapCategoryFor } from '../../core/swaps';
 import { useLeaveResult } from '../../features/result/leave';
 import { useScoredProduct } from '../../features/result/useProduct';
@@ -22,12 +23,16 @@ import {
   amount,
   capFlag,
   CLEAN_VERDICT,
+  everydayNote,
+  everydayNutrients,
   findingLine,
   GAINS_CHIP,
   gainsLine,
   gapsLine,
+  grams,
   isCollagenLed,
   MINUS,
+  per100,
   perServing,
   productTitle,
   qualityNote,
@@ -75,6 +80,30 @@ function ResultRow({ row, first }: { row: RowSpec; first: boolean }) {
   );
 }
 
+/**
+ * An everyday food's calories, sugar, saturated fat and salt, per 100 g: the medium and high
+ * ones for the catch, high first. The good is low sugar and low salt, then fiber and protein
+ * when the formula counts them.
+ */
+function everydayRows(clean: CleanResult, onPress: () => void): { catches: RowSpec[]; goods: RowSpec[] } {
+  const e = clean.everyday!;
+  const lines = everydayNutrients(e);
+  const rank = { high: 0, medium: 1, low: 2 } as const;
+  const catches = lines
+    .filter((l) => l.level !== 'low')
+    .sort((a, b) => rank[a.level] - rank[b.level])
+    .map((l) => ({ key: l.key, color: l.level === 'high' ? colors.bad : colors.caution, title: l.title, detail: l.detail, onPress }));
+  const goods: RowSpec[] = lines
+    .filter((l) => l.level === 'low' && (l.key === 'sugarsG' || l.key === 'saltG'))
+    .map((l) => ({ key: l.key, color: colors.good, title: l.title, detail: l.detail, onPress }));
+  const unit = per100(e.kind);
+  if (e.points.fiber > 0) goods.push({ key: 'fiber', color: colors.good, title: 'Fiber', detail: `${grams(e.per100.fiberG)} ${unit}`, onPress });
+  if (e.points.proteinCounts && e.points.protein > 0) {
+    goods.push({ key: 'protein', color: colors.good, title: 'Protein', detail: `${grams(e.per100.proteinG)} ${unit}`, onPress });
+  }
+  return { catches, goods };
+}
+
 function RowCard({ rows }: { rows: RowSpec[] }) {
   return (
     <Card style={styles.card}>
@@ -113,8 +142,12 @@ export default function ResultScreen() {
     nav.push({ pathname: '/rule/[id]', params: { id: f.rule.id, code: product.code } });
   const find = (id: string) => clean.findings.find((f) => f.rule.id === id);
 
-  // The catch: what takes points off this user's score, biggest first, then notes.
-  const catches: RowSpec[] = clean.findings
+  const everyday = clean.everyday ? everydayRows(clean, () => openHow('clean')) : null;
+
+  // The catch: an everyday food's nutrition, then what takes points off this user's score,
+  // biggest first, then notes.
+  const catches: RowSpec[] = everyday ? [...everyday.catches] : [];
+  const deducted: RowSpec[] = clean.findings
     .filter((f) => f.status === 'deducts' && f.yourPoints > 0)
     .sort((a, b) => b.yourPoints - a.yourPoints)
     .map((f) => ({
@@ -126,6 +159,7 @@ export default function ResultScreen() {
       mine: f.standardPoints === 0,
       onPress: () => openFlag(f),
     }));
+  catches.push(...deducted);
   const cap = capFlag(gains);
   if (cap)
     catches.push({
@@ -145,39 +179,42 @@ export default function ResultScreen() {
     });
   }
 
-  // The good: the protein, and low sugar and salt.
-  const goods: RowSpec[] = [];
+  // The good: the protein, and low sugar and salt; for an everyday food, what is low per 100 g.
+  const goods: RowSpec[] = everyday ? everyday.goods : [];
   const main = gains.sources[0];
-  goods.push({
-    key: 'protein',
-    color: isCollagenLed(gains)
-      ? colors.bad
-      : gains.quality >= 0.9
-        ? colors.good
-        : gains.quality >= 0.5
-          ? colors.caution
-          : colors.bad,
-    title: sourcesTitle(gains.sources),
-    detail: qualityNote(gains.quality, !!main),
-    onPress: () => openHow('gains'),
-  });
+  if (!everyday) {
+    goods.push({
+      key: 'protein',
+      color: isCollagenLed(gains)
+        ? colors.bad
+        : gains.quality >= 0.9
+          ? colors.good
+          : gains.quality >= 0.5
+            ? colors.caution
+            : colors.bad,
+      title: sourcesTitle(gains.sources),
+      detail: qualityNote(gains.quality, !!main),
+      onPress: () => openHow('gains'),
+    });
+  }
   const sugar = find('C1');
   const sodium = find('C3');
   const sugarLow = sugar?.level === 'low' && sugar.amount !== undefined;
   const sodiumLow = sodium?.level === 'low' && sodium.amount !== undefined;
+  const sugars = sugar?.totalSugars ? 'total sugars' : 'added sugars';
   if (sugarLow && sodiumLow) {
     goods.push({
       key: 'low',
       color: colors.good,
       title: 'Low sugar and salt',
-      detail: `${amount(sugar.amount!, 'g')} added sugars, ${amount(sodium.amount!, 'mg')} sodium`,
+      detail: `${amount(sugar.amount!, 'g')} ${sugars}, ${amount(sodium.amount!, 'mg')} sodium`,
       onPress: () => openHow('clean'),
     });
   } else if (sugarLow) {
     goods.push({
       key: 'low',
       color: colors.good,
-      title: 'Low added sugars',
+      title: sugar.totalSugars ? 'Low sugar' : 'Low added sugars',
       detail: `${amount(sugar.amount!, 'g')} ${perServing(product.category)}`,
       onPress: () => openHow('clean'),
     });
@@ -254,7 +291,7 @@ export default function ResultScreen() {
         <View style={styles.body}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Gains score ${gains.score} out of 100. ${gainsLine(gains, product.proteinG)}`}
+            accessibilityLabel={`Gains score ${gains.score} out of 100. ${gainsLine(gains, product.proteinG, clean.track === 'protein')}`}
             onPress={() => openHow('gains')}
             testID="gains-card"
             style={({ pressed }) => [styles.gainsCard, pressed && { opacity: 0.7 }]}
@@ -264,7 +301,7 @@ export default function ResultScreen() {
               <Text style={styles.gainsTitle} testID="gains-score">
                 Gains {gains.score}
               </Text>
-              <Text style={type.secondary}>{gainsLine(gains, product.proteinG)}</Text>
+              <Text style={type.secondary}>{gainsLine(gains, product.proteinG, clean.track === 'protein')}</Text>
             </View>
             <View style={[styles.gainsChip, { backgroundColor: tint(gainsColor, 0.14) }]}>
               <Text style={[styles.chipText, { color: gainsColor }]}>{GAINS_CHIP[gains.band]}</Text>
@@ -289,9 +326,23 @@ export default function ResultScreen() {
           )}
 
           <Text style={[type.label, styles.section]}>THE GOOD</Text>
-          <RowCard rows={goods} />
+          {goods.length > 0 ? (
+            <RowCard rows={goods} />
+          ) : (
+            <Card style={styles.card}>
+              <PressRow first height={58} onPress={() => openHow('clean')}>
+                <Dot color={colors.muted} />
+                <View style={styles.rowText}>
+                  <Text style={type.rowTitle}>Nothing stands out</Text>
+                  <Text style={type.secondary}>Not low in sugar or salt, and little fiber</Text>
+                </View>
+                <Chevron />
+              </PressRow>
+            </Card>
+          )}
 
           <View style={styles.notes}>
+            {clean.everyday ? <Text style={[type.secondary, styles.note]}>{everydayNote(clean.everyday.kind)}</Text> : null}
             {gaps ? <Text style={[type.secondary, styles.note]}>{gaps}</Text> : null}
             {source.attribution ? (
               <Pressable

@@ -257,6 +257,28 @@ export function makeScanLog(db: LogDb, nowOrOptions: (() => number) | LogOptions
         });
       }),
 
+    /**
+     * Replaces a stored product with a newer copy of it, without logging a scan. Resolves false,
+     * and stores nothing, when the log has no product under that barcode and mode.
+     */
+    updateProduct: (product: ProductEntry): Promise<boolean> =>
+      writing(async () => {
+        const stored = await db.all<{ n: number }>('SELECT COUNT(*) AS n FROM products WHERE code = ? AND mode = ?', product.code, product.mode);
+        if (stored[0].n === 0) return false;
+        await db.run(
+          'UPDATE products SET name = ?, brand = ?, source = ?, data_json = ?, saved_at = ?, source_json = ? WHERE code = ? AND mode = ?',
+          product.name,
+          product.brand,
+          product.source,
+          JSON.stringify(product.data),
+          now(),
+          product.sourceInfo === undefined ? null : JSON.stringify(product.sourceInfo),
+          product.code,
+          product.mode,
+        );
+        return true;
+      }),
+
     rulesSeen: (version: string): Promise<void> =>
       inTurn(() => db.run('INSERT INTO rules_seen (version, first_seen_at) VALUES (?, ?) ON CONFLICT (version) DO NOTHING', version, now())),
 

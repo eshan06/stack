@@ -28,3 +28,6 @@ appId: app.stackscan.stack
     timeout: 20000
 - assertNotVisible:
     id: seed-failed
+# The link swaps Home for a fresh one with a fade; a tap during the fade can land on the
+# outgoing screen and do nothing, so let it finish.
+- waitForAnimationToEnd

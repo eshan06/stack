@@ -71,8 +71,11 @@ export default function RuleDetail() {
   const points = finding ? finding.yourPoints : 0;
   const color = !finding ? colors.muted : points >= 10 ? colors.bad : points > 0 ? colors.caution : colors.muted;
   const productWord = scored?.product.category === 'bar' ? 'this bar' : 'this product';
+  const everyday = id === rules.clean.everyday.id ? scored?.clean.everyday : null;
   let sub: string;
-  if (finding && (finding.status === 'deducts' || finding.status === 'info')) {
+  if (everyday) {
+    sub = `On ${productWord}: ${everyday.points.total} formula points, ${everyday.base} on 0 to 100`;
+  } else if (finding && (finding.status === 'deducts' || finding.status === 'info')) {
     // Ingredient names are written to read mid-sentence ("sucralose", "Red 40").
     sub =
       finding.found.length > 0

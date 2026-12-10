@@ -85,7 +85,7 @@ describe('GET /v1/candidates', () => {
       bar('1001'),
       bar('1002', { addedSugarG: 8 }),
       bar('1003', { addedSugarG: 30, satFatG: 12, ingredients: 'Whey protein isolate, sugar, palm oil, red 40, sucralose, maltitol' }),
-      bar('1004', { proteinG: 5 }),
+      bar('1004', { proteinG: 10 }), // still a protein food (5 g per 100 kcal), with less Gains
       bar('1005', { ingredients: 'Pea protein, almonds' }),
     ]);
     const gains = (code: string) => rows.find((r) => r.code === code)!.gains!;

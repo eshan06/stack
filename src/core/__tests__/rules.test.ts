@@ -10,9 +10,9 @@ describe('rules/rules.json', () => {
     expect(parsed.ok ? [] : parsed.errors).toEqual([]);
   });
 
-  it('is version 1.2, method v1.2', () => {
-    expect(RULES.version).toMatch(/^1\.2\.\d+$/);
-    expect(methodVersion(RULES)).toBe('1.2');
+  it('is version 1.3, method v1.3', () => {
+    expect(RULES.version).toMatch(/^1\.3\.\d+$/);
+    expect(methodVersion(RULES)).toBe('1.3');
   });
 
   it('holds the default Clean rules C1 to C7 and the avoid-list rules C8 to C11, and nothing else', () => {
@@ -172,6 +172,51 @@ describe('parseRules refuses what the app cannot use', () => {
     const broken = clone(rulesJson) as { clean: { rules: { applies: string; avoid?: unknown }[] } };
     delete broken.clean.rules.find((r) => r.applies === 'opt-in')!.avoid;
     expect(parseRules(broken).ok).toBe(false);
+  });
+  describe('the everyday formula', () => {
+    type Everyday = {
+      proteinFoodAt: unknown;
+      nutriScore: { sugarsG: { food: number[] }; fvlPct: { food: unknown[] } };
+      toScore: { food: [number, number][]; beverage?: unknown };
+      levels: { food: { saltG: { low: number; high: number } }; energyPoints: { low: number; high: number } };
+      sources: unknown[];
+    };
+    const broken = (change: (e: Everyday) => void) => {
+      const rules = clone(rulesJson) as unknown as { clean: { everyday?: Everyday } };
+      change(rules.clean.everyday!);
+      const parsed = parseRules(rules);
+      return parsed.ok ? '' : parsed.errors.join(' ');
+    };
+
+    it('refuses rules without it: an app on rules 1.3 cannot score everyday foods without the formula', () => {
+      const rules = clone(rulesJson) as unknown as { clean: { everyday?: unknown } };
+      delete rules.clean.everyday;
+      expect(parseRules(rules).ok).toBe(false);
+    });
+
+    it('refuses thresholds that do not rise', () => {
+      expect(broken((e) => (e.nutriScore.sugarsG.food[3] = 1))).toContain('clean.everyday.nutriScore.sugarsG.food: expected each number above the one before');
+    });
+
+    it('refuses a scale whose points do not rise or whose score leaves 0 to 100', () => {
+      expect(broken((e) => (e.toScore.food[1][0] = -10))).toContain('clean.everyday.toScore.food: expected x to rise');
+      expect(broken((e) => (e.toScore.food[0][1] = 120))).toContain('clean.everyday.toScore.food[0][1]');
+      expect(broken((e) => delete e.toScore.beverage)).toContain('clean.everyday.toScore.beverage');
+    });
+
+    it('refuses level cut-offs whose high is not above their low', () => {
+      expect(broken((e) => (e.levels.food.saltG.high = 0.3))).toContain('clean.everyday.levels.food.saltG: high must be above low');
+      expect(broken((e) => (e.levels.energyPoints.high = 2))).toContain('clean.everyday.levels.energyPoints: high must be above low');
+    });
+
+    it('refuses a missing protein-food line or sources', () => {
+      expect(broken((e) => (e.proteinFoodAt = 'five'))).toContain('clean.everyday.proteinFoodAt');
+      expect(broken((e) => (e.sources = []))).toContain('clean.everyday.sources');
+    });
+
+    it('refuses a fruit and vegetable step that is not [share, points]', () => {
+      expect(broken((e) => (e.nutriScore.fvlPct.food[0] = 40))).toContain('clean.everyday.nutriScore.fvlPct.food[0]: expected [x, y]');
+    });
   });
 });
 

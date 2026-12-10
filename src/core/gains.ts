@@ -12,6 +12,8 @@
  * Shown score: the raw score scaled within the product's category (bars against bars,
  * powders against powders), then capped when free amino acids or creatine are listed.
  *
+ * A label with no protein at all (a soda, candy) scores 0: it is a real answer, not an error.
+ *
  * Pure TypeScript with no React Native imports, so the server can share it.
  */
 
@@ -88,16 +90,18 @@ const MIN_KCAL_PER_G_PROTEIN = 2.5;
 
 export function computeGains(input: GainsInput, rules: GainsRules): GainsResult | Unscorable {
   const { proteinG, kcal, ingredients, category } = input;
-  if (!Number.isFinite(proteinG) || !Number.isFinite(kcal) || proteinG <= 0 || kcal <= 0) {
+  if (!Number.isFinite(proteinG) || !Number.isFinite(kcal) || proteinG < 0 || kcal < 0) {
     return { unscorable: 'missing-numbers' };
   }
+  const q = rules.quality;
+  const sources: GainsSource[] = findProteinSources(ingredients).map((m) => ({ ...m, ...q.sources[m.id] }));
+  const quality = qualityFactor(sources, q);
+  if (proteinG === 0) return noProtein(sources, quality, findNonProteinNitrogen(ingredients));
+  if (kcal === 0) return { unscorable: 'missing-numbers' };
   if (kcal < proteinG * MIN_KCAL_PER_G_PROTEIN) {
     return { unscorable: 'numbers-do-not-add-up' };
   }
 
-  const q = rules.quality;
-  const sources: GainsSource[] = findProteinSources(ingredients).map((m) => ({ ...m, ...q.sources[m.id] }));
-  const quality = qualityFactor(sources, q);
   const correctedProteinG = proteinG * quality;
   const correctedDensity = (100 * correctedProteinG) / kcal;
   const leucineG = proteinG * (sources[0]?.leucineShare ?? q.defaultLeucineShare);
@@ -132,6 +136,25 @@ export function computeGains(input: GainsInput, rules: GainsRules): GainsResult 
     sources,
     capReasons,
     capped,
+  };
+}
+
+/** Gains for a label with 0 g of protein: 0, whatever else it says. */
+function noProtein(sources: GainsSource[], quality: number, capReasons: string[]): GainsResult {
+  return {
+    score: 0,
+    band: bandFor(0),
+    raw: 0,
+    scaled: 0,
+    points: { density: 0, perServing: 0, leucine: 0 },
+    quality,
+    correctedProteinG: 0,
+    correctedDensity: 0,
+    proteinPer100Kcal: 0,
+    leucineG: 0,
+    sources,
+    capReasons,
+    capped: false,
   };
 }
 

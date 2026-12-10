@@ -1,13 +1,15 @@
 /**
  * How this score works (approved designs 3a and 3b): a sheet over the result with a Clean tab
  * (start at 100, each rule with what the label says and what it cost) and a Gains tab (the
- * three parts, then the one-scale score and the category scale).
+ * three parts, then the one-scale score and the category scale). An everyday food's Clean tab
+ * shows the formula's points per 100 g, where they land on 0 to 100, then the ingredient rules.
  */
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import type { CleanFinding } from '../../core/clean';
+import type { CleanFinding, CleanResult } from '../../core/clean';
+import { bandFor } from '../../core/gains';
 import { methodVersion } from '../../core/rules';
 import { useAppState } from '../../data/AppState';
 import { useScoredProduct, type ScoredProduct } from '../../features/result/useProduct';
@@ -16,7 +18,10 @@ import {
   amount,
   breakdownLine,
   comparedWith,
+  everydayNutrients,
   grams,
+  MINUS,
+  per100,
   perServing,
   signed,
   sourceName,
@@ -105,9 +110,108 @@ function BreakdownRow({
   );
 }
 
+/** One line of the formula: what the label says per 100 g, its level, and its points. */
+function FormulaRow({
+  title,
+  detail,
+  points,
+  against,
+  level,
+  first,
+  onPress,
+}: {
+  title: string;
+  detail: string;
+  points: number;
+  /** Points against (calories, sugars...) or points for (fiber, protein...). */
+  against: boolean;
+  level?: CleanFinding['level'];
+  first: boolean;
+  onPress: () => void;
+}) {
+  const color = points === 0 ? colors.muted : against ? (level === 'high' ? colors.bad : colors.caution) : colors.good;
+  const text = points === 0 ? '0' : against ? `+${points}` : `${MINUS}${points}`;
+  return (
+    <PressRow
+      first={first}
+      height={58}
+      onPress={onPress}
+      label={`${title}. ${detail}. ${points} ${points === 1 ? 'point' : 'points'} ${against ? 'against' : 'for'}`}
+    >
+      <View style={styles.text}>
+        <Text style={type.rowTitle}>{title}</Text>
+        <Text style={type.secondary}>{detail}</Text>
+      </View>
+      {level ? <LevelMeter level={level} /> : null}
+      <View style={styles.pointsBox}>
+        <Points text={text} color={color} />
+      </View>
+    </PressRow>
+  );
+}
+
+/** A total under a card: "Formula points 22", "Clean score 11". */
+function TotalRow({ title, detail, value, color }: { title: string; detail?: string; value: number; color: string }) {
+  return (
+    <View style={[styles.totalRow, styles.divider]}>
+      <View style={styles.text}>
+        <Text style={type.rowTitle}>{title}</Text>
+        {detail ? <Text style={type.secondary}>{detail}</Text> : null}
+      </View>
+      <Text style={[styles.total, { color }]}>{value}</Text>
+    </View>
+  );
+}
+
+/** The everyday formula, per 100 g: points against, points for, and where the total lands. */
+function EverydayCard({ clean, openRule }: { clean: CleanResult; openRule: (id: string) => void }) {
+  const { rules } = useAppState();
+  const e = clean.everyday!;
+  const p = e.points;
+  const unit = per100(e.kind);
+  const nutrients = Object.fromEntries(everydayNutrients(e).map((l) => [l.key, l]));
+  const open = () => openRule(rules.clean.everyday.id);
+  const fat = e.kind === 'fat';
+  const share = e.per100.fatG ? Math.round((100 * e.per100.satFatG) / e.per100.fatG) : 0;
+  const rows = [
+    fat
+      ? { key: 'energy', title: 'Energy from saturated fat', detail: `${Math.round(e.per100.satFatG * 37)} kJ ${unit}`, points: p.energy, against: true }
+      : { key: 'energy', title: 'Calories', detail: nutrients.kcal.detail, points: p.energy, against: true, level: e.levels.kcal },
+    { key: 'sugars', title: 'Sugars', detail: nutrients.sugarsG.detail, points: p.sugars, against: true, level: e.levels.sugarsG },
+    fat
+      ? { key: 'satFat', title: 'Saturated fat share', detail: `${share}% of the fat`, points: p.satFat, against: true }
+      : { key: 'satFat', title: 'Saturated fat', detail: nutrients.satFatG.detail, points: p.satFat, against: true, level: e.levels.satFatG },
+    { key: 'salt', title: 'Salt', detail: nutrients.saltG.detail, points: p.salt, against: true, level: e.levels.saltG },
+    ...(p.sweeteners > 0 ? [{ key: 'sweeteners', title: 'Sweeteners in a drink', detail: 'Counted by the formula too', points: p.sweeteners, against: true }] : []),
+    { key: 'fiber', title: 'Fiber', detail: `${grams(e.per100.fiberG)} ${unit}`, points: p.fiber, against: false },
+    {
+      key: 'protein',
+      title: 'Protein',
+      detail: p.proteinCounts ? `${grams(e.per100.proteinG)} ${unit}` : 'Not counted with this many points against',
+      points: p.proteinCounts ? p.protein : 0,
+      against: false,
+    },
+    ...(p.fvl > 0 ? [{ key: 'fvl', title: 'Fruit, vegetables or legumes', detail: 'All of it', points: p.fvl, against: false }] : []),
+  ];
+  return (
+    <>
+      <LabelRow label="Nutri-Score 2023 formula" aside={unit.replace('per ', 'Per ')} style={styles.labelRow} />
+      <Card style={styles.card}>
+        {rows.map((r, i) => (
+          <FormulaRow key={r.key} first={i === 0} title={r.title} detail={r.detail} points={r.points} against={r.against} level={r.level} onPress={open} />
+        ))}
+        <TotalRow title="Formula points" detail="Lower is better" value={p.total} color={colors.text} />
+        <TotalRow title="On 0 to 100" detail="Before the ingredient rules" value={e.base} color={bandColor[bandFor(e.base)]} />
+      </Card>
+    </>
+  );
+}
+
 function CleanTab({ scored }: { scored: ScoredProduct }) {
+  const { rules } = useAppState();
   const { product, clean } = scored;
   const openRule = (id: string) => nav.push({ pathname: '/rule/[id]', params: { id, code: product.code } });
+  const everyday = clean.everyday !== null;
   const standard = clean.findings.filter((f) => f.rule.applies !== 'opt-in');
   const additives = standard.filter((f) => f.rule.group === 'additives');
   const additivesFound = additives.filter((f) => f.status === 'deducts');
@@ -155,14 +259,22 @@ function CleanTab({ scored }: { scored: ScoredProduct }) {
   }
 
   const diff = clean.score - clean.yourScore;
+  const basis = everyday
+    ? 'Everyday foods are scored per 100 g with the published Nutri-Score 2023 formula. Low, medium and high follow the UK’s front-of-pack cut-offs.'
+    : "Sugar, fat and sodium use FDA's proposed package-front cut-offs.";
   const note =
     diff === 0
-      ? `Sugar, fat and sodium use FDA's proposed package-front cut-offs. ${clean.findings.some((f) => f.rule.applies === 'switchable' && f.yourPoints === 0 && f.standardPoints > 0) ? 'You switched a rule off in your avoid list, so this is your own score.' : 'Your avoid list is off.'}`
-      : `Sugar, fat and sodium use FDA's proposed package-front cut-offs. Your avoid list takes ${diff} off; the standard score is ${clean.score}.`;
+      ? `${basis} ${clean.findings.some((f) => f.rule.applies === 'switchable' && f.yourPoints === 0 && f.standardPoints > 0) ? 'You switched a rule off in your avoid list, so this is your own score.' : 'Your avoid list is off.'}`
+      : `${basis} Your avoid list takes ${diff} off; the standard score is ${clean.score}.`;
 
   return (
     <>
-      <LabelRow label="Starts at 100" aside="Per serving" style={styles.labelRow} />
+      {everyday ? <EverydayCard clean={clean} openRule={openRule} /> : null}
+      <LabelRow
+        label={everyday ? 'Then the ingredients' : 'Starts at 100'}
+        aside={everyday ? `From ${clean.everyday!.base}` : 'Per serving'}
+        style={styles.labelRow}
+      />
       <Card style={styles.card}>
         {rows.map((r, i) => (
           <BreakdownRow
@@ -182,6 +294,11 @@ function CleanTab({ scored }: { scored: ScoredProduct }) {
         </View>
       </Card>
       <Text style={[type.secondary, styles.note]}>{note}</Text>
+      {everyday && rules.clean.everyday.note ? (
+        <Text style={[type.secondary, styles.note]} testID="trademark-note">
+          {rules.clean.everyday.note}
+        </Text>
+      ) : null}
     </>
   );
 }

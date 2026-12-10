@@ -8,7 +8,8 @@ import { parseCatalog, type Catalog, type FoodEntry, type FoodLabel } from '../.
 import type { DsldLabel } from '../../../core/dsld';
 import type { Product } from '../../../core/product';
 import { parseDsldSupplement } from '../../../core/supplement';
-import { dropRows, findFoodSwaps, findPreworkoutSwaps, type DropRow, type Swaps } from '../../../core/swaps';
+import type { CleanResult } from '../../../core/clean';
+import { dropRows, findFoodSwaps, findPreworkoutSwaps, NUTRITION_ROW, nutritionPoints, type DropRow, type Swaps } from '../../../core/swaps';
 import { MINUS } from '../../../ui/copy';
 import {
   beatRows,
@@ -234,6 +235,12 @@ describe('what you drop', () => {
   it('gives amounts for nutrients, in mg for sodium', () => {
     expect(dropDetail(row('Added sugars'), yours, pick.clean)).toBe('14 g in yours, 1 g in this one');
     expect(dropDetail(row('Saturated fat'), yours, pick.clean)).toBe('7 g in yours, 1 g in this one');
+  });
+
+  it('gives the points off for the nutrition row of an everyday food', () => {
+    const r = { ruleId: NUTRITION_ROW, title: 'Calories, sugar, fat and salt', points: 70 };
+    const everyday = { ...yours, track: 'everyday', everyday: { base: 22 }, findings: [] } as unknown as CleanResult;
+    expect(dropDetail(r, everyday, pick.clean)).toBe(`${MINUS}78 in yours, ${MINUS}${nutritionPoints(pick.clean)} in this one`);
   });
 
   it('lists what was found for ingredients, two by name and the rest as a count', () => {

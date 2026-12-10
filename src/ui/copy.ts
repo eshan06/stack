@@ -1,8 +1,9 @@
 /** Result wording. Voice: dry, short, confident; no exclamation marks; opinions, not diagnoses. */
-import type { CleanFinding, CleanResult, Level } from '../core/clean';
+import type { CleanFinding, CleanResult, EverydayNeed, EverydayResult, Level } from '../core/clean';
 import type { GainsResult, GainsSource, ProductCategory, ScoreBand } from '../core/gains';
 import { MINUS } from '../core/methodology';
-import type { Product } from '../core/product';
+import { isDrink } from '../core/nutriScore';
+import type { FoodKind, Product } from '../core/product';
 import type { ProteinSourceId } from '../core/proteinSources';
 
 export { MINUS };
@@ -83,12 +84,17 @@ export function foundList(names: string[]): string {
   return sentenceCase(names.join(', '));
 }
 
+/** "4 g", or "4 g total sugars" when the label had no added-sugar line. */
+function findingAmount(finding: CleanFinding, unit: 'g' | 'mg'): string {
+  return `${amount(finding.amount!, unit)}${finding.totalSugars ? ' total sugars' : ''}`;
+}
+
 /** The line under a flag on the Result: "4 g per bar. High." or what was found. */
 export function findingLine(finding: CleanFinding, category: ProductCategory): string {
   const { rule } = finding;
   if ((rule.kind === 'nutrient' || rule.kind === 'nutrient-min') && finding.amount !== undefined) {
     const level = finding.level ? ` ${LEVEL_WORD[finding.level]}.` : '';
-    return `${amount(finding.amount, rule.unit)} ${perServing(category)}.${level}`;
+    return `${findingAmount(finding, rule.unit)} ${perServing(category)}.${level}`;
   }
   return foundList(finding.found);
 }
@@ -98,7 +104,7 @@ export function breakdownLine(finding: CleanFinding, category: ProductCategory):
   const { rule } = finding;
   if (rule.kind === 'nutrient') {
     if (finding.amount === undefined) return 'Not on record';
-    const base = `${amount(finding.amount, rule.unit)} ${perServing(category)}`;
+    const base = `${findingAmount(finding, rule.unit)} ${perServing(category)}`;
     // Over the low cut-off, say where high starts, as the approved breakdown does.
     return finding.level === 'low' ? base : `${base}, high at ${amount(rule.highMin, rule.unit)}`;
   }
@@ -115,10 +121,59 @@ export function gapsLine(clean: CleanResult): string | null {
     sodiumMg: 'sodium',
   };
   const missing = clean.gaps.map((g) => names[g]).filter(Boolean);
-  if (missing.length === 0) return null;
-  const list =
-    missing.length === 1 ? missing[0] : `${missing.slice(0, -1).join(', ')} and ${missing[missing.length - 1]}`;
-  return `Not on record, so not counted: ${list}.`;
+  const totalSugars = clean.findings.some((f) => f.totalSugars)
+    ? 'No added-sugar line on record, so total sugars count instead.'
+    : null;
+  if (missing.length === 0) return totalSugars;
+  const line = `Not on record, so not counted: ${andList(missing)}.`;
+  return totalSugars ? `${totalSugars} ${line}` : line;
+}
+
+/** "a", "a and b", "a, b and c". */
+export function andList(items: string[]): string {
+  return items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+}
+
+// ------------------------------------------------------------------ everyday foods
+
+/** "per 100 g", or "per 100 mL" for a drink. */
+export function per100(kind: FoodKind): string {
+  return isDrink(kind) ? 'per 100 mL' : 'per 100 g';
+}
+
+export type NutrientLine = { key: 'kcal' | 'sugarsG' | 'satFatG' | 'saltG'; level: Level; title: string; detail: string };
+
+/**
+ * Calories, sugar, saturated fat and salt as the result names them: "High calories", "607 kcal
+ * per 100 g"; "No sugar" when there is none. Salt is shown as the sodium a US label prints.
+ */
+export function everydayNutrients(e: EverydayResult): NutrientLine[] {
+  const unit = per100(e.kind);
+  const word = (level: Level, none: boolean, name: string) => (level === 'low' && none ? `No ${name}` : `${LEVEL_WORD[level]} ${name}`);
+  const { per100: v, levels } = e;
+  return [
+    { key: 'kcal', level: levels.kcal, title: `${LEVEL_WORD[levels.kcal]} calories`, detail: `${Math.round(v.kcal)} kcal ${unit}` },
+    { key: 'sugarsG', level: levels.sugarsG, title: word(levels.sugarsG, v.sugarsG < 0.05, 'sugar'), detail: `${grams(v.sugarsG)} ${unit}` },
+    {
+      key: 'satFatG',
+      level: levels.satFatG,
+      title: word(levels.satFatG, v.satFatG < 0.05, 'saturated fat'),
+      detail: `${grams(v.satFatG)} ${unit}`,
+    },
+    { key: 'saltG', level: levels.saltG, title: word(levels.saltG, v.sodiumMg < 5, 'salt'), detail: `${Math.round(v.sodiumMg)} mg sodium ${unit}` },
+  ];
+}
+
+/** The note under an everyday food's result. */
+export function everydayNote(kind: FoodKind): string {
+  return `Scored ${per100(kind)}, like every snack and drink. Protein foods are scored per serving.`;
+}
+
+const NEED_WORD: Record<EverydayNeed, string> = { kcal: 'calories', sugarsG: 'sugars', satFatG: 'saturated fat', sodiumMg: 'sodium' };
+
+/** "calories and sodium", for a record that lacks them. */
+export function missingList(missing: readonly EverydayNeed[]): string {
+  return andList(missing.map((m) => NEED_WORD[m]));
 }
 
 // ------------------------------------------------------------------ Gains
@@ -129,8 +184,12 @@ export function isCollagenLed(gains: GainsResult): boolean {
   return gains.sources[0]?.id === 'collagen';
 }
 
-/** The line under "Gains 78": "20 g protein. Fine." One line, beside the card's chip. */
-export function gainsLine(gains: GainsResult, proteinG: number): string {
+/**
+ * The line under "Gains 78": "20 g protein. Fine." One line, beside the card's chip. A product
+ * scored as an everyday food says so: "1 g protein. Not a protein food."
+ */
+export function gainsLine(gains: GainsResult, proteinG: number, proteinFood = true): string {
+  if (!proteinFood) return `${grams(proteinG)} protein. Not a protein food.`;
   if (isCollagenLed(gains)) return 'Mostly collagen.';
   const verdict = gains.band === 'good' ? 'Solid.' : gains.band === 'caution' ? 'Fine.' : 'Thin.';
   return `${grams(proteinG)} protein. ${verdict}`;

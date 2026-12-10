@@ -137,7 +137,7 @@ name: Progress shows the right points, header and note
 - tapOn:
     id: back
 
-# A rules change five days ago that moved Gains only: a tick and a note on Gains, none on Clean.
+# A rules change five days ago: rules 1.3 moved Clean and Gains, so each gets a tick and a note.
 - runFlow:
     file: subflows/seed.yaml
     env:
@@ -151,10 +151,11 @@ name: Progress shows the right points, header and note
 - extendedWaitUntil:
     visible:
       id: progress-chart
-      text: "Clean by week: .* 89 so far\\. Stack 89\\."
+      text: "Clean by week: .* 89 so far\\. Stack 89\\. Rules v1\\.3 from \\w+ \\d+\\."
     timeout: 15000
-- assertNotVisible:
+- assertVisible:
     id: method-note
+    text: "Weeks before \\w+ \\d+ were redone under v1\\.3\\."
 - tapOn:
     id: score-kind-gains
 - assertVisible:
@@ -165,7 +166,7 @@ name: Progress shows the right points, header and note
     text: "Stack: Gains 76, 4 products with Gains"
 - assertVisible:
     id: progress-chart
-    text: "Gains by week: .* 61 so far\\. Stack 76\\. Rules v1\\.2 from \\w+ \\d+\\."
+    text: "Gains by week: .* 61 so far\\. Stack 76\\. Rules v1\\.3 from \\w+ \\d+\\."
 - assertVisible:
     id: method-note
-    text: "Weeks before \\w+ \\d+ were redone under v1\\.2\\."
+    text: "Weeks before \\w+ \\d+ were redone under v1\\.3\\."

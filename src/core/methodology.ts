@@ -5,7 +5,7 @@
  *
  * Pure TypeScript with no React Native imports.
  */
-import type { CleanRule, EvidenceGrade, GainsRuleText, Rules, SafetyCheckId, SafetyRules, Source } from './rules';
+import type { CleanRule, EverydayRules, EvidenceGrade, GainsRuleText, Rules, SafetyCheckId, SafetyRules, Source } from './rules';
 import { methodVersion } from './rules';
 
 export const MINUS = '−';
@@ -27,7 +27,7 @@ export type MethodRule = {
 };
 
 export type MethodSection = {
-  id: 'gains' | 'clean' | 'avoid' | 'gains-adjustments';
+  id: 'gains' | 'clean' | 'everyday' | 'avoid' | 'gains-adjustments';
   label: string;
   aside: string;
   intro?: string;
@@ -90,6 +90,21 @@ function cleanRule(rule: CleanRule): MethodRule {
     note: rule.note,
     evidenceNote: rule.evidence.note,
     sources: rule.sources,
+  };
+}
+
+function everydayRule(e: EverydayRules): MethodRule {
+  return {
+    id: e.id,
+    title: e.title,
+    sub: e.sourcesShort,
+    points: e.pointsText,
+    grade: e.evidence.grade,
+    gradeLabel: e.evidence.label,
+    body: e.why,
+    note: e.note,
+    evidenceNote: e.evidence.note,
+    sources: e.sources,
   };
 }
 
@@ -158,9 +173,17 @@ export function buildMethodology(rules: Rules): Methodology {
       { id: 'gains', label: 'Gains: protein value', aside: '0 to 100', rules: gainsParts },
       {
         id: 'clean',
-        label: 'Clean: starts at 100',
+        label: 'Clean: protein foods',
         aside: 'Most it can take',
+        intro: `A product with at least ${rules.clean.everyday.proteinFoodAt} g of protein per 100 kcal, where Gains starts to give credit, is a protein food. It starts at 100 and loses points for sugar, fat and sodium per serving. The dye, Red No. 3, titanium dioxide and sweetener rules count for every food.`,
         rules: rules.clean.rules.filter((r) => r.applies !== 'opt-in').map(cleanRule),
+      },
+      {
+        id: 'everyday',
+        label: 'Clean: everyday foods',
+        aside: 'Per 100 g',
+        intro: 'Everything else, from chips to soda, is scored per 100 g, or 100 mL for a drink, so a small serving cannot hide a dense food.',
+        rules: [everydayRule(rules.clean.everyday)],
       },
       {
         id: 'avoid',
@@ -243,7 +266,8 @@ export function buildMethodology(rules: Rules): Methodology {
 /** docs/methodology.md. Each sentence on its own line, as the repository's Markdown is written. */
 export function methodologyMarkdown(m: Methodology): string {
   const lines: string[] = [];
-  const sentences = (text: string) => text.split(/(?<=[.!?])\s+(?=[A-Z0-9"“(©])/).join('\n');
+  // "Red No. 3" is one name, not the end of a sentence.
+  const sentences = (text: string) => text.split(/(?<=[.!?])(?<!\bNo\.)\s+(?=[A-Z0-9"“(©])/).join('\n');
   lines.push(
     '# How stack scores',
     '',

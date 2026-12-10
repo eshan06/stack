@@ -12,6 +12,31 @@ export type ProductCategory = 'bar' | 'powder' | 'other';
 /** Where a product's data came from. Each response uses exactly one source, never a merge. */
 export type DataSource = 'usda' | 'off' | 'dsld';
 
+/**
+ * What kind of food the everyday score treats a product as (rules.json "clean.everyday"):
+ * drinks, plain water, fats, oils, nuts and seeds, cheese, or any other food. Each has its own
+ * version of the formula.
+ */
+export type FoodKind = 'food' | 'cheese' | 'fat' | 'beverage' | 'water';
+export const FOOD_KINDS: readonly FoodKind[] = ['food', 'cheese', 'fat', 'beverage', 'water'];
+
+/**
+ * Label values per 100 g, or per 100 mL for a drink, as the data source stores them (not
+ * rounded). Null where the source does not record a value.
+ */
+export type Per100g = {
+  kcal: number | null;
+  /** Total sugars. */
+  sugarsG: number | null;
+  satFatG: number | null;
+  fatG: number | null;
+  carbsG: number | null;
+  sodiumMg: number | null;
+  fiberG: number | null;
+  proteinG: number | null;
+};
+export const PER100G_KEYS = ['kcal', 'sugarsG', 'satFatG', 'fatG', 'carbsG', 'sodiumMg', 'fiberG', 'proteinG'] as const;
+
 export type Product = {
   /** Canonical barcode (see barcode.ts). */
   code: string;
@@ -31,6 +56,15 @@ export type Product = {
   /** Ingredient list as printed, or null when unknown. */
   ingredients: string | null;
   source: DataSource;
+  /**
+   * The serving's weight in grams (or volume in mL for a drink), when known. The next three
+   * fields came with rules 1.3; a product saved on a phone before then has none of them.
+   */
+  servingG?: number | null;
+  /** The source's values per 100 g or 100 mL, which the everyday score uses. */
+  per100g?: Per100g | null;
+  /** The kind of food, from the source's own category and the serving unit. */
+  kind?: FoodKind;
 };
 
 function nearest(value: number, step: number): number {

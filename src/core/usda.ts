@@ -2,15 +2,16 @@
  * Reading USDA FoodData Central Branded Foods records (the /foods/search API) into a Product.
  * FoodData Central stores label nutrients per 100 g, worked out from the label's
  * per-serving values; this file works them back to one serving and rounds them the way the
- * label prints them.
+ * label prints them, and keeps the per-100 g values as they are for the everyday score.
  *
  * USDA FoodData Central data are in the public domain (CC0 1.0).
  * Pure TypeScript with no React Native imports, so the server can share it.
  */
 
 import { normalizeBarcode } from './barcode';
+import { fdcFoodKind } from './foodKind';
 import { tidyName } from './names';
-import { labelRound, perServingFrom100g, type Product, type ProductCategory } from './product';
+import { labelRound, perServingFrom100g, type Per100g, type Product, type ProductCategory } from './product';
 
 export const FDC_API_URL = 'https://api.nal.usda.gov/fdc/v1';
 
@@ -22,6 +23,11 @@ export const FDC_NUTRIENT = {
   sodium: 1093,
   addedSugars: 1235,
   sugarAlcohols: 1086,
+  /** Total sugars, as the label prints them. */
+  sugars: 2000,
+  fiber: 1079,
+  fat: 1004,
+  carbs: 1005,
 } as const;
 
 export type FdcNutrient = { nutrientId?: number; value?: number | null; unitName?: string };
@@ -109,6 +115,20 @@ function servingText(household: string | null, amount: number | null, unit: 'g' 
   return says ? lower : `${lower} (${amount} ${unit})`;
 }
 
+/** The record's per-100 g (or 100 mL) values, as FoodData Central stores them. */
+export function fdcPer100g(food: FdcFood): Per100g {
+  return {
+    kcal: nutrient(food, FDC_NUTRIENT.kcal),
+    sugarsG: nutrient(food, FDC_NUTRIENT.sugars),
+    satFatG: nutrient(food, FDC_NUTRIENT.satFat),
+    fatG: nutrient(food, FDC_NUTRIENT.fat),
+    carbsG: nutrient(food, FDC_NUTRIENT.carbs),
+    sodiumMg: nutrient(food, FDC_NUTRIENT.sodium),
+    fiberG: nutrient(food, FDC_NUTRIENT.fiber),
+    proteinG: nutrient(food, FDC_NUTRIENT.protein),
+  };
+}
+
 /** One FoodData Central food as a Product, or incomplete when protein or kcal cannot be worked out. */
 export function parseFdcFood(code: string, food: FdcFood): FdcParseOutcome {
   const name = tidyName(food.description);
@@ -142,6 +162,9 @@ export function parseFdcFood(code: string, food: FdcFood): FdcParseOutcome {
       sugarAlcoholG: round(per(FDC_NUTRIENT.sugarAlcohols), labelRound.grams),
       ingredients: text(food.ingredients),
       source: 'usda',
+      servingG: serving,
+      per100g: fdcPer100g(food),
+      kind: fdcFoodKind(food, servingUnit, text(food.ingredients)),
     },
   };
 }

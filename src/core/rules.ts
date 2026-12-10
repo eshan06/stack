@@ -113,7 +113,64 @@ export type IngredientRule = CleanRuleBase & {
 
 export type CleanRule = NutrientRule | NutrientMinRule | IngredientRule;
 
-export type CleanRules = { start: number; floor: number; rules: CleanRule[] };
+/** Low at `low` or less, high above `high`. */
+export type LevelCutoff = { low: number; high: number };
+
+/** The UK front-of-pack cut-offs for one kind of product, per 100 g or 100 mL. */
+export type LevelCutoffs = {
+  sugarsG: LevelCutoff;
+  satFatG: LevelCutoff;
+  saltG: LevelCutoff;
+  /** Also high when a serving bigger than `above` grams or mL holds more than these. */
+  portion: { above: number; sugarsG: number; satFatG: number; saltG: number };
+};
+
+/** A point on the line from the formula's points to the 0 to 100 score: [points, score]. */
+export type ScoreAnchor = [number, number];
+
+/**
+ * The everyday score: the published Nutri-Score 2023 formula, per 100 g or 100 mL, placed on
+ * the 0 to 100 scale. Every threshold earns one point for each value it is above, as the
+ * formula's tables do; the saturated fat share earns one for each it reaches.
+ */
+export type EverydayRules = {
+  id: string;
+  title: string;
+  pointsText: string;
+  sourcesShort: string;
+  why: string;
+  note?: string;
+  evidence: Evidence;
+  sources: Source[];
+  /** A product with at least this much protein per 100 kcal is a protein food. */
+  proteinFoodAt: number;
+  nutriScore: {
+    energyKj: { food: number[]; beverage: number[] };
+    /** Fats, oils, nuts and seeds: energy from saturated fat (37 kJ a gram). */
+    energyFromSatFatKj: number[];
+    sugarsG: { food: number[]; beverage: number[] };
+    satFatG: number[];
+    /** Fats, oils, nuts and seeds: saturated fat as a percent of all fat. */
+    satFatSharePct: number[];
+    saltG: number[];
+    /** Points a drink gets for listing a non-nutritive sweetener. */
+    sweetenerPoints: number;
+    proteinG: { food: number[]; beverage: number[] };
+    fiberG: number[];
+    /** [percent, points]: the points of the highest percent the share is above. */
+    fvlPct: { food: ScoreAnchor[]; beverage: ScoreAnchor[] };
+    /** Protein counts only when the other points are under this (drinks and cheese always). */
+    proteinCountsBelow: { food: number; fat: number };
+    /** The most protein points a product led by red meat can get. */
+    redMeatProteinMax: number;
+  };
+  /** Nutri-Score points to the 0 to 100 score, joined by straight lines; cheese uses food's. */
+  toScore: { food: ScoreAnchor[]; fat: ScoreAnchor[]; beverage: ScoreAnchor[] };
+  /** The words on the result: low, medium or high. */
+  levels: { food: LevelCutoffs; beverage: LevelCutoffs; energyPoints: { low: number; high: number } };
+};
+
+export type CleanRules = { start: number; floor: number; everyday: EverydayRules; rules: CleanRule[] };
 
 // ---------------------------------------------------------------- supplement safety checks
 
@@ -545,6 +602,88 @@ function checkGains(c: Checker, value: unknown): void {
   });
 }
 
+/** A list of numbers, each above the one before. */
+function checkSteps(c: Checker, value: unknown, path: string): void {
+  const list = c.arr(value, path);
+  if (!list) return;
+  if (list.length === 0) c.fail(path, 'expected at least one entry');
+  const nums = list.map((v, i) => c.num(v, `${path}[${i}]`));
+  for (let i = 1; i < nums.length; i++) {
+    const a = nums[i - 1];
+    const b = nums[i];
+    if (a !== null && b !== null && b <= a) c.fail(path, 'expected each number above the one before');
+  }
+}
+
+/** A list of [x, y] pairs with x rising; `yRange` bounds y. */
+function checkPairs(c: Checker, value: unknown, path: string, yRange: { min: number; max: number }): void {
+  const list = c.arr(value, path);
+  if (!list) return;
+  if (list.length < 2) c.fail(path, 'expected at least two pairs');
+  let lastX: number | null = null;
+  list.forEach((pair, i) => {
+    const p = `${path}[${i}]`;
+    if (!Array.isArray(pair) || pair.length !== 2) return c.fail(p, 'expected [x, y]');
+    const x = c.num(pair[0], `${p}[0]`);
+    c.num(pair[1], `${p}[1]`, yRange);
+    if (x !== null && lastX !== null && x <= lastX) c.fail(path, 'expected x to rise');
+    if (x !== null) lastX = x;
+  });
+}
+
+function checkEveryday(c: Checker, value: unknown): void {
+  const p = 'clean.everyday';
+  const e = c.obj(value, p);
+  if (!e) return;
+  for (const k of ['id', 'title', 'pointsText', 'sourcesShort', 'why'] as const) c.str(e[k], `${p}.${k}`);
+  if (e.note !== undefined) c.str(e.note, `${p}.note`);
+  c.evidence(e.evidence, `${p}.evidence`);
+  c.sources(e.sources, `${p}.sources`);
+  c.num(e.proteinFoodAt, `${p}.proteinFoodAt`, { min: 0, max: 25 });
+
+  const n = c.obj(e.nutriScore, `${p}.nutriScore`);
+  if (n) {
+    const q = `${p}.nutriScore`;
+    for (const k of ['energyKj', 'sugarsG', 'proteinG'] as const) {
+      const both = c.obj(n[k], `${q}.${k}`);
+      if (both) for (const kind of ['food', 'beverage'] as const) checkSteps(c, both[kind], `${q}.${k}.${kind}`);
+    }
+    for (const k of ['energyFromSatFatKj', 'satFatG', 'satFatSharePct', 'saltG', 'fiberG'] as const) checkSteps(c, n[k], `${q}.${k}`);
+    c.num(n.sweetenerPoints, `${q}.sweetenerPoints`, { min: 0, max: 20 });
+    const fvl = c.obj(n.fvlPct, `${q}.fvlPct`);
+    if (fvl) for (const kind of ['food', 'beverage'] as const) checkPairs(c, fvl[kind], `${q}.fvlPct.${kind}`, { min: 0, max: 20 });
+    const below = c.obj(n.proteinCountsBelow, `${q}.proteinCountsBelow`);
+    if (below) for (const kind of ['food', 'fat'] as const) c.num(below[kind], `${q}.proteinCountsBelow.${kind}`);
+    c.num(n.redMeatProteinMax, `${q}.redMeatProteinMax`, { min: 0, max: 20 });
+  }
+
+  const to = c.obj(e.toScore, `${p}.toScore`);
+  if (to) for (const kind of ['food', 'fat', 'beverage'] as const) checkPairs(c, to[kind], `${p}.toScore.${kind}`, { min: 0, max: 100 });
+
+  const levels = c.obj(e.levels, `${p}.levels`);
+  if (levels) {
+    for (const kind of ['food', 'beverage'] as const) {
+      const l = c.obj(levels[kind], `${p}.levels.${kind}`);
+      if (!l) continue;
+      for (const k of ['sugarsG', 'satFatG', 'saltG'] as const) {
+        const cut = c.obj(l[k], `${p}.levels.${kind}.${k}`);
+        if (!cut) continue;
+        const low = c.num(cut.low, `${p}.levels.${kind}.${k}.low`, { min: 0 });
+        const high = c.num(cut.high, `${p}.levels.${kind}.${k}.high`, { min: 0 });
+        if (low !== null && high !== null && high <= low) c.fail(`${p}.levels.${kind}.${k}`, 'high must be above low');
+      }
+      const portion = c.obj(l.portion, `${p}.levels.${kind}.portion`);
+      if (portion) for (const k of ['above', 'sugarsG', 'satFatG', 'saltG'] as const) c.num(portion[k], `${p}.levels.${kind}.portion.${k}`, { min: 0 });
+    }
+    const energy = c.obj(levels.energyPoints, `${p}.levels.energyPoints`);
+    if (energy) {
+      const low = c.num(energy.low, `${p}.levels.energyPoints.low`, { min: 0 });
+      const high = c.num(energy.high, `${p}.levels.energyPoints.high`, { min: 0 });
+      if (low !== null && high !== null && high <= low) c.fail(`${p}.levels.energyPoints`, 'high must be above low');
+    }
+  }
+}
+
 function checkCleanRule(c: Checker, value: unknown, path: string): void {
   const o = c.obj(value, path);
   if (!o) return;
@@ -643,6 +782,7 @@ export function parseRules(value: unknown): ParseResult {
   if (clean) {
     c.num(clean.start, 'clean.start', { min: 0, max: 100 });
     c.num(clean.floor, 'clean.floor', { min: 0, max: 100 });
+    checkEveryday(c, clean.everyday);
     const rules = c.arr(clean.rules, 'clean.rules');
     rules?.forEach((r, i) => checkCleanRule(c, r, `clean.rules[${i}]`));
     const ids = (rules ?? []).map((r) => (r as Obj | null)?.id);
