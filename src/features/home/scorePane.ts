@@ -96,7 +96,7 @@ export function addedSugar(stack: readonly StackEntry[]): AddedSugar | null {
     return g === null || g === undefined ? [] : [g];
   });
   if (amounts.length === 0) return null;
-  const grams = amounts.reduce((a, b) => a + b, 0);
+  const grams = Math.round(amounts.reduce((a, b) => a + b, 0) * 10) / 10;
   return {
     grams,
     known: amounts.length,

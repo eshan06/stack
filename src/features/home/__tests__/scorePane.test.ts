@@ -119,6 +119,12 @@ describe('addedSugar', () => {
     expect(ADDED_SUGAR_DAILY_VALUE_G).toBe(50);
   });
 
+  it('sums fractional grams without float noise (0.1 g + 0.2 g is 0.3 g)', () => {
+    const sugar = addedSugar([food('a', 90, { addedSugarG: 0.1 }), food('b', 80, { addedSugarG: 0.2 })]);
+    expect(sugar?.grams).toBe(0.3);
+    expect(sugar?.percentOfDailyValue).toBe(1);
+  });
+
   it('counts 0 g as known, and is null when no label prints it', () => {
     expect(addedSugar([food('a', 90, { addedSugarG: 0 })])).toEqual({
       grams: 0,
