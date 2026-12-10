@@ -14,6 +14,7 @@ import { PillButton, TintIcon } from '../ui/components';
 import { Chevron } from '../ui/parts';
 import { Sheet, SheetLink } from '../ui/Sheet';
 import { colors, type, unbounded } from '../ui/theme';
+import { accountHome } from '../ui/drawnGate';
 import { nav } from '../ui/nav';
 
 export default function DeleteAccount() {
@@ -31,7 +32,7 @@ export default function DeleteAccount() {
       return;
     }
     postNotice('account-deleted');
-    nav.dismissTo('/profile');
+    nav.dismissTo(accountHome());
   };
   return (
     <Sheet label="Delete your account?" testID="delete-account-sheet">
