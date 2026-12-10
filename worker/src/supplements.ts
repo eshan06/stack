@@ -2,8 +2,8 @@
  * Supplement mode lookup by barcode:
  * 1. NIH DSLD: the label as DSLD gives it is cached in dsld_supplements and read into a
  *    Supplement Facts label on every lookup, so a fix to that reading applies at once.
- * 2. A label someone photographed and checked (contributed_submissions) that two separate
- *    submitters agree on, for barcodes DSLD lacks. Only when DSLD answered that it lacks the
+ * 2. A label someone photographed and checked (contributed_submissions) that two different
+ *    signed-in accounts agree on, for barcodes DSLD lacks. Only when DSLD answered that it lacks the
  *    barcode: when DSLD does not answer and has no earlier answer stored, the lookup says so.
  * Food mode's USDA, DSLD and Open Food Facts lookup (lookup.ts) is untouched.
  */
@@ -69,7 +69,8 @@ async function fromDsldSupplement(deps: Deps, gtin: string): Promise<DsldResult>
 
 async function contributed(deps: Deps, gtin: string): Promise<SupplementLabel | null> {
   const { results } = await deps.env.DB.prepare(
-    'SELECT submitter, draft_json, confirmed_on FROM contributed_submissions WHERE gtin = ?1 ORDER BY id DESC',
+    // Only submissions from accounts: one keyed by connection could be one person on two.
+    "SELECT submitter, draft_json, confirmed_on FROM contributed_submissions WHERE gtin = ?1 AND submitter_kind = 'account' ORDER BY id DESC",
   )
     .bind(gtin)
     .all<{ submitter: string; draft_json: string; confirmed_on: string }>();

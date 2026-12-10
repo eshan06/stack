@@ -3,8 +3,8 @@
 # the reader was unsure of, and the label gets its safety checks.
 # Needs the API running with the recorded label reader, which calls no model:
 #   cd worker && npx wrangler dev --var LABEL_READER:fixture
-# Saving files the label with the local API under this phone, which then shows it back to this phone, so the next run would skip Not found yet. Before a second run:
-#   cd worker && npx wrangler d1 execute stack --local --command "DELETE FROM contributed_submissions WHERE gtin = '0841234500665'"
+# The flow runs signed out, so saving keeps the label on this phone and sends it to no one: the
+# screens promise no sharing, and the next run finds Not found yet again.
 # The simulator has no camera, so the flow picks the photos from the library.
 appId: app.stackscan.stack
 name: Label photo reads a label and checks it
@@ -35,6 +35,9 @@ name: Label photo reads a label and checks it
     direction: DOWN
 - assertVisible:
     id: snap-the-label
+# Signed out, the third step promises no sharing.
+- assertVisible: "You check what I read"
+- assertNotVisible: "Others see it once a second photo matches"
 - tapOn:
     id: snap-the-label
 
@@ -107,6 +110,9 @@ name: Label photo reads a label and checks it
       id: check-what-i-read
     timeout: 30000
 
+# Signed out, nothing promises that others will see the label.
+- assertVisible: "Fix anything I got wrong."
+- assertNotVisible: ".*Others see it.*"
 # The reader was unsure of the protein. Text that isn't an amount keeps the field open; fix it to 23 g.
 - assertVisible: "Product name, Northfield Daily Whey, Chocolate. Edit."
 - assertVisible:

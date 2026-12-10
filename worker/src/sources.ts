@@ -22,7 +22,7 @@ import {
 } from '../../src/core/dsld';
 import { offApiUrl, parseOffResponse, type OffResponse, type ParseOutcome } from '../../src/core/openFoodFacts';
 import { fdcQueriesFor, fdcSearchUrl, parseFdcFood, pickFdcFood, type FdcFood, type FdcParseOutcome, type FdcSearchResponse } from '../../src/core/usda';
-import { takeRead } from './budget';
+import { limitFrom, takeRead } from './budget';
 import type { Deps } from './env';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -251,6 +251,5 @@ export async function fromOff(deps: Deps, code: string): Promise<SourceResult<Pa
  * off; anything else that is not a whole number falls back to Open Food Facts' own 15.
  */
 export function readsPerMinute(value: string | undefined): number {
-  const n = Number(value);
-  return value !== undefined && value.trim() !== '' && Number.isInteger(n) && n >= 0 ? n : 15;
+  return limitFrom(value, 15);
 }

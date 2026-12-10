@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatBarcode, normalizeBarcode } from '../../core/barcode';
 import type { FoodKind } from '../../core/product';
+import { useAccount } from '../../data/account/Account';
 import { readKind, readMissing, type Missing } from '../../features/scan/missing';
 import { missingList, per100 } from '../../ui/copy';
 import { Card, IconButton, PillButton, Row, RowText, SectionLabel, TintIcon } from '../../ui/components';
@@ -25,10 +26,11 @@ const TIPS: { icon: IconName; title: string; detail: string }[] = [
   { icon: 'digits', title: 'Check the number', detail: "If it doesn't match the pack, scan again." },
 ];
 
+// `shared`: the line promises sharing, which only a signed-in person's checked label is.
 const PHOTO_STEPS = [
-  { title: 'The facts panel', detail: 'Supplement Facts or Nutrition Facts' },
-  { title: 'The ingredient list', detail: 'Usually right beside the panel' },
-  { title: 'You check what I read', detail: "Others see it once a second photo matches" },
+  { title: 'The facts panel', detail: 'Supplement Facts or Nutrition Facts', shared: false },
+  { title: 'The ingredient list', detail: 'Usually right beside the panel', shared: false },
+  { title: 'You check what I read', detail: 'Others see it once a second photo matches', shared: true },
 ];
 
 function messageFor(
@@ -91,6 +93,7 @@ export default function NotFoundScreen() {
   }>();
   const barcode = normalizeBarcode(code);
   const supplement = mode === 'supplement';
+  const signedIn = useAccount().status === 'signed-in';
   const message = messageFor(why ?? 'not-found', source, supplement, readMissing(missing), readKind(kind));
 
   return (
@@ -154,7 +157,7 @@ export default function NotFoundScreen() {
                   <View style={styles.stepNum}>
                     <Text style={styles.stepNumText}>{i + 1}</Text>
                   </View>
-                  <RowText title={step.title} detail={step.detail} />
+                  <RowText title={step.title} detail={step.shared && !signedIn ? undefined : step.detail} />
                 </Row>
               ))}
             </Card>

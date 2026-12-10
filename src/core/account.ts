@@ -43,8 +43,12 @@ export type SignInAnswer = { session: string; account: AccountInfo; backup: Back
 /** PUT /v1/account/backup: the whole backup, replacing the one at `baseRevision`. */
 export type BackupBody = { baseRevision: number; backup: { format: number } & Record<string, unknown> };
 
-/** The largest backup the API keeps, as JSON: years of daily scanning stay far below it. */
-export const MAX_BACKUP_BYTES = 10_000_000;
+/**
+ * The largest backup the API keeps, as JSON. A heavy user's backup, two years at 6 scans a day
+ * with 950 different products, is about 3.3 MB, so this leaves twice that and more
+ * (worker/test/accounts.test.ts builds it from real labels).
+ */
+export const MAX_BACKUP_BYTES = 7_000_000;
 
 /** What the API answers when something about the account is wrong, by `status`. */
 export type AccountError =

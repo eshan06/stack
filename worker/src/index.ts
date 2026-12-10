@@ -8,17 +8,22 @@
  *   POST /v1/reports             "Report a problem"
  *   GET  /v1/supplements/:barcode  a Supplement Facts label from NIH DSLD or a checked label photo
  *   POST /v1/label-text          sort the text read from two label photos into fields
- *   POST /v1/labels              save a checked label for the next person
+ *   POST /v1/labels              save a checked label for the next person; needs a signed-in account
  *   GET  /privacy, /terms, /methodology  the public pages the App Store listing links to
  *   /v1/account/...              the optional account: sign-in, backup, sign-out, deletion (accounts.ts)
  *   GET  /                       a browser (Accept: text/html) gets the home page; others the name
  *                                and rules version
+ *
+ * Every POST body must be JSON (415 otherwise), so no web page can make a browser send one
+ * without a CORS preflight, which this API never answers. The one exception is sign-out, which
+ * has no body and needs a bearer token, which no page can send without that preflight either.
+ * Bodies are read only up to their route's limit (413 past it).
  */
 import { normalizeBarcode } from '../../src/core/barcode';
-import { handleAccount, isAccountPath, tidyAccounts } from './accounts';
+import { handleAccount, isAccountPath, session, tidyAccounts } from './accounts';
 import type { Deps, Env, Fetch } from './env';
-import { error, json } from './http';
-import { parseContribution, parseLabelText, readLabel, saveContribution } from './labels';
+import { error, isJson, json, readJson, tooLarge } from './http';
+import { LABEL_BODY_BYTES, LABEL_TEXT_BODY_BYTES, parseContribution, parseLabelText, readLabel, saveContribution } from './labels';
 import { lookup } from './lookup';
 import { isPagePath, renderHome, renderPage } from './pages';
 import { parseReport, saveReport } from './reports';
@@ -40,9 +45,17 @@ async function limited(limiter: RateLimit | undefined, request: Request): Promis
 
 const VISITOR_BUSY = { status: 'busy', retryAfter: 60, reason: 'visitor' } as const;
 
+/** The largest "Report a problem": 500 characters of details and a few short fields. */
+const REPORT_BODY_BYTES = 4 * 1024;
+
+/** POST routes that take no body. Sign-out needs a bearer token, so a browser always asks first. */
+const BODILESS_POSTS = new Set(['/v1/account/sign-out']);
+
 export async function handle(request: Request, deps: Deps): Promise<Response> {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, '') || '/';
+
+  if (request.method === 'POST' && !BODILESS_POSTS.has(path) && !isJson(request)) return error(415, 'unsupported-media-type');
 
   if (path === '/' && request.method === 'GET') {
     // One address, two answers, so a cache must keep them apart by Accept.
@@ -139,32 +152,33 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
   if (path === '/v1/label-text') {
     if (request.method !== 'POST') return error(405, 'method-not-allowed');
     if (await limited(deps.env.LABEL_LIMITER, request)) return json(VISITOR_BUSY, { status: 429, headers: { 'retry-after': '60' } });
-    let body: unknown;
-    try {
-      body = await request.json();
-    } catch {
-      return error(400, 'bad-label-text');
-    }
-    const text = parseLabelText(body);
+    const read = await readJson(request, LABEL_TEXT_BODY_BYTES);
+    if (!read.ok) return read.tooLarge ? tooLarge(LABEL_TEXT_BODY_BYTES) : error(400, 'bad-label-text');
+    const text = parseLabelText(read.value);
     if (!text) return error(400, 'bad-label-text');
     const result = await readLabel(deps, text);
-    return json(result.body, { status: result.status });
+    return json(result.body, { status: result.status, headers: result.headers });
   }
 
   if (path === '/v1/labels') {
     if (request.method !== 'POST') return error(405, 'method-not-allowed');
     if (await limited(deps.env.REPORT_LIMITER, request)) return error(429, 'busy', { retryAfter: 60 }, { 'retry-after': '60' });
-    let body: unknown;
-    try {
-      body = await request.json();
-    } catch {
-      return error(400, 'bad-label', { field: 'body' });
-    }
-    const parsed = parseContribution(body);
+    // Only a signed-in account may share a label, so two that agree are two people.
+    const signedIn = await session(request, deps);
+    if (!signedIn) return error(401, 'signed-out');
+    const read = await readJson(request, LABEL_BODY_BYTES);
+    if (!read.ok) return read.tooLarge ? tooLarge(LABEL_BODY_BYTES) : error(400, 'bad-label', { field: 'body' });
+    const parsed = parseContribution(read.value);
     if (!parsed.ok) return error(400, 'bad-label', { field: parsed.error });
-    const ip = request.headers.get('cf-connecting-ip') ?? 'unknown';
-    const saved = await saveContribution(deps, parsed.gtin, parsed.draft, parsed.appVersion, ip);
-    return saved ? json({ status: 'saved' }, { status: 201 }) : error(503, 'labels-unavailable');
+    const saved = await saveContribution(deps, parsed.gtin, parsed.draft, parsed.appVersion, signedIn.accountId);
+    switch (saved.kind) {
+      case 'saved':
+        return json({ status: 'saved' }, { status: 201 });
+      case 'busy':
+        return error(503, 'labels-busy', {}, { 'retry-after': String(saved.retryAfterSeconds) });
+      case 'unavailable':
+        return error(503, 'labels-unavailable');
+    }
   }
 
   if (isAccountPath(path)) return handleAccount(request, path, deps);
@@ -177,13 +191,9 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
       const { success } = await limiter.limit({ key });
       if (!success) return error(429, 'busy', { retryAfter: 60 }, { 'retry-after': '60' });
     }
-    let body: unknown;
-    try {
-      body = await request.json();
-    } catch {
-      return error(400, 'bad-report', { field: 'body' });
-    }
-    const parsed = parseReport(body);
+    const read = await readJson(request, REPORT_BODY_BYTES);
+    if (!read.ok) return read.tooLarge ? tooLarge(REPORT_BODY_BYTES) : error(400, 'bad-report', { field: 'body' });
+    const parsed = parseReport(read.value);
     if (!parsed.ok) return error(400, 'bad-report', { field: parsed.error });
     await saveReport(deps.env.DB, parsed.report, deps.now());
     return json({ status: 'received' }, { status: 201 });

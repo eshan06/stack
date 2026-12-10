@@ -103,6 +103,9 @@ export class AccountEngine {
   };
   readonly getView = (): AccountView => this.view;
 
+  /** The session token while signed in, for the few calls outside the account that need one (sharing a label). */
+  readonly session = (): string | null => this.signed?.session ?? null;
+
   setHost(host: EngineHost): void {
     this.host = host;
   }

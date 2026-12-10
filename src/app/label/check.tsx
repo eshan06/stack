@@ -1,8 +1,9 @@
 /**
  * Check what I read (approved design 4): the label the reader made from the photos, field by
- * field, with anything it was unsure of marked. The person fixes what is wrong; with a barcode
- * the checked label is shared for the next person who scans it, marked as contributed, with
- * the date and no name. Without a barcode it stays on this phone.
+ * field, with anything it was unsure of marked. The person fixes what is wrong; with a barcode,
+ * and signed in, the checked label is shared for the next person who scans it, marked as
+ * contributed, with the date and no name. Signed out, or without a barcode, it stays on this
+ * phone, and the screen promises no sharing.
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Image, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View, type TextInputInstance } from 'react-native';
@@ -14,6 +15,7 @@ import { addCaffeine, amountText, listsNoCaffeine, parseAmount, rowNote, setRowA
 import { draftToLabel, type LabelDraft } from '../../core/labelDraft';
 import { computeSafety } from '../../core/safety';
 import { labelKey, newLocalId, supplementTitle } from '../../core/supplement';
+import { useAccount } from '../../data/account/Account';
 import { APP_VERSION, contributeLabel } from '../../data/api';
 import { useAppState } from '../../data/AppState';
 import { scanLog } from '../../data/scanLogStore';
@@ -148,6 +150,9 @@ export default function CheckWhatIRead() {
     scrollY.value = event.contentOffset.y;
   });
   const { pendingLabel, setPendingLabel, rememberSupplement, rules, avoidList } = useAppState();
+  const account = useAccount();
+  const signedIn = account.status === 'signed-in';
+  const accountSession = account.session;
   const [draft, setDraft] = useState<LabelDraft | null>(pendingLabel?.draft ?? null);
   const [editing, setEditing] = useState<Field | null>(null);
   const [photo, setPhoto] = useState<'panel' | 'ingredients' | null>(null);
@@ -184,8 +189,10 @@ export default function CheckWhatIRead() {
     }
     setSaving(true);
     const log = await scanLog().catch(() => null);
-    if (code) {
-      const shared = await contributeLabel({ barcode: code, draft: confirmed, appVersion: APP_VERSION });
+    // Only a signed-in person shares a label: two accounts must agree before others see it.
+    const session = code ? accountSession() : null;
+    if (code && session) {
+      const shared = await contributeLabel({ barcode: code, draft: confirmed, appVersion: APP_VERSION }, session);
       void log?.event('label-shared', { outcome: shared }).catch(() => {});
     }
     const key = labelKey(label)!;
@@ -196,7 +203,7 @@ export default function CheckWhatIRead() {
     if (photos) deletePhotos(photos.panel, photos.ingredients);
     setPendingLabel(null);
     nav.replace({ pathname: '/supplement/[key]', params: { key } });
-  }, [draft, saving, code, rules, avoidList, rememberSupplement, setPendingLabel, photos]);
+  }, [draft, saving, code, accountSession, rules, avoidList, rememberSupplement, setPendingLabel, photos]);
 
   if (!pendingLabel || !draft) return null;
 
@@ -239,9 +246,11 @@ export default function CheckWhatIRead() {
           Check what I read
         </Text>
         <Text style={[type.body, styles.lede]}>
-          {code
-            ? "Fix anything I got wrong. Others see it once a second photo of this product matches, with no name on it."
-            : 'Fix anything I got wrong. With no barcode, it stays on this phone.'}
+          {!code
+            ? 'Fix anything I got wrong. With no barcode, it stays on this phone.'
+            : signedIn
+              ? 'Fix anything I got wrong. Others see it once a second photo of this product matches, with no name on it.'
+              : 'Fix anything I got wrong.'}
         </Text>
 
         <Section label="PRODUCT" />

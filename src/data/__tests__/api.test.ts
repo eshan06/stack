@@ -1,5 +1,5 @@
 import { RULES } from '../../core/__fixtures__/rules';
-import { API_URL, fetchCandidates, fetchRules, LABEL_READ_TIMEOUT_MS, lookupProduct, readLabelText, sendReport } from '../api';
+import { API_URL, contributeLabel, fetchCandidates, fetchRules, LABEL_READ_TIMEOUT_MS, lookupProduct, readLabelText, sendReport } from '../api';
 
 function response(status: number, body: unknown, headers: Record<string, string> = {}): Response {
   return {
@@ -161,6 +161,48 @@ describe('readLabelText', () => {
     const out = readLabelText({ panel: 'p', ingredients: 'i' }, { fetchImpl: slow(60_000), isOnline: async () => true });
     await jest.advanceTimersByTimeAsync(LABEL_READ_TIMEOUT_MS);
     await expect(out).resolves.toEqual({ kind: 'error', reason: 'down' });
+  });
+
+  it('sends the text as JSON', async () => {
+    const fetchImpl = jest.fn(async () => response(200, { status: 'read', draft }));
+    await readLabelText({ panel: 'p', ingredients: 'i' }, { fetchImpl });
+    expect(fetchImpl).toHaveBeenCalledWith(`${API_URL}/v1/label-text`, expect.objectContaining({ method: 'POST', headers: { 'content-type': 'application/json' } }));
+  });
+
+  it("shows the reader as unavailable when the day's reads for everyone are used up", async () => {
+    const fetchImpl = async () => response(503, { status: 'reader-busy' }, { 'retry-after': '86400' });
+    await expect(readLabelText({ panel: 'p', ingredients: 'i' }, { fetchImpl, isOnline: async () => true })).resolves.toEqual({ kind: 'error', reason: 'down' });
+  });
+});
+
+describe('contributeLabel', () => {
+  const body = {
+    barcode: '0841234500665',
+    draft: { name: 'Pre', brand: null, servingLabel: null, servingG: null, rows: [], otherIngredients: null, statements: [], unsure: [] },
+    appVersion: '0.4.0',
+  };
+
+  it('sends the label as JSON with the session that signs the person in', async () => {
+    const fetchImpl = jest.fn(async () => response(201, { status: 'saved' }));
+    await expect(contributeLabel(body, 'session-token', { fetchImpl })).resolves.toBe('saved');
+    expect(fetchImpl).toHaveBeenCalledWith(
+      `${API_URL}/v1/labels`,
+      expect.objectContaining({
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: 'Bearer session-token' },
+        body: JSON.stringify(body),
+      }),
+    );
+  });
+
+  it.each([
+    [401, { status: 'signed-out' }, 'signed-out'],
+    [429, { status: 'busy', retryAfter: 60 }, 'busy'],
+    [400, { status: 'bad-label', field: 'draft.size' }, 'refused'],
+    [503, { status: 'labels-busy' }, 'down'],
+    [503, { status: 'labels-unavailable' }, 'down'],
+  ])('reads a %i answer', async (status, answer, outcome) => {
+    await expect(contributeLabel(body, 's', { fetchImpl: async () => response(status, answer) })).resolves.toBe(outcome);
   });
 });
 

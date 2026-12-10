@@ -28,13 +28,14 @@
       "namespace_id": "1001",
       "simple": { "limit": 5, "period": 60 }
     },
-    // Product lookups: at most 30 a minute from one connection, so no one can use up the
-    // shared USDA key.
+    // Label reads: at most 6 a minute from one connection (and LABEL_READS_PER_DAY in all).
     {
       "name": "LABEL_LIMITER",
       "namespace_id": "1003",
       "simple": { "limit": 6, "period": 60 }
     },
+    // Product lookups: at most 30 a minute from one connection, so no one can use up the
+    // shared USDA key.
     {
       "name": "LOOKUP_LIMITER",
       "namespace_id": "1002",
@@ -61,6 +62,12 @@
     // and the repository's address.
     "OFF_USER_AGENT": "stack/0.4.0 (https://github.com/eshan06/stack)",
     "OPENAI_MODEL": "gpt-6-luna",
+    // Label reads a day for every user together, so the OpenAI key's spend has a ceiling
+    // whoever calls. Past it, label reads answer "reader-busy" until the oldest is a day old.
+    "LABEL_READS_PER_DAY": "500",
+    // Checked labels taken a day for every user together (each at most 64 KB), so no one can
+    // fill the database with them.
+    "LABEL_CONTRIBUTIONS_PER_DAY": "200",
     // The app's bundle id: Apple identity tokens must name it, and it is the Sign in with Apple
     // client id.
     "APPLE_BUNDLE_ID": "app.stackscan.stack"

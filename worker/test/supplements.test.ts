@@ -6,6 +6,7 @@ import type { LabelDraft } from '../../src/core/labelDraft';
 import { DRAFT_JSON_SCHEMA } from '../../src/core/labelDraft';
 import type { Deps, Env } from '../src/env';
 import { handle } from '../src/index';
+import { sha256Hex } from '../src/jwt';
 import { openAiReader, type LabelReader, type ReadOutcome } from '../src/labelReader';
 import openAiRead from './fixtures/openai-label-read.json';
 import { DSLD_LABEL, DSLD_SEARCH, FAILURES, FIXTURES, ok, upstream, type Answer } from './upstream';
@@ -33,7 +34,7 @@ const post = (path: string, body: unknown, d: Deps, ip = '203.0.113.1') =>
 const db = () => (env as unknown as Env).DB;
 
 beforeEach(async () => {
-  const tables = ['dsld_supplements', 'contributed_submissions', 'source_misses', 'dsld_labels'];
+  const tables = ['dsld_supplements', 'contributed_submissions', 'source_misses', 'dsld_labels', 'upstream_reads', 'sessions', 'accounts'];
   await db().batch(tables.map((t) => db().prepare(`DELETE FROM ${t}`)));
 });
 
@@ -130,15 +131,38 @@ const withCaffeine = (mg: number): LabelDraft => ({
 });
 const withoutStimulant = (draft: LabelDraft): LabelDraft => ({ ...draft, rows: [draft.rows[0]] });
 
+/** Signs `name` in: an account and a session for it, as a sign-in would make. Answers the session token. */
+async function signedIn(name: string): Promise<string> {
+  const token = `test-session-${name}-${'x'.repeat(24)}`;
+  const id = `account-${name}`;
+  await db().batch([
+    db().prepare("INSERT INTO accounts (id, provider, subject, created_at) VALUES (?1, 'google', ?1, ?2)").bind(id, NOW),
+    db().prepare('INSERT INTO sessions (token_hash, account_id, created_at, expires_at) VALUES (?1, ?2, ?3, ?4)').bind(await sha256Hex(token), id, NOW, NOW + 86_400_000),
+  ]);
+  return token;
+}
+
+/** Sends a checked label as the signed-in `session` (or signed out, for null), from `ip`. */
+const contribute = (body: unknown, d: Deps, session: string | null, ip = '203.0.113.1') =>
+  call('/v1/labels', d, {
+    method: 'POST',
+    body: typeof body === 'string' ? body : JSON.stringify(body),
+    headers: { 'content-type': 'application/json', 'cf-connecting-ip': ip, ...(session ? { authorization: `Bearer ${session}` } : {}) },
+  });
+
+const stored = async () => (await db().prepare('SELECT COUNT(*) AS n FROM contributed_submissions').first<{ n: number }>())!.n;
+
 describe('POST /v1/labels and the lookup after it', () => {
-  it('stores a submission with the date, no address and no contact details, and does not serve it yet', async () => {
-    const { res, body } = await post('/v1/labels', { ...LABEL, barcode: '8 41234 50066 5' }, deps([]).deps, '198.51.100.7');
+  it('stores a submission with the date, no address, no account and no contact details, and does not serve it yet', async () => {
+    const session = await signedIn('ana');
+    const { res, body } = await contribute({ ...LABEL, barcode: '8 41234 50066 5' }, deps([]).deps, session, '198.51.100.7');
     expect(res.status).toBe(201);
     expect(body).toEqual({ status: 'saved' });
     const row = await db().prepare('SELECT * FROM contributed_submissions').first<Record<string, string>>();
-    expect(row).toMatchObject({ gtin: BARCODE, confirmed_on: '2026-12-06', app_version: '0.3.0' });
-    expect(Object.keys(row!).sort()).toEqual(['app_version', 'confirmed_on', 'draft_json', 'gtin', 'id', 'submitter']);
+    expect(row).toMatchObject({ gtin: BARCODE, confirmed_on: '2026-12-06', app_version: '0.3.0', submitter_kind: 'account' });
+    expect(Object.keys(row!).sort()).toEqual(['app_version', 'confirmed_on', 'draft_json', 'gtin', 'id', 'submitter', 'submitter_kind']);
     expect(JSON.stringify(row)).not.toContain('198.51.100.7');
+    expect(JSON.stringify(row)).not.toContain('account-ana');
     expect(row!.submitter).toMatch(/^[0-9a-f]{64}$/);
     const saved = JSON.parse(row!.draft_json) as LabelDraft;
     expect(saved.otherIngredients).toBe('Citric acid, sucralose. Questions? write to [removed]');
@@ -153,7 +177,7 @@ describe('POST /v1/labels and the lookup after it', () => {
       servingLabel: '1 scoop, call 555 123 4567',
       rows: [{ name: 'Caffeine', amount: 200, unit: 'mg a@b.co', blend: false, members: [{ name: 'x', amount: 1, unit: 'mg a@b.co' }] }],
     };
-    await post('/v1/labels', { ...LABEL, draft }, deps([]).deps);
+    await contribute({ ...LABEL, draft }, deps([]).deps, await signedIn('ana'));
     const row = await db().prepare('SELECT draft_json FROM contributed_submissions').first<{ draft_json: string }>();
     const saved = JSON.parse(row!.draft_json) as LabelDraft;
     expect(saved.servingLabel).toBe('1 scoop, call [removed]');
@@ -161,17 +185,38 @@ describe('POST /v1/labels and the lookup after it', () => {
     expect(saved.rows[0].members[0].unit).toBe('mg [removed]');
   });
 
-  it('serves nothing for two submissions from the same submitter', async () => {
+  it('refuses a signed-out contribution, or one with a session that does not exist, and stores nothing', async () => {
     const d = deps([]).deps;
-    await post('/v1/labels', LABEL, d, '198.51.100.1');
-    await post('/v1/labels', LABEL, d, '198.51.100.1');
+    for (const session of [null, 'A'.repeat(43), 'not a token']) {
+      const { res, body } = await contribute(LABEL, d, session);
+      expect(res.status).toBe(401);
+      expect(body).toEqual({ status: 'signed-out' });
+    }
+    expect(await stored()).toBe(0);
+  });
+
+  it('serves nothing for one account sending the same label from two connections', async () => {
+    const d = deps([]).deps;
+    const session = await signedIn('ana');
+    await contribute(LABEL, d, session, '198.51.100.1');
+    await contribute(LABEL, d, session, '2001:db8::1');
     expect((await lookup())?.status).toBe('not-found');
   });
 
-  it('serves the label once two separate submitters agree, as a label photo with its date', async () => {
+  it('keeps one submission per account for a barcode, its latest', async () => {
     const d = deps([]).deps;
-    await post('/v1/labels', LABEL, d, '198.51.100.1');
-    await post('/v1/labels', LABEL, d, '198.51.100.2');
+    const session = await signedIn('ana');
+    await contribute({ ...LABEL, draft: { ...DRAFT, name: 'First' } }, d, session);
+    await contribute({ ...LABEL, draft: { ...DRAFT, name: 'Second' } }, d, session);
+    expect(await stored()).toBe(1);
+    const row = await db().prepare('SELECT draft_json FROM contributed_submissions').first<{ draft_json: string }>();
+    expect((JSON.parse(row!.draft_json) as LabelDraft).name).toBe('Second');
+  });
+
+  it('serves the label once two different accounts agree, as a label photo with its date', async () => {
+    const d = deps([]).deps;
+    await contribute(LABEL, d, await signedIn('ana'), '198.51.100.1');
+    await contribute(LABEL, d, await signedIn('ben'), '198.51.100.1');
     const found = await lookup();
     expect(found?.status).toBe('found');
     expect(found?.source).toMatchObject({ id: 'label-photo', url: null });
@@ -179,10 +224,28 @@ describe('POST /v1/labels and the lookup after it', () => {
     expect(found?.label.rows[1].members[0]).toMatchObject({ name: 'Octodrine', amount: 75, unit: 'mg' });
   });
 
+  it('no longer counts submissions stored under the old rule, keyed by connection', async () => {
+    const d = deps([]).deps;
+    // Two old submissions from different connections that agree: shown before, not now.
+    const old = (submitter: string) =>
+      db()
+        .prepare('INSERT INTO contributed_submissions (gtin, submitter, draft_json, confirmed_on, app_version) VALUES (?1, ?2, ?3, ?4, ?5)')
+        .bind(BARCODE, submitter, JSON.stringify(DRAFT), '2026-12-01', '0.3.0')
+        .run();
+    await old('a'.repeat(64));
+    await old('b'.repeat(64));
+    expect((await lookup())?.status).toBe('not-found');
+    // Nor does one old submission make a pair with one account.
+    await contribute(LABEL, d, await signedIn('ana'));
+    expect((await lookup())?.status).toBe('not-found');
+    await contribute(LABEL, d, await signedIn('ben'));
+    expect((await lookup())?.status).toBe('found');
+  });
+
   it.each(FAILURES)('never serves a label photo in place of DSLD when DSLD does not answer (%s)', async (_name, failure) => {
     const d = deps([]).deps;
-    await post('/v1/labels', LABEL, d, '198.51.100.1');
-    await post('/v1/labels', LABEL, d, '198.51.100.2');
+    await contribute(LABEL, d, await signedIn('ana'));
+    await contribute(LABEL, d, await signedIn('ben'));
     const { res, body } = await call(`/v1/supplements/${BARCODE}`, deps([[DSLD_SEARCH, failure]]).deps);
     expect(res.status).toBe(502);
     expect(body).toEqual({ status: 'upstream-error' });
@@ -190,46 +253,89 @@ describe('POST /v1/labels and the lookup after it', () => {
     expect((await lookup())?.source.id).toBe('label-photo');
   });
 
-  it('serves nothing when two submitters disagree on caffeine or on banned stimulants', async () => {
+  it('serves nothing when two accounts disagree on caffeine or on banned stimulants', async () => {
     const d = deps([]).deps;
-    await post('/v1/labels', { ...LABEL, draft: withCaffeine(200) }, d, '198.51.100.1');
-    await post('/v1/labels', { ...LABEL, draft: withCaffeine(100) }, d, '198.51.100.2');
+    await contribute({ ...LABEL, draft: withCaffeine(200) }, d, await signedIn('ana'));
+    await contribute({ ...LABEL, draft: withCaffeine(100) }, d, await signedIn('ben'));
     expect((await lookup())?.status).toBe('not-found');
-    await post('/v1/labels', { ...LABEL, draft: withoutStimulant(withCaffeine(200)) }, d, '198.51.100.3');
+    await contribute({ ...LABEL, draft: withoutStimulant(withCaffeine(200)) }, d, await signedIn('cy'));
     expect((await lookup())?.status).toBe('not-found');
   });
 
   it('shows the latest agreeing pair, so a later pair replaces a wrong one', async () => {
     const d = deps([]).deps;
-    await post('/v1/labels', { ...LABEL, draft: { ...withCaffeine(20), name: 'Wrong' } }, d, '198.51.100.1');
-    await post('/v1/labels', { ...LABEL, draft: { ...withCaffeine(20), name: 'Wrong' } }, d, '198.51.100.2');
+    await contribute({ ...LABEL, draft: { ...withCaffeine(20), name: 'Wrong' } }, d, await signedIn('ana'));
+    await contribute({ ...LABEL, draft: { ...withCaffeine(20), name: 'Wrong' } }, d, await signedIn('ben'));
     expect((await lookup())?.label.name).toBe('Wrong');
-    await post('/v1/labels', { ...LABEL, draft: { ...withCaffeine(200), name: 'Right' } }, d, '198.51.100.3');
+    await contribute({ ...LABEL, draft: { ...withCaffeine(200), name: 'Right' } }, d, await signedIn('cy'));
     expect((await lookup())?.label.name).toBe('Wrong');
-    await post('/v1/labels', { ...LABEL, draft: { ...withCaffeine(200), name: 'Right' } }, d, '198.51.100.4');
+    await contribute({ ...LABEL, draft: { ...withCaffeine(200), name: 'Right' } }, d, await signedIn('dee'));
     expect((await lookup())?.label.name).toBe('Right');
   });
 
   it('keeps only the latest 20 submissions for a barcode', async () => {
     const d = deps([]).deps;
-    for (let i = 0; i < 23; i++) await post('/v1/labels', LABEL, d, `198.51.100.${i}`);
-    const count = await db().prepare('SELECT COUNT(*) AS n FROM contributed_submissions').first<{ n: number }>();
-    expect(count?.n).toBe(20);
+    for (let i = 0; i < 23; i++) await contribute(LABEL, d, await signedIn(`p${i}`));
+    expect(await stored()).toBe(20);
   });
 
   it('answers 503 and stores nothing where no submitter secret is set', async () => {
     const { deps: d } = deps([], {}, { SUBMITTER_SECRET: undefined });
-    expect((await post('/v1/labels', LABEL, d)).res.status).toBe(503);
-    const count = await db().prepare('SELECT COUNT(*) AS n FROM contributed_submissions').first<{ n: number }>();
-    expect(count?.n).toBe(0);
+    expect((await contribute(LABEL, d, await signedIn('ana'))).res.status).toBe(503);
+    expect(await stored()).toBe(0);
   });
 
   it('refuses a malformed or empty label', async () => {
     const d = deps([]).deps;
-    expect((await post('/v1/labels', { ...LABEL, barcode: 'nope' }, d)).body).toEqual({ status: 'bad-label', field: 'barcode' });
-    expect((await post('/v1/labels', { ...LABEL, draft: { ...DRAFT, rows: [] } }, d)).res.status).toBe(400);
-    expect((await post('/v1/labels', { ...LABEL, draft: { ...DRAFT, rows: 'x' } }, d)).res.status).toBe(400);
-    expect((await post('/v1/labels', { ...LABEL, appVersion: 'x' }, d)).res.status).toBe(400);
+    const session = await signedIn('ana');
+    expect((await contribute({ ...LABEL, barcode: 'nope' }, d, session)).body).toEqual({ status: 'bad-label', field: 'barcode' });
+    expect((await contribute({ ...LABEL, draft: { ...DRAFT, rows: [] } }, d, session)).res.status).toBe(400);
+    expect((await contribute({ ...LABEL, draft: { ...DRAFT, rows: 'x' } }, d, session)).res.status).toBe(400);
+    expect((await contribute({ ...LABEL, appVersion: 'x' }, d, session)).res.status).toBe(400);
+    expect((await contribute('not json', d, session)).body).toEqual({ status: 'bad-label', field: 'body' });
+  });
+
+  it('refuses a label over 64 KB as JSON, though each of its fields is within limits', async () => {
+    // 40 rows of 10 parts with long names: every field is allowed, the whole is ~75 KB.
+    const part = (i: number) => ({ name: `Botanical extract number ${i} ${'standardized to active compounds '.repeat(3)}`.slice(0, 160), amount: 10, unit: 'mg' });
+    const rows = Array.from({ length: 40 }, (_, r) => ({ name: `Blend ${r}`, amount: 100, unit: 'mg', blend: true, members: Array.from({ length: 10 }, (_, i) => part(i)) }));
+    const draft = { ...DRAFT, rows: [DRAFT.rows[0], ...rows] };
+    expect(JSON.stringify(draft).length).toBeGreaterThan(64 * 1024);
+    const { res, body } = await contribute({ ...LABEL, draft }, deps([]).deps, await signedIn('ana'));
+    expect(res.status).toBe(400);
+    expect(body).toEqual({ status: 'bad-label', field: 'draft.size' });
+    expect(await stored()).toBe(0);
+  });
+
+  it('refuses a body over 96 KB with 413, before reading it', async () => {
+    const session = await signedIn('ana');
+    const res = await handle(
+      new Request('https://api.test/v1/labels', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'content-length': String(96 * 1024 + 1), authorization: `Bearer ${session}` },
+        body: 'x'.repeat(96 * 1024 + 1),
+      }),
+      deps([]).deps,
+    );
+    expect(res.status).toBe(413);
+    expect(await res.json()).toEqual({ status: 'too-large', maxBytes: 96 * 1024 });
+  });
+
+  it('takes at most the day’s contributions from everyone together, then says it is busy', async () => {
+    const d = deps([], {}, { LABEL_CONTRIBUTIONS_PER_DAY: '2' }).deps;
+    const statuses: number[] = [];
+    let last: Record<string, any> | null = null;
+    for (const name of ['ana', 'ben', 'cy']) {
+      const r = await contribute(LABEL, d, await signedIn(name));
+      statuses.push(r.res.status);
+      last = r.body;
+    }
+    expect(statuses).toEqual([201, 201, 503]);
+    expect(last).toEqual({ status: 'labels-busy' });
+    expect(await stored()).toBe(2);
+    // A refused label does not use up the day's budget.
+    await contribute({ ...LABEL, barcode: 'nope' }, deps([], {}, { LABEL_CONTRIBUTIONS_PER_DAY: '3' }).deps, await signedIn('dee'));
+    expect((await contribute(LABEL, deps([], {}, { LABEL_CONTRIBUTIONS_PER_DAY: '3' }).deps, await signedIn('eve'))).res.status).toBe(201);
   });
 });
 
@@ -277,6 +383,29 @@ describe('POST /v1/label-text', () => {
     const statuses = [];
     for (let i = 0; i < 3; i++) statuses.push((await post('/v1/label-text', TEXT, d)).res.status);
     expect(statuses).toEqual([200, 200, 429]);
+  });
+
+  it('reads at most the day’s labels for everyone together, then says the reader is busy without asking it', async () => {
+    const reader = fakeReader({ kind: 'read', draft: DRAFT, usage: { inputTokens: 1, outputTokens: 1 } });
+    let now = NOW;
+    const d = { ...deps([], { reader }, { LABEL_READS_PER_DAY: '2' }).deps, now: () => now };
+    const statuses: number[] = [];
+    for (let i = 0; i < 3; i++) statuses.push((await post('/v1/label-text', TEXT, d, `203.0.113.${i}`)).res.status);
+    expect(statuses).toEqual([200, 200, 503]);
+    const busy = await post('/v1/label-text', TEXT, d);
+    expect(busy.body).toEqual({ status: 'reader-busy' });
+    expect(Number(busy.res.headers.get('retry-after'))).toBe(86_400);
+    expect(reader.seen).toHaveLength(2);
+    // Text that is not a label never reaches the budget.
+    expect((await post('/v1/label-text', { panel: ' ', ingredients: '' }, d)).res.status).toBe(400);
+    // A day after the first read, one is free again.
+    now = NOW + 86_400_000;
+    expect((await post('/v1/label-text', TEXT, d)).res.status).toBe(200);
+  });
+
+  it('reads 500 labels a day unless the setting says otherwise', async () => {
+    expect((env as unknown as Env).LABEL_READS_PER_DAY).toBe('500');
+    expect((env as unknown as Env).LABEL_CONTRIBUTIONS_PER_DAY).toBe('200');
   });
 
   it('refuses empty or oversized text', async () => {

@@ -1,6 +1,12 @@
 import { env } from 'cloudflare:test';
 import { beforeEach, describe, expect, it } from 'vitest';
+import dsldLabel41065 from '../../src/core/__fixtures__/upstream/dsld-label-41065.json';
+import usdaSearch034856840688 from '../../src/core/__fixtures__/upstream/usda-search-0034856840688.json';
 import { MAX_BACKUP_BYTES } from '../../src/core/account';
+import { BACKUP_FORMAT, parseBackup, type Backup } from '../../src/core/backup';
+import type { DsldLabel } from '../../src/core/dsld';
+import { parseDsldSupplement } from '../../src/core/supplement';
+import { parseFdcFood, pickFdcFood, type FdcSearchResponse } from '../../src/core/usda';
 import { PART_BYTES, SESSION_MS, tidyAccounts } from '../src/accounts';
 import { APPLE_REVOKE_URL, APPLE_TOKEN_URL } from '../src/apple';
 import type { Deps, Env, Fetch } from '../src/env';
@@ -166,12 +172,85 @@ async function signInGoogle(d: Deps, over: { claims?: Claims; create?: boolean }
   return call(d, 'POST', '/v1/account/sign-in', body);
 }
 
-const BACKUP = {
+const NO_ANSWERS = { kinds: [], goals: [], workouts: null, weekly: null, blockers: [] };
+const BACKUP: Backup = {
   format: 1,
-  stack: [{ code: '0850000000017', name: 'Northfield Whey', addedAt: NOW - 86_400_000 }],
-  scans: [{ code: '0850000000017', at: NOW - 3_600_000 }],
-  settings: { avoid: ['sucralose'] },
+  log: {
+    scans: [
+      { code: '0850000000017', mode: 'food', at: NOW - 3_600_000, offset: -300, source: 'usda', clean: 81, gains: 74, safetyPassed: null, safetyTotal: null, rulesVersion: '1.3.0' },
+    ],
+    products: [
+      { code: '0850000000017', mode: 'food', name: 'Northfield Whey', brand: 'Northfield', source: 'usda', data: { code: '0850000000017', name: 'Northfield Whey' }, sourceInfo: null, savedAt: NOW - 3_600_000 },
+    ],
+    rulesSeen: [{ version: '1.3.0', at: NOW - 86_400_000 }],
+    swaps: [],
+    stackEvents: [{ code: '0850000000017', mode: 'food', action: 'add', at: NOW - 86_400_000, offset: -300 }],
+    events: [],
+  },
+  settings: { avoid: { picked: ['sucralose'], switchedOff: [] }, answers: NO_ANSWERS },
 };
+const EMPTY: Backup = {
+  format: 1,
+  log: { scans: [], products: [], rulesSeen: [], swaps: [], stackEvents: [], events: [] },
+  settings: { avoid: { picked: [], switchedOff: [] }, answers: NO_ANSWERS },
+};
+
+/**
+ * A heavy user's backup, built from real labels: two years at 6 scans a day, 800 different foods
+ * and 150 different supplements, each as large as the largest of its kind in the fixtures (a
+ * USDA food, and a 9 KB NIH DSLD multivitamin label), with 500 swaps, 400 stack changes and 300
+ * app events.
+ */
+function heavyBackup(): Backup {
+  const code = (i: number) => String(850000000000 + i).padStart(13, '0');
+  const fdc = usdaSearch034856840688 as FdcSearchResponse;
+  const food = (parseFdcFood('0034856840688', pickFdcFood('0034856840688', fdc)!) as { product: unknown }).product;
+  const label = parseDsldSupplement('0842595133387', dsldLabel41065 as unknown as DsldLabel);
+  const foods = 800;
+  const products = foods + 150;
+  const sourceInfo = {
+    id: 'usda',
+    name: 'USDA FoodData Central',
+    url: 'https://fdc.nal.usda.gov/food-details/2345678/nutrients',
+    license: 'Public domain (CC0 1.0)',
+    licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+    attribution: null,
+    fetchedAt: '2026-12-01T12:00:00.000Z',
+  };
+  const start = NOW - 730 * 86_400_000;
+  return parseBackup({
+    format: BACKUP_FORMAT,
+    log: {
+      scans: Array.from({ length: 730 * 6 }, (_, i) => ({
+        code: code(i % products),
+        mode: i % products < foods ? 'food' : 'supplement',
+        at: start + i * 14_400_000,
+        offset: -300,
+        source: 'usda',
+        clean: 72,
+        gains: 64,
+        safetyPassed: null,
+        safetyTotal: null,
+        rulesVersion: '1.3.0',
+      })),
+      products: Array.from({ length: products }, (_, i) => ({
+        code: code(i),
+        mode: i < foods ? 'food' : 'supplement',
+        name: 'Northfield Daily Whey, Chocolate',
+        brand: 'Northfield',
+        source: i < foods ? 'usda' : 'dsld',
+        data: i < foods ? food : label,
+        sourceInfo,
+        savedAt: start + i * 60_000,
+      })),
+      rulesSeen: Array.from({ length: 10 }, (_, i) => ({ version: `1.${i}.0`, at: start + i * 86_400_000 })),
+      swaps: Array.from({ length: 500 }, (_, i) => ({ from: code(i), to: code(i + 1), at: start + i * 86_400_000, day: '2025-01-01', offset: -300 })),
+      stackEvents: Array.from({ length: 400 }, (_, i) => ({ code: code(i), mode: 'food', action: i % 3 ? 'add' : 'remove', at: start + i * 3_600_000, offset: -300 })),
+      events: Array.from({ length: 300 }, (_, i) => ({ name: 'label-shared', at: start + i * 3_600_000, data: { outcome: 'saved' } })),
+    },
+    settings: { avoid: { picked: ['sucralose', 'aspartame'], switchedOff: [] }, answers: NO_ANSWERS },
+  })!;
+}
 
 // ---------------------------------------------------------------------------------------------
 
@@ -439,7 +518,7 @@ describe('POST /v1/account/sign-in', () => {
     const limiter = { limit: async ({ key }: { key: string }) => ({ success: key !== '203.0.113.9' }) } as unknown as RateLimit;
     const d = deps({ SIGN_IN_LIMITER: limiter });
     const res = await handle(
-      new Request('https://api.test/v1/account/sign-in', { method: 'POST', headers: { 'cf-connecting-ip': '203.0.113.9' }, body: '{}' }),
+      new Request('https://api.test/v1/account/sign-in', { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.9' }, body: '{}' }),
       d,
     );
     expect(res.status).toBe(429);
@@ -524,8 +603,11 @@ describe('backups', () => {
   it('stores the backup gzipped, in parts', async () => {
     const { d, session } = await signedIn();
     // Random text barely compresses, so this takes three parts.
-    const noise = base64url(crypto.getRandomValues(new Uint8Array(65_536)));
-    const big = { format: 1, blobs: Array.from({ length: 18 }, () => base64url(crypto.getRandomValues(new Uint8Array(60_000)))), noise };
+    const noise = (i: number) => base64url(crypto.getRandomValues(new Uint8Array(i === 0 ? 65_536 : 60_000)));
+    const big: Backup = {
+      ...BACKUP,
+      log: { ...BACKUP.log, products: Array.from({ length: 19 }, (_, i) => ({ ...BACKUP.log.products[0], code: `08500000000${10 + i}`, data: noise(i) })) },
+    };
     const put = await call(d, 'PUT', '/v1/account/backup', { baseRevision: 0, backup: big }, session);
     expect(put.status).toBe(200);
     const parts = await count('backup_parts');
@@ -541,16 +623,52 @@ describe('backups', () => {
   it('refuses an upload based on a revision another phone has replaced, changing nothing', async () => {
     const { d, session } = await signedIn();
     await call(d, 'PUT', '/v1/account/backup', { baseRevision: 0, backup: BACKUP }, session);
-    const stale = await call(d, 'PUT', '/v1/account/backup', { baseRevision: 0, backup: { format: 1, stack: [] } }, session);
+    const stale = await call(d, 'PUT', '/v1/account/backup', { baseRevision: 0, backup: EMPTY }, session);
     expect(stale.status).toBe(409);
     expect(stale.body).toEqual({ status: 'conflict', revision: 1 });
     expect((await call(d, 'GET', '/v1/account/backup', undefined, session)).body!.backup).toEqual(BACKUP);
-    expect((await call(d, 'PUT', '/v1/account/backup', { baseRevision: 1, backup: { format: 1, stack: [] } }, session)).body!.revision).toBe(2);
+    expect((await call(d, 'PUT', '/v1/account/backup', { baseRevision: 1, backup: EMPTY }, session)).body!.revision).toBe(2);
   });
 
-  it('refuses a backup over 10 MB', async () => {
+  it('keeps only what a backup holds: fields and rows the app cannot read are dropped before storing', async () => {
     const { d, session } = await signedIn();
-    const huge = { format: 1, filler: 'x'.repeat(MAX_BACKUP_BYTES) };
+    const sent = {
+      ...BACKUP,
+      filler: 'x'.repeat(100_000),
+      log: { ...BACKUP.log, scans: [...BACKUP.log.scans, { junk: 'y'.repeat(10_000) }, 'z'], extra: ['w'.repeat(10_000)] },
+      settings: { ...BACKUP.settings, more: 'v'.repeat(10_000) },
+    };
+    const put = await call(d, 'PUT', '/v1/account/backup', { baseRevision: 0, backup: sent }, session);
+    expect(put.status).toBe(200);
+    const kept = JSON.stringify(parseBackup(sent));
+    expect(put.body).toEqual({ revision: 1, updatedAt: NOW, bytes: kept.length });
+    const got = await call(d, 'GET', '/v1/account/backup', undefined, session);
+    expect(got.body!.backup).toEqual(BACKUP);
+    expect(JSON.stringify(got.body!.backup)).not.toMatch(/xxxx|yyyy|zzzz|wwww|vvvv/);
+  });
+
+  it('refuses a backup in a format this server cannot read', async () => {
+    const { d, session } = await signedIn();
+    const res = await call(d, 'PUT', '/v1/account/backup', { baseRevision: 0, backup: { ...BACKUP, format: 2 } }, session);
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ status: 'bad-backup' });
+  });
+
+  it("keeps a heavy user's backup with room to spare: it fills at most half the limit", async () => {
+    const heavy = heavyBackup();
+    const bytes = new TextEncoder().encode(JSON.stringify(heavy)).length;
+    expect(bytes).toBeGreaterThan(3_000_000);
+    expect(bytes * 2).toBeLessThanOrEqual(MAX_BACKUP_BYTES);
+    const { d, session } = await signedIn();
+    const put = await call(d, 'PUT', '/v1/account/backup', { baseRevision: 0, backup: heavy }, session);
+    expect(put.status).toBe(200);
+    expect(put.body!.bytes).toBe(bytes);
+  });
+
+  it('refuses a backup over the limit, 7 MB', async () => {
+    expect(MAX_BACKUP_BYTES).toBe(7_000_000);
+    const { d, session } = await signedIn();
+    const huge: Backup = { ...BACKUP, log: { ...BACKUP.log, products: [{ ...BACKUP.log.products[0], data: 'x'.repeat(MAX_BACKUP_BYTES) }] } };
     const res = await call(d, 'PUT', '/v1/account/backup', { baseRevision: 0, backup: huge }, session);
     expect(res.status).toBe(413);
     expect(res.body).toEqual({ status: 'backup-too-large', maxBytes: MAX_BACKUP_BYTES });
@@ -559,7 +677,7 @@ describe('backups', () => {
 
   it('refuses something that is not a backup', async () => {
     const { d, session } = await signedIn();
-    for (const body of ['nope', { backup: BACKUP }, { baseRevision: -1, backup: BACKUP }, { baseRevision: 0, backup: [1] }, { baseRevision: 0, backup: { stack: [] } }]) {
+    for (const body of ['nope', { backup: BACKUP }, { baseRevision: -1, backup: BACKUP }, { baseRevision: 0, backup: [1] }, { baseRevision: 0, backup: { log: BACKUP.log } }]) {
       const res = await call(d, 'PUT', '/v1/account/backup', body, session);
       expect(res.status).toBe(400);
       expect(res.body).toEqual({ status: 'bad-backup' });

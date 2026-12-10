@@ -96,6 +96,6 @@ describe('the public pages', () => {
     const head = await page('/privacy', 'HEAD');
     expect(head.res.status).toBe(200);
     expect(head.html).toBe('');
-    expect((await page('/privacy', 'POST')).res.status).toBe(405);
+    expect((await page('/privacy', 'POST', { 'content-type': 'application/json' })).res.status).toBe(405);
   });
 });
