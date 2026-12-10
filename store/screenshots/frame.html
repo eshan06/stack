@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=440, initial-scale=1">
+<title>stack App Store screenshot</title>
+<!--
+  One App Store screenshot (store/README.md): the approved set A look, solid white, one headline,
+  an upright phone showing a capture of the real app. render.sh opens it as frame.html?n=1&w=440
+  for frame 1 at 440 by 956 points (6.9-inch, rendered at 3x: 1320 by 2868), or w=428 for 428 by
+  926 (6.5-inch: 1284 by 2778). Frames are laid out at 440 and scaled to the width; at 428 the
+  phone, which runs off the bottom anyway, loses 4 points more of it.
+-->
+<style>
+@font-face { font-family: Unbounded; font-weight: 600; src: url("../../node_modules/@expo-google-fonts/unbounded/600SemiBold/Unbounded_600SemiBold.ttf"); }
+html, body { margin: 0; background: #FFFFFF; overflow: hidden; }
+.frame { position: relative; width: 440px; height: 956px; overflow: hidden; background: #FFFFFF; transform-origin: 0 0; }
+h1 {
+  position: absolute; left: 36px; right: 36px; top: 66px; z-index: 4; margin: 0;
+  font-family: Unbounded, system-ui, sans-serif; font-size: 37px; font-weight: 600; line-height: 1.14; letter-spacing: -0.035em;
+  color: #141416;
+}
+/* The phone: an iPhone 17 Pro Max, its 440 by 956 point screen at 0.7445 (327.6 wide), in a 12 px bezel. */
+.phone { position: absolute; z-index: 2; left: 44.2px; top: 262px; width: 351.6px; height: 735.8px; }
+.button { position: absolute; width: 4px; border-radius: 2px; background: linear-gradient(90deg, #3C3D42, #6A6B70 50%, #2A2B2F); }
+.metal {
+  position: absolute; inset: 0; border-radius: 58.2px;
+  background: linear-gradient(135deg, #6B6C71 0%, #2B2C30 22%, #48494E 48%, #26272A 74%, #5E5F64 100%);
+  box-shadow: 0 60px 90px rgba(0, 0, 0, 0.55), 0 22px 36px rgba(0, 0, 0, 0.38);
+}
+.border { position: absolute; inset: 3px; border-radius: 55.2px; background: #050506; }
+.screen { position: absolute; left: 12px; top: 12px; width: 327.6px; height: 711.8px; border-radius: 46.2px; overflow: hidden; background: #1C1D20; }
+.screen img { display: block; width: 100%; height: 100%; }
+/* The Dynamic Island, which a screen capture leaves out: 126 by 37 points, 11 from the top. */
+.island { position: absolute; left: 50%; top: 8.2px; width: 93.8px; height: 27.5px; margin-left: -46.9px; border-radius: 999px; background: #000000; }
+</style>
+</head>
+<body>
+<main class="frame" id="frame">
+  <div class="phone">
+    <span class="button" style="left: -3px; top: 99.1px; height: 23.5px"></span>
+    <span class="button" style="left: -3px; top: 142.8px; height: 47px"></span>
+    <span class="button" style="left: -3px; top: 199.9px; height: 47px"></span>
+    <span class="button" style="right: -3px; top: 173px; height: 73.9px"></span>
+    <div class="metal"></div>
+    <div class="border"></div>
+    <div class="screen"><img id="capture" src="captures/01-home.png" alt="Home: the stack score, the one swap that raises it most, and this week."><span class="island"></span></div>
+  </div>
+  <h1 id="headline"></h1>
+</main>
+<script>
+  // The six frames, in the order the store shows them: the headline over each capture.
+  const FRAMES = [
+    ['01-home', 'Your gym stack,<br>optimized.', 'Home: the stack score, the one swap that raises it most, and this week.'],
+    ['02-score', 'Scan it, see<br>the score.', 'A protein powder scored: Clean 42, Gains 76, and what cost it points.'],
+    ['03-swap', 'Swap for a<br>cleaner one.', 'Cleaner powders for it, cheapest per gram of protein first.'],
+    ['04-stack', 'Build your<br>stack.', 'The stack: six products, each with its scores and its swap.'],
+    ['05-progress', 'Watch your<br>score climb.', 'Progress: 12 weeks of scans, the stack score stepping up beside them.'],
+    ['06-month', 'Watch the gains<br>multiply.', 'The monthly check-in: the stack score a month on, and what moved it.'],
+  ];
+  const q = new URLSearchParams(location.search);
+  const [name, head, alt] = FRAMES[Number(q.get('n') || 1) - 1];
+  const width = Number(q.get('w') || 440);
+  document.title = `stack App Store screenshot ${name}`;
+  document.getElementById('headline').innerHTML = head;
+  const img = document.getElementById('capture');
+  img.alt = alt;
+  img.src = `captures/${name}.png`;
+  document.getElementById('frame').style.transform = `scale(${width / 440})`;
+</script>
+</body>
+</html>

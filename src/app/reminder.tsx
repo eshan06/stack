@@ -1,13 +1,19 @@
 /**
- * The trial reminder ask (approved M6 board 7), right after a free trial starts and never
- * before: notification permission is asked for the one reminder it is for. "Remind me" shows the
- * system prompt; "Not now" goes straight to Home. Either can be changed in Subscription.
+ * The notifications ask (approved M6 board 7, and M7 board 1), right after a free trial starts and
+ * never before: notification permission is asked for the trial reminder and the monthly stack
+ * check-in, both shown as they will look. "Remind me" shows the system prompt and turns both on;
+ * "Not now" turns both off and goes straight to Home. The reminder can be changed in
+ * Subscription, the check-in in Profile.
  */
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { CHECKIN_TITLE, nextCheckins } from '../core/checkin';
 import { longDate, planOf, reminderAt, shortDate } from '../core/plans';
+import { offsetAt, shortDate as dayDate, weekAt } from '../core/weeks';
 import { useAccess } from '../data/Access';
+import { localArrival } from '../data/checkin';
+import { useLog } from '../data/LogState';
 import { reminderPlan } from '../data/trialReminder';
 import { Frame, FooterLink, Heading } from '../features/onboarding/Frame';
 import { NotificationPreview } from '../features/onboarding/NotificationPreview';
@@ -18,17 +24,22 @@ import { colors, type } from '../ui/theme';
 import { nav } from '../ui/nav';
 
 export default function ReminderAsk() {
-  const { entitlement, plans, setReminder } = useAccess();
+  const { entitlement, plans, setReminder, setCheckin } = useAccess();
+  const { installWeek, now } = useLog();
   const [busy, setBusy] = useState(false);
   const end = entitlement.expiresAt;
   const key = planOf(entitlement.productId);
   const product = key && plans.state === 'ready' ? plans.plans[key] : null;
   const preview = end ? reminderPlan(entitlement, product, 0) : null;
+  const offset = offsetAt(now);
+  const firstCheckin = nextCheckins(installWeek ?? weekAt(now, offset), now, localArrival, 1, offset)[0];
 
   const answer = async (on: boolean) => {
     if (busy) return;
     setBusy(true);
+    // The reminder asks for notifications; the check-in then uses that answer, with no second prompt.
     await setReminder(on);
+    await setCheckin(on, 'ask');
     await nav.replace('/');
   };
 
@@ -50,7 +61,11 @@ export default function ReminderAsk() {
         center
         style={styles.heading}
         title="You're in."
-        body={end ? `Free until ${longDate(end)}. Want a heads-up the day before?` : 'Want a heads-up the day before your trial ends?'}
+        body={
+          end
+            ? `Free until ${longDate(end)}. Want a heads-up the day before, and a check-in once a month?`
+            : 'Want a heads-up the day before your trial ends, and a check-in once a month?'
+        }
       />
       {preview ? (
         <View style={styles.preview}>
@@ -61,9 +76,18 @@ export default function ReminderAsk() {
           </View>
         </View>
       ) : null}
-      {end ? (
-        <Text style={[type.secondary, styles.note]}>One notification, on {shortDate(reminderAt(end))}. Turn it off in Profile, Subscription.</Text>
-      ) : null}
+      <NotificationPreview
+        style={preview ? styles.second : styles.preview}
+        title={CHECKIN_TITLE}
+        body="Your stack score and what moved it, every 4 weeks."
+        when={dayDate(firstCheckin)}
+        label={`The monthly check-in, first on ${dayDate(firstCheckin)}`}
+        testID="checkin-preview"
+      />
+      <Text style={[type.secondary, styles.note]}>
+        {/* A no-break space keeps "4 weeks" on one line. */}
+        {end ? `The reminder on ${shortDate(reminderAt(end))}, then one check-in every 4\u00A0weeks.` : 'One check-in every 4\u00A0weeks.'} Turn either off in Profile.
+      </Text>
     </Frame>
   );
 }
@@ -73,6 +97,7 @@ const styles = StyleSheet.create({
   mascot: { alignItems: 'center', marginTop: 31 },
   heading: { marginTop: 18, paddingHorizontal: 44 },
   preview: { marginTop: 64 },
+  second: { marginTop: 10 },
   bell: {
     position: 'absolute',
     top: -24,

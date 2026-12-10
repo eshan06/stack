@@ -1,0 +1,38 @@
+A health check for gym food.
+stack: clean gains reads the label on protein bars, protein powders, ready-to-drink shakes and pre-workouts. Point the camera at the barcode and see what you are getting: what comes with the protein, how a pre-workout does on safety, and how much protein you get for the money.
+
+CLEAN: THE INGREDIENTS
+Clean, 0 to 100, rates what comes with the protein. It starts at 100 and loses points for added sugars, saturated fat, sodium, certified dyes, Red No. 3, titanium dioxide and sweeteners.
+Every point lost says why, how strong the evidence is, and links its sources. Add what you avoid, like seed oils or erythritol, and Clean counts those too.
+
+GAINS: THE PROTEIN VALUE
+Gains, 0 to 100, rates the protein itself: how much you get per serving and per 100 calories, an estimate of its leucine, and how complete the protein is.
+
+SAFETY CHECKS FOR PRE-WORKOUTS
+Scan a pre-workout or a tub in Supplement mode for five safety checks, shown as a list, never a score: a testing seal on the label, published heavy-metal results where any exist, proprietary blends that hide doses, caffeine per serving, and stimulants the FDA has acted on, like DMHA.
+A check reads what the label says. Testing covers a lot, so check yours.
+
+CLEANER SWAPS, PRICED BY THE GRAM
+A low score comes with picks of the same kind that score cleaner and never lower on Gains, cheapest per gram of protein first. Prices are checked by hand and dated. Scores are never for sale.
+
+YOUR STACK
+Save what you take. Your stack gets one score, the average Clean of its products, and the one swap that would raise it most.
+Progress charts what you scan, week by week, and a check-in every 4 weeks shows how your stack moved.
+
+NOT IN ANY DATABASE?
+Take two photos, the nutrition facts and the ingredient list. Your phone reads the text, and you check it before anything is scored. The photos stay on your phone.
+
+THE METHOD IS PUBLIC
+Every rule, number and source is published and versioned. When a rule changes, your history is worked out again under the new one.
+Product data comes from USDA FoodData Central, the NIH Dietary Supplement Label Database and Open Food Facts.
+
+NO ACCOUNT
+Your stack, scans and settings stay on your phone. Barcodes and label text go to our server to look products up. Anonymous usage and crash reports can be turned off.
+
+WHAT IT IS NOT
+A health check for the label, not for you. Scores rate products, never people. It is not medical advice: it does not diagnose anything, check allergies, or promise any change to your body or your training.
+
+SUBSCRIPTION
+stack: clean gains needs a subscription: 3 days free, then $29.99 a year, or $9.99 a month with no free trial. Payment is charged to your Apple Account when you confirm, or when the free trial ends. It renews automatically unless you cancel at least 24 hours before the end of the current period. Manage or cancel any time in your App Store account settings.
+Terms of Use: (link needed before submission)
+Privacy Policy: (link needed before submission)

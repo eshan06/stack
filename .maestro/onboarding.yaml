@@ -359,6 +359,12 @@ name: Onboarding to a free trial
       id: reminder-ask
     timeout: 15000
 - assertVisible: "You're in."
+# It names both notifications: the trial reminder and the monthly check-in.
+- assertVisible:
+    id: reminder-preview
+- assertVisible:
+    id: checkin-preview
+    text: "The monthly check-in, first on \\w+ \\d+: Your stack, a month on\\. Your stack score and what moved it, every 4 weeks\\."
 - runFlow:
     file: subflows/ready.yaml
     env:

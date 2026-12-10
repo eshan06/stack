@@ -1,17 +1,27 @@
-/** How the trial reminder will look (approved M6 board 7): the app's icon, its name, the time, the text. */
+/** How a notification will look (approved M6 board 7, M7 board 1): the app's icon, its name, the time, the text. */
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { Mascot } from '../../ui/Mascot';
 import { colors, fonts, type } from '../../ui/theme';
 
-export function NotificationPreview({ title, body, when, style }: { title: string; body: string; when: string; style?: StyleProp<ViewStyle> }) {
+export function NotificationPreview({
+  title,
+  body,
+  when,
+  label = `The reminder, on ${when}`,
+  style,
+  testID = 'reminder-preview',
+}: {
+  title: string;
+  body: string;
+  when: string;
+  /** What VoiceOver says before the text. */
+  label?: string;
+  style?: StyleProp<ViewStyle>;
+  testID?: string;
+}) {
   return (
-    <View
-      style={[styles.card, style]}
-      accessible
-      accessibilityLabel={`The reminder, on ${when}: ${title}. ${body}`}
-      testID="reminder-preview"
-    >
+    <View style={[styles.card, style]} accessible accessibilityLabel={previewLabel(label, title, body)} testID={testID}>
       <View style={styles.icon}>
         <Mascot width={30} />
       </View>
@@ -25,6 +35,11 @@ export function NotificationPreview({ title, body, when, style }: { title: strin
       </View>
     </View>
   );
+}
+
+/** What VoiceOver reads: the label, then the title as a sentence (one full stop, never two), then the body. */
+export function previewLabel(label: string, title: string, body: string): string {
+  return `${label}: ${/[.!?]$/.test(title) ? title : `${title}.`} ${body}`;
 }
 
 const styles = StyleSheet.create({

@@ -1,13 +1,19 @@
 /**
- * Profile and settings (approved design 6a, M6 board 12, and accounts boards 5, 7 and 12), opened
- * from Home: the plan, which opens Subscription, the account (sign in, or who it is signed in with
- * and the last backup, which opens Account), the avoid list, the method, reporting a problem,
- * where data comes from, privacy and terms, and deleting the phone's data.
+ * Profile and settings (approved design 6a, M6 board 12, M7 board 4, and accounts boards 5, 7 and 12),
+ * opened from Home: the plan, which opens Subscription, the account (sign in, or who it is signed in
+ * with and the last backup, which opens Account), the avoid list, the monthly check-in's switch, the
+ * method, reporting a problem, where data comes from, privacy and terms, and deleting the phone's data.
  */
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { Linking, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { nextCheckins } from '../core/checkin';
+import { offsetAt, shortDate, weekdayShort } from '../core/weeks';
+import { localArrival } from '../data/checkin';
+import { useLog } from '../data/LogState';
+import { permission } from '../data/trialReminder';
 
 import type { Provider } from '../core/account';
 import { planOf } from '../core/plans';
@@ -24,10 +30,50 @@ import { ScanLogProbe } from '../features/profile/ScanLogProbe';
 import { Card, TintIcon } from '../ui/components';
 import { Mascot } from '../ui/Mascot';
 import { Page } from '../ui/Page';
-import { Chevron, NavRow, PressRow } from '../ui/parts';
+import { Chevron, NavRow, PressRow, Toggle } from '../ui/parts';
 import { Toast, useToast } from '../ui/Toast';
 import { colors, type } from '../ui/theme';
 import { nav } from '../ui/nav';
+
+/** The monthly check-in's row (M7 board 4): on only after a yes and while notifications are allowed. */
+function CheckinRow({ onDenied }: { onDenied: () => void }) {
+  const { checkin, setCheckin } = useAccess();
+  const { installWeek, now } = useLog();
+  const [perm, setPerm] = useState<string>('undetermined');
+
+  useEffect(() => {
+    void permission().then(setPerm).catch(() => {});
+  }, [checkin]);
+
+  const on = checkin === true && perm === 'granted';
+  const next = installWeek ? nextCheckins(installWeek, now, localArrival, 1, offsetAt(now))[0] : null;
+  const detail =
+    checkin === true && perm === 'denied'
+      ? 'Notifications are off in Settings'
+      : on && next
+        ? // No-break spaces keep the next date on one line: it wraps whole, never "Jan" from "3".
+          `Every 4 weeks. ${`Next: ${weekdayShort(next)}, ${shortDate(next)}`.replace(/ /g, '\u00A0')}`
+        : 'Your stack score, every 4 weeks';
+
+  const toggle = async (value: boolean) => {
+    const status = await setCheckin(value, 'profile');
+    setPerm(status);
+    if (value && status === 'denied') onDenied();
+  };
+
+  return (
+    <View style={styles.checkinRow} testID="checkin-row">
+      <TintIcon icon="calendar" color={colors.muted} alpha={0.12} size={36} iconSize={18} strokeWidth={2} />
+      <View style={styles.text}>
+        <Text style={type.rowTitle}>Monthly check-in</Text>
+        <Text style={[type.secondary, styles.checkinDetail]} testID="checkin-detail">
+          {detail}
+        </Text>
+      </View>
+      <Toggle value={on} onChange={(v) => void toggle(v)} label="Monthly check-in" testID="checkin-toggle" />
+    </View>
+  );
+}
 
 export default function Profile() {
   const { rules, isAvoiding } = useAppState();
@@ -106,6 +152,21 @@ export default function Profile() {
         />
       </Card>
 
+      <Text style={[type.label, styles.section]}>NOTIFICATIONS</Text>
+      <Card style={styles.card}>
+        <CheckinRow
+          onDenied={() =>
+            show({
+              title: 'Notifications are off for stack',
+              detail: 'Turn them on in Settings to get the check-in.',
+              icon: 'info',
+              color: colors.caution,
+              action: { label: 'Settings', onPress: () => void Linking.openSettings() },
+            })
+          }
+        />
+      </Card>
+
       <Text style={[type.label, styles.section]}>THE METHOD</Text>
       <Card style={styles.card}>
         <NavRow
@@ -179,5 +240,7 @@ const styles = StyleSheet.create({
   introDetail: { marginTop: 2, lineHeight: 18 },
   section: { marginTop: 22 },
   card: { marginTop: 8 },
+  checkinRow: { minHeight: 66, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  checkinDetail: { marginTop: 2 },
   version: { marginTop: 18, textAlign: 'center', fontVariant: ['tabular-nums'] },
 });

@@ -32,6 +32,8 @@ const SIZES = {
   row: { box: 48, radius: 12, w: 34, h: 14 },
   /** Home, the stack, Swaps and Scan history (milestone 5): a 40 px tile. */
   small: { box: 40, radius: 12, w: 34, h: 14 },
+  /** The monthly check-in's "what moved it" rows (milestone 7): a 36 px tile. */
+  mini: { box: 36, radius: 12, w: 34, h: 14 },
   /** The swap card: a 64 px tall tile holding a 76 by 28 wrapper. */
   card: { box: 64, radius: 14, w: 76, h: 28 },
 } as const;

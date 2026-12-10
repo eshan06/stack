@@ -31,6 +31,8 @@ export type TelemetryEvent =
   | { name: 'purchase'; props: { plan: 'yearly' | 'monthly'; result: string; trial: boolean } }
   | { name: 'restore'; props: { where: 'welcome' | 'paywall' | 'subscription'; active: boolean } }
   | { name: 'trial_reminder'; props: { on: boolean; permission: string } }
+  | { name: 'checkin'; props: { on: boolean; permission: string; where: 'ask' | 'profile' } }
+  | { name: 'checkin_opened'; props: { scans: number; change: number | null } }
   /** Signing in, out or deleting the account: the provider and the outcome, never an id. */
   | { name: 'account'; props: { action: 'sign-in' | 'sign-out' | 'delete'; provider: 'apple' | 'google'; where?: 'onboarding' | 'profile' | 'welcome'; result: string } };
 

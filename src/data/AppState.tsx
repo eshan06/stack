@@ -1,7 +1,8 @@
 /**
  * App-wide state: the scoring rules and swap catalog in use, the avoid list and recent
  * lookups. All of it loads from the phone before the first screen shows, and the rules and
- * the catalog refresh from the API once per launch.
+ * the catalog refresh from the API once per launch. In a development build, the store seed
+ * (src/data/storeWorld.ts) swaps in its made-up catalog until another seed is written.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
@@ -11,6 +12,7 @@ import type { Catalog } from '../core/catalog';
 import type { CleanRule, Rules } from '../core/rules';
 import type { LabelDraft } from '../core/labelDraft';
 import type { SupplementLabel } from '../core/supplement';
+import { localDay, offsetAt, type Day } from '../core/weeks';
 import type { SupplementSource } from './api';
 import {
   addRecent,
@@ -23,6 +25,8 @@ import {
   type RecentLookup,
 } from './prefsStore';
 import { BUNDLED_CATALOG, loadCatalog, refreshCatalog, type ActiveCatalog } from './catalogStore';
+import { KEYS, readJson, writeJson } from './storage';
+import { storeCatalog } from './storeWorld';
 import { BUNDLED_RULES, loadRules, refreshRules, type ActiveRules } from './rulesStore';
 import { deleteEverything } from './deleteData';
 import { deletePhotos } from '../features/label/photos';
@@ -53,6 +57,10 @@ type AppState = {
   pendingLabel: PendingLabel | null;
   setPendingLabel: (label: PendingLabel | null) => void;
   deleteAll: () => Promise<void>;
+  /** Development builds only: turns the store seed's made-up catalog on or off. */
+  /** Development builds only: the day the store seed's made-up world was opened, or null when it is not open. */
+  storeDay: Day | null;
+  setStoreWorld: (on: boolean) => void;
 };
 
 /** Photo URIs are files on this phone, deleted once the label is checked or abandoned. */
@@ -74,6 +82,11 @@ export type SupplementEntry = {
 
 const Context = createContext<AppState | null>(null);
 
+function today(): Day {
+  const now = Date.now();
+  return localDay(now, offsetAt(now));
+}
+
 export function AppStateProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [active, setActive] = useState<ActiveRules>({ rules: BUNDLED_RULES, etag: null, from: 'bundled' });
@@ -83,14 +96,23 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<ScanMode>('food');
   const [supplements, setSupplements] = useState<Record<string, SupplementEntry>>({});
   const [pendingLabel, setPendingLabel] = useState<PendingLabel | null>(null);
+  // Development builds only: the day the store seed's catalog was switched on, its prices dated from it.
+  const [storeDay, setStoreDay] = useState<Day | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      const [rules, catalog, avoid, saved] = await Promise.all([loadRules(), loadCatalog(), loadAvoidList(), loadRecent()]);
+      const [rules, catalog, avoid, saved, store] = await Promise.all([
+        loadRules(),
+        loadCatalog(),
+        loadAvoidList(),
+        loadRecent(),
+        __DEV__ ? readJson<boolean>(KEYS.devStoreWorld) : null,
+      ]);
       if (cancelled) return;
       setActive(rules);
       setActiveCatalog(catalog);
+      setStoreDay(store === true ? today() : null);
       setAvoidList(avoid);
       setRecent(saved);
       setReady(true);
@@ -150,6 +172,16 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     setPendingLabel(null);
   }, [pendingLabel]);
 
+  const setStoreWorld = useCallback((on: boolean) => {
+    if (!__DEV__) return;
+    setStoreDay(on ? today() : null);
+    void writeJson(KEYS.devStoreWorld, on);
+  }, []);
+  const catalog = useMemo(
+    () => (__DEV__ && storeDay ? storeCatalog(activeCatalog.catalog, storeDay) : activeCatalog.catalog),
+    [storeDay, activeCatalog.catalog],
+  );
+
   const rememberSupplement = useCallback((entry: SupplementEntry) => {
     setSupplements((all) => ({ ...all, [entry.key]: entry }));
   }, []);
@@ -159,7 +191,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     () => ({
       ready,
       rules: active.rules,
-      catalog: activeCatalog.catalog,
+      catalog,
       avoidList,
       setAvoid,
       isAvoiding,
@@ -174,11 +206,13 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       pendingLabel,
       setPendingLabel,
       deleteAll,
+      storeDay,
+      setStoreWorld,
     }),
     [
       ready,
       active.rules,
-      activeCatalog.catalog,
+      catalog,
       avoidList,
       setAvoid,
       isAvoiding,
@@ -191,6 +225,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       findSupplement,
       pendingLabel,
       deleteAll,
+      storeDay,
+      setStoreWorld,
     ],
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;

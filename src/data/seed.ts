@@ -10,6 +10,7 @@
  *   20-weeks       twenty weeks with a gap, a swap and stack changes
  *   swap-day       a bar scanned the day before today and swapped today: Home's strip counts the swap on the scan's day
  *   method-change  the 20 weeks, with rules v1.2 first seen five days ago: a tick on Gains
+ *   store          the App Store screenshots' 12 weeks, made-up brands only (src/data/storeWorld.ts)
  */
 import { catalogProduct, catalogSupplement, type Catalog, type CatalogEntry } from '../core/catalog';
 import type { AvoidList } from '../core/clean';
@@ -18,8 +19,9 @@ import type { Rules } from '../core/rules';
 import type { Mode, ProductRef, StackAction } from '../core/stack';
 import { addDays, localDay, weekOf, type Day } from '../core/weeks';
 import { makeScanLog, type LogDb, type ProductEntry, type ScanEntry, type ScanLog } from './scanLog';
+import { storePlan } from './storeWorld';
 
-export const SEEDS = ['empty', '1-week', '3-weeks', '20-weeks', 'method-change', 'swap-day'] as const;
+export const SEEDS = ['empty', '1-week', '3-weeks', '20-weeks', 'method-change', 'swap-day', 'store'] as const;
 export type SeedName = (typeof SEEDS)[number];
 
 export function isSeedName(name: string): name is SeedName {
@@ -33,7 +35,8 @@ export type SeedEvent = { at: number; offset: number } & (
   | { kind: 'rules'; version: string }
 );
 
-type Ctx = { catalog: Catalog; rules: Rules; avoid: AvoidList; now: number; offset: number };
+export type SeedContext = { catalog: Catalog; rules: Rules; avoid: AvoidList; now: number; offset: number };
+type Ctx = SeedContext;
 
 const MINUTE = 60_000;
 
@@ -137,6 +140,7 @@ function scanAndSave(entry: CatalogEntry, when: number, ctx: Ctx, rulesVersion: 
 /** The plan for a seed, oldest first. `latest` is the rules version in use now. */
 export function seedPlan(name: SeedName, ctx: Ctx): SeedEvent[] {
   if (name === 'empty') return [];
+  if (name === 'store') return storePlan(ctx);
   const latest = ctx.rules.version;
   const today = localDay(ctx.now, ctx.offset);
   const thisWeek = weekOf(today);

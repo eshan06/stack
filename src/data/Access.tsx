@@ -40,6 +40,8 @@ type Access = {
   endedAt: number | null;
   /** The trial reminder: null until asked. */
   reminder: boolean | null;
+  /** The monthly check-in: null until asked; it comes only after a yes. */
+  checkin: boolean | null;
   plans: PlansState;
   reloadPlans: () => void;
   setKinds: (kinds: Kind[]) => void;
@@ -60,7 +62,9 @@ type Access = {
   manage: () => Promise<void>;
   /** Turns the reminder on (asking for notifications the first time) or off; returns the permission. */
   setReminder: (on: boolean) => Promise<'granted' | 'denied' | 'undetermined'>;
-  /** "Delete my data": forgets the onboarding answers and the reminder answer. */
+  /** The same for the monthly check-in; the reminder ask sets both with one prompt. */
+  setCheckin: (on: boolean, where: 'ask' | 'profile') => Promise<'granted' | 'denied' | 'undetermined'>;
+  /** "Delete my data": forgets the onboarding answers and the notification answers. */
   forgetAnswers: () => Promise<void>;
   /** A closed beta build (TestFlight), where the paywall can be skipped until the store sells plans. */
   closedBeta: boolean;
@@ -253,6 +257,17 @@ export function AccessProvider({ children }: { children: ReactNode }) {
     [update],
   );
 
+  const setCheckin = useCallback(
+    async (on: boolean, where: 'ask' | 'profile') => {
+      let status = await permission().catch(() => 'undetermined' as const);
+      if (on && status === 'undetermined') status = await askPermission().catch(() => 'denied' as const);
+      update((s) => ({ ...s, checkin: on }));
+      track({ name: 'checkin', props: { on, permission: status, where } });
+      return status;
+    },
+    [update],
+  );
+
   const setKinds = useCallback((kinds: Kind[]) => update((s) => ({ ...s, kinds })), [update]);
   const setGoals = useCallback((goals: Goal[]) => update((s) => ({ ...s, goals })), [update]);
   const setWorkouts = useCallback((workouts: Workouts) => update((s) => ({ ...s, workouts })), [update]);
@@ -260,7 +275,7 @@ export function AccessProvider({ children }: { children: ReactNode }) {
   const setBlockers = useCallback((blockers: Blocker[]) => update((s) => ({ ...s, blockers })), [update]);
   const finishOnboarding = useCallback(() => update((s) => ({ ...s, onboarded: true })), [update]);
   const forgetAnswers = useCallback(async () => {
-    update((s) => ({ ...s, kinds: [], goals: [], workouts: null, weekly: null, blockers: [], reminder: null }));
+    update((s) => ({ ...s, kinds: [], goals: [], workouts: null, weekly: null, blockers: [], reminder: null, checkin: null }));
   }, [update]);
   const restoreAnswers = useCallback(
     (a: BackupAnswers) => update((s) => ({ ...s, kinds: a.kinds, goals: a.goals, workouts: a.workouts, weekly: a.weekly, blockers: a.blockers })),
@@ -297,6 +312,7 @@ export function AccessProvider({ children }: { children: ReactNode }) {
       ended: endedKind(saved),
       endedAt: endedAt(saved, now),
       reminder: saved.reminder,
+      checkin: saved.checkin,
       plans,
       reloadPlans,
       setKinds,
@@ -310,6 +326,7 @@ export function AccessProvider({ children }: { children: ReactNode }) {
       restore,
       manage,
       setReminder,
+      setCheckin,
       forgetAnswers,
       closedBeta: CLOSED_BETA,
       skipPaywall,
@@ -334,6 +351,7 @@ export function AccessProvider({ children }: { children: ReactNode }) {
       restore,
       manage,
       setReminder,
+      setCheckin,
       forgetAnswers,
       skipPaywall,
       restoreAnswers,

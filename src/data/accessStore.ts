@@ -33,6 +33,8 @@ export type SavedAccess = {
    * Store build installed over a TestFlight one shows the paywall again.
    */
   betaSkipped: boolean;
+  /** The monthly check-in: null until asked, then the person's answer; it comes only after a yes. */
+  checkin: boolean | null;
 };
 
 export const FRESH: SavedAccess = {
@@ -47,6 +49,7 @@ export const FRESH: SavedAccess = {
   lastActive: null,
   reminder: null,
   betaSkipped: false,
+  checkin: null,
 };
 
 /** Offline, a subscription the store last called active counts for this long past its end date. */
@@ -104,6 +107,7 @@ export function parseSavedAccess(raw: unknown): SavedAccess {
     lastActive: lastActive?.active ? lastActive : null,
     reminder: typeof s.reminder === 'boolean' ? s.reminder : null,
     betaSkipped: s.betaSkipped === true,
+    checkin: typeof s.checkin === 'boolean' ? s.checkin : null,
   };
 }
 

@@ -42,6 +42,10 @@ There is a hard paywall (see "Subscriptions"), and an optional account, with App
   A week of fewer than 3 products is drawn hollow, and a week with no scans is a gap.
 - **Progress:** this week and your stack side by side, a Clean or Gains chart of every week (12 weeks or All) with the stack score as a step line behind it, and every week, which opens the products it averaged.
   Past weeks are worked out again under today's rules and avoid list; a rules change that moved a score marks the day with a tick and a note.
+- **Monthly check-in:** every 4 weeks, counted from the week you installed, one local notification at 10:00 on a Sunday: "Your stack, a month on." with the stack score then and now and the scans in those 4 weeks.
+  A tap opens Progress on that month: the score as the 4 weeks began and ended, what came into the stack or left it, the swap to make now, and the 4 weeks shaded on the chart.
+  It is asked for with the trial reminder, on the same screen and with the same one system prompt, comes only after a yes, and is switched in Profile, Notifications.
+  It is scheduled on the phone, three ahead, and worked out again whenever the log changes, so it needs no server.
 - **Scan history:** every scan, newest first, by day.
 - **Share card:** your stack score and its products as an image, for Instagram Stories or the share sheet (see "Instagram Stories" below).
 - **Report a problem:** sends the barcode, app and rules versions and your note; nothing about you.
@@ -287,6 +291,7 @@ The app never hard-codes a price: every price, the trial and its length come fro
 | Monthly | `stack.pro.monthly` | $9.99 a month | none |
 
 The trial reminder is one local notification, scheduled on the phone the day before the first charge, so it needs no server and no push certificate.
+The monthly check-in (above) shares its permission: one ask, right after the trial starts.
 
 ### Try it locally
 
@@ -444,9 +449,11 @@ The flows run with React Native's warning notifications on, as any development s
 - `subscription.yaml` follows a subscription's life with local StoreKit testing: a trial, Subscription, a cancellation, the trial running out, a paid plan from the ended paywall, and Restore after a reinstall.
 - `accounts.yaml` signs in with Apple on Save your progress through the API's test mode, checks the backup on Profile and Account, signs out, then on a reinstall finds nothing for Google and brings the stack back with Apple, deletes the account and checks that nothing comes back; start the API with `ACCOUNT_TEST_MODE=1` (see "Accounts").
 - `legal.yaml` opens Privacy and Terms and their detail pages from Profile, then from the paywall before buying.
+- `checkin.yaml` opens the store seed's check-in 8 weeks in as its notification would, checks the month card's numbers, what moved it and the swap, checks that Progress from Home keeps its two numbers, and turns the check-in on in Profile.
 - `swaps.yaml` opens a low-scoring bar's swaps, a priced pick and its store, then a pick with no price yet from See all and its web search, and checks that each writes one "swap made"; it needs the no-price candidates loaded (`npm run candidates:load:local` in `worker/`).
 
-`stack.yaml` and `progress.yaml` need no API: they start from seeded logs, which a development build opens with `stack://seed/<name>` (`empty`, `1-week`, `3-weeks`, `20-weeks`, `method-change` or `swap-day`; see `src/data/seed.ts`).
+`stack.yaml`, `progress.yaml` and `checkin.yaml` need no API: they start from seeded logs, which a development build opens with `stack://seed/<name>` (`empty`, `1-week`, `3-weeks`, `20-weeks`, `method-change`, `swap-day` or `store`; see `src/data/seed.ts`).
+`store` is the App Store screenshots' 12 weeks, with made-up brands only, and it swaps in a made-up catalog until another seed is opened (`src/data/storeWorld.ts`, `store/README.md`).
 A seed replaces the scan log on the simulator, so it is also the quickest way to look at Home, Progress and the stack by hand:
 
 ```sh
@@ -475,6 +482,7 @@ There is no Android SDK on the machine these were written on, so the flows have 
 | `assets/fonts/` | Manrope without its symbol ligatures, so "(c)" and "->" stay as written; `scripts/strip-symbol-ligatures.py` makes them (needs fontTools) |
 | `worker/` | The API: routes, upstream sources, the shared read budget, D1 migrations and tests; `worker/scripts/` builds the no-price candidates and USDA's bulk data, and lists stale prices |
 | `docs/` | The method, how swaps are picked, and the golden set |
+| `store/` | The App Store listing text and screenshots, how they are made, the local StoreKit test file and the TestFlight export options (`store/README.md`) |
 
 ## Data
 

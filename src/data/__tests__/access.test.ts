@@ -84,6 +84,15 @@ describe('saved access', () => {
     expect(parseSavedAccess({ onboarded: true }).betaSkipped).toBe(false);
   });
 
+  it("keeps the monthly check-in's answer, and reads an older save or junk as not asked", async () => {
+    const saved = { ...FRESH, onboarded: true, reminder: true, checkin: true };
+    await saveAccess(saved);
+    expect(await loadAccess()).toEqual(saved);
+    expect(parseSavedAccess({ ...saved, checkin: false }).checkin).toBe(false);
+    expect(parseSavedAccess({ onboarded: true, reminder: true }).checkin).toBeNull();
+    expect(parseSavedAccess({ onboarded: true, checkin: 'yes' }).checkin).toBeNull();
+  });
+
   it('never reads an inactive status as active', () => {
     const parsed = parseSavedAccess({ onboarded: true, entitlement: { active: 'true', ever: true, expiresAt: NOW } });
     expect(parsed.entitlement).toEqual({ active: false, ever: true });
