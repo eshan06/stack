@@ -14,10 +14,10 @@ import { isPersonal, type CleanFinding } from '../../core/clean';
 import { proteinFormOf, swapCategoryFor } from '../../core/swaps';
 import { useLeaveResult } from '../../features/result/leave';
 import { useScoredProduct } from '../../features/result/useProduct';
-import { AddToStackButton } from '../../features/stack/AddToStack';
+import { fadeStop, RESULT_ACTIONS_HEIGHT, RESULT_FADE, ResultActions } from '../../features/stack/AddToStack';
 import { Toast, useToast } from '../../ui/Toast';
-import { findLabel } from '../../features/swaps/swapCopy';
-import { Card, IconButton, PillButton, TintIcon } from '../../ui/components';
+import { FIND_BETTER } from '../../features/swaps/swapCopy';
+import { Card, IconButton, TintIcon } from '../../ui/components';
 import {
   amount,
   capFlag,
@@ -96,8 +96,8 @@ export default function ResultScreen() {
   const scored = useScoredProduct(code);
   const leave = useLeaveResult();
   const [toast, showToast] = useToast();
-  // The pill grows when large text wraps its label; the page and the toast stay clear of it.
-  const [pillHeight, onPillLayout] = useLayoutHeight(layout.pillHeight);
+  // The pills grow when large text wraps a label; the page and the toast stay clear of them.
+  const [actionsHeight, onActionsLayout] = useLayoutHeight(RESULT_ACTIONS_HEIGHT);
   if (!scored) return <Redirect href="/" />;
 
   const { product, source, gains, clean } = scored;
@@ -105,7 +105,7 @@ export default function ResultScreen() {
   const color = bandColor[clean.yourBand];
   const gainsColor = bandColor[gains.band];
   const bottomPad = Math.max(insets.bottom - 4, 16);
-  // Bars, powders and shakes with a protein source have swaps; the pill opens them.
+  // Bars, powders and shakes with a protein source have swaps; the second pill opens them.
   const swapCategory = proteinFormOf(gains) ? swapCategoryFor(product) : null;
   const openHow = (tab: 'clean' | 'gains') =>
     nav.push({ pathname: '/how/[code]', params: { code: product.code, tab } });
@@ -201,7 +201,7 @@ export default function ResultScreen() {
       <Animated.ScrollView
         onScroll={onScroll}
         scrollEventThrottle={16}
-        contentContainerStyle={{ paddingTop: insets.top + 6, paddingBottom: bottomPad + pillHeight + 32 }}
+        contentContainerStyle={{ paddingTop: insets.top + 6, paddingBottom: bottomPad + actionsHeight + 32 }}
         showsVerticalScrollIndicator={false}
       >
         <LinearGradient
@@ -215,7 +215,7 @@ export default function ResultScreen() {
             <Mascot width={112} face={clean.yourBand === 'bad' ? 'side-eye' : 'default'} lid={color} />
           </View>
           <Text style={type.label}>{personal ? 'YOUR CLEAN SCORE' : 'CLEAN SCORE'}</Text>
-          <Text style={[type.score, styles.score, { color }]} testID="clean-score" accessibilityLabel={scoreLabel}>
+          <Text style={[type.score, { color }]} testID="clean-score" accessibilityLabel={scoreLabel}>
             {clean.yourScore}
           </Text>
           <Text style={[type.verdict, styles.verdict]}>{CLEAN_VERDICT[clean.yourBand]}</Text>
@@ -323,32 +323,30 @@ export default function ResultScreen() {
       <View style={[styles.topBar, { top: insets.top + 6 }]}>
         <IconButton icon="back" label="Back" strokeWidth={2.2} onPress={leave.back} testID="back" />
       </View>
-      <View style={[styles.topRight, { top: insets.top + 6 }]}>
-        <AddToStackButton
-          product={{ code: product.code, mode: 'food' }}
-          scores={{ clean: clean.yourScore, gains: gains.score }}
-          onToast={showToast}
-        />
-      </View>
 
       <LinearGradient
         pointerEvents="box-none"
         colors={[tint(colors.background, 0), colors.background]}
-        locations={[0, 0.42]}
+        locations={[0, fadeStop(0.42, actionsHeight, bottomPad)]}
         style={[styles.footer, { paddingBottom: bottomPad }]}
       >
-        {swapCategory ? (
-          <PillButton
-            label={findLabel(swapCategory)}
-            onPress={() => nav.push({ pathname: '/swaps/[key]', params: { key: product.code, kind: 'food' } })}
-            onLayout={onPillLayout}
-            testID="find-swap"
-          />
-        ) : (
-          <PillButton label="Scan another" onPress={leave.scanAnother} onLayout={onPillLayout} testID="scan-another" />
-        )}
+        <ResultActions
+          product={{ code: product.code, mode: 'food' }}
+          scores={{ clean: clean.yourScore, gains: gains.score }}
+          onToast={showToast}
+          other={
+            swapCategory
+              ? {
+                  label: FIND_BETTER,
+                  onPress: () => nav.push({ pathname: '/swaps/[key]', params: { key: product.code, kind: 'food' } }),
+                  testID: 'find-swap',
+                }
+              : { label: 'Scan another', onPress: leave.scanAnother, testID: 'scan-another' }
+          }
+          onLayout={onActionsLayout}
+        />
       </LinearGradient>
-      <Toast message={toast} bottom={bottomPad + pillHeight + 12} />
+      <Toast message={toast} bottom={bottomPad + actionsHeight + 12} />
     </View>
   );
 }
@@ -357,11 +355,9 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   wash: { position: 'absolute', left: 0, right: 0, top: -200, height: 620 },
   topBar: { position: 'absolute', left: layout.side },
-  topRight: { position: 'absolute', right: layout.side },
   // Board 2a: mascot 112 wide at top 66, label at 214, product name and chip under the verdict.
   hero: { alignItems: 'center', paddingHorizontal: layout.side },
   mascot: { marginTop: 14, marginBottom: 12 },
-  score: { marginTop: 4 },
   verdict: { marginTop: 8, textAlign: 'center' },
   product: {
     marginTop: 6,
@@ -409,5 +405,5 @@ const styles = StyleSheet.create({
   attribution: { gap: 6 },
   linkRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   linkText: { fontFamily: fonts.manrope800, fontSize: 13, color: colors.text, textDecorationLine: 'underline' },
-  footer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 40, paddingHorizontal: layout.side },
+  footer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: RESULT_FADE, paddingHorizontal: layout.side },
 });

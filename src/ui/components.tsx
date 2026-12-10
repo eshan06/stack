@@ -86,7 +86,8 @@ export const PILL_MAX_FONT_SCALE = 2;
 
 /**
  * The primary 56 px pill: Text background, Ink label. `color` changes the fill (Terracotta
- * for "Delete my data"); disabled pills use Surface 2 with a muted label.
+ * for "Delete my data") and `labelColor` the label and icons (sage on a sage tint for "In your
+ * stack"); disabled pills use Surface 2 with a muted label.
  *
  * The pill is at least 56 px tall and grows when large text wraps the label, so the whole label
  * always shows. At the default text size it is one line, exactly 56 px.
@@ -95,10 +96,13 @@ export function PillButton({
   label,
   onPress,
   color = colors.text,
+  labelColor = colors.ink,
   disabled,
+  selected,
   icon,
   iconAfter,
   role = 'button',
+  accessibilityLabel,
   style,
   onLayout,
   testID,
@@ -106,6 +110,11 @@ export function PillButton({
   label: string;
   onPress: () => void;
   color?: string;
+  labelColor?: string;
+  /** A toggle that is on, such as "In your stack". */
+  selected?: boolean;
+  /** What VoiceOver says, when it is more than the label. */
+  accessibilityLabel?: string;
   /** An icon before the label (Snap the label's camera). */
   icon?: IconName;
   /** An icon after the label (a link's external mark). */
@@ -120,8 +129,9 @@ export function PillButton({
   return (
     <Pressable
       accessibilityRole={role}
+      accessibilityLabel={accessibilityLabel}
       onLayout={onLayout}
-      accessibilityState={{ disabled: !!disabled }}
+      accessibilityState={selected === undefined ? { disabled: !!disabled } : { disabled: !!disabled, selected }}
       disabled={disabled}
       onPress={onPress}
       testID={testID}
@@ -132,9 +142,9 @@ export function PillButton({
         style,
       ]}
     >
-      {icon ? <Icon name={icon} size={20} color={colors.ink} strokeWidth={2.2} /> : null}
-      <PillLabel label={label} color={disabled ? colors.muted : colors.ink} />
-      {iconAfter ? <Icon name={iconAfter} size={16} color={colors.ink} strokeWidth={2.4} /> : null}
+      {icon ? <Icon name={icon} size={20} color={labelColor} strokeWidth={2.2} /> : null}
+      <PillLabel label={label} color={disabled ? colors.muted : labelColor} />
+      {iconAfter ? <Icon name={iconAfter} size={16} color={labelColor} strokeWidth={2.4} /> : null}
     </Pressable>
   );
 }

@@ -35,6 +35,21 @@ export function tint(hex: string, alpha: number): string {
   return `rgba(${r},${g},${b},${alpha})`;
 }
 
+/**
+ * The opaque #RRGGBB that `tint(hex, alpha)` shows over `under`: for a fill that sits over
+ * scrolling content, which a see-through tint would let show through.
+ */
+export function tintOver(hex: string, alpha: number, under: string): string {
+  const channel = (c: string, at: number) => {
+    const top = parseInt(c.slice(at, at + 2), 16);
+    const bottom = parseInt(under.slice(at, at + 2), 16);
+    return Math.round(top * alpha + bottom * (1 - alpha))
+      .toString(16)
+      .padStart(2, '0');
+  };
+  return `#${channel(hex, 1)}${channel(hex, 3)}${channel(hex, 5)}`.toUpperCase();
+}
+
 /** Font family names, as registered with expo-font in the root layout. */
 export const fonts = {
   unbounded600: 'Unbounded_600SemiBold',
@@ -69,9 +84,38 @@ export function unbounded(fontSize: number, lineHeight?: number, letterSpacing?:
   return shift > 0 ? { ...style, transform: [{ translateY: Math.round(shift * 100) / 100 }] } : style;
 }
 
+/**
+ * One line of big Unbounded figures, such as a score, in a line as tight as the font size.
+ *
+ * iOS draws a text's glyphs inside the text's own box. In a line that tight, the tops of the round
+ * figures (0, 3, 6, 8, 9) reach above the box and were cut flat, as the Stack tab's score was. So
+ * the line keeps the font's natural height, and negative margins take the extra back off: the
+ * layout around it stays as the design sizes it, and the glyphs sit where CSS centres them, as
+ * `unbounded` puts them. One line only, since a second would sit at the natural spacing.
+ * `space` is the design's own margin above and below, which the negative margins are added to.
+ */
+export function unboundedFigures(
+  fontSize: number,
+  lineHeight: number,
+  letterSpacing: number,
+  space: { above?: number; below?: number } = {},
+): TextStyle {
+  const natural = Math.round(fontSize * UNBOUNDED_NATURAL * 100) / 100;
+  const inset = Math.max(0, Math.round(((natural - lineHeight) / 2) * 100) / 100);
+  return {
+    fontFamily: fonts.unbounded600,
+    fontSize,
+    letterSpacing,
+    lineHeight: Math.max(natural, lineHeight),
+    marginTop: (space.above ?? 0) - inset,
+    marginBottom: (space.below ?? 0) - inset,
+  };
+}
+
 export const type = {
   wordmark: { ...unbounded(18, undefined, -0.36), color: colors.text },
-  score: { ...unbounded(84, 84, -3.36), fontVariant: ['tabular-nums'] },
+  /** The result screens' score; it sits 4 below the CLEAN SCORE label. */
+  score: { ...unboundedFigures(84, 84, -3.36, { above: 4 }), fontVariant: ['tabular-nums'] },
   screenTitle: { ...unbounded(24, 29, -0.48), color: colors.text },
   verdict: { ...unbounded(19, 24, -0.19), color: colors.text },
   rowTitle: { fontFamily: fonts.manrope800, fontSize: 15, lineHeight: 20, color: colors.text },

@@ -2,39 +2,47 @@
  * Onboarding, "Building your stack" then "Your plan is ready" (approved commit-version boards 12
  * and 13), one route in two phases, so nothing is taken off the stack of screens while it fades.
  *
- * Building: the answers tick off one by one as a bar fills over about 3 seconds, then the plan
- * shows by itself. The estimate behind it was worked out while the questions were read
- * (useEstimate.ts); the bar is the one moving thing in onboarding, and with Reduce Motion it
- * shows full at once.
+ * Building: the answers tick off one by one as a bar fills over about 3 seconds, each row's
+ * circle filling all the way round before its tick shows, then the plan shows by itself. The
+ * estimate behind it was worked out while the questions were read (useEstimate.ts). The bar and
+ * the circles are the one moving thing in onboarding (timing in building.ts), and with Reduce
+ * Motion they show full at once.
  *
  * The plan: the stack's Clean target, then each answer said back with what stack does with it,
  * the weekly target first, including what the swaps really save on prices when "Clean stuff
  * costs more" was picked. Back goes to "stack creates long-term results", past Building.
  */
-import { useEffect, useState } from 'react';
+import { useNavigation, type NativeStackNavigationProp } from 'expo-router';
+import { memo, useEffect, useState } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import Animated, { Easing, FadeIn, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
-import Svg, { Circle, Path } from 'react-native-svg';
+import Animated, {
+  cancelAnimation,
+  Easing,
+  FadeIn,
+  useAnimatedProps,
+  useAnimatedReaction,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+  type SharedValue,
+} from 'react-native-reanimated';
+import Svg, { Circle } from 'react-native-svg';
+import { scheduleOnRN } from 'react-native-worklets';
 
 import { shortDate } from '../../core/plans';
 import { useAccess } from '../../data/Access';
 import { useAppState } from '../../data/AppState';
 import { buildingRows, planRows, type BuildingRow, type PlanRow } from '../../features/onboarding/answers';
+import { BUILD_MS, HOLD_MS, percentOf, rowFill, rowState, START_FALLBACK_MS, STILL_MS, type RowState } from '../../features/onboarding/building';
 import { Frame } from '../../features/onboarding/Frame';
 import { useEstimate } from '../../features/onboarding/useEstimate';
 import { useStep } from '../../features/onboarding/useStep';
 import { Card, PillButton, TintIcon } from '../../ui/components';
 import { Icon } from '../../ui/Icon';
 import { Mascot } from '../../ui/Mascot';
-import { colors, fonts, tint, type, unbounded } from '../../ui/theme';
+import { colors, fonts, tint, type, unbounded, unboundedFigures } from '../../ui/theme';
 import { nav } from '../../ui/nav';
-
-/** How long the bar takes to fill. */
-const BUILD_MS = 3000;
-/** How long the full bar stays before the plan shows: long enough to see every row ticked. */
-const HOLD_MS = 600;
-/** With Reduce Motion the bar is full at once; this long to read it before the plan shows. */
-const STILL_MS = 1400;
 
 export default function YourPlan() {
   const [phase, setPhase] = useState<'building' | 'ready'>('building');
@@ -68,37 +76,61 @@ function Building({ onDone }: { onDone: () => void }) {
   const access = useAccess();
   const { catalog } = useAppState();
   const reduceMotion = useReducedMotion();
+  const navigation = useNavigation<NativeStackNavigationProp<Record<string, object | undefined>>>();
   const rows = buildingRows(access, catalog.products.length);
   // A phone as short as an SE (Welcome's rule) tightens the spacing so nothing hides under the footer.
   const small = useWindowDimensions().height < 740;
   const [pct, setPct] = useState(reduceMotion ? 100 : 0);
-  const fill = useSharedValue(reduceMotion ? 1 : 0);
+  // The one clock: the bar, every circle and the percentage are read from it (building.ts).
+  const progress = useSharedValue(reduceMotion ? 1 : 0);
+
+  // The percentage and the rows' ticks follow the progress, once per whole percent.
+  useAnimatedReaction(
+    () => percentOf(progress.value),
+    (now, before) => {
+      if (now !== before) scheduleOnRN(setPct, now);
+    },
+  );
 
   useEffect(() => {
     if (reduceMotion) {
       const done = setTimeout(onDone, STILL_MS);
       return () => clearTimeout(done);
     }
-    fill.value = withTiming(1, { duration: BUILD_MS, easing: Easing.linear });
-    const start = Date.now();
+    let started = false;
+    let left = false;
     let done: ReturnType<typeof setTimeout> | undefined;
-    const tick = setInterval(() => {
-      const next = Math.min(100, Math.floor(((Date.now() - start) / BUILD_MS) * 100));
-      setPct(next);
-      if (next >= 100) {
-        clearInterval(tick);
-        done = setTimeout(onDone, HOLD_MS);
-      }
-    }, 30);
+    const filled = () => {
+      if (!left) done = setTimeout(onDone, HOLD_MS);
+    };
+    const start = () => {
+      if (started || left) return;
+      started = true;
+      // The plan waits for the bar itself to be full, not for a timer that might run ahead of it.
+      progress.set(
+        withTiming(1, { duration: BUILD_MS, easing: Easing.linear }, (finished) => {
+          if (finished) scheduleOnRN(filled);
+        }),
+      );
+    };
+    // Building fades in over "stack creates long-term results": start once it has, so the first
+    // circle fills where it can be seen. A screen that shows with no fade starts a moment later.
+    const unsubscribe = navigation.addListener('transitionEnd', (e) => {
+      if (!e.data.closing) start();
+    });
+    const fallback = setTimeout(start, START_FALLBACK_MS);
     return () => {
-      clearInterval(tick);
+      left = true;
+      unsubscribe();
+      clearTimeout(fallback);
       if (done) clearTimeout(done);
+      cancelAnimation(progress);
     };
     // Once, as Building shows.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const bar = useAnimatedStyle(() => ({ width: `${fill.value * 100}%` }));
+  const bar = useAnimatedStyle(() => ({ width: `${progress.value * 100}%` }));
 
   return (
     <Frame testID="onboarding-building" contentStyle={styles.buildingContent}>
@@ -123,21 +155,34 @@ function Building({ onDone }: { onDone: () => void }) {
       <Text style={[type.secondary, styles.caption, small && styles.captionSmall]}>{"Reading labels so you don't have to."}</Text>
       <Card style={[styles.buildingCard, small && styles.buildingCardSmall]}>
         {rows.map((r, i) => (
-          <BuildRow key={r.key} row={r} first={i === 0} state={rowState(i, rows.length, pct)} />
+          <BuildRow key={r.key} row={r} first={i === 0} state={rowState(i, rows.length, pct)} index={i} count={rows.length} progress={progress} />
         ))}
       </Card>
     </Frame>
   );
 }
 
-/** Row `i` of `n` ticks off as the bar passes its share; the first not yet ticked is the one being worked on. */
-function rowState(i: number, n: number, pct: number): 'done' | 'now' | 'later' {
-  const doneAt = ((i + 1) / n) * 100;
-  if (pct >= doneAt) return 'done';
-  return pct >= (i / n) * 100 ? 'now' : 'later';
-}
+/** The working circle's radius and the length of its ring, in its 24 by 24 box. */
+const RING_R = 10;
+const RING_LENGTH = 2 * Math.PI * RING_R;
 
-function BuildRow({ row, first, state }: { row: BuildingRow; first: boolean; state: 'done' | 'now' | 'later' }) {
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+
+const BuildRow = memo(function BuildRow({
+  row,
+  first,
+  state,
+  index,
+  count,
+  progress,
+}: {
+  row: BuildingRow;
+  first: boolean;
+  state: RowState;
+  index: number;
+  count: number;
+  progress: SharedValue<number>;
+}) {
   const detail = (state === 'done' && row.done) || (state === 'now' && row.now) || row.detail;
   const said = state === 'done' ? 'Done' : state === 'now' ? 'In progress' : 'Up next';
   return (
@@ -152,10 +197,7 @@ function BuildRow({ row, first, state }: { row: BuildingRow; first: boolean; sta
           <Icon name="check" size={14} color={colors.background} strokeWidth={3} />
         </View>
       ) : state === 'now' ? (
-        <Svg width={24} height={24} viewBox="0 0 24 24">
-          <Circle cx={12} cy={12} r={10} fill="none" stroke={colors.line} strokeWidth={3} />
-          <Path d="M12 2 A10 10 0 0 1 21.5 15" fill="none" stroke={colors.good} strokeWidth={3} strokeLinecap="round" />
-        </Svg>
+        <WorkingRing index={index} count={count} progress={progress} />
       ) : (
         <View style={styles.laterMark} />
       )}
@@ -164,6 +206,32 @@ function BuildRow({ row, first, state }: { row: BuildingRow; first: boolean; sta
         <Text style={[type.secondary, styles.rowDetail]}>{detail}</Text>
       </View>
     </View>
+  );
+});
+
+/** The row being worked on: its ring fills clockwise from the top, all the way round, on the UI thread. */
+function WorkingRing({ index, count, progress }: { index: number; count: number; progress: SharedValue<number> }) {
+  const arc = useAnimatedProps(() => {
+    const fill = rowFill(index, count, progress.value);
+    // A round cap would show a dot before the ring starts, so nothing shows until it does.
+    return { strokeDashoffset: RING_LENGTH * (1 - fill), strokeOpacity: fill > 0 ? 1 : 0 };
+  });
+  return (
+    <Svg width={24} height={24} viewBox="0 0 24 24">
+      <Circle cx={12} cy={12} r={RING_R} fill="none" stroke={colors.line} strokeWidth={3} />
+      <AnimatedCircle
+        cx={12}
+        cy={12}
+        r={RING_R}
+        fill="none"
+        stroke={colors.good}
+        strokeWidth={3}
+        strokeLinecap="round"
+        strokeDasharray={[RING_LENGTH, RING_LENGTH]}
+        transform="rotate(-90 12 12)"
+        animatedProps={arc}
+      />
+    </Svg>
   );
 }
 
@@ -230,8 +298,8 @@ const styles = StyleSheet.create({
   buildingContent: { alignItems: 'stretch' },
   buildingMascot: { marginTop: 43, alignItems: 'center' },
   buildingMascotSmall: { marginTop: 8 },
-  pct: { ...unbounded(56, 56, -2.24), color: colors.text, textAlign: 'center', marginTop: 23, fontVariant: ['tabular-nums'] },
-  pctSmall: { marginTop: 12 },
+  pct: { ...unboundedFigures(56, 56, -2.24, { above: 23 }), color: colors.text, textAlign: 'center', fontVariant: ['tabular-nums'] },
+  pctSmall: unboundedFigures(56, 56, -2.24, { above: 12 }),
   buildingTitle: { ...unbounded(22, 26, -0.44), color: colors.text, textAlign: 'center', marginTop: 14 },
   buildBar: { marginTop: 34, marginHorizontal: 8, height: 8, borderRadius: 999, backgroundColor: colors.line, overflow: 'hidden' },
   buildBarSmall: { marginTop: 24 },

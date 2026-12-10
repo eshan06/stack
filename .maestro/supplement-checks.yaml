@@ -38,6 +38,13 @@ name: Supplement mode shows the safety checks and their sources
     text: "Caffeine. 274 mg, plus 2 with no amount"
 
 # The caffeine check's sheet: what is on the label, how we rate it, and FDA as a source.
+# The result's floating footer covers the lower rows at first, so scroll the row to mid-screen.
+- scrollUntilVisible:
+    element:
+      id: check-caffeine
+    direction: DOWN
+    visibilityPercentage: 100
+    centerElement: true
 - tapOn:
     id: check-caffeine
 - extendedWaitUntil:

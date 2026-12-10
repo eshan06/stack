@@ -14,17 +14,25 @@ jest.mock('react-native-reanimated', () => {
   const { View } = jest.requireActual('react-native');
   return {
     __esModule: true,
-    default: { View },
+    default: { View, createAnimatedComponent: (c: unknown) => c },
     Easing: { linear: (t: number) => t },
     FadeIn: { duration: () => ({ delay: () => undefined }) },
     useReducedMotion: () => false,
-    useSharedValue: (v: number) => jest.requireActual('react').useRef({ value: v }).current,
+    useSharedValue: (v: number) => jest.requireActual('react').useRef({ value: v, set: () => {} }).current,
     useAnimatedStyle: (f: () => object) => f(),
-    withTiming: (v: number) => v,
+    useAnimatedProps: (f: () => object) => f(),
+    useAnimatedReaction: () => {},
+    cancelAnimation: () => {},
+    // The native side reports the finish; here it does so after the timing's own duration.
+    withTiming: (v: number, cfg: { duration: number }, done?: (finished: boolean) => void) => {
+      if (done) setTimeout(() => done(true), cfg.duration);
+      return v;
+    },
   };
 });
+jest.mock('react-native-worklets', () => ({ scheduleOnRN: (f: (...a: unknown[]) => void, ...a: unknown[]) => f(...a) }));
 jest.mock('react-native-svg', () => ({ __esModule: true, default: 'Svg', Circle: 'Circle', Path: 'Path' }));
-jest.mock('expo-router', () => ({ useFocusEffect: () => {} }));
+jest.mock('expo-router', () => ({ useFocusEffect: () => {}, useNavigation: () => ({ addListener: () => () => {} }) }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 20, bottom: 0, left: 0, right: 0 }) }));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: 'LinearGradient' }));
 jest.mock('../../../ui/Mascot', () => ({ Mascot: () => null }));
@@ -55,12 +63,13 @@ it('shows Building, then the plan once the bar has filled and held', async () =>
   expect(shown(c, 'onboarding-building')).toBe(true);
   expect(shown(c, 'onboarding-plan')).toBe(false);
 
-  // Still filling at 2.9 seconds.
-  await pass(2900);
+  // The bar starts once Building has faded in (here by the fallback, 0.6 s) and fills for 3 s:
+  // still filling at 3.5 seconds.
+  await pass(3500);
   expect(shown(c, 'onboarding-building')).toBe(true);
   expect(shown(c, 'onboarding-plan')).toBe(false);
 
-  // Full at 3 seconds, held long enough to see every row ticked, then the plan by itself.
+  // Full at 3.6 seconds, held long enough to see every row ticked, then the plan by itself.
   await pass(200);
   expect(shown(c, 'onboarding-plan')).toBe(false);
   await pass(1000);
