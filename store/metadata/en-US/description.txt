@@ -26,8 +26,8 @@ THE METHOD IS PUBLIC
 Every rule, number and source is published and versioned. When a rule changes, your history is worked out again under the new one.
 Product data comes from USDA FoodData Central, the NIH Dietary Supplement Label Database and Open Food Facts.
 
-NO ACCOUNT
-Your stack, scans and settings stay on your phone. Barcodes and label text go to our server to look products up. Anonymous usage and crash reports can be turned off.
+NO ACCOUNT NEEDED
+Your stack, scans and settings stay on your phone. Sign in with Apple or Google only if you want them backed up. Barcodes and label text go to our server to look products up. Anonymous usage and crash reports can be turned off.
 
 WHAT IT IS NOT
 A health check for the label, not for you. Scores rate products, never people. It is not medical advice: it does not diagnose anything, check allergies, or promise any change to your body or your training.

@@ -48,18 +48,10 @@ h1 {
   </div>
   <h1 id="headline"></h1>
 </main>
+<script src="frames.js"></script>
 <script>
-  // The six frames, in the order the store shows them: the headline over each capture.
-  const FRAMES = [
-    ['01-home', 'Your gym stack,<br>optimized.', 'Home: the stack score, the one swap that raises it most, and this week.'],
-    ['02-score', 'Scan it, see<br>the score.', 'A protein powder scored: Clean 42, Gains 76, and what cost it points.'],
-    ['03-swap', 'Swap for a<br>cleaner one.', 'Cleaner powders for it, cheapest per gram of protein first.'],
-    ['04-stack', 'Build your<br>stack.', 'The stack: six products, each with its scores and its swap.'],
-    ['05-progress', 'Watch your<br>score climb.', 'Progress: 12 weeks of scans, the stack score stepping up beside them.'],
-    ['06-month', 'Watch the gains<br>multiply.', 'The monthly check-in: the stack score a month on, and what moved it.'],
-  ];
   const q = new URLSearchParams(location.search);
-  const [name, head, alt] = FRAMES[Number(q.get('n') || 1) - 1];
+  const [name, head, alt] = STORE_FRAMES[Number(q.get('n') || 1) - 1];
   const width = Number(q.get('w') || 440);
   document.title = `stack App Store screenshot ${name}`;
   document.getElementById('headline').innerHTML = head;

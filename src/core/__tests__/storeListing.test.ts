@@ -1,7 +1,7 @@
 /**
  * The App Store listing in store/metadata/en-US (store/README.md): within App Store Connect's
  * limits, in the app's voice, and free of onboarding's placeholder numbers and of any health or
- * body promise. The screenshots' headlines are checked with it, from store/screenshots/frame.html.
+ * body promise. The screenshots' headlines are checked with it, from store/screenshots/frames.js, the data frame.html renders.
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -16,8 +16,9 @@ const subtitle = read('subtitle.txt');
 const promo = read('promotional_text.txt');
 const keywords = read('keywords.txt');
 const description = read('description.txt');
-const frame = readFileSync(join(STORE, 'screenshots/frame.html'), 'utf8');
-const headlines = [...frame.matchAll(/\['\d\d-[a-z]+', '([^']+)'/g)].map((m) => m[1].replace('<br>', ' '));
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const frames: [string, string, string][] = require(join(STORE, 'screenshots/frames.js'));
+const headlines = frames.map(([, head]) => head.replace('<br>', ' '));
 const all = [name, subtitle, promo, keywords, description, ...headlines].join('\n');
 
 describe('the App Store listing', () => {
@@ -37,7 +38,7 @@ describe('the App Store listing', () => {
 
   it('has six screenshot headlines, each two lines', () => {
     expect(headlines).toHaveLength(6);
-    for (const m of frame.matchAll(/\['\d\d-[a-z]+', '([^']+)'/g)) expect(m[1].split('<br>')).toHaveLength(2);
+    for (const [, head] of frames) expect(head.split('<br>')).toHaveLength(2);
   });
 
   it('writes the name in lowercase, as the app does', () => {
