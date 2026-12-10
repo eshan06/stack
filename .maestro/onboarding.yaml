@@ -1,7 +1,9 @@
-# First run to a free trial (the commit version): Welcome, a real scan, then the questions, each
-# asked by the mascot, which says each pick back (how often you train, how many labels a week,
-# what is stopping you, what you take, what you are after), the long-term charts, Building, the
-# plan said back, the result with the weekly target counted, Save your progress skipped, the
+# First run to a free trial (onboarding v3): Welcome, which fits you, a real scan, then the
+# questions, each asked by the mascot, which says each pick back (how often you train, how many
+# labels you read a week, what is stopping you, what you take, what you are after, why it
+# matters), the long-term charts, Building, the plan (the why, Clean today to after the swaps, the
+# answers said back with the gender), the result with the most tangible goal first and a second
+# one under it, Save your progress skipped with Not now, the
 # paywall with their stack on its phone, a real purchase through local StoreKit testing, the
 # reminder ask, and Home with this week's labels counted toward the target and "Start your stack"
 # built from the answers.
@@ -30,6 +32,45 @@ name: Onboarding to a free trial
       READY: "/welcome"
 - tapOn:
     id: get-started
+
+# "Which fits you?", the first question: one of three, asked in the mascot's bubble, which says
+# the answer stays on this phone. Next waits for an answer.
+- extendedWaitUntil:
+    visible:
+      id: onboarding-gender
+    timeout: 10000
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/onboarding/gender"
+- assertVisible:
+    id: says-head
+    text: "Which fits you\\?"
+- assertVisible:
+    id: says-body
+    text: "It only shapes how your plan reads\\. It never leaves this phone\\."
+- assertVisible:
+    id: step-bar
+- assertVisible: "Pick one"
+- tapOn:
+    id: next
+- assertVisible:
+    id: onboarding-gender
+- tapOn:
+    id: gender-unsaid
+- assertVisible:
+    id: says-head
+    text: "No problem\\."
+- tapOn:
+    id: gender-female
+- assertVisible:
+    id: says-head
+    text: "Got it\\."
+- assertVisible:
+    id: says-body
+    text: "It stays on this phone\\. I only use it to word your plan\\."
+- tapOn:
+    id: next
 - extendedWaitUntil:
     visible:
       id: onboarding-scan
@@ -87,7 +128,7 @@ name: Onboarding to a free trial
 - tapOn:
     id: next
 
-# "How many labels a week?": the commitment, one of four with a plain Next; the mascot adds the
+# "How many labels do you read a week?": the commitment, one of four with a plain Next; the mascot adds the
 # pick up over four weeks.
 - extendedWaitUntil:
     visible:
@@ -99,7 +140,10 @@ name: Onboarding to a free trial
       READY: "/onboarding/weekly"
 - assertVisible:
     id: says-head
-    text: "How many labels a week\\?"
+    text: "How many labels do you read a week\\?"
+- assertVisible:
+    id: says-body
+    text: "I'll keep your new count on Home\\."
 - assertVisible: "Pick one"
 - tapOn:
     id: next
@@ -169,7 +213,7 @@ name: Onboarding to a free trial
 - tapOn:
     id: next
 
-# "What are you after?", the last question: any goals; "Just the scores" clears them.
+# "What are you after?": any goals; "Just the scores" clears them.
 - extendedWaitUntil:
     visible:
       id: onboarding-goal
@@ -219,6 +263,34 @@ name: Onboarding to a free trial
 - tapOn:
     id: next
 
+# "Why does it matter to you?", right after the goal: one of five; Next waits for an answer.
+- extendedWaitUntil:
+    visible:
+      id: onboarding-why
+    timeout: 10000
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/onboarding/why"
+- assertVisible:
+    id: says-head
+    text: "Why does it matter to you\\?"
+- assertVisible: "Pick one"
+- tapOn:
+    id: next
+- assertVisible:
+    id: onboarding-why
+- tapOn:
+    id: why-confident
+- assertVisible:
+    id: says-head
+    text: "Confidence, then\\."
+- assertVisible:
+    id: says-body
+    text: "Every swap is one less label to second-.?guess\\."
+- tapOn:
+    id: next
+
 # "stack creates long-term results": two drawn charts, no values; its button starts Building.
 - extendedWaitUntil:
     visible:
@@ -253,15 +325,21 @@ name: Onboarding to a free trial
       id: onboarding-plan
     timeout: 15000
 - assertVisible: "Your plan is ready."
+# The why, said back first, then the hero: Clean today (a placeholder for the beta, 60, 70 and 65
+# for a bar, a powder and a pre-workout) to the real Clean after the three swaps.
+- assertVisible:
+    id: plan-why
+    text: "You said you want to feel more confident\\. Here's how I get you there\\."
 - assertVisible:
     id: plan-target
-    text: "Clean 86 to 91 by .*"
+    text: "Your stack's Clean score: 65 typical today, 91 yours by [A-Z][a-z]{2} \\d+\\. Three swaps, the biggest first\\."
+# The gender words the training row and nothing else; of the worries, only the leading one shows.
 - assertVisible:
     id: plan-weekly
     text: "5 labels a week\\. Counted on Home\\. 20 by [A-Z][a-z]{2} \\d+\\."
 - assertVisible:
     id: plan-workouts
-    text: "3 to 5 workouts a week. Sized to 208 training days a year."
+    text: "Female, 3 to 5 workouts a week. Sized to 208 training days a year."
 - scrollUntilVisible:
     element:
       id: plan-goals
@@ -276,6 +354,10 @@ name: Onboarding to a free trial
 - assertVisible:
     id: plan-price
     text: "Clean stuff costs more. Not these: \\$686 less a year."
+- assertNotVisible:
+    id: plan-labels
+- assertNotVisible:
+    id: plan-kinds
 - runFlow:
     file: subflows/ready.yaml
     env:
@@ -283,7 +365,8 @@ name: Onboarding to a free trial
 - tapOn:
     id: next
 
-# The result: how they'll look, for the first goal picked, and the weekly target counted to it.
+# The result: how they'll look, for the most tangible goal picked (leaner, of leaner and build
+# muscle), then the second goal by the same date. No labels count, no why, no footnote.
 - extendedWaitUntil:
     visible:
       id: onboarding-result
@@ -292,9 +375,11 @@ name: Onboarding to a free trial
     id: result-headline
     text: "Looking leaner by .* is a realistic.target\\."
 - assertVisible:
-    id: result-labels
-    text: "60 labels read by then, at 5 a week"
-- assertVisible: "A target, not a promise.*"
+    id: result-second
+    text: "Building muscle by .*, too\\. More protein, from better sources\\."
+- assertNotVisible: "A target, not a promise.*"
+- assertNotVisible: ".*labels read by then.*"
+- assertNotVisible: "Built for more confidence"
 - runFlow:
     file: subflows/ready.yaml
     env:
@@ -302,8 +387,8 @@ name: Onboarding to a free trial
 - tapOn:
     id: next
 
-# Save your progress, the last step: Apple's and Google's buttons, then "Sign in later? Skip",
-# which goes on to the paywall signed out.
+# Save your progress, the last step: an Optional badge, Apple's and Google's buttons, then a full
+# Not now button, as easy to tap, which goes on to the paywall signed out.
 - extendedWaitUntil:
     visible:
       id: onboarding-save
@@ -311,12 +396,15 @@ name: Onboarding to a free trial
 - assertVisible: "Save your progress."
 - assertVisible: "Keep your stack and scan history on any phone."
 - assertVisible:
+    id: sign-in-optional
+    text: "Optional\\. stack works fully without it\\."
+- assertVisible:
     id: sign-in-apple
 - assertVisible:
     id: sign-in-google
 - assertVisible:
     id: skip-sign-in
-    text: "Sign in later\\? Skip"
+    text: "Not now"
 - runFlow:
     file: subflows/ready.yaml
     env:

@@ -1,6 +1,6 @@
 /**
- * The onboarding questions (approved commit-version boards 4 to 10), and what their answers
- * drive. "How often do you train?" sizes the plan's numbers to training days. "How many labels a
+ * The onboarding questions (approved commit-version boards 4 to 10, with onboarding v3's gender
+ * and why), and what their answers drive. "How often do you train?" sizes the plan's numbers to training days. "How many labels a
  * week?" is the weekly target the person commits to; Home counts this week's labels toward it.
  * "What's in your stack?" picks kinds of product, the same kinds swaps compare; Home lists the
  * ones not in the stack yet as "Start your stack". "What's stopping you?" comes back on the plan,
@@ -28,6 +28,29 @@ export type Goal = (typeof GOALS)[number];
 
 export function isGoal(value: unknown): value is Goal {
   return typeof value === 'string' && (GOALS as readonly string[]).includes(value);
+}
+
+/**
+ * "Which fits you?" (onboarding v3 board 3), the first question: male, female or prefer not to
+ * say. It stays on the phone: never sent to the server, analytics or the backup. It only words
+ * the plan's training row; nothing is predicted from it.
+ */
+export const GENDERS = ['male', 'female', 'unsaid'] as const;
+export type Gender = (typeof GENDERS)[number];
+
+export function isGender(value: unknown): value is Gender {
+  return typeof value === 'string' && (GENDERS as readonly string[]).includes(value);
+}
+
+/**
+ * "Why does it matter to you?" (onboarding v3 board 11), right after the goal: one of five. Like
+ * the gender it stays on the phone. It comes back on Building, the plan and the result.
+ */
+export const WHYS = ['confident', 'event', 'health', 'perform', 'other'] as const;
+export type Why = (typeof WHYS)[number];
+
+export function isWhy(value: unknown): value is Why {
+  return typeof value === 'string' && (WHYS as readonly string[]).includes(value);
 }
 
 /** "How often do you train?" (board 4): one of three, in workouts a week. */
@@ -72,19 +95,21 @@ export function isBlocker(value: unknown): value is Blocker {
 }
 
 /**
- * Onboarding's screens, Welcome first and Save your progress last, in the approved commit-version
- * order (boards 2, 3, 4, 5, 8, 10, 6, 7, 12, 13 and 14, then Save your progress, board 15, as the
- * accounts boards draw it), as analytics names them. Each shows with the step bar except Welcome
- * and Building.
+ * Onboarding's screens, Welcome first and Save your progress last, in the approved onboarding v3
+ * order (boards D02 to D17): the gender first, then the commit version's screens, with the why
+ * right after the goal. Analytics names them so. Each shows with the step bar except Welcome and
+ * Building.
  */
 export const ONBOARDING_STEPS = [
   'welcome',
+  'gender',
   'scan',
   'workouts',
   'weekly',
   'stopping',
   'take',
   'goal',
+  'why',
   'long-term',
   'building',
   'plan',

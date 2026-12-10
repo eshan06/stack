@@ -52,9 +52,11 @@ There is a hard paywall (see "Subscriptions"), and an optional account, with App
 - **Scan history:** every scan, newest first, by day.
 - **Share card:** your stack score and its products as an image, for Instagram Stories or the share sheet (see "Instagram Stories" below).
 - **Report a problem:** sends the barcode, app and rules versions and your note; nothing about you.
-- **Onboarding:** a real scan first, then one-tap questions asked by the mascot in a speech bubble (how often you train, how many labels a week, what stops you, what you take, what you are after), each pick said back, then a plan built from the answers, with your stack's Clean target worked out from the catalog, then Save your progress, before the paywall.
-  The weekly target is the commitment: it comes back on the plan and the result, and Home counts this week's labels toward it.
-  The answers stay on the phone, and in the backup for someone who signs in, and Delete my data forgets them.
+- **Onboarding:** one easy tap first (which fits you: male, female or prefer not to say), then a real scan, then one-tap questions asked by the mascot in a speech bubble (how often you train, how many labels you read a week, what stops you, what you take, what you are after, and why it matters), each pick said back, then a plan built from the answers, leading with your stack's Clean score today (a beta placeholder) and after its swaps (worked out from the catalog), then Save your progress (optional, with Not now as easy as signing in), before the paywall.
+  The weekly count is the commitment: it comes back on Building and the plan, and Home counts this week's labels toward it.
+  The why comes back on Building and the plan; the gender only words the plan's training row.
+  The result leads with the most tangible goal picked (looking leaner, building muscle, more energy, feeling better last) and shows a second one under it.
+  The answers stay on the phone, and in the backup for someone who signs in, except the gender and the why, which never leave the phone; Delete my data forgets them all.
   Some of its numbers and claims are made up for the closed beta (see "Placeholder numbers").
 - **Your data:** your stack, scan history, avoid list and settings stay on the phone, and "Delete my data" removes them.
   The scan log is a SQLite file on the phone (`src/data/scanLog.ts`).
@@ -349,7 +351,7 @@ Release builds need these, set up by the project owner; none of their keys are c
 ## Accounts
 
 Signing in is optional, with Apple or Google only: no email and password.
-It backs up the scan log (the stack, scan history, swaps and Progress), the avoid list and the onboarding answers (`src/core/backup.ts`), so they come back on a new phone or after a reinstall.
+It backs up the scan log (the stack, scan history, swaps and Progress), the avoid list and the onboarding answers except the gender and the why, which stay on the phone (`src/core/backup.ts`), so they come back on a new phone or after a reinstall.
 Label photos are never backed up, and neither is the subscription, which Apple keeps; RevenueCat logs in with the account's ID, so the plan follows it.
 
 - **Where:** Save your progress, after the result and before the paywall, as Cal AI places it; Profile's Account row for someone who skipped; and Welcome's "Already have an account? Sign in", which finds an account but never makes one.
@@ -378,16 +380,17 @@ A free Personal Team cannot have the Sign in with Apple capability: build for yo
 
 ## Placeholder numbers
 
-Onboarding's long-term chart and the result's target date are made up for the closed beta, as asked, until the beta measures real ones.
+Onboarding's long-term chart, the plan's Clean score today and the result's target date are made up for the closed beta, as asked, until the beta measures real ones.
 They must all be replaced, or their screens rewritten without them, before a public release.
 Every one is in one file, `src/core/placeholders.json`, and `src/core/placeholders.ts` says where each is shown:
 
 | Placeholder | Where |
 |---|---|
 | `longTermTitle`, `longTermWithStack`, `longTermOnYourOwn`, `liftsWithStack`, `liftsOnYourOwn` | "stack creates long-term results": the title and the four drawn curves |
-| `resultTargetWeeks` | The result: the target date for looking or feeling the part, 12 weeks out, and the weekly target counted to it |
+| `planBeforeClean` | "Your plan is ready": the stack's Clean score today, a typical product of each kind with a swap (bar 60, powder 70, shake 55, pre-workout 65), averaged; the score after the swaps beside it is real |
+| `resultTargetWeeks` | The result: the target date for looking or feeling the part, 12 weeks out |
 
-Everything else onboarding shows is real: the typical products, the stack's Clean path and the swaps' prices come from the catalog and the app's own engine (`src/core/estimate.ts`), and the weekly target's totals are the person's own pick times the weeks.
+Everything else onboarding shows is real: the typical products, the stack's Clean path and the swaps' prices come from the catalog and the app's own engine (`src/core/estimate.ts`), and the weekly count is the person's own pick.
 
 A public release cannot ship them by accident.
 `app.config.ts` stops any iOS build in a Release configuration while `src/core/placeholders.json` has an entry, naming them, and `src/core/__tests__/placeholders.test.ts` fails when run with that build's environment.

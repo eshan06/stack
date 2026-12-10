@@ -1,7 +1,7 @@
 /**
- * Every made-up number and claim in the app, in one place: onboarding's long-term chart and the
- * result's target date (approved commit-version boards 7 and 14) use them while the closed beta
- * runs, until real numbers from the beta replace them. None of them is measured.
+ * Every made-up number and claim in the app, in one place: onboarding's long-term chart, the
+ * plan's Clean today and the result's target date (approved commit-version boards 7 and 14,
+ * onboarding v3 board 15) use them while the closed beta runs, until real numbers from the beta replace them. None of them is measured.
  *
  * The values are in placeholders.json, next to this file, so the release-build check in
  * app.config.ts can read them without a TypeScript loader; this module gives them their types
@@ -15,6 +15,7 @@
  * numbers"). To go public: replace each entry with a real number kept elsewhere, or rewrite its
  * screen without it, and delete it from both files, until placeholders.json is `{}`.
  */
+import type { SwapCategory } from './catalog';
 import values from './placeholders.json';
 
 export type Placeholders = {
@@ -28,11 +29,16 @@ export type Placeholders = {
   liftsWithStack: number[];
   /** 7, second chart: the same, on your own. */
   liftsOnYourOwn: number[];
-  /**
-   * 14: how many weeks from today the target date is, for looking or feeling the part, and how
-   * many weeks of the weekly target the result counts to it.
-   */
+  /** 14: how many weeks from today the target date is, for looking or feeling the part. */
   resultTargetWeeks: number;
+  /**
+   * 15, the plan's "Typical today": a made-up Clean score for a typical product of each kind on the
+   * shelf, averaged over the kinds with a swap. Measured medians across USDA's branded foods and
+   * NIH's supplement labels (rules 1.3.0, December 2026) were bar 80, powder 92, shake 82 and
+   * pre-workout 95, too close to the swaps' scores to show; these stand in for the beta. The
+   * "Yours by" score beside it is real (src/core/estimate.ts).
+   */
+  planBeforeClean: Record<SwapCategory, number>;
 };
 
 export const PLACEHOLDERS: Placeholders = values;

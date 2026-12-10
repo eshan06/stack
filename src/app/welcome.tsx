@@ -51,7 +51,7 @@ export default function Welcome() {
             label="Get started"
             onPress={() => {
               advance();
-              nav.push('/onboarding/scan');
+              nav.push('/onboarding/gender');
             }}
             testID="get-started"
           />

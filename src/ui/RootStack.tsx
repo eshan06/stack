@@ -44,12 +44,14 @@ const APP = [
 /** Before onboarding is done. */
 const ONBOARDING = [
   'welcome',
+  'onboarding/gender',
   'onboarding/scan',
   'onboarding/workouts',
   'onboarding/weekly',
   'onboarding/stopping',
   'onboarding/take',
   'onboarding/goal',
+  'onboarding/why',
   'onboarding/long-term',
   'onboarding/plan',
   'onboarding/result',

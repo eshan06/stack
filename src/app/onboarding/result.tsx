@@ -1,7 +1,8 @@
 /**
- * Onboarding, the result (approved commit-version board 14): one big statement of how they will
- * look or feel, for the first goal picked, by a target date, then the weekly target counted to
- * that date. With no goal, the stack's own Clean target and date instead, which are real. No
+ * Onboarding, the result (approved commit-version board 14, onboarding v3 board 16): one big
+ * statement of how they will look or feel by a target date, for the most tangible goal picked
+ * (looking leaner, building muscle, more energy, then feeling better), and a second goal picked in
+ * a card under it. With no goal, the stack's own Clean target and date instead, which are real. No
  * grams, pounds or bodies; the target date is a placeholder (src/core/placeholders.ts).
  *
  * Continue opens Save your progress (board 15), right before the paywall, or the paywall itself
@@ -13,12 +14,11 @@ import { whenIdle } from '../../core/transitions';
 import { useAccess } from '../../data/Access';
 import { useAccount } from '../../data/account/Account';
 import { track } from '../../data/telemetry';
-import { resultLabels, resultText } from '../../features/onboarding/answers';
+import { resultSecond, resultText } from '../../features/onboarding/answers';
 import { Frame } from '../../features/onboarding/Frame';
 import { useEstimate } from '../../features/onboarding/useEstimate';
 import { useStep } from '../../features/onboarding/useStep';
-import { PillButton } from '../../ui/components';
-import { Icon } from '../../ui/Icon';
+import { Card, PillButton, TintIcon } from '../../ui/components';
 import { Mascot } from '../../ui/Mascot';
 import { colors, fonts, type, unbounded } from '../../ui/theme';
 import { nav } from '../../ui/nav';
@@ -28,12 +28,14 @@ export default function TheResult() {
   const account = useAccount();
   const estimate = useEstimate();
   const { progress, advance } = useStep('result');
-  const text = resultText(goals, estimate, new Date());
-  const labels = resultLabels(weekly);
+  const today = new Date();
+  const text = resultText(goals, estimate, today);
+  const second = resultSecond(goals, today);
   // A phone as short as an SE (Welcome's rule) tightens the spacing so nothing hides under the footer.
   const small = useWindowDimensions().height < 740;
 
   const go = () => {
+    // The gender and the why stay on this phone, so neither is in this event.
     track({ name: 'onboarding_answers', props: { workouts, weekly, goals, blockers, kinds } });
     advance();
     if (account.status !== 'signed-in') {
@@ -50,12 +52,7 @@ export default function TheResult() {
       testID="onboarding-result"
       back={{ label: 'Back', onPress: () => nav.back() }}
       progress={progress}
-      footer={
-        <>
-          <Text style={[type.secondary, styles.footnote]} lineBreakStrategyIOS="push-out">{"A target, not a promise. I fix what's on the label; the training is still on you."}</Text>
-          <PillButton label="Continue" onPress={go} testID="next" />
-        </>
-      }
+      footer={<PillButton label="Continue" onPress={go} testID="next" />}
     >
       <View style={[styles.mascot, small && styles.mascotSmall]}>
         <Mascot width={100} face="huh" pose="tilt" />
@@ -68,12 +65,15 @@ export default function TheResult() {
       <Text style={styles.sub} lineBreakStrategyIOS="push-out" testID="result-sub">
         {text.sub}
       </Text>
-      {labels ? (
-        <View style={styles.labelsRow}>
-          <View style={styles.labels} accessible testID="result-labels">
-            <Icon name="barcode" size={16} color={colors.good} strokeWidth={2.2} />
-            <Text style={styles.labelsText}>{labels}</Text>
-          </View>
+      {second ? (
+        <View style={[styles.second, small && styles.secondSmall]} accessible accessibilityLabel={`${second.title}. ${second.detail}`} testID="result-second">
+          <Card style={styles.secondCard}>
+            <TintIcon icon={second.icon} color={second.color} alpha={0.16} size={40} iconSize={20} strokeWidth={2.2} />
+            <View style={styles.secondText}>
+              <Text style={type.rowTitle}>{second.title}</Text>
+              <Text style={[type.secondary, styles.secondDetail]}>{second.detail}</Text>
+            </View>
+          </Card>
         </View>
       ) : null}
     </Frame>
@@ -96,9 +96,10 @@ const styles = StyleSheet.create({
   headlineSmall: { marginTop: 32 },
   highlight: { color: colors.good },
   sub: { marginTop: 16, marginHorizontal: 4, fontFamily: fonts.manrope600, fontSize: 16, lineHeight: 23, color: colors.soft, textAlign: 'center' },
-  // The weekly target, counted: a 36 high pill 22 under the line above, centered.
-  labelsRow: { marginTop: 22, alignItems: 'center' },
-  labels: { height: 36, paddingHorizontal: 16, borderRadius: 18, backgroundColor: colors.surface2, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  labelsText: { fontFamily: fonts.manrope800, fontSize: 14, lineHeight: 18, color: colors.text, fontVariant: ['tabular-nums'] },
-  footnote: { marginHorizontal: 12, marginBottom: 40, textAlign: 'center', lineHeight: 19 },
+  // A second goal: a card 40 under the line above (the board's 556), its icon and two lines.
+  second: { marginTop: 40 },
+  secondCard: { paddingVertical: 14, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  secondSmall: { marginTop: 24 },
+  secondText: { flex: 1 },
+  secondDetail: { marginTop: 2 },
 });

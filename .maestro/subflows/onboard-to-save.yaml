@@ -1,6 +1,7 @@
-# Walks onboarding from Welcome to Save your progress with the fewest taps: 3 to 5 workouts a
-# week, 5 labels a week, prices as the blocker, protein bars and no goal (onboard.yaml goes on to
-# the paywall). Each step waits for its screen to take touches.
+# Walks onboarding from Welcome to Save your progress with the fewest taps: prefer not to say, 3
+# to 5 workouts a week, 5 labels a week, prices as the blocker, protein bars, no goal and
+# Something else as the why (onboard.yaml goes on to the paywall). Each step waits for its screen
+# to take touches.
 appId: app.stackscan.stack
 ---
 - extendedWaitUntil:
@@ -13,6 +14,18 @@ appId: app.stackscan.stack
       READY: "/welcome"
 - tapOn:
     id: get-started
+- extendedWaitUntil:
+    visible:
+      id: onboarding-gender
+    timeout: 10000
+- runFlow:
+    file: ready.yaml
+    env:
+      READY: "/onboarding/gender"
+- tapOn:
+    id: gender-unsaid
+- tapOn:
+    id: next
 - extendedWaitUntil:
     visible:
       id: onboarding-scan
@@ -79,6 +92,24 @@ appId: app.stackscan.stack
     file: ready.yaml
     env:
       READY: "/onboarding/goal"
+- tapOn:
+    id: next
+- extendedWaitUntil:
+    visible:
+      id: onboarding-why
+    timeout: 10000
+- runFlow:
+    file: ready.yaml
+    env:
+      READY: "/onboarding/why"
+# On a small phone Something else sits under the footer until scrolled up.
+- scrollUntilVisible:
+    element:
+      id: why-other
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: why-other
 - tapOn:
     id: next
 - extendedWaitUntil:

@@ -1,5 +1,6 @@
 /**
- * Onboarding, "How many labels a week?" (approved commit-version board 5): the commitment. One of
+ * Onboarding, "How many labels do you read a week?" (approved commit-version board 5, reworded on
+ * onboarding v3 board 7): the commitment. One of
  * four weekly targets, asked by the mascot, which adds the pick up over its first four weeks and
  * says it will keep count on Home. The target comes back on Building, leads the plan, is counted
  * to the result's date, and Home counts this week's labels toward it. The button is the usual Next.
@@ -17,7 +18,7 @@ import { nav } from '../../ui/nav';
 import { PillButton } from '../../ui/components';
 import { Mascot } from '../../ui/Mascot';
 
-const ASKING = { head: 'How many labels a week?', body: "Your weekly target. I'll keep count on Home." };
+const ASKING = { head: 'How many labels do you read a week?', body: "I'll keep your new count on Home." };
 
 export default function LabelsAWeek() {
   const { weekly: saved, setWeekly } = useAccess();
