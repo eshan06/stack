@@ -38,8 +38,8 @@ export type SyncResult =
   | { kind: 'unchanged' }
   /** The backup is from a newer app: this phone leaves it alone. */
   | { kind: 'unreadable' }
-  | { kind: 'too-large' }
-  | Failure;
+  | { kind: 'too-large'; took?: true }
+  | (Failure & { took?: true });
 
 /** How many times a refused upload (another phone saved first) is merged and tried again. */
 const TRIES = 3;
@@ -90,8 +90,8 @@ export async function syncBackup(
     if (put.kind === 'saved') {
       return { kind: 'synced', point: { revision: put.info.revision, hash: digest, backedUpAt: put.info.updatedAt }, info: put.info, took };
     }
-    if (put.kind !== 'conflict') return put;
+    if (put.kind !== 'conflict') return took ? { ...put, took } : put;
     stale = true;
   }
-  return { kind: 'busy' };
+  return took ? { kind: 'busy', took } : { kind: 'busy' };
 }

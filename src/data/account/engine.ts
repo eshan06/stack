@@ -184,12 +184,15 @@ export class AccountEngine {
   }
 
   /**
-   * Waits for the sign-in's backup to come down. When it cannot (offline, down, busy, from a newer
+   * Waits for the sign-in's backup to come down. When nothing came down (offline, down, busy, from a newer
    * app), signs out again so trying again starts clean, and says which notice Welcome shows.
    */
   async restore(): Promise<{ kind: 'restored' } | { kind: 'failed'; notice: 'restore-failed' | 'restore-newer' }> {
     const result = await this.whenSynced();
     if (result.kind === 'synced' || result.kind === 'unchanged') return { kind: 'restored' };
+    // The backup came down and only the upload after it was refused: the stack is back, and the
+    // routine's own retry sends the rest.
+    if (result.kind !== 'signed-out' && 'took' in result && result.took) return { kind: 'restored' };
     await this.signOut();
     return { kind: 'failed', notice: result.kind === 'unreadable' ? 'restore-newer' : 'restore-failed' };
   }

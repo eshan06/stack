@@ -126,6 +126,38 @@ describe('bringing the stack back on a new phone', () => {
     expect(log.rows.scans.map((s) => s.code)).toEqual(['1', '2']);
   });
 
+  it.each([
+    ['too-large', false],
+    ['busy', true],
+    ['down', true],
+    ['offline', true],
+  ] as const)('keeps the person signed in when the backup came down and the upload was refused: %s', async (kind, retries) => {
+    const { engine, server, log, stored } = setup({ who: 'person-2' });
+    server.accounts.set('person-2', 'acct');
+    server.save(backupOf(['1']));
+    log.rows = backupOf(['2']).log;
+    const real = server.api.bind(server);
+    jest.spyOn(server, 'api').mockImplementation((session: string) => ({
+      ...real(session),
+      putBackup: async () => {
+        if (kind === 'busy') return { kind: 'conflict' as const, revision: server.revision };
+        return { kind };
+      },
+    }));
+    await engine.signIn('google', 'welcome');
+    expect(await engine.restore()).toEqual({ kind: 'restored' });
+    expect(engine.getView()).toMatchObject({ status: 'signed-in' });
+    expect(stored.signed).not.toBeNull();
+    expect(log.rows.scans.map((s) => s.code).sort()).toEqual(['1', '2']);
+    const before = server.puts.length;
+    server.failing = null;
+    jest.spyOn(server, 'api').mockImplementation(real);
+    jest.advanceTimersByTime(RETRY_MS);
+    await settled();
+    await engine.whenSynced();
+    expect(server.puts.length > before || server.backup?.log.scans.length === 2).toBe(retries);
+  });
+
   it('signs out and says restore-failed when the backup cannot be downloaded', async () => {
     const { engine, server, stored } = setup({ who: 'person-2' });
     server.accounts.set('person-2', 'acct');

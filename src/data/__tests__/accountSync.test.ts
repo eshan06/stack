@@ -1,3 +1,4 @@
+import type { PutOutcome } from '../account/accountApi';
 /**
  * Public behavior: signed in, the phone's data reaches the account's backup, and a backup another
  * phone saved comes back to this one, with nothing lost when both changed. Oracle: the API's rule
@@ -106,5 +107,19 @@ describe('after a change', () => {
     server.sessions.clear();
     expect(await syncBackup(START, api, phone, sha, false)).toEqual({ kind: 'signed-out' });
     expect(await syncBackup(START, { ...api, putBackup: async () => ({ kind: 'too-large' }) }, phone, sha, false)).toEqual({ kind: 'too-large' });
+  });
+
+  it('says the backup came down when the upload after it is refused, and not when nothing came down', async () => {
+    const { server, api } = signedIn();
+    server.save(backupOf(['1']));
+    const phone = new FakePhone(backupOf(['2']));
+    const refused = { ...api, putBackup: async (): Promise<PutOutcome> => ({ kind: 'too-large' }) };
+    expect(await syncBackup(START, refused, phone, sha, true)).toEqual({ kind: 'too-large', took: true });
+    const down = { ...api, putBackup: async (): Promise<PutOutcome> => ({ kind: 'down' }) };
+    expect(await syncBackup(START, down, new FakePhone(backupOf(['2'])), sha, true)).toEqual({ kind: 'down', took: true });
+    const racing = { ...api, putBackup: async (): Promise<PutOutcome> => ({ kind: 'conflict', revision: server.revision }) };
+    expect(await syncBackup(START, racing, new FakePhone(backupOf(['2'])), sha, true)).toEqual({ kind: 'busy', took: true });
+    server.failing = { kind: 'down' };
+    expect(await syncBackup(START, api, new FakePhone(backupOf(['2'])), sha, true)).toEqual({ kind: 'down' });
   });
 });
