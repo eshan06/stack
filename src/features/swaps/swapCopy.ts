@@ -43,10 +43,8 @@ export function swapsTitle(category: SwapCategory): string {
   return `Better ${PLURAL[category]}`;
 }
 
-/** The result screen's button: "Find me a better bar". */
-export function findLabel(category: SwapCategory): string {
-  return `Find me a better ${SINGULAR[category]}`;
-}
+/** The result screens' second button, the same for every kind of product: it opens the swaps. */
+export const FIND_BETTER = 'Find a better alternative';
 
 /** "544 dairy bars checked", "9 pre-workouts checked". */
 export function checkedLine(swaps: Pick<Swaps, 'category' | 'form'>, checked: number): string {

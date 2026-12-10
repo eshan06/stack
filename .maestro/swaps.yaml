@@ -23,7 +23,13 @@ name: Making a swap writes a swap-made event
     visible:
       id: find-swap
     timeout: 20000
-- assertVisible: "Find me a better bar"
+# Adding it to the stack is the main button; finding a better one is the second, under it.
+- assertVisible:
+    id: add-to-stack
+    text: "Add to stack"
+- assertVisible:
+    id: find-swap
+    text: "Find a better alternative"
 - runFlow:
     file: subflows/ready.yaml
     env:

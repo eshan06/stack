@@ -14,12 +14,12 @@ import { isPreworkout } from '../../core/catalog';
 import { bandFor } from '../../core/gains';
 import { labelKey, supplementTitle } from '../../core/supplement';
 import { useLeaveResult } from '../../features/result/leave';
-import { AddToStackButton } from '../../features/stack/AddToStack';
+import { fadeStop, RESULT_ACTIONS_HEIGHT, RESULT_FADE, ResultActions } from '../../features/stack/AddToStack';
 import { StatusIcon } from '../../features/supplement/SafetyParts';
 import { useSupplement } from '../../features/supplement/useSupplement';
-import { findLabel } from '../../features/swaps/swapCopy';
+import { FIND_BETTER } from '../../features/swaps/swapCopy';
 import { useAppState } from '../../data/AppState';
-import { Card, IconButton, PillButton } from '../../ui/components';
+import { Card, IconButton } from '../../ui/components';
 import { signed } from '../../ui/copy';
 import { Icon } from '../../ui/Icon';
 import { Mascot } from '../../ui/Mascot';
@@ -42,7 +42,7 @@ export default function SupplementResult() {
   const leave = useLeaveResult();
   const [toast, showToast] = useToast();
   // The pill grows when large text wraps its label; the page and the toast stay clear of it.
-  const [pillHeight, onPillLayout] = useLayoutHeight(layout.pillHeight);
+  const [actionsHeight, onActionsLayout] = useLayoutHeight(RESULT_ACTIONS_HEIGHT);
   if (!result) return <Redirect href="/" />;
 
   const { entry, clean, card, verdict, personal } = result;
@@ -61,7 +61,7 @@ export default function SupplementResult() {
       <Animated.ScrollView
         onScroll={onScroll}
         scrollEventThrottle={16}
-        contentContainerStyle={{ paddingTop: insets.top + 6, paddingBottom: bottomPad + pillHeight + 32 }}
+        contentContainerStyle={{ paddingTop: insets.top + 6, paddingBottom: bottomPad + actionsHeight + 32 }}
         showsVerticalScrollIndicator={false}
       >
         <LinearGradient
@@ -75,7 +75,7 @@ export default function SupplementResult() {
             <Mascot width={112} face="skeptical" lid={color} />
           </View>
           <Text style={type.label}>{personal ? 'YOUR CLEAN SCORE' : 'CLEAN SCORE'}</Text>
-          <Text style={[type.score, styles.score, { color }]} testID="clean-score" accessibilityLabel={scoreLabel}>
+          <Text style={[type.score, { color }]} testID="clean-score" accessibilityLabel={scoreLabel}>
             {clean ? clean.yourScore : '–'}
           </Text>
           <Text style={[type.verdict, styles.verdict]} testID="supplement-verdict">
@@ -156,32 +156,30 @@ export default function SupplementResult() {
       <View style={[styles.topBar, { top: insets.top + 6 }]}>
         <IconButton icon="back" label="Back" strokeWidth={2.2} onPress={leave.back} testID="back" />
       </View>
-      <View style={[styles.topRight, { top: insets.top + 6 }]}>
-        <AddToStackButton
-          product={{ code: labelKey(entry.label) ?? '', mode: 'supplement' }}
-          scores={{ clean: clean?.yourScore ?? null, gains: null }}
-          onToast={showToast}
-        />
-      </View>
 
       <LinearGradient
         pointerEvents="box-none"
         colors={[tint(colors.background, 0), colors.background]}
-        locations={[0, 0.34]}
+        locations={[0, fadeStop(0.34, actionsHeight, bottomPad)]}
         style={[styles.footer, { paddingBottom: bottomPad }]}
       >
-        {isPreworkout(entry.label, catalog.rules) ? (
-          <PillButton
-            label={findLabel('preworkout')}
-            onPress={() => nav.push({ pathname: '/swaps/[key]', params: { key: entry.key, kind: 'supplement' } })}
-            onLayout={onPillLayout}
-            testID="find-swap"
-          />
-        ) : (
-          <PillButton label="Scan another" onPress={leave.scanAnother} onLayout={onPillLayout} testID="scan-another" />
-        )}
+        <ResultActions
+          product={{ code: labelKey(entry.label) ?? '', mode: 'supplement' }}
+          scores={{ clean: clean?.yourScore ?? null, gains: null }}
+          onToast={showToast}
+          other={
+            isPreworkout(entry.label, catalog.rules)
+              ? {
+                  label: FIND_BETTER,
+                  onPress: () => nav.push({ pathname: '/swaps/[key]', params: { key: entry.key, kind: 'supplement' } }),
+                  testID: 'find-swap',
+                }
+              : { label: 'Scan another', onPress: leave.scanAnother, testID: 'scan-another' }
+          }
+          onLayout={onActionsLayout}
+        />
       </LinearGradient>
-      <Toast message={toast} bottom={bottomPad + pillHeight + 12} />
+      <Toast message={toast} bottom={bottomPad + actionsHeight + 12} />
     </View>
   );
 }
@@ -190,10 +188,8 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   wash: { position: 'absolute', left: 0, right: 0, top: -200, height: 620 },
   topBar: { position: 'absolute', left: layout.side },
-  topRight: { position: 'absolute', right: layout.side },
   hero: { alignItems: 'center', paddingHorizontal: layout.side },
   mascot: { marginTop: 14, marginBottom: 12 },
-  score: { marginTop: 4 },
   verdict: { marginTop: 8, textAlign: 'center' },
   product: {
     marginTop: 6,
@@ -214,5 +210,5 @@ const styles = StyleSheet.create({
   card: { marginTop: 12 },
   rowText: { flex: 1, minWidth: 0 },
   note: { marginTop: 14, lineHeight: 19 },
-  footer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 40, paddingHorizontal: layout.side },
+  footer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: RESULT_FADE, paddingHorizontal: layout.side },
 });

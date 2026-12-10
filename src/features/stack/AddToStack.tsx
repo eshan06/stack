@@ -1,27 +1,40 @@
 /**
- * "Add to stack" on a result (approved boards 6a and 6b, with the captain's fix): a 44 px round
- * button at the top right, clear of the mascot, a plus before and a sage check after. Saving
- * shows "Saved to your stack" with the new score and Undo; tapping the check takes it out again.
+ * A result's actions (food and supplement results alike), at the bottom of the screen: "Add to
+ * stack" is the main pill, and under it a quieter outlined pill, "Find a better alternative" when
+ * the product has swaps, "Scan another" when it has none. Saving shows "Saved to your stack" with
+ * the new score and Undo, and the pill then says "In your stack" with a sage check; tapping it
+ * takes the product out again, with Undo.
  */
 import { useCallback } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 
 import { averageOf, type ProductRef, type Scores } from '../../core/stack';
-import { Icon } from '../../ui/Icon';
-import type { ToastMessage } from '../../ui/Toast';
-import { colors, layout, tint } from '../../ui/theme';
 import { useLog } from '../../data/LogState';
+import { OutlinePill, PillButton } from '../../ui/components';
+import type { ToastMessage } from '../../ui/Toast';
+import { colors, layout, tintOver } from '../../ui/theme';
 import { savedDetail } from './stackCopy';
 
-export function AddToStackButton({
+/** Space between the two pills, as on Share. */
+const GAP = 12;
+
+/** The second action under "Add to stack". */
+export type ResultAction = { label: string; onPress: () => void; testID: string };
+
+export function ResultActions({
   product,
   scores,
   onToast,
+  other,
+  onLayout,
 }: {
   product: ProductRef;
   /** This product's scores, to say what saving it does to the stack score. */
   scores: Scores;
   onToast: (message: ToastMessage | null) => void;
+  other: ResultAction;
+  /** Reports the actions' height, which grows when large text wraps a label. */
+  onLayout: (e: LayoutChangeEvent) => void;
 }) {
   const log = useLog();
   const saved = log.isInStack(product);
@@ -58,30 +71,49 @@ export function AddToStackButton({
     }
   }, [log, product, saved, scores, onToast]);
 
-  if (!log.available) return null;
+  // Without the scan log there is no stack to add to, so the other action is the main one.
+  if (!log.available) {
+    return (
+      <View onLayout={onLayout}>
+        <PillButton {...other} />
+      </View>
+    );
+  }
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={saved ? 'In your stack. Remove it' : 'Add to stack'}
-      accessibilityState={{ selected: saved }}
-      onPress={() => void toggle()}
-      hitSlop={4}
-      testID={saved ? 'in-stack' : 'add-to-stack'}
-      style={({ pressed }) => [styles.button, saved && styles.saved, pressed && { opacity: 0.7 }]}
-    >
-      <Icon name={saved ? 'check' : 'plus'} size={20} color={saved ? colors.good : colors.text} strokeWidth={2.4} />
-    </Pressable>
+    <View style={styles.actions} onLayout={onLayout}>
+      {saved ? (
+        <PillButton
+          label="In your stack"
+          icon="check"
+          color={tintOver(colors.good, 0.2, colors.background)}
+          labelColor={colors.good}
+          selected
+          accessibilityLabel="In your stack. Remove it"
+          onPress={() => void toggle()}
+          testID="in-stack"
+        />
+      ) : (
+        <PillButton label="Add to stack" icon="plus" onPress={() => void toggle()} testID="add-to-stack" />
+      )}
+      <OutlinePill {...other} />
+    </View>
   );
 }
 
+/** The actions' height before they are laid out: two one-line pills and the space between. */
+export const RESULT_ACTIONS_HEIGHT = layout.pillHeight * 2 + GAP;
+
+/** The fade above a result's actions, the footer's top padding. */
+export const RESULT_FADE = 40;
+
+/**
+ * Where a result footer's fade turns solid, as a fraction of the footer, so the fade keeps the
+ * height it had over one pill (`oneButton`, the fraction then) now that the footer holds two.
+ */
+export function fadeStop(oneButton: number, actionsHeight: number, bottomPad: number): number {
+  return (oneButton * (RESULT_FADE + layout.pillHeight + bottomPad)) / (RESULT_FADE + actionsHeight + bottomPad);
+}
+
 const styles = StyleSheet.create({
-  button: {
-    width: layout.iconButton,
-    height: layout.iconButton,
-    borderRadius: 999,
-    backgroundColor: 'rgba(255,255,255,0.10)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  saved: { backgroundColor: tint(colors.good, 0.2) },
+  actions: { gap: GAP },
 });

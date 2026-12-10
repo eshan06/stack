@@ -28,7 +28,7 @@ There is a hard paywall (see "Subscriptions") and no account.
 - **Avoid list:** seed oils, erythritol, sugar alcohols and carrageenan are off by default.
   Each one you pick takes 5 points off your own Clean score and is marked on the Result; the standard score never changes.
   Sweeteners can be switched off for your score too.
-- **Swaps:** a bar, powder, shake or pre-workout gets "Find me a better …": cleaner picks of the same kind and protein form that never score worse, ranked by price per gram of protein (price per serving for pre-workouts).
+- **Swaps:** a bar, powder, shake or pre-workout gets "Find a better alternative": cleaner picks of the same kind and protein form that never score worse, ranked by price per gram of protein (price per serving for pre-workouts).
   Priced picks come from a hand-checked catalog of 100 products ([catalog/catalog.json](catalog/catalog.json)), each with its store page, pack and the day its price was read.
   Cleaner products with no checked price yet come from the label databases and open a web search.
   Store links are plain links: no affiliate program is set up, and Amazon is never a store.

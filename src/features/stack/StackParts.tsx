@@ -8,7 +8,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, typ
 import { Icon } from '../../ui/Icon';
 import { Chevron } from '../../ui/parts';
 import { Swatch } from '../../ui/Swatch';
-import { colors, fonts, layout, type, unbounded } from '../../ui/theme';
+import { colors, fonts, layout, type, unbounded, unboundedFigures } from '../../ui/theme';
 import type { StackEntry } from '../../data/logView';
 import { Score } from './parts';
 import { averageLine, formOf, products } from './stackCopy';
@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   scoreCard: { padding: 18, borderRadius: 24, backgroundColor: colors.surface, flexDirection: 'row', alignItems: 'center' },
   scoreLine: { marginTop: 6, flexDirection: 'row', alignItems: 'baseline', gap: 6 },
-  bigScore: { ...unbounded(52, 52, -2.08), color: colors.text, fontVariant: ['tabular-nums'] },
+  bigScore: { ...unboundedFigures(52, 52, -2.08), color: colors.text, fontVariant: ['tabular-nums'] },
   outOf: { fontFamily: fonts.manrope700, fontSize: 13, color: colors.muted },
   under: { marginTop: 6 },
   gains: { alignSelf: 'stretch', justifyContent: 'center', paddingLeft: 16, borderLeftWidth: 1, borderLeftColor: colors.line },

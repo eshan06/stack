@@ -18,7 +18,6 @@ import {
   dropDetail,
   dropPoints,
   dropSummary,
-  findLabel,
   kindWords,
   labelSourceTitle,
   longDate,
@@ -111,11 +110,9 @@ describe('dates and money', () => {
 });
 
 describe('names for the kind of product', () => {
-  it('titles the screen and the result button by category', () => {
+  it('titles the screen by category', () => {
     expect(swapsTitle('bar')).toBe('Better bars');
     expect(swapsTitle('preworkout')).toBe('Better pre-workouts');
-    expect(findLabel('powder')).toBe('Find me a better powder');
-    expect(findLabel('shake')).toBe('Find me a better shake');
   });
 
   it('names the protein form, one or many', () => {
