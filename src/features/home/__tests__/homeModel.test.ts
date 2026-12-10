@@ -1,7 +1,7 @@
 import type { Progress, WeekPoint } from '../../../core/progress';
 import { averageOf, EMPTY_AVERAGE } from '../../../core/stack';
 import { colors } from '../../../ui/theme';
-import { countLabel, moodFor, SCORE_FADE, sparkEndsThisWeek, sparkPoints, sparkValues, START_FADE, weekDelta, weekDeltaSpoken, weekTarget } from '../homeModel';
+import { countLabel, moodFor, SCORE_FADE, sparkEndsThisWeek, sparkPoints, sparkValues, stackCardSpoken, START_FADE, weekDelta, weekDeltaSpoken, weekTarget } from '../homeModel';
 
 /** A week whose products all score `clean`, `n` of them; n 0 is a week with no scans. */
 function week(clean: number, n: number, i: number): WeekPoint {
@@ -121,5 +121,16 @@ describe('weekTarget', () => {
     expect(weekTarget(0, 'all')).toEqual({ count: '0', rest: 'labels read', spoken: '0 labels read', reached: false });
     expect(weekTarget(1, 'all')).toMatchObject({ count: '1', rest: 'label read' });
     expect(weekTarget(3, null)).toBeNull();
+  });
+});
+
+describe('stackCardSpoken', () => {
+  it('says the score out of 100, the count and the line', () => {
+    expect(stackCardSpoken(71, '6 products', 'One swap from great.')).toBe('Stack score 71 out of 100, 6 products. One swap from great.');
+    expect(stackCardSpoken(90, 'average of 3 products', null)).toBe('Stack score 90 out of 100, average of 3 products.');
+  });
+
+  it('says plainly when nothing has a Clean score', () => {
+    expect(stackCardSpoken(null, '2 products', null)).toBe('No Clean score yet, 2 products.');
   });
 });

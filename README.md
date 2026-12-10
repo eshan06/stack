@@ -37,6 +37,7 @@ There is a hard paywall (see "Subscriptions"), and an optional account, with App
   Tapping a store button records a "swap made" in the scan history on the phone, never a purchase.
 - **How we score:** the whole method in the app, rule by rule, with its version and change log.
 - **Home:** this week's score above a week strip, your stack score with the one swap that would raise it most ("fix this first"), and your recent scans.
+  Tapping the stack score opens the score pane: the score and what the best swap lands it on, this week's Clean score, the stack's Gains average, its added sugar, your scans and swaps, the dyes and sweeteners on its labels, and how much each product pulls the average up or down.
 - **Your stack:** "Add to stack" on any result, or a pick from your scans, saves a product on the phone.
   The stack score is the average Clean score of what is in it; Gains is shown beside it.
   Swipe a product to remove it; every save and remove can be undone and is kept in the scan log, so the score's history can be drawn.
@@ -449,6 +450,7 @@ The flows run with React Native's warning notifications on, as any development s
 - `label-photo.yaml` reaches Not found yet in Supplement mode, picks the two sample photos, reads them on the simulator, checks the label and gets its safety checks; start the API with `--var LABEL_READER:fixture` for it.
 - `delete-my-data.yaml` saves a supplement to the stack, then checks that Delete my data empties the scan log and the stack.
 - `stack.yaml` removes a product from the Stack tab and undoes it, saves one from the picker, and removes and saves one from its result, checking the stack score and the stack events each time.
+- `score-pane.yaml` taps the stack score on Home, checks the score pane's score, numbers and each product's pull, closes it, then opens Stack from it.
 - `progress.yaml` checks Progress against seeded logs of 1 week, 3 weeks and 20 weeks, and one with a rules change: the header numbers, the change from last week, the chart's points and the method note.
 - `onboarding.yaml` walks Welcome, the demo scan, every question with the mascot saying each pick back, the long-term charts, Building, the plan and the result, skips Save your progress, then switches the paywall to Monthly and back, buys the yearly trial with local StoreKit testing and answers the reminder ask, checking Home's weekly label count and "Start your stack".
   `subscription.yaml` goes through onboarding the quick way (`.maestro/subflows/onboard.yaml`).
@@ -458,7 +460,7 @@ The flows run with React Native's warning notifications on, as any development s
 - `checkin.yaml` opens the store seed's check-in 8 weeks in as its notification would, checks the month card's numbers, what moved it and the swap, checks that Progress from Home keeps its two numbers, and turns the check-in on in Profile.
 - `swaps.yaml` opens a low-scoring bar's swaps, a priced pick and its store, then a pick with no price yet from See all and its web search, and checks that each writes one "swap made"; it needs the no-price candidates loaded (`npm run candidates:load:local` in `worker/`).
 
-`stack.yaml`, `progress.yaml` and `checkin.yaml` need no API: they start from seeded logs, which a development build opens with `stack://seed/<name>` (`empty`, `1-week`, `3-weeks`, `20-weeks`, `method-change`, `swap-day` or `store`; see `src/data/seed.ts`).
+`stack.yaml`, `score-pane.yaml`, `progress.yaml` and `checkin.yaml` need no API: they start from seeded logs, which a development build opens with `stack://seed/<name>` (`empty`, `1-week`, `3-weeks`, `20-weeks`, `method-change`, `swap-day` or `store`; see `src/data/seed.ts`).
 `store` is the App Store screenshots' 12 weeks, with made-up brands only, and it swaps in a made-up catalog until another seed is opened (`src/data/storeWorld.ts`, `store/README.md`).
 A seed replaces the scan log on the simulator, so it is also the quickest way to look at Home, Progress and the stack by hand:
 

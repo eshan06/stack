@@ -5,7 +5,7 @@
  * and the week strip; and the count tiles. All still: nothing here animates.
  */
 import { LinearGradient } from 'expo-linear-gradient';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
@@ -21,7 +21,7 @@ import { colors, fonts, tint, type, unbounded } from '../../ui/theme';
 import type { StackEntry } from '../../data/logView';
 import { scoreColor } from '../stack/parts';
 import { formOf, leavesSomeOut, products, ringKind } from '../stack/stackCopy';
-import { moodFor, SCORE_FADE, sparkEndsThisWeek, sparkPoints, sparkValues, START_FADE, weekDelta, type DeltaTone, type weekTarget } from './homeModel';
+import { moodFor, SCORE_FADE, stackCardSpoken, sparkEndsThisWeek, sparkPoints, sparkValues, START_FADE, weekDelta, type DeltaTone, type weekTarget } from './homeModel';
 
 /** The boards' placeholder grey: the "?" with no score, the sparkline's past weeks. */
 const DIM = '#55575D';
@@ -30,7 +30,7 @@ const MASCOT_WIDTH = 92;
 /** The mascot's one-word line: a dark bubble with its tail corner toward the mascot. */
 function Bubble({ word, right, top }: { word: string; right: number; top: number }) {
   return (
-    <View style={[styles.bubble, { right, top }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <View pointerEvents="none" style={[styles.bubble, { right, top }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <Text style={styles.bubbleText}>{word}</Text>
     </View>
   );
@@ -40,7 +40,7 @@ function Bubble({ word, right, top }: { word: string; right: number; top: number
  * 0 to 100 in the three bands (under 50, 50 to 79, 80 and up), a marker at the score, and the
  * band edges labelled where they truly fall: 0 and 100 flush with the ends, 50 and 80 centred.
  */
-function BandMeter({ score }: { score: number }) {
+export function BandMeter({ score }: { score: number }) {
   return (
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <View style={styles.meter}>
@@ -59,13 +59,18 @@ function BandMeter({ score }: { score: number }) {
   );
 }
 
-/** The stack score card (board 8b): the score in its band's colour, its line, the meter and the swap. */
+/**
+ * The stack score card (board 8b): the score in its band's colour, its line, the meter and the swap.
+ * The score, its line and the meter are one button that opens the score pane (board H08); the
+ * swap row keeps its own button, so VoiceOver reaches both. Pressing dips the whole card a little.
+ */
 export function StackCard({
   average,
   size,
   line,
   fix,
   onSwap,
+  onOpen,
 }: {
   average: Average;
   /** How many products the stack holds; `average` may leave out those with no Clean score. */
@@ -73,37 +78,53 @@ export function StackCard({
   line: string | null;
   fix: StackEntry | null;
   onSwap: () => void;
+  /** Opens the score pane; left out where the card is only a picture (the paywall's phone). */
+  onOpen?: () => void;
 }) {
+  const [pressed, setPressed] = useState(false);
   const clean = average.clean;
   const color = clean === null ? colors.good : scoreColor(clean);
   const mood = moodFor(clean);
   const count = leavesSomeOut(average, size) ? `average of ${products(average.n)}` : products(size);
   return (
-    <View style={styles.card} testID="stack-card">
+    <View style={[styles.card, pressed && styles.cardPressed]} testID="stack-card">
       <LinearGradient
         pointerEvents="none"
         colors={[tint(color, SCORE_FADE.alpha), tint(colors.surface, 0)]}
         style={styles.fade}
       />
-      <Text style={[type.label, styles.besideWide]}>STACK SCORE</Text>
-      <View style={styles.scoreRow}>
-        {clean === null ? (
-          <Text style={[styles.bigScore, { color: DIM }]} testID="stack-no-score">
-            ?
-          </Text>
-        ) : (
-          <Text style={[styles.bigScore, { color }]} testID="stack-score">
-            {clean}
-          </Text>
-        )}
-        <Text style={[styles.outOf, styles.flex]}>/ 100 · {count}</Text>
-      </View>
-      <Text style={[styles.line, styles.beside]}>{clean === null ? 'No Clean score yet.' : line}</Text>
-      {clean !== null ? (
-        <View style={styles.meterWrap}>
-          <BandMeter score={clean} />
+      <Pressable
+        accessibilityRole={onOpen ? 'button' : undefined}
+        accessibilityLabel={onOpen ? stackCardSpoken(clean, count, line) : undefined}
+        accessibilityHint={onOpen ? 'Opens what makes up your stack score' : undefined}
+        accessible={!!onOpen}
+        disabled={!onOpen}
+        onPress={onOpen}
+        onPressIn={() => setPressed(true)}
+        onPressOut={() => setPressed(false)}
+        testID="open-stack-score"
+        style={[styles.open, fix?.swap ? styles.openAboveFix : styles.openToEnd]}
+      >
+        <Text style={[type.label, styles.besideWide]}>STACK SCORE</Text>
+        <View style={styles.scoreRow}>
+          {clean === null ? (
+            <Text style={[styles.bigScore, { color: DIM }]} testID="stack-no-score">
+              ?
+            </Text>
+          ) : (
+            <Text style={[styles.bigScore, { color }]} testID="stack-score">
+              {clean}
+            </Text>
+          )}
+          <Text style={[styles.outOf, styles.flex]}>/ 100 · {count}</Text>
         </View>
-      ) : null}
+        <Text style={[styles.line, styles.beside]}>{clean === null ? 'No Clean score yet.' : line}</Text>
+        {clean !== null ? (
+          <View style={styles.meterWrap}>
+            <BandMeter score={clean} />
+          </View>
+        ) : null}
+      </Pressable>
       {fix?.swap ? (
         <View style={styles.fix}>
           <Swatch seed={fix.row.brand ?? fix.code} size="small" form={formOf(fix)} />
@@ -343,6 +364,12 @@ export function Tiles({ children }: { children: ReactNode }) {
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   card: { padding: 18, borderRadius: 24, backgroundColor: colors.surface, overflow: 'hidden' },
+  // A light press, not a jump: the card settles 1.5% smaller while a finger is on it.
+  cardPressed: { transform: [{ scale: 0.985 }] },
+  // The button reaches the card's edges, so the whole score area (the mascot's corner too) takes the tap.
+  open: { marginHorizontal: -18, marginTop: -18, paddingHorizontal: 18, paddingTop: 18 },
+  openAboveFix: { paddingBottom: 14 },
+  openToEnd: { marginBottom: -18, paddingBottom: 18 },
   fade: { position: 'absolute', left: 0, right: 0, top: 0, height: SCORE_FADE.height },
   // Text beside the mascot stops short of it: the board's 110 for the first-run text, and 84 for
   // the score and its line, which the board lets run closer; that still clears the tilted lid.
@@ -370,7 +397,7 @@ const styles = StyleSheet.create({
   labelStart: { left: 0 },
   labelMid: { width: 40, marginLeft: -20, textAlign: 'center' },
   labelEnd: { right: 0 },
-  fix: { marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: colors.line, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  fix: { paddingTop: 14, borderTopWidth: 1, borderTopColor: colors.line, flexDirection: 'row', alignItems: 'center', gap: 12 },
   fixTitle: { fontFamily: fonts.manrope800, fontSize: 14, lineHeight: 19, color: colors.text },
   fixDetail: { fontFamily: fonts.manrope600, fontSize: 12, lineHeight: 17, color: colors.muted, fontVariant: ['tabular-nums'] },
   gain: { color: colors.good, fontFamily: fonts.manrope800 },
