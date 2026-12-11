@@ -197,6 +197,7 @@ export const TERMS: LegalDoc = {
       answer: 'USDA, NIH, Open Food Facts, your photos',
       paragraphs: [
         "Labels come from USDA FoodData Central, the NIH Dietary Supplement Label Database, Open Food Facts and people's own photos.",
+        'When you photograph a label, only the text read from it, never the photo, is sent to our server and then to OpenAI to read it into a label.',
         'Any of them can be wrong or out of date, and a product can change its recipe. Check the pack, and use Report a problem when a label or a score looks wrong.',
       ],
     },

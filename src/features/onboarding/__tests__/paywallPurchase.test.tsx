@@ -52,6 +52,8 @@ const mockAccess = {
   skipPaywall: jest.fn(),
 };
 jest.mock('../../../data/Access', () => ({ useAccess: () => mockAccess }));
+const mockAccount = { status: 'signed-out' as 'signed-out' | 'signed-in' };
+jest.mock('../../../data/account/Account', () => ({ useAccount: () => mockAccount }));
 
 const byId = (c: TestInstance, id: string) => c.queryAll((n: TestInstance) => n.props.testID === id && typeof n.type === 'string')[0];
 const textOf = (n: TestInstance): string => n.children.map((k) => (typeof k === 'string' ? k : textOf(k))).join('');
@@ -90,6 +92,7 @@ beforeEach(() => {
   mockAccess.reminder = null;
   mockAccess.closedBeta = false;
   mockAccess.ended = null;
+  mockAccount.status = 'signed-out';
   mockNav.push.mockImplementation((to: unknown) => mockOrder.push(`push ${String(to)}`));
 });
 
@@ -131,6 +134,34 @@ describe('buying a trial on the paywall', () => {
     await buy();
     expect(mockOrder).toEqual(['commit']);
     expect(mockNav.push).not.toHaveBeenCalled();
+  });
+});
+
+// Oracle: Apple's guideline 5.1.1(v): an app with accounts lets people delete theirs in the app,
+// with or without a plan; approved App Store fixes board b04 puts the way in beside Terms and
+// Privacy. Rejects: a paywall with no way to Delete my data, Sign out or Delete account.
+describe("the paywall's footer", () => {
+  it('opens Delete my data from "Your data" when signed out', async () => {
+    const c = await open();
+    expect(textOf(byId(c, 'paywall-your-data'))).toBe('Your data');
+    expect(byId(c, 'paywall-account')).toBeUndefined();
+    await tap(c, 'paywall-your-data');
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(mockNav.push).toHaveBeenCalledWith('/delete-data');
+  });
+
+  it('opens Account from "Account" when signed in', async () => {
+    mockAccount.status = 'signed-in';
+    const c = await open();
+    expect(textOf(byId(c, 'paywall-account'))).toBe('Account');
+    expect(byId(c, 'paywall-your-data')).toBeUndefined();
+    await tap(c, 'paywall-account');
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(mockNav.push).toHaveBeenCalledWith('/account');
   });
 });
 

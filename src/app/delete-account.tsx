@@ -1,8 +1,10 @@
 /**
  * Delete account (approved accounts board 11): the server deletes the backup for good and Apple's
  * sign-in is revoked, then the phone signs out and keeps its own copy. The subscription is
- * Apple's, so it keeps going; the row opens the App Store's page to manage it. When the server
- * cannot be reached, nothing changes here and the sheet says so.
+ * Apple's, so it keeps going; the row opens the App Store's page to manage it. Opened from the
+ * paywall (App Store fixes board b04) there is no plan to keep going, so the row is left out, and
+ * the paywall's link turning back to "Your data" says it is done. When the server cannot be
+ * reached, nothing changes here and the sheet says so.
  */
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -20,6 +22,8 @@ import { nav } from '../ui/nav';
 export default function DeleteAccount() {
   const { deleteAccount } = useAccount();
   const { manage } = useAccess();
+  // Kept from when the sheet opened: in the app (Profile), or over the paywall with no plan.
+  const [inApp] = useState(() => accountHome() === '/profile');
   const [deleting, setDeleting] = useState(false);
   const [failed, setFailed] = useState(false);
   const confirm = async () => {
@@ -31,7 +35,8 @@ export default function DeleteAccount() {
       setDeleting(false);
       return;
     }
-    postNotice('account-deleted');
+    // Profile says so; the paywall's link turning back to "Your data" says so there.
+    if (inApp) postNotice('account-deleted');
     nav.dismissTo(accountHome());
   };
   return (
@@ -49,20 +54,22 @@ export default function DeleteAccount() {
             Couldn&apos;t reach our server. Check your connection and try again.
           </Text>
         ) : null}
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Your subscription keeps going. Manage it in the App Store."
-          onPress={() => void manage()}
-          testID="manage-subscription"
-          style={({ pressed }) => [styles.plan, pressed && { opacity: 0.7 }]}
-        >
-          <TintIcon icon="card" color={colors.caution} alpha={0.16} size={36} iconSize={18} strokeWidth={2.2} />
-          <View style={styles.planText}>
-            <Text style={type.rowTitle}>Your subscription keeps going</Text>
-            <Text style={[type.secondary, styles.planLine]}>Manage it in the App Store.</Text>
-          </View>
-          <Chevron />
-        </Pressable>
+        {inApp ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Your subscription keeps going. Manage it in the App Store."
+            onPress={() => void manage()}
+            testID="manage-subscription"
+            style={({ pressed }) => [styles.plan, pressed && { opacity: 0.7 }]}
+          >
+            <TintIcon icon="card" color={colors.caution} alpha={0.16} size={36} iconSize={18} strokeWidth={2.2} />
+            <View style={styles.planText}>
+              <Text style={type.rowTitle}>Your subscription keeps going</Text>
+              <Text style={[type.secondary, styles.planLine]}>Manage it in the App Store.</Text>
+            </View>
+            <Chevron />
+          </Pressable>
+        ) : null}
       </View>
       <PillButton
         label="Delete account"

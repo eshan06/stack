@@ -60,6 +60,8 @@ There is a hard paywall (see "Subscriptions"), and an optional account, with App
   After the why, "Your stack, one swap a week." draws the stack's Clean score after each swap and says each goal and the why back with what stack does about it on every label.
   Two of its numbers are placeholders, kept in the public release by the project owner's choice (see "Placeholder numbers").
 - **Your data:** your stack, scan history, avoid list and settings stay on the phone, and "Delete my data" removes them.
+  The paywall's footer opens it too ("Your data"), or Account when signed in, so signing out and deleting the account or the phone's data never wait for a plan.
+- **Support:** Profile's Email support, the privacy policy, the terms and the API's `/support` page give one address, `SUPPORT_EMAIL` in `src/core/legal.ts`.
   The scan log is a SQLite file on the phone (`src/data/scanLog.ts`).
 - **Save your progress:** after the result and before the paywall, and later from Profile, Sign in with Apple or Google backs all of that up, a moment after each change.
   Signing in is never required; on a new phone, Welcome's "Already have an account? Sign in" brings the stack back (see "Accounts").
@@ -464,6 +466,7 @@ The flows run with React Native's warning notifications on, as any development s
   `subscription.yaml` goes through onboarding the quick way (`.maestro/subflows/onboard.yaml`).
 - `subscription.yaml` follows a subscription's life with local StoreKit testing: a trial, Subscription, a cancellation, the trial running out, a paid plan from the ended paywall, and Restore after a reinstall.
 - `accounts.yaml` signs in with Apple on Save your progress through the API's test mode, checks the backup on Profile and Account, signs out, then on a reinstall finds nothing for Google and brings the stack back with Apple, deletes the account and checks that nothing comes back; start the API with `ACCOUNT_TEST_MODE=1` (see "Accounts").
+- `paywall-account.yaml` signs in on Save your progress and, with no plan, opens Account from the paywall's footer, deletes the account there and checks the footer then offers "Your data", which opens Delete my data; start the API with `ACCOUNT_TEST_MODE=1`.
 - `legal.yaml` opens Privacy and Terms and their detail pages from Profile, then from the paywall before buying.
 - `checkin.yaml` opens the store seed's check-in 8 weeks in as its notification would, checks the month card's numbers, what moved it and the swap, checks that Progress from Home keeps its two numbers, and turns the check-in on in Profile.
 - `swaps.yaml` opens a low-scoring bar's swaps, a priced pick and its store, then a pick with no price yet from See all and its web search, and checks that each writes one "swap made"; it needs the no-price candidates loaded (`npm run candidates:load:local` in `worker/`).

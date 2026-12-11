@@ -1,11 +1,15 @@
-/** Approved design 1a: why the camera is needed, shown before the phone's own prompt. */
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+/**
+ * Approved design 1a: why the camera is needed, shown before the phone's own prompt. One neutral
+ * button, "Continue", always opens that prompt, whose Don't Allow is the way to say no (Apple's
+ * guideline 5.1.1(iv); approved App Store fixes board b06): no "Allow" wording, no skip.
+ */
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Brackets, Card, PillButton, Row, RowText, TintIcon } from '../../ui/components';
 import type { IconName } from '../../ui/Icon';
 import { Mascot } from '../../ui/Mascot';
-import { colors, fonts, layout, type, unbounded } from '../../ui/theme';
+import { colors, layout, type, unbounded } from '../../ui/theme';
 
 const PROMISES: { icon: IconName; title: string; detail: string }[] = [
   { icon: 'barcode', title: 'Reads barcodes and labels', detail: 'Only the number or the label text goes out.' },
@@ -13,7 +17,7 @@ const PROMISES: { icon: IconName; title: string; detail: string }[] = [
   { icon: 'toggle', title: 'Yours to switch off', detail: "Any time, in your phone's Settings." },
 ];
 
-export function CameraPermission({ onAllow, onNotNow }: { onAllow: () => void; onNotNow: () => void }) {
+export function CameraPermission({ onContinue }: { onContinue: () => void }) {
   const insets = useSafeAreaInsets();
   return (
     <ScrollView
@@ -54,11 +58,7 @@ export function CameraPermission({ onAllow, onNotNow }: { onAllow: () => void; o
       <View style={styles.spacer} />
 
       <View style={styles.actions}>
-        <Text style={[type.secondary, styles.center]}>Your phone asks next. Tap Allow.</Text>
-        <PillButton label="Turn on camera" onPress={onAllow} style={styles.fullWidth} testID="allow-camera" />
-        <Pressable accessibilityRole="button" onPress={onNotNow} hitSlop={10} testID="camera-not-now">
-          <Text style={styles.notNow}>Not now</Text>
-        </Pressable>
+        <PillButton label="Continue" onPress={onContinue} style={styles.fullWidth} testID="allow-camera" />
       </View>
     </ScrollView>
   );
@@ -76,8 +76,6 @@ const styles = StyleSheet.create({
   lede: { marginTop: 14 },
   card: { marginTop: 14 },
   spacer: { flexGrow: 1, minHeight: 24 },
-  actions: { alignItems: 'center', gap: 16 },
-  center: { textAlign: 'center' },
+  actions: { alignItems: 'center' },
   fullWidth: { alignSelf: 'stretch' },
-  notNow: { fontFamily: fonts.manrope700, fontSize: 15, lineHeight: 24, color: colors.text },
 });

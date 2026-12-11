@@ -25,6 +25,14 @@ describe('the legal pages', () => {
     expect(everyString({ PRIVACY, TERMS }).join(' ')).not.toContain('For questions, use Profile, Report a problem');
   });
 
+  // Oracle: Apple's guideline 5.1.2(i) (name the AI service personal data goes to). Rejects terms
+  // or a policy that send label text to OpenAI without saying so.
+  it('names OpenAI, and that only label text goes to it, in the terms and the privacy policy', () => {
+    expect(findTopic('data')?.topic.paragraphs.join(' ')).toContain('only the text read from it, never the photo, is sent to our server and then to OpenAI');
+    expect(findTopic('photos')?.topic.paragraphs.join(' ')).toContain('Our server asks OpenAI');
+    expect(WHAT_LEAVES.rows.find((r) => r.what === 'Text read from a label photo')?.to).toBe('our server, then OpenAI');
+  });
+
   it('says every service named protects the data as well as this policy does', () => {
     expect(WHAT_LEAVES.note).toContain('protects it at least as well as this policy does');
   });

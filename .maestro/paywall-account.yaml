@@ -1,0 +1,97 @@
+# Account and data from the paywall, with no plan (Apple's guideline 5.1.1(v); App Store fixes
+# board b04): signed out, the footer's "Your data" opens Delete my data and Keep it closes back to
+# the paywall; signed in on Save your progress, "Account" opens Account, and Delete account deletes
+# it with no "subscription keeps going" row, back on the paywall, whose link reads "Your data" again.
+# Needs the API running with its local test mode (ACCOUNT_TEST_MODE=1; README, "Accounts").
+# Development builds only: the launch argument stackTestPerson picks who the test mode signs in
+# as, a new name each run so the local API's earlier runs never answer.
+# Taps wait for the dev-only app-ready probe (src/ui/ReadyProbe.tsx), which shows once a screen takes touches.
+appId: app.stackscan.stack
+name: Account and data from the paywall
+---
+- evalScript: ${output.person = 'maestro-paywall-' + new Date().getTime()}
+- launchApp:
+    clearState: true
+    arguments:
+      stackE2E: "1"
+      stackTestPerson: ${output.person}
+    permissions:
+      camera: allow
+      notifications: deny
+- runFlow:
+    file: subflows/link.yaml
+    env:
+      LINK: stack://dev/fresh
+- runFlow: subflows/onboard-to-save.yaml
+
+# Sign in with Apple on Save your progress (the test mode stands in for Apple's sheet): the paywall
+# offers Account, next to Terms and Privacy.
+- tapOn:
+    id: sign-in-apple
+- extendedWaitUntil:
+    visible:
+      id: subscribe
+    timeout: 15000
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/paywall"
+- assertVisible:
+    id: open-terms
+- assertVisible:
+    id: open-privacy
+- assertVisible:
+    id: paywall-account
+    text: "Account"
+- tapOn:
+    id: paywall-account
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/account"
+- assertVisible:
+    id: account-status
+
+# Delete account, from the paywall: no plan, so no "subscription keeps going" row.
+- tapOn:
+    id: delete-account
+- extendedWaitUntil:
+    visible:
+      id: delete-account-sheet
+    timeout: 10000
+- assertVisible: "Delete your account?"
+- assertNotVisible:
+    id: manage-subscription
+- waitForAnimationToEnd
+- tapOn:
+    id: confirm-delete-account
+
+# Back on the paywall, signed out: the link reads "Your data".
+- extendedWaitUntil:
+    visible:
+      id: paywall-your-data
+      text: "Your data"
+    timeout: 15000
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/paywall"
+- assertVisible:
+    id: subscribe
+
+# "Your data" opens Delete my data; Keep it closes back to the paywall.
+- tapOn:
+    id: paywall-your-data
+- extendedWaitUntil:
+    visible:
+      id: delete-sheet
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn:
+    id: keep-data
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/paywall"
+- assertVisible:
+    id: subscribe
