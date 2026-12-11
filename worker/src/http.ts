@@ -53,7 +53,7 @@ export async function readJson(request: Request, maxBytes: number): Promise<Json
     at += c.byteLength;
   }
   try {
-    return { ok: true, value: JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)) };
+    return { ok: true, value: JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(bytes)) };
   } catch {
     return { ok: false, tooLarge: false };
   }
