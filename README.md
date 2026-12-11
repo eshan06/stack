@@ -61,8 +61,8 @@ There is a hard paywall (see "Subscriptions"), and an optional account, with App
   Two of its numbers are placeholders, kept in the public release by the project owner's choice (see "Placeholder numbers").
 - **Your data:** your stack, scan history, avoid list and settings stay on the phone, and "Delete my data" removes them.
   The paywall's footer opens it too ("Your data"), or Account when signed in, so signing out and deleting the account or the phone's data never wait for a plan.
-- **Support:** Profile's Email support, the privacy policy, the terms and the API's `/support` page give one address, `SUPPORT_EMAIL` in `src/core/legal.ts`.
   The scan log is a SQLite file on the phone (`src/data/scanLog.ts`).
+- **Support:** Profile's Email support, the privacy policy, the terms and the API's `/support` page give one address, `SUPPORT_EMAIL` in `src/core/legal.ts`.
 - **Save your progress:** after the result and before the paywall, and later from Profile, Sign in with Apple or Google backs all of that up, a moment after each change.
   Signing in is never required; on a new phone, Welcome's "Already have an account? Sign in" brings the stack back (see "Accounts").
 
