@@ -298,7 +298,7 @@ name: Onboarding to a free trial
     visible:
       id: onboarding-long-term
     timeout: 10000
-- assertVisible: "Your stack, one swap a week\\."
+- assertVisible: "Your stack,\\sone swap a week\\."
 - assertVisible:
     id: chart-clean
 - assertVisible:

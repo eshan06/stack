@@ -43,7 +43,8 @@ export default function LongTermResults() {
         />
       }
     >
-      <Heading title="Your stack, one swap a week." />
+      {/* Broken after the comma, so "week." never sits alone on the second line. */}
+      <Heading title={'Your stack,\none swap a week.'} />
       {path ? (
         <ChartCard style={styles.chartCard} testID="long-term-clean">
           <Text style={type.label}>{"YOUR STACK'S CLEAN SCORE"}</Text>

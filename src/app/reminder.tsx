@@ -56,14 +56,15 @@ export default function ReminderAsk() {
       <View style={styles.mascot}>
         <Mascot width={112} face="shades" pose="tilt" />
       </View>
+      {/* A no-break space ties "a month." together, so the last line never holds one word. */}
       <Heading
         center
         style={styles.heading}
         title="You're in."
         body={
           end
-            ? `Free until ${longDate(end)}. stack can send a heads-up the day before, and a check-in once a month.`
-            : 'stack can send a heads-up the day before your trial ends, and a check-in once a month.'
+            ? `Free until ${longDate(end)}. stack can send a heads-up the day before, and a check-in once a\u00A0month.`
+            : 'stack can send a heads-up the day before your trial ends, and a check-in once a\u00A0month.'
         }
       />
       {preview ? (
