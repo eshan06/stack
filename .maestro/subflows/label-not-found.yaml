@@ -1,0 +1,23 @@
+# Opens Northfield Daily Whey in Supplement mode, which no database has, and waits on Not found
+# yet with its "Snap the label" button in view.
+appId: app.stackscan.stack
+---
+# Northfield Daily Whey is fictional: no database has its barcode.
+- openLink: stack://lookup/0841234500665?mode=supplement
+- tapOn:
+    text: "Open"
+    optional: true
+- extendedWaitUntil:
+    visible: "Never seen this one."
+    timeout: 20000
+- runFlow:
+    file: ready.yaml
+    env:
+      READY: "/not-found/.*"
+# The button starts below the fold on a small phone, so scroll to it before asserting.
+- scrollUntilVisible:
+    element:
+      id: snap-the-label
+    direction: DOWN
+- assertVisible:
+    id: snap-the-label

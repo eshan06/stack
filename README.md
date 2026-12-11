@@ -454,7 +454,8 @@ The flows run with React Native's warning notifications on, as any development s
 - `everyday-scores.yaml` opens a snack, a 0 g protein drink, a product with no sugar line and a protein bar by test link, and checks that the first two are scored per 100 g, the third says "Not enough label data" and the bar is still scored per serving.
 - `avoid-list.yaml` reads a bar's Clean score, picks Seed oils in the avoid list, and checks that only your own score drops by 5.
 - `supplement-checks.yaml` opens a pre-workout by test link in Supplement mode, checks its safety checks, and opens a check's sheet with its source links.
-- `label-photo.yaml` reaches Not found yet in Supplement mode, picks the two sample photos, reads them on the simulator, checks the label and gets its safety checks; start the API with `--var LABEL_READER:fixture` for it.
+- `label-photo.yaml` reaches Not found yet in Supplement mode, picks the two sample photos, reads them on the simulator, checks the label and gets its safety checks, signed out, so nothing promises or sends a shared label; start the API with `--var LABEL_READER:fixture` for it.
+- `label-photo-signed-in.yaml` does the same signed in through the accounts' test mode, where the screens say others see the label once a second photo matches and saving sends it; start the API with `--var LABEL_READER:fixture --var ACCOUNT_TEST_MODE:1`.
 - `delete-my-data.yaml` saves a supplement to the stack, then checks that Delete my data empties the scan log and the stack.
 - `stack.yaml` removes a product from the Stack tab and undoes it, saves one from the picker, and removes and saves one from its result, checking the stack score and the stack events each time.
 - `score-pane.yaml` taps the stack score on Home, checks the score pane's score, numbers and each product's pull, closes it, then opens Stack from it.
