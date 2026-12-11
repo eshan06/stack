@@ -22,7 +22,7 @@ There is a hard paywall (see "Subscriptions"), and an optional account, with App
   Each check shows the lines on the label that decided it, how we rate it, and its sources.
 - **Label photo:** for a barcode no database has, or a product with none, two photos (the facts panel and the ingredient list) are read on the phone, with Apple Vision or ML Kit.
   Only the text goes to the API, which sorts it into fields; you check them before anything is scored.
-  With a barcode, the checked label is sent to the API, and other people see it, marked as contributed by a user, with the date and no name, once a second person's photo of it agrees on caffeine, blends and banned stimulants.
+  With a barcode, and signed in, the checked label is sent to the API, and other people see it, marked as contributed by a user, with the date and no name, once a second person's photo of it agrees on caffeine, blends and banned stimulants.
   Until then it scores only for you.
 - **Result:** the Clean score with what it deducted for and why, the Gains score, and what is good about the product.
   Every flag opens its detail: why the rule exists, how strong the evidence is, and links to its sources.
