@@ -137,7 +137,10 @@ describe('GET /v1/candidates', () => {
       const { res, body } = await get(path);
       expect([path, res.status, body!.status]).toEqual([path, 400, 'bad-candidate-query']);
     }
-    const post = await handle(new Request('https://api.test/v1/candidates/bar/dairy?gains=1', { method: 'POST' }), deps);
+    const post = await handle(
+      new Request('https://api.test/v1/candidates/bar/dairy?gains=1', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }),
+      deps,
+    );
     expect(post.status).toBe(405);
   });
 });

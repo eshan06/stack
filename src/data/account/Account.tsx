@@ -32,6 +32,8 @@ type Account = AccountView & {
   signOut: () => Promise<void>;
   /** Deletes the account and its backup on the API, then signs out. */
   deleteAccount: () => Promise<api.DoneOutcome>;
+  /** The session token while signed in, else null: sharing a checked label needs it. */
+  session: () => string | null;
 };
 
 const Context = createContext<Account | null>(null);
@@ -79,6 +81,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       restore: () => engine.restore(),
       signOut: () => engine.signOut(),
       deleteAccount: () => engine.deleteAccount(),
+      session: engine.session,
     }),
     [engine],
   );

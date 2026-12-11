@@ -225,17 +225,25 @@ export async function readLabelText(text: LabelTextBody, options: Options = {}):
   }
 }
 
-export type ContributeOutcome = 'saved' | 'refused' | 'busy' | ErrorReason;
+export type ContributeOutcome = 'saved' | 'refused' | 'busy' | 'signed-out' | ErrorReason;
 
-/** Sends a checked label; others see it once a second person's photo of it matches. */
-export async function contributeLabel(body: ContributeBody, options: Options = {}): Promise<ContributeOutcome> {
+/**
+ * Sends a checked label as the signed-in account whose `session` this is; others see it once a
+ * second account's photo of it matches. Only a signed-in person shares a label.
+ */
+export async function contributeLabel(body: ContributeBody, session: string, options: Options = {}): Promise<ContributeOutcome> {
   let response: Response;
   try {
-    response = await request('/v1/labels', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }, options);
+    response = await request(
+      '/v1/labels',
+      { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${session}` }, body: JSON.stringify(body) },
+      options,
+    );
   } catch {
     return (await failure(options)).reason;
   }
   if (response.status === 201) return 'saved';
+  if (response.status === 401) return 'signed-out';
   if (response.status === 429) return 'busy';
   return response.status === 400 ? 'refused' : 'down';
 }

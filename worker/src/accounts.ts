@@ -23,9 +23,10 @@ import {
   type Provider,
   type SignInAnswer,
 } from '../../src/core/account';
+import { parseBackup } from '../../src/core/backup';
 import { appleCredentials, exchangeCode, revokeToken } from './apple';
 import type { Deps, Env } from './env';
-import { error, json } from './http';
+import { error, json, readJson, tooLarge } from './http';
 import { checkIdentityToken, identityConfig, publishedKeys, type KeyFinder } from './identity';
 import { base64url, sha256Hex } from './jwt';
 import { open, seal } from './secretBox';
@@ -40,6 +41,8 @@ const NONCE_KEEP_MS = 5 * 60_000;
 export const PART_BYTES = 512 * 1024;
 /** The request around a backup: `{"baseRevision":…,"backup":…}`. */
 const BODY_OVERHEAD = 1024;
+/** The largest sign-in request: an identity token, a nonce and Apple's one-time code. */
+const SIGN_IN_BYTES = 16 * 1024;
 
 const BUSY = { retryAfter: 60 };
 const BUSY_HEADERS = { 'retry-after': '60' };
@@ -55,23 +58,6 @@ async function limited(limiter: RateLimit | undefined, key: string): Promise<boo
   if (!limiter) return false;
   const { success } = await limiter.limit({ key });
   return !success;
-}
-
-async function readJson(request: Request, maxBytes: number): Promise<{ ok: true; value: unknown } | { ok: false; tooLarge: boolean }> {
-  const declared = Number(request.headers.get('content-length') ?? '0');
-  if (declared > maxBytes) return { ok: false, tooLarge: true };
-  let text: string;
-  try {
-    text = await request.text();
-  } catch {
-    return { ok: false, tooLarge: false };
-  }
-  if (new TextEncoder().encode(text).length > maxBytes) return { ok: false, tooLarge: true };
-  try {
-    return { ok: true, value: JSON.parse(text) };
-  } catch {
-    return { ok: false, tooLarge: false };
-  }
 }
 
 function randomToken(): string {
@@ -96,7 +82,7 @@ async function readBackupInfo(db: D1Database, accountId: string): Promise<Backup
 }
 
 /** The session the request's bearer token names, kept alive for another 180 days; null when there is none. */
-async function session(request: Request, deps: Deps): Promise<Session | null> {
+export async function session(request: Request, deps: Deps): Promise<Session | null> {
   const m = /^Bearer ([A-Za-z0-9_-]{20,100})$/.exec(request.headers.get('authorization') ?? '');
   if (!m) return null;
   const tokenHash = await sha256Hex(m[1]);
@@ -146,7 +132,8 @@ async function signIn(request: Request, deps: Deps): Promise<Response> {
   if (await limited(env.SIGN_IN_LIMITER, request.headers.get('cf-connecting-ip') ?? 'unknown')) {
     return error(429, 'busy', BUSY, BUSY_HEADERS);
   }
-  const read = await readJson(request, 16 * 1024);
+  const read = await readJson(request, SIGN_IN_BYTES);
+  if (!read.ok && read.tooLarge) return tooLarge(SIGN_IN_BYTES);
   const body = read.ok ? parseSignIn(read.value) : null;
   if (!body) return error(400, 'bad-sign-in');
 
@@ -269,11 +256,11 @@ async function putBackup(request: Request, s: Session, deps: Deps): Promise<Resp
   if (!read.ok) return read.tooLarge ? error(413, 'backup-too-large', { maxBytes: MAX_BACKUP_BYTES }) : error(400, 'bad-backup');
   const body = read.value as { baseRevision?: unknown; backup?: unknown } | null;
   const base = body?.baseRevision;
-  const backup = body?.backup;
   if (typeof base !== 'number' || !Number.isInteger(base) || base < 0) return error(400, 'bad-backup');
-  if (!backup || typeof backup !== 'object' || Array.isArray(backup) || typeof (backup as { format?: unknown }).format !== 'number') {
-    return error(400, 'bad-backup');
-  }
+  // Read with the app's own parser, and keep only what it read: a backup holds what the app
+  // backs up, never whatever else was sent.
+  const backup = parseBackup(body?.backup);
+  if (!backup) return error(400, 'bad-backup');
   const text = JSON.stringify(backup);
   const bytes = new TextEncoder().encode(text).length;
   if (bytes > MAX_BACKUP_BYTES) return error(413, 'backup-too-large', { maxBytes: MAX_BACKUP_BYTES });
@@ -367,6 +354,7 @@ async function deleteAccount(s: Session, deps: Deps): Promise<Response> {
 /** The test mode's stand-in for a provider's sign-in sheet: an identity token for a named test person. */
 async function testIdentity(request: Request, deps: Deps): Promise<Response> {
   const read = await readJson(request, 4096);
+  if (!read.ok && read.tooLarge) return tooLarge(4096);
   const b = (read.ok ? read.value : null) as { provider?: unknown; subject?: unknown; nonceHash?: unknown } | null;
   if (!b || !isProvider(b.provider) || typeof b.subject !== 'string' || !TEST_SUBJECT.test(b.subject)) return error(400, 'bad-sign-in');
   if (typeof b.nonceHash !== 'string' || !/^[0-9a-f]{64}$/.test(b.nonceHash)) return error(400, 'bad-sign-in');

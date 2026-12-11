@@ -4,7 +4,7 @@ USDA_API_KEY=DEMO_KEY
 # OpenAI key for reading label photos (POST /v1/label-text). Optional locally: without it that
 # route answers "reader-unavailable". Deployed, set it with `wrangler secret put OPENAI_API_KEY`.
 OPENAI_API_KEY=
-# Key for the one-way hash that tells label submitters apart (POST /v1/labels). Without it that
+# Key for the one-way hash of the account that sent a label (POST /v1/labels). Without it that
 # route answers 503. Any long random string; deployed, set it with `wrangler secret put SUBMITTER_SECRET`.
 SUBMITTER_SECRET=local-development-only
 # Accounts. ACCOUNT_TEST_MODE=1 signs in with stand-in Apple and Google tokens made by this server

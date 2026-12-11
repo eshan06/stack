@@ -1,0 +1,56 @@
+# Label photo signed in: the same label as label-photo.yaml, checked by a signed-in person, whose
+# screens say that others see it once a second photo matches, and whose saved label goes to the
+# API under their account.
+# Needs the API running with the recorded label reader and the accounts' local test mode:
+#   cd worker && npx wrangler dev --var LABEL_READER:fixture --var ACCOUNT_TEST_MODE:1
+# The test person is always the same one, so every run replaces that account's one submission:
+# one account never makes a label others see, and the next run finds Not found yet again.
+appId: app.stackscan.stack
+name: Label photo, signed in, shares the checked label
+---
+- launchApp:
+    clearState: true
+    arguments:
+      stackE2E: "1"
+      stackTestPerson: maestro-label-photo
+    permissions:
+      camera: allow
+      photos: allow
+- runFlow: subflows/unlock.yaml
+
+# Sign in from Profile (the test mode stands in for Google's sheet).
+- tapOn:
+    id: open-profile
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/profile"
+- tapOn:
+    id: open-sign-in
+- extendedWaitUntil:
+    visible:
+      id: sign-in-sheet
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn:
+    id: sign-in-google
+- extendedWaitUntil:
+    visible:
+      id: open-account
+      text: "Signed in with Google, .*"
+    timeout: 15000
+
+- runFlow: subflows/label-not-found.yaml
+- assertVisible: "You check what I read"
+- assertVisible: "Others see it once a second photo matches"
+- tapOn:
+    id: snap-the-label
+- runFlow: subflows/label-photos.yaml
+
+- assertVisible: "Fix anything I got wrong. Others see it once a second photo of this product matches, with no name on it."
+- tapOn:
+    id: save-label
+- extendedWaitUntil:
+    visible:
+      id: safety-passed
+    timeout: 10000

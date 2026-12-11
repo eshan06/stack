@@ -6,7 +6,10 @@
  *   POST /v1/reports             ReportBody, answered 201 { status: 'received' }
  *   GET  /v1/supplements/:barcode  SupplementLookupResponse
  *   POST /v1/label-text          LabelTextBody, answered LabelTextResponse
- *   POST /v1/labels              ContributeBody, answered 201 { status: 'saved' }; 503 where no submitter secret is set
+ *   POST /v1/labels              ContributeBody with a signed-in session, answered 201 { status: 'saved' };
+ *                                401 signed out; 503 when the day's labels are used up or no submitter secret is set
+ *
+ * Every POST body is JSON, sent as application/json (anything else is answered 415).
  *
  * Pure TypeScript with no React Native imports.
  */
@@ -78,7 +81,9 @@ export type LabelTextResponse =
   | { status: 'busy'; retryAfter: number; reason?: 'visitor' }
   /** No reader is set up on this server. */
   | { status: 'reader-unavailable' }
+  /** The day's label reads, shared by every user, are used up. */
+  | { status: 'reader-busy' }
   | { status: 'upstream-error' };
 
-/** A label the person checked. Saved for the next person only when it has a barcode. */
+/** A label the person checked. Saved for the next person only when it has a barcode and they are signed in. */
 export type ContributeBody = { barcode: string; draft: LabelDraft; appVersion: string };

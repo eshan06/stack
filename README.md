@@ -22,7 +22,7 @@ There is a hard paywall (see "Subscriptions"), and an optional account, with App
   Each check shows the lines on the label that decided it, how we rate it, and its sources.
 - **Label photo:** for a barcode no database has, or a product with none, two photos (the facts panel and the ingredient list) are read on the phone, with Apple Vision or ML Kit.
   Only the text goes to the API, which sorts it into fields; you check them before anything is scored.
-  With a barcode, the checked label is sent to the API, and other people see it, marked as contributed by a user, with the date and no name, once a second person's photo of it agrees on caffeine, blends and banned stimulants.
+  With a barcode, and signed in, the checked label is sent to the API, and other people see it, marked as contributed by a user, with the date and no name, once a second person's photo of it agrees on caffeine, blends and banned stimulants.
   Until then it scores only for you.
 - **Result:** the Clean score with what it deducted for and why, the Gains score, and what is good about the product.
   Every flag opens its detail: why the rule exists, how strong the evidence is, and links to its sources.
@@ -233,13 +233,17 @@ The 2026-10-29 release has 428,603 barcodes, 397 MB in D1 (table and index); loa
 | `GET /v1/candidates/:category/:form?gains=N` | Cleaner no-price candidates of one kind, scored with the current rules, and how many clear each test; `/v1/candidates/preworkout?passed=N` for pre-workouts |
 | `POST /v1/reports` | Stores a "Report a problem": barcode, reason, note, app and rules versions; at most 5 a minute from one connection |
 | `GET /v1/supplements/:barcode` | Supplement mode: the label as Supplement Facts from DSLD, else one someone photographed and checked; at most 30 a minute from one connection |
-| `POST /v1/label-text` | Sorts the text read from two label photos into fields with a language model (OpenAI, behind a small reader interface); text only, never a photo; at most 6 a minute from one connection |
-| `POST /v1/labels` | Stores a checked label as a submission (the latest 20 per barcode), with the date, app version and a keyed one-way hash of the sender's address; served to others only once two separate submitters agree on its caffeine, blend and banned-stimulant results |
+| `POST /v1/label-text` | Sorts the text read from two label photos into fields with a language model (OpenAI, behind a small reader interface); text only, never a photo; at most 6 a minute from one connection, and `LABEL_READS_PER_DAY` (500) a day for everyone together, past which it answers 503 `reader-busy` |
+| `POST /v1/labels` | Needs a signed-in session. Stores a checked label (at most 64 KB) as the account's one submission for that barcode (the latest 20 per barcode), with the date, app version and a keyed one-way hash of the account ID; served to others only once two different accounts agree on its caffeine, blend and banned-stimulant results; `LABEL_CONTRIBUTIONS_PER_DAY` (200) a day for everyone together, past which it answers 503 `labels-busy` |
 | `POST /v1/account/sign-in` | Checks an Apple or Google identity token (signature, audience, issuer, expiry and nonce) and answers a session; makes the account unless the app asks only to find one; at most 10 a minute from one connection |
 | `GET /v1/account` | The signed-in account and its backup's revision |
-| `GET /v1/account/backup`, `PUT /v1/account/backup` | The backup: read it, or save it on top of the revision it names (409 when another phone saved first) |
+| `GET /v1/account/backup`, `PUT /v1/account/backup` | The backup: read it, or save it on top of the revision it names (409 when another phone saved first); the server reads it with the app's own parser (`src/core/backup.ts`) and keeps only what that reads, at most 7 MB |
 | `POST /v1/account/sign-out` | Ends this phone's session |
 | `DELETE /v1/account` | Deletes the account, its backup and its sessions, and revokes the Sign in with Apple |
+
+Every POST body must be JSON, sent as `application/json`; anything else is answered 415, so no web page can make its visitors' browsers call the API without a CORS preflight, which the API never answers.
+Sign-out is the one exception: it has no body, and its bearer token already needs that preflight.
+Each route reads a body only up to its limit (4 KB for a report, 40 KB for label text, 96 KB for a label, 16 KB for a sign-in) and answers 413 past it, without reading the rest.
 
 The ten-label check (`worker/test/tenLabels.test.ts`) replays recorded on-device text and recorded model answers for ten DSLD pre-workouts through `POST /v1/label-text` and pins how many amounts and ingredients were read right.
 It makes no network calls.
@@ -271,7 +275,7 @@ Deploying is a separate step, taken by the project owner; nothing in this reposi
    The bulk data fits the Workers Paid plan's included D1 storage (5 GB) and writes (50 million rows a month) with room to spare, so it adds nothing to the $5 a month.
    On the free plan, skip `usda:load:remote`: a food barcode not yet cached is then asked of USDA's API, which allows 1,000 requests an hour for one key.
    The no-price candidates fit the free plan: loading a build from the 2026-10-29 USDA and 2026-01-10 DSLD releases wrote 3,086 rows (12,347 row writes with their indexes, of 100,000 a day) and left the database at 7.6 MB.
-6. Store the keys as secrets, never in a file: `npx wrangler secret put USDA_API_KEY`, then `npx wrangler secret put OPENAI_API_KEY` for label photos, and `npx wrangler secret put SUBMITTER_SECRET` (any long random string) so shared labels can tell submitters apart; without it `POST /v1/labels` answers 503.
+6. Store the keys as secrets, never in a file: `npx wrangler secret put USDA_API_KEY`, then `npx wrangler secret put OPENAI_API_KEY` for label photos, and `npx wrangler secret put SUBMITTER_SECRET` (any long random string) so shared labels can tell the accounts that sent them apart; without it `POST /v1/labels` answers 503.
    For accounts (see "Accounts"), also `ACCOUNT_SECRET` (any long random string, which seals Apple's tokens in the database), `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_SIGN_IN_KEY` (the whole `.p8` file) and `GOOGLE_IOS_CLIENT_ID`; without them, signing in with that provider answers 503.
    Never set `ACCOUNT_TEST_MODE` in production: it signs anyone in as anyone.
 7. In `wrangler.jsonc`, check that `OFF_USER_AGENT` names the app's version and a way to reach the project, as Open Food Facts asks: `stack/0.4.0 (https://github.com/eshan06/stack)`.
@@ -450,7 +454,8 @@ The flows run with React Native's warning notifications on, as any development s
 - `everyday-scores.yaml` opens a snack, a 0 g protein drink, a product with no sugar line and a protein bar by test link, and checks that the first two are scored per 100 g, the third says "Not enough label data" and the bar is still scored per serving.
 - `avoid-list.yaml` reads a bar's Clean score, picks Seed oils in the avoid list, and checks that only your own score drops by 5.
 - `supplement-checks.yaml` opens a pre-workout by test link in Supplement mode, checks its safety checks, and opens a check's sheet with its source links.
-- `label-photo.yaml` reaches Not found yet in Supplement mode, picks the two sample photos, reads them on the simulator, checks the label and gets its safety checks; start the API with `--var LABEL_READER:fixture` for it.
+- `label-photo.yaml` reaches Not found yet in Supplement mode, picks the two sample photos, reads them on the simulator, checks the label and gets its safety checks, signed out, so nothing promises or sends a shared label; start the API with `--var LABEL_READER:fixture` for it.
+- `label-photo-signed-in.yaml` does the same signed in through the accounts' test mode, where the screens say others see the label once a second photo matches and saving sends it; start the API with `--var LABEL_READER:fixture --var ACCOUNT_TEST_MODE:1`.
 - `delete-my-data.yaml` saves a supplement to the stack, then checks that Delete my data empties the scan log and the stack.
 - `stack.yaml` removes a product from the Stack tab and undoes it, saves one from the picker, and removes and saves one from its result, checking the stack score and the stack events each time.
 - `score-pane.yaml` taps the stack score on Home, checks the score pane's score, numbers and each product's pull, closes it, then opens Stack from it.
