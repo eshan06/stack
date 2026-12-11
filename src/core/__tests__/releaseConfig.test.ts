@@ -98,18 +98,7 @@ describe('the public release (scripts/testflight.sh --release)', () => {
   });
 
   it('puts the public version and no closed beta flag in the config it builds', () => {
-    // The placeholder guard is mocked out of the way here: placeholders.test.ts covers it.
-    const built = withEnv({ STACK_PUBLIC_RELEASE: '1', STACK_BETA: undefined }, () => {
-      try {
-        return appConfig({ config: { ...config, version: '0.4.0' } } as never);
-      } catch (e) {
-        return { error: String(e) };
-      }
-    });
-    if ('error' in built) {
-      expect(built.error).toContain('STACK_PUBLIC_RELEASE=1');
-      return;
-    }
+    const built = withEnv({ STACK_PUBLIC_RELEASE: '1', STACK_BETA: undefined }, () => appConfig({ config: { ...config, version: '0.4.0' } } as never));
     expect(built.version).toBe('1.0.0');
     expect(built.extra).toEqual({ closedBeta: false });
   });

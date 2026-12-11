@@ -4,8 +4,8 @@
  * other build, a public App Store release above all, reads false here.
  *
  * Temporary: the paywall's "Skip for now (beta)" uses it while the store cannot sell plans yet
- * (README, "Closed beta"). The release-build check in app.config.ts and its test
- * (src/core/__tests__/placeholders.test.ts) keep it out of a public release.
+ * (README, "Closed beta"). app.config.ts sets the flag only with STACK_BETA=1, and
+ * src/core/__tests__/placeholders.test.ts checks a public release never has it.
  */
 import Constants from 'expo-constants';
 

@@ -59,8 +59,9 @@ describe('the App Store listing', () => {
   });
 
   it("never repeats onboarding's placeholder claims", () => {
-    // The numbers there are chart points; the claims are its words.
-    for (const value of Object.values(placeholders)) if (typeof value === 'string') expect(all.toLowerCase()).not.toContain(value.toLowerCase());
-    expect(all).not.toMatch(/long-term results|\d+ weeks out/i);
+    // What is left in placeholders.json is numbers; the listing never says the plan's typical
+    // score, the result's date, or the long-term claim the onboarding once made.
+    expect(Object.values(placeholders).every((v) => typeof v !== 'string')).toBe(true);
+    expect(all).not.toMatch(/long-term results|\d+ weeks out|typical today/i);
   });
 });

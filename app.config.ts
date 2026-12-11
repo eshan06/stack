@@ -7,15 +7,14 @@
  *   has Sentry's organization, project and auth token (SENTRY_ORG, SENTRY_PROJECT,
  *   SENTRY_AUTH_TOKEN). Without them the app still builds, and crash reporting stays off unless
  *   EXPO_PUBLIC_SENTRY_DSN is set (src/data/telemetry.ts);
- * - the placeholder guard: a public release build stops here while src/core/placeholders.json
- *   still holds made-up numbers and claims, so they can never ship publicly by accident;
  * - the closed beta flag, `extra.closedBeta`, true only with STACK_BETA=1, so the paywall's
  *   temporary "Skip for now (beta)" (src/data/closedBeta.ts) is never in a public release;
  * - the public release, STACK_PUBLIC_RELEASE=1 (`scripts/testflight.sh --release`): the App Store
  *   build, on its own version line (PUBLIC_VERSION, 1.0.0 and up) so it is plain in App Store
  *   Connect's build picker, while the closed beta keeps app.json's 0.x version. It counts as a
- *   public release from prebuild on, so the placeholder guard stops it at once, and it can never
- *   be the closed beta too;
+ *   public release from prebuild on, and it can never be the closed beta too. Onboarding's
+ *   placeholder numbers (src/core/placeholders.json) ship in it, as the project owner decided (README,
+ *   "Placeholder numbers");
  * - the Test Store guard: any iOS build in a Release configuration, TestFlight included, stops
  *   here when EXPO_PUBLIC_REVENUECAT_IOS_KEY is RevenueCat's Test Store key, which crashes a
  *   release build on purpose;
@@ -27,8 +26,6 @@
  *   build stops here without that client, since its Sign in with Google could not work.
  */
 import type { ConfigContext, ExpoConfig } from 'expo/config';
-
-import placeholders from './src/core/placeholders.json';
 
 /** The build's environment, as the build tools see it. */
 export type BuildEnv = Readonly<Record<string, string | undefined>>;
@@ -79,17 +76,6 @@ export function appVersion(configVersion: string | undefined, env: BuildEnv): st
   return isPublicBuild(env) ? PUBLIC_VERSION : configVersion;
 }
 
-/** Why this build must stop, or null when it may go on: a public release with placeholders still in. */
-export function placeholderBlock(env: BuildEnv, names: readonly string[] = Object.keys(placeholders)): string | null {
-  if (names.length === 0 || !isPublicRelease(env)) return null;
-  const kind = isPublicBuild(env) ? 'STACK_PUBLIC_RELEASE=1' : `CONFIGURATION=${env.CONFIGURATION}`;
-  return (
-    `stack: this is a public release build (${kind}), and src/core/placeholders.json still holds ` +
-    `made-up numbers and claims: ${names.join(', ')}. Replace them with real ones before a public release, ` +
-    'or build the closed beta with STACK_BETA=1 (README, "Placeholder numbers").'
-  );
-}
-
 /**
  * Why this build must stop, or null when it may go on: a release build with RevenueCat's Test
  * Store key (prefix `test_`). RevenueCat's SDK shows an alert and then crashes on purpose in any
@@ -134,7 +120,7 @@ export function accountConfig(config: ExpoConfig, env: BuildEnv): Pick<ExpoConfi
 }
 
 export default ({ config }: ConfigContext): ExpoConfig => {
-  const blocked = releaseKindBlock(process.env) ?? placeholderBlock(process.env) ?? testStoreBlock(process.env) ?? signInBlock(process.env);
+  const blocked = releaseKindBlock(process.env) ?? testStoreBlock(process.env) ?? signInBlock(process.env);
   if (blocked) throw new Error(blocked);
   const plugins = [
     ...(config.plugins ?? []),

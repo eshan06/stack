@@ -4,6 +4,7 @@
  * rows (board 13) and the result (board 14). Pure, so every answer's wording is tested without a
  * screen.
  */
+import type { SwapCategory } from '../../core/catalog';
 import type { Estimate } from '../../core/estimate';
 import { numberWord } from '../../core/estimate';
 import {
@@ -27,6 +28,7 @@ import {
 import { PLACEHOLDERS } from '../../core/placeholders';
 import { shortDate } from '../../core/plans';
 import type { IconName } from '../../ui/Icon';
+import { colors } from '../../ui/theme';
 import { BLOCKER_COPY, GENDER_COPY, GOAL_COPY, WHY_COPY, WORKOUT_COPY } from './parts';
 
 export type Answers = {
@@ -272,6 +274,49 @@ export function planTarget(estimate: Pick<Estimate, 'path' | 'dates' | 'swaps'> 
     by: shortDate(estimate.dates[estimate.dates.length - 1]),
     swaps: n === 1 ? 'One swap, lined up first.' : `${numberWord(n)} swaps, the biggest first.`,
   };
+}
+
+/** One of each kind, as the long-term chart's caption names it. */
+const ONE_KIND: Record<SwapCategory, string> = { bar: 'bar', powder: 'powder', shake: 'shake', preworkout: 'pre-workout' };
+
+/**
+ * "YOUR STACK'S CLEAN SCORE" on the long-term screen (approved App Store fixes board b01): the
+ * stack's Clean score today, then after each swap, one a week. It starts where the plan's "Typical
+ * today" does (planTarget, the beta placeholder the project owner kept), then follows the real estimate
+ * after every swap. Null when nothing picked has a swap.
+ */
+export function longTermPath(estimate: Pick<Estimate, 'path' | 'dates' | 'swaps'> | null): { points: number[]; labels: string[]; caption: string } | null {
+  const target = planTarget(estimate);
+  if (!estimate || !target) return null;
+  const kinds = KIND_SAY_ORDER.filter((k): k is SwapCategory => estimate.swaps.some((s) => s.kind === k)).map((k) => ONE_KIND[k]);
+  const n = estimate.swaps.length;
+  return {
+    points: [target.before, ...estimate.path.slice(1)],
+    labels: estimate.dates.map((d, i) => (i === 0 ? 'Today' : shortDate(d))),
+    caption: `A typical ${joinWords(kinds)} today, then ${n === 1 ? 'its' : "each one's"} top swap.`,
+  };
+}
+
+/** A row of "YOUR GOAL, IN YOUR WORDS": the pick's own tile, and what stack does about it. */
+export type GoalRow = { key: string; icon: IconName; color: string; title: string; detail: string };
+
+/**
+ * "YOUR GOAL, IN YOUR WORDS" on the long-term screen (board b01): each goal picked, in the goal
+ * question's order, with what stack checks or flags for it on every label, then the why. No
+ * outcome is promised. "Just the scores" is its own row; a why of "Something else" is never said back.
+ */
+export function goalRows(goals: readonly Goal[], why: Why | null): GoalRow[] {
+  const list = inOrder(GOALS, goals);
+  const rows: GoalRow[] =
+    list.length === 0
+      ? [{ key: 'scores', icon: 'barcode', color: colors.muted, title: 'Just the scores', detail: 'Every flag on every label.' }]
+      : list.map((g) => {
+          const w = GOAL_WATCH[g];
+          return { key: g, icon: GOAL_COPY[g].icon, color: GOAL_COPY[g].color, title: GOAL_COPY[g].title, detail: `I ${w.verb} ${w.verb === 'check' ? 'the ' : ''}${w.what} on every label.` };
+        });
+  const c = why ? WHY_COPY[why] : null;
+  if (c && c.want !== null) rows.push({ key: 'why', icon: c.icon, color: c.color, title: c.title, detail: 'Why it matters to you.' });
+  return rows;
 }
 
 /**

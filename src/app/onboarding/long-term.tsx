@@ -1,24 +1,31 @@
 /**
- * Onboarding, "stack creates long-term results" (approved commit-version board 7), right after
- * the last question, the goals: two drawn charts, with stack against on your own, for a stack's
- * Clean score and for your lifts. Both are illustrations with no values; the title and every
- * curve are placeholders (src/core/placeholders.ts) until the beta measures them. Its button
- * starts Building your stack, so it says so.
+ * Onboarding, "Your stack, one swap a week." (approved App Store fixes board b01), right after the
+ * why: the stack's Clean score today, then after each swap a week apart, then the person's own
+ * goals and why with what stack does about each on every label. No outcome is promised and no
+ * curve is made up: the path after each swap is the real estimate (src/core/estimate.ts), and it
+ * starts at the plan's "Typical today" (a beta placeholder the project owner kept, src/core/placeholders.ts).
+ * With nothing picked that has a swap, the chart card is left out. Its button starts Building
+ * your stack, so it says so.
  */
 import { StyleSheet, Text, View } from 'react-native';
 
-import { PLACEHOLDERS } from '../../core/placeholders';
+import { goalRows, longTermPath } from '../../features/onboarding/answers';
 import { ChartCard } from '../../features/onboarding/ChartCard';
-import { TwoLineChart } from '../../features/onboarding/Charts';
+import { PathChart } from '../../features/onboarding/Charts';
 import { Frame, Heading } from '../../features/onboarding/Frame';
+import { useEstimate } from '../../features/onboarding/useEstimate';
 import { useStep } from '../../features/onboarding/useStep';
+import { useAccess } from '../../data/Access';
 import { nav } from '../../ui/nav';
-import { PillButton } from '../../ui/components';
-import { keepHyphens } from '../../ui/copy';
+import { Card, PillButton, Row, TintIcon } from '../../ui/components';
 import { type } from '../../ui/theme';
 
 export default function LongTermResults() {
   const { progress, advance } = useStep('long-term');
+  const { goals, why } = useAccess();
+  const path = longTermPath(useEstimate());
+  const rows = goalRows(goals, why);
+  const said = path ? path.points.map((p, i) => `${p} ${i === 0 ? 'today' : `by ${path.labels[i]}`}`).join(', ') : '';
 
   return (
     <Frame
@@ -36,43 +43,42 @@ export default function LongTermResults() {
         />
       }
     >
-      <Heading title={keepHyphens(PLACEHOLDERS.longTermTitle)} />
-      <ChartCard style={styles.first} testID="long-term-clean">
-        <Text style={type.label}>{"YOUR STACK'S CLEAN SCORE"}</Text>
-        <View style={styles.chart}>
-          <TwoLineChart
-            withStack={PLACEHOLDERS.longTermWithStack}
-            onYourOwn={PLACEHOLDERS.longTermOnYourOwn}
-            lo={60}
-            hi={96}
-            labels={['Month 1', 'Month 6']}
-            accessibilityLabel="Clean score of a stack over six months: with stack it rises and holds, on your own it rises, then falls back below where it started. An illustration."
-            testID="chart-clean"
-          />
-        </View>
-      </ChartCard>
-      <ChartCard style={styles.second} testID="long-term-lifts">
-        <Text style={type.label}>YOUR LIFTS</Text>
-        <View style={styles.chart}>
-          <TwoLineChart
-            withStack={PLACEHOLDERS.liftsWithStack}
-            onYourOwn={PLACEHOLDERS.liftsOnYourOwn}
-            lo={30}
-            hi={90}
-            labels={['Now', 'Later']}
-            ownLabelDrop={34}
-            accessibilityLabel="Your lifts over time: both climb, with stack climbs faster and ends well above on your own. An illustration, with no values."
-            testID="chart-lifts"
-          />
-        </View>
-      </ChartCard>
+      <Heading title="Your stack, one swap a week." />
+      {path ? (
+        <ChartCard style={styles.chartCard} testID="long-term-clean">
+          <Text style={type.label}>{"YOUR STACK'S CLEAN SCORE"}</Text>
+          <View style={styles.chart}>
+            <PathChart points={path.points} labels={path.labels} accessibilityLabel={`Your stack's Clean score: ${said}, one swap a week.`} testID="chart-clean" />
+          </View>
+          <Text style={[type.secondary, styles.caption]} testID="long-term-caption">
+            {path.caption}
+          </Text>
+        </ChartCard>
+      ) : null}
+      <Text style={[type.label, styles.goalLabel]}>YOUR GOAL, IN YOUR WORDS</Text>
+      <Card style={styles.goalCard}>
+        {rows.map((r, i) => (
+          <Row key={r.key} first={i === 0} height={60} style={styles.goalRow} testID={`long-term-${r.key}`}>
+            <TintIcon icon={r.icon} color={r.color} alpha={0.16} size={36} iconSize={18} strokeWidth={2.2} />
+            <View style={styles.goalText}>
+              <Text style={type.rowTitle}>{r.title}</Text>
+              <Text style={[type.secondary, styles.goalDetail]}>{r.detail}</Text>
+            </View>
+          </Row>
+        ))}
+      </Card>
     </Frame>
   );
 }
 
 const styles = StyleSheet.create({
-  // The board's first card is 196 down, 26 under the title; the second 16 under the first.
-  first: { marginTop: 26 },
-  second: { marginTop: 16 },
-  chart: { marginTop: 12, alignItems: 'center' },
+  // The board's chart card is 26 under the title, its label 26 under the card, the goals 4 under that.
+  chartCard: { marginTop: 26, paddingBottom: 14 },
+  chart: { marginTop: 6, alignItems: 'center' },
+  caption: { marginTop: 4 },
+  goalLabel: { marginTop: 26 },
+  goalCard: { marginTop: 4, paddingHorizontal: 16, paddingVertical: 0 },
+  goalRow: { paddingVertical: 11 },
+  goalText: { flex: 1 },
+  goalDetail: { marginTop: 2 },
 });

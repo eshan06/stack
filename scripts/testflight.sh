@@ -4,8 +4,7 @@
 #
 #   scripts/testflight.sh                 the closed beta (STACK_BETA=1), on app.json's 0.x version
 #   scripts/testflight.sh --release       the public release for App Review (STACK_PUBLIC_RELEASE=1),
-#                                         version 1.0.0 and up: no beta skip, and it stops while
-#                                         src/core/placeholders.json holds anything
+#                                         version 1.0.0 and up, with no beta skip on the paywall
 #   add --no-upload                       build and sign only, leaving the .ipa in ios/build
 #
 # Only a --release build may be submitted for review: a beta build carries the paywall's skip.
@@ -29,13 +28,13 @@ done
 fail() { echo "testflight: $*" >&2; exit 1; }
 
 if [[ $release == 1 ]]; then
-  # The public release: never the closed beta, so app.config.ts's placeholder guard applies, the
-  # paywall has no skip, and the version is the public line (PUBLIC_VERSION in app.config.ts).
+  # The public release: never the closed beta, so the paywall has no skip, and the version is the
+  # public line (PUBLIC_VERSION in app.config.ts).
   unset STACK_BETA
   export STACK_PUBLIC_RELEASE=1
   kind="public release"
 else
-  # The closed beta: placeholders and the paywall's beta skip are allowed in.
+  # The closed beta: the paywall's beta skip is allowed in.
   unset STACK_PUBLIC_RELEASE
   export STACK_BETA=1
   kind="closed beta"
