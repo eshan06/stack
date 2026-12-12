@@ -18,13 +18,13 @@ import { useAccess } from '../../data/Access';
 import { useLog } from '../../data/LogState';
 import { rankedSwaps } from '../../data/logView';
 import { Card } from '../../ui/components';
-import { Swatch } from '../../ui/Swatch';
+import { ScoreTile } from '../../ui/ScoreTile';
 import { colors, fonts, tint, type } from '../../ui/theme';
 import { EmptyStackCard, StackCard } from '../home/HomeParts';
 import { TabHeader } from '../stack/parts';
-import { dateLine, formOf, stackLine } from '../stack/stackCopy';
+import { dateLine, stackLine } from '../stack/stackCopy';
 import { dollarsAYear } from './answers';
-import { KIND_COPY, KindSwatch } from './parts';
+import { KIND_COPY } from './parts';
 import { Text, PictureText } from '../../ui/Text';
 
 /** The board's phone: 236 wide with a 6 px edge, so Home's 390 shows at 224. */
@@ -59,9 +59,9 @@ export function PaywallPhone({ estimate, height }: { estimate: Estimate | null; 
       .slice(0, 3)
       .map((e) => ({
         key: e.code,
-        lead: <Swatch seed={e.row.brand ?? e.code} size="small" form={formOf(e)} />,
+        lead: <ScoreTile clean={e.scores?.clean ?? null} size="small" />,
         title: e.title,
-        detail: `Clean ${e.scores?.clean ?? '?'} to ${e.swap.scores.clean}`,
+        detail: `Swap to Clean ${e.swap.scores.clean}`,
         gain: e.swap.gain,
       }));
   } else if (estimate && swaps.length > 0) {
@@ -77,9 +77,9 @@ export function PaywallPhone({ estimate, height }: { estimate: Estimate | null; 
     );
     rows = swaps.map((s) => ({
       key: s.kind,
-      lead: <KindSwatch kind={s.kind as Kind} />,
+      lead: <ScoreTile clean={s.from} size="small" />,
       title: KIND_COPY[s.kind as Kind].title,
-      detail: `Clean ${s.from} to ${s.to}${s.saving >= 0.01 && workouts ? ` · ${dollarsAYear(perYear(s.saving, workouts))} less a year` : ''}`,
+      detail: `Swap to Clean ${s.to}${s.saving >= 0.01 && workouts ? ` · ${dollarsAYear(perYear(s.saving, workouts))} less a year` : ''}`,
       gain: s.to - s.from,
     }));
     note = estimate.saving >= 0.01 && workouts ? `${dollarsAYear(perYear(estimate.saving, workouts))} less a year` : null;

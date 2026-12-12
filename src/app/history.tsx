@@ -18,7 +18,7 @@ import type { LoggedProduct } from '../data/logView';
 import type { ScanRow } from '../data/scanLog';
 import { useOpenProduct } from '../features/stack/openProduct';
 import { EmptyState, ListCard, ProductRow, Score, scoreColor } from '../features/stack/parts';
-import { dayHeading, formOf, modeWord, products } from '../features/stack/stackCopy';
+import { dayHeading, modeWord, products } from '../features/stack/stackCopy';
 import { SCRIM, SwapTopBar, useBarBottom } from '../features/swaps/SwapParts';
 import { TopScrim } from '../ui/TopScrim';
 import { nav } from '../ui/nav';
@@ -96,11 +96,9 @@ function AllScans({ onScroll, padding }: { onScroll: ReturnType<typeof useAnimat
                 <ProductRow
                   key={scan.id}
                   first={i === 0}
-                  seed={product.row.brand ?? product.code}
-                  form={formOf(product)}
                   title={product.title}
                   detail={`${modeWord(product)} · ${clockTime(scan.at, scan.offset)}`}
-                  score={product.scores?.clean ?? null}
+                  clean={product.scores?.clean ?? null}
                   onPress={() => open(product)}
                   testID={`history-row-${scan.id}`}
                 />
@@ -159,8 +157,7 @@ function WeekList({ week }: { week: Day }) {
             <ProductRow
               key={productKey(counted)}
               first={i === 0}
-              seed={product.row.brand ?? product.code}
-              form={formOf(product)}
+              clean={swapped ? (product.scores?.clean ?? null) : counted.scores.clean}
               title={product.title}
               detail={when}
               onPress={() => open(product)}
@@ -175,12 +172,7 @@ function WeekList({ week }: { week: Day }) {
                   </View>
                 ) : null
               }
-              right={
-                <View style={styles.scores}>
-                  {swapped && product.scores?.clean != null ? <Text kind="body" style={styles.struck}>{product.scores.clean}</Text> : null}
-                  {counted.scores.clean !== null ? <Score value={counted.scores.clean} /> : null}
-                </View>
-              }
+              right={swapped && counted.scores.clean !== null ? <Score value={counted.scores.clean} /> : null}
             />
           );
         })}
@@ -203,6 +195,4 @@ const styles = StyleSheet.create({
   weekList: { marginTop: 10, paddingVertical: 0 },
   swappedLine: { marginTop: 4, flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
   swappedText: { flex: 1, fontFamily: fonts.manrope700, fontSize: 12, lineHeight: 16, color: colors.text },
-  scores: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },
-  struck: { fontFamily: fonts.manrope700, fontSize: 12, color: colors.muted, textDecorationLine: 'line-through', fontVariant: ['tabular-nums'] },
 });

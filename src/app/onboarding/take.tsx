@@ -10,11 +10,12 @@ import { KINDS, type Kind } from '../../core/onboarding';
 import { useAccess } from '../../data/Access';
 import { everySaid, kindsSaid } from '../../features/onboarding/answers';
 import { Frame, Says } from '../../features/onboarding/Frame';
-import { KIND_COPY, KindSwatch, PickTile } from '../../features/onboarding/parts';
+import { KIND_COPY, PickTile } from '../../features/onboarding/parts';
 import { useStep } from '../../features/onboarding/useStep';
 import { nav } from '../../ui/nav';
 import { PillButton, TintIcon } from '../../ui/components';
 import { Mascot } from '../../ui/Mascot';
+import { ScoreTile } from '../../ui/ScoreTile';
 import { colors } from '../../ui/theme';
 
 const ASKING = { head: "What's in your stack?", body: "Pick everything you take. I'll line up the swaps, biggest first." };
@@ -56,7 +57,8 @@ export default function WhatYouTake() {
         {KINDS.map((k) => (
           <PickTile
             key={k}
-            lead={<KindSwatch kind={k} />}
+            // Nothing is scanned yet, so each kind's Clean score tile is empty.
+            lead={<ScoreTile clean={null} size="small" />}
             title={KIND_COPY[k].title}
             detail={KIND_COPY[k].detail}
             on={kinds.includes(k)}

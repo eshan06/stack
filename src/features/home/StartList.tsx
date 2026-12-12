@@ -1,7 +1,8 @@
 /**
  * Home's "Start your stack" (approved M6 board 8): the kinds picked in onboarding, each opening
- * the scanner in the right mode and ticked once a product of that kind is in the stack. It goes
- * away once every kind picked is in.
+ * the scanner in the right mode and ticked once a product of that kind is in the stack. Each row
+ * leads with the Clean score of the first product of its kind in the stack, empty until there is
+ * one. It goes away once every kind picked is in.
  */
 import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -13,8 +14,9 @@ import { useAccess } from '../../data/Access';
 import { useAppState } from '../../data/AppState';
 import type { StackEntry } from '../../data/logView';
 import { ListCard, SectionHead } from '../stack/parts';
-import { CheckRow, KIND_COPY, KindSwatch } from '../onboarding/parts';
+import { CheckRow, KIND_COPY } from '../onboarding/parts';
 import { nav } from '../../ui/nav';
+import { ScoreTile } from '../../ui/ScoreTile';
 
 const HOW: Record<Kind, string> = {
   powder: 'Scan the tub',
@@ -28,20 +30,20 @@ export function useStartList(stack: readonly StackEntry[]) {
   const { kinds } = useAccess();
   const { catalog } = useAppState();
   return useMemo(() => {
-    const inStack = new Set<Kind>();
+    const clean = new Map<Kind, number | null>();
     for (const item of stack) {
       const kind =
         item.mode === 'food'
           ? kindOf({ mode: 'food', data: item.row.data as Product }, catalog.rules)
           : kindOf({ mode: 'supplement', data: item.row.data as SupplementLabel }, catalog.rules);
-      if (kind) inStack.add(kind);
+      if (kind && !clean.has(kind)) clean.set(kind, item.scores?.clean ?? null);
     }
-    const list = startList(kinds, inStack);
-    return showStartList(list) ? list : null;
+    const list = startList(kinds, new Set(clean.keys()));
+    return showStartList(list) ? list.map((r) => ({ ...r, clean: clean.get(r.kind) ?? null })) : null;
   }, [kinds, stack, catalog.rules]);
 }
 
-export function StartList({ list, style }: { list: { kind: Kind; done: boolean }[]; style?: object }) {
+export function StartList({ list, style }: { list: { kind: Kind; done: boolean; clean: number | null }[]; style?: object }) {
   const { setMode } = useAppState();
   const added = list.filter((r) => r.done).length;
   return (
@@ -52,7 +54,7 @@ export function StartList({ list, style }: { list: { kind: Kind; done: boolean }
           <CheckRow
             key={r.kind}
             first={i === 0}
-            lead={<KindSwatch kind={r.kind} />}
+            lead={<ScoreTile clean={r.clean} size="small" />}
             title={KIND_COPY[r.kind].title}
             detail={r.done ? 'In your stack' : HOW[r.kind]}
             on={r.done}

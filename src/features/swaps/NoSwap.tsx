@@ -9,8 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Card, PillButton } from '../../ui/components';
 import { Mascot } from '../../ui/Mascot';
-import { Dot } from '../../ui/parts';
-import { Swatch } from '../../ui/Swatch';
+import { ScoreTile } from '../../ui/ScoreTile';
 import { colors, fonts, layout, type } from '../../ui/theme';
 import { beatRows, checkedLine, doCount } from './swapCopy';
 import { scoreColor, SwapTopBar, swapStyles, useBarBottom } from './SwapParts';
@@ -28,7 +27,12 @@ export function NoSwap({ view, title, offline, onRetry }: { view: SwapsView; tit
       : { checked: swaps.checked, passClean: swaps.passClean, passSecond: swaps.passSecond };
   const yourClean = swaps.yours.clean?.yourScore ?? null;
   const color = yourClean === null ? colors.muted : scoreColor(yourClean);
-  const second = swaps.kind === 'food' ? `Gains ${swaps.yours.gains?.score ?? 0}` : `${swaps.yours.safety?.passed ?? 0} checks passed`;
+  const second =
+    swaps.kind !== 'food'
+      ? `${swaps.yours.safety?.passed ?? 0} checks passed`
+      : swaps.yours.gains
+        ? `Gains ${swaps.yours.gains.score}`
+        : 'No Gains score';
   const rows = beatRows(swaps, counts);
 
   return (
@@ -48,17 +52,15 @@ export function NoSwap({ view, title, offline, onRetry }: { view: SwapsView; tit
 
         <Card style={styles.product}>
           <View style={styles.productRow}>
-            <Swatch seed={swaps.yours.entry?.brand ?? view.yourName} />
+            <ScoreTile clean={yourClean} />
             <View style={styles.text}>
               <Text kind="body" style={styles.name} lines={2}>
                 {view.yourName}
               </Text>
-              <View style={styles.scores}>
-                <Dot color={color} size={8} />
-                <Text kind="body" style={styles.scoresText}>
-                  {yourClean === null ? 'No Clean score' : `Clean ${yourClean}`} · {second}
-                </Text>
-              </View>
+              {/* The tile shows the Clean score; a dash there is said in words. */}
+              <Text kind="body" style={styles.scores}>
+                {yourClean === null ? `No Clean score · ${second}` : second}
+              </Text>
             </View>
           </View>
         </Card>
@@ -105,8 +107,7 @@ const styles = StyleSheet.create({
   productRow: { minHeight: 72, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', gap: 12 },
   text: { flex: 1, minWidth: 0 },
   name: { fontFamily: fonts.manrope800, fontSize: 15, lineHeight: 20, color: colors.text },
-  scores: { marginTop: 3, flexDirection: 'row', alignItems: 'center', gap: 6 },
-  scoresText: { fontFamily: fonts.manrope700, fontSize: 12, color: colors.text, fontVariant: ['tabular-nums'] },
+  scores: { marginTop: 3, fontFamily: fonts.manrope700, fontSize: 12, lineHeight: 16, color: colors.text, fontVariant: ['tabular-nums'] },
   head: { marginTop: 26, flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
   checked: { fontFamily: fonts.manrope600, fontSize: 12, color: colors.muted, fontVariant: ['tabular-nums'] },
   needs: { marginTop: 8 },

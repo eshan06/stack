@@ -16,11 +16,11 @@ import { PillLabel, TintIcon } from '../../ui/components';
 import type { IconName } from '../../ui/Icon';
 import { Mascot } from '../../ui/Mascot';
 import { Chevron } from '../../ui/parts';
-import { Swatch } from '../../ui/Swatch';
+import { ScoreTile } from '../../ui/ScoreTile';
 import { colors, fonts, pillBox, tint, type, unbounded } from '../../ui/theme';
 import type { StackEntry } from '../../data/logView';
 import { scoreColor } from '../stack/parts';
-import { formOf, leavesSomeOut, products, ringKind } from '../stack/stackCopy';
+import { leavesSomeOut, products, ringKind } from '../stack/stackCopy';
 import { moodFor, SCORE_FADE, stackCardSpoken, sparkEndsThisWeek, sparkPoints, sparkValues, START_FADE, weekDelta, type DeltaTone, type weekTarget } from './homeModel';
 import { Text, useAccessibilityText } from '../../ui/Text';
 
@@ -148,20 +148,18 @@ export function StackCard({
       {fix?.swap ? (
         <View style={[styles.fix, big && styles.fixStacked]}>
           <View style={[styles.fixMain, big ? styles.top : styles.flex]}>
-            <Swatch seed={fix.row.brand ?? fix.code} size="small" form={formOf(fix)} />
+            <ScoreTile clean={fix.scores?.clean ?? null} size="small" />
             <View style={styles.flex}>
               <Text kind="body" style={styles.fixTitle} lines={1}>
                 Swap your {fix.title}
               </Text>
               <Text kind="body" style={styles.fixDetail} lines={1}>
-                <Text kind="body" style={{ color: scoreColor(fix.scores?.clean ?? 0), fontFamily: fonts.manrope800 }}>Clean {fix.scores?.clean}</Text>
-                {' · '}
                 {fix.swap.gain > 0 ? (
                   <>
                     <Text kind="body" style={styles.gain}>+{fix.swap.gain}</Text> to your score
                   </>
                 ) : (
-                  'a cleaner pick'
+                  'A cleaner pick'
                 )}
               </Text>
             </View>
@@ -428,7 +426,7 @@ const styles = StyleSheet.create({
   shrink: { flexShrink: 1 },
   fix: { paddingTop: 14, borderTopWidth: 1, borderTopColor: colors.line, flexDirection: 'row', alignItems: 'center', gap: 12 },
   fixMain: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  // At the accessibility sizes the swap's lines wrap beside the swatch, and its button goes under
+  // At the accessibility sizes the swap's lines wrap beside the score tile, and its button goes under
   // them on the right.
   fixStacked: { flexDirection: 'column', alignItems: 'stretch' },
   top: { alignItems: 'flex-start' },

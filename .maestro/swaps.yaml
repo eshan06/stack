@@ -43,9 +43,13 @@ name: A swap made is a purchase the person confirms
       id: swaps
     timeout: 20000
 - assertVisible: "Better bars"
+# The card leads with the two Clean scores, yours (37) to the pick's.
 - assertVisible:
     id: swap-card
+    text: "The swap: .* instead of yours, Clean 37 to \\d+\\. .*"
 - assertVisible: "Cheapest per gram"
+# Each priced pick's line under its name is its price per gram of protein; Clean is its tile.
+- assertVisible: "\\$\\d+\\.\\d\\d/g protein"
 - assertNotVisible: "Paid link"
 - runFlow:
     file: subflows/ready.yaml

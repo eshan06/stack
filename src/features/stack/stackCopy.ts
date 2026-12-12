@@ -3,30 +3,13 @@
  * averages ("8 products averaged Clean 77"), and no number is ever called a health score: the
  * scores rate labels, not people (the progress design's wording rules).
  */
-import type { CatalogEntry } from '../../core/catalog';
-import type { Product } from '../../core/product';
 import type { Average } from '../../core/stack';
-import { swapCategoryFor } from '../../core/swaps';
 import { clockTime, localDay, shortDate, addDays, weekdayName, type Day } from '../../core/weeks';
-import type { SwatchForm } from '../../ui/Swatch';
 import type { LoggedProduct, StackEntry } from '../../data/logView';
 
 /** "1 product", "3 products". */
 export function products(n: number): string {
   return `${n} product${n === 1 ? '' : 's'}`;
-}
-
-/** The package a product's swatch draws: a tub for powders and supplements, a can for shakes. */
-export function formOf(product: Pick<LoggedProduct, 'mode' | 'row'>): SwatchForm {
-  if (product.mode === 'supplement') return 'tub';
-  const food = product.row.data as Product;
-  if (food.category === 'powder') return 'tub';
-  return swapCategoryFor(food) === 'shake' ? 'can' : 'wrapper';
-}
-
-export function entryForm(entry: Pick<CatalogEntry, 'category'>): SwatchForm {
-  if (entry.category === 'bar') return 'wrapper';
-  return entry.category === 'shake' ? 'can' : 'tub';
 }
 
 /** "Food" or "Supplement", the mode a product was scanned in. */

@@ -1,17 +1,17 @@
 /**
  * The Stack tab's pieces (approved boards 5a to 5c): the score card with its Gains column, a
- * product row that swipes left to show Remove, and the "Add a product" row.
+ * product row that swipes left to show Remove, and the "Add a product" row. A row leads with its
+ * Clean score as the product's picture.
  */
 import { useEffect, useRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
 
 import { Icon } from '../../ui/Icon';
 import { Chevron } from '../../ui/parts';
-import { Swatch } from '../../ui/Swatch';
+import { ScoreTile } from '../../ui/ScoreTile';
 import { colors, fonts, layout, type, unbounded, unboundedFigures } from '../../ui/theme';
 import type { StackEntry } from '../../data/logView';
-import { Score } from './parts';
-import { averageLine, formOf, products } from './stackCopy';
+import { averageLine, products } from './stackCopy';
 import type { Average } from '../../core/stack';
 import { Text } from '../../ui/Text';
 
@@ -121,7 +121,7 @@ export function StackRow({
         style={({ pressed }) => [styles.rowPress, { width: rowWidth }, pressed && { opacity: 0.6 }]}
       >
         <View style={[styles.row, !first && styles.divider]}>
-          <Swatch seed={entry.row.brand ?? entry.code} size="small" form={formOf(entry)} />
+          <ScoreTile clean={clean} size="small" />
           <View style={styles.flex}>
             <Text kind="body" style={type.rowTitle} lines={1}>
               {entry.title}
@@ -129,10 +129,6 @@ export function StackRow({
             <Text kind="body" style={[styles.detail, detail.swap && styles.swapDetail]} lines={1}>
               {detail.text}
             </Text>
-          </View>
-          <View style={styles.right}>
-            <Text kind="label" style={styles.cleanLabel}>CLEAN</Text>
-            {clean === null ? <Text kind="body" style={styles.none}>None</Text> : <Score value={clean} size={18} />}
           </View>
         </View>
       </Pressable>
@@ -190,9 +186,6 @@ const styles = StyleSheet.create({
   divider: { borderTopWidth: 1, borderTopColor: colors.line },
   detail: { fontFamily: fonts.manrope600, fontSize: 13, lineHeight: 18, color: colors.muted, fontVariant: ['tabular-nums'] },
   swapDetail: { fontFamily: fonts.manrope700, color: colors.good },
-  right: { alignItems: 'flex-end' },
-  cleanLabel: { fontFamily: fonts.manrope800, fontSize: 10, lineHeight: 13, letterSpacing: 0.4, color: colors.muted },
-  none: { fontFamily: fonts.manrope700, fontSize: 13, lineHeight: 22, color: colors.muted },
   remove: { width: REMOVE_WIDTH, backgroundColor: colors.bad, alignItems: 'center', justifyContent: 'center', gap: 4 },
   removeText: { fontFamily: fonts.manrope800, fontSize: 13, color: colors.ink },
   plus: { width: 40, height: 40, borderRadius: 999, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' },

@@ -12,13 +12,12 @@ import { productKey } from '../../core/stack';
 import { shortDate } from '../../core/weeks';
 import { Icon } from '../../ui/Icon';
 import { Mascot } from '../../ui/Mascot';
-import { Swatch } from '../../ui/Swatch';
+import { ScoreTile } from '../../ui/ScoreTile';
 import { colors, fonts, layout, pillBox, tint, type, unbounded } from '../../ui/theme';
 import type { LogView, StackEntry } from '../../data/logView';
 import { CardPill } from '../home/HomeParts';
 import { SCORE_FADE } from '../home/homeModel';
-import { Score, scoreColor } from '../stack/parts';
-import { formOf } from '../stack/stackCopy';
+import { scoreColor } from '../stack/parts';
 import { Text, useAccessibilityText } from '../../ui/Text';
 
 const ARROW = '#6E7076';
@@ -57,7 +56,7 @@ function MovedRow({ moved, log }: { moved: MovedProduct; log: LogView }) {
       accessibilityLabel={`${title}. ${verb}, ${shortDate(moved.day)}${clean !== null ? `. Clean ${clean}` : ''}`}
       testID={`moved-${moved.code}`}
     >
-      <Swatch seed={product?.row.brand ?? moved.code} size="mini" form={product ? formOf(product) : 'wrapper'} />
+      <ScoreTile clean={clean} size="mini" />
       <View style={styles.flex}>
         <Text kind="body" style={styles.movedTitle} lines={1}>
           {title}
@@ -66,12 +65,6 @@ function MovedRow({ moved, log }: { moved: MovedProduct; log: LogView }) {
           {verb}, {shortDate(moved.day)}
         </Text>
       </View>
-      {clean !== null ? (
-        <View style={styles.movedScore}>
-          <Text kind="label" style={styles.movedLabel}>CLEAN</Text>
-          <Score value={clean} size={17} />
-        </View>
-      ) : null}
     </View>
   );
 }
@@ -156,21 +149,19 @@ export function FixCard({ fix, onSwap }: { fix: StackEntry; onSwap: () => void }
   return (
     <View style={[styles.fixCard, big && styles.fixStacked]} testID="month-fix">
       <View style={[styles.fixMain, big ? styles.top : styles.flex]}>
-        <Swatch seed={fix.row.brand ?? fix.code} size="small" form={formOf(fix)} />
+        <ScoreTile clean={clean} size="small" />
         <View style={styles.flex}>
           <Text kind="label" style={[type.label, styles.fixLabel]}>FIX THIS FIRST</Text>
           <Text kind="body" style={styles.fixTitle} lines={1}>
             Swap your {fix.title}
           </Text>
           <Text kind="body" style={styles.fixDetail} lines={1}>
-            {clean !== null ? <Text kind="body" style={{ color: scoreColor(clean), fontFamily: fonts.manrope800 }}>Clean {clean}</Text> : null}
-            {clean !== null ? ' · ' : ''}
             {fix.swap.gain > 0 ? (
               <>
                 <Text kind="body" style={styles.gain}>+{fix.swap.gain}</Text> to your score
               </>
             ) : (
-              'a cleaner pick'
+              'A cleaner pick'
             )}
           </Text>
         </View>
@@ -269,13 +260,6 @@ const styles = StyleSheet.create({
     lineHeight: 17,
     color: colors.muted,
     fontVariant: ['tabular-nums'],
-  },
-  movedScore: { alignItems: 'flex-end', gap: 1 },
-  movedLabel: {
-    fontFamily: fonts.manrope800,
-    fontSize: 11,
-    letterSpacing: 0.66,
-    color: colors.muted,
   },
   fixCard: {
     marginTop: 12,

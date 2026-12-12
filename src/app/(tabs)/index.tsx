@@ -21,7 +21,7 @@ import { StartList, useStartList } from '../../features/home/StartList';
 import { useSeedLink } from '../../features/home/useSeedLink';
 import { useOpenProduct } from '../../features/stack/openProduct';
 import { ListCard, NavFade, PROFILE_BUTTON, ProductRow, SectionHead, TabHeader, useHeaderTop } from '../../features/stack/parts';
-import { dateLine, formOf, modeWord, products, stackLine, weekEmptyLine, whenLine } from '../../features/stack/stackCopy';
+import { dateLine, modeWord, products, stackLine, weekEmptyLine, whenLine } from '../../features/stack/stackCopy';
 import { nav } from '../../ui/nav';
 import { Text } from '../../ui/Text';
 
@@ -106,11 +106,9 @@ export default function HomeScreen() {
                   <ProductRow
                     key={scan.id}
                     first={i === 0}
-                    seed={product.row.brand ?? product.code}
-                    form={formOf(product)}
                     title={product.title}
                     detail={`${modeWord(product)} · ${whenLine(scan.at, scan.offset, log.today)}`}
-                    score={product.scores?.clean ?? null}
+                    clean={product.scores?.clean ?? null}
                     onPress={() => openProduct(product)}
                     testID={`recent-${i}`}
                   />

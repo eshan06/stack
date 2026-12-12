@@ -15,7 +15,7 @@ import { colors, tint, type } from '../ui/theme';
 import { useLog } from '../data/LogState';
 import type { LoggedProduct } from '../data/logView';
 import { ListCard, ProductRow } from '../features/stack/parts';
-import { formOf, modeWord, savedDetail, whenLine } from '../features/stack/stackCopy';
+import { modeWord, savedDetail, whenLine } from '../features/stack/stackCopy';
 import { nav } from '../ui/nav';
 import { Text } from '../ui/Text';
 
@@ -86,8 +86,7 @@ export default function PickScreen() {
                   <ProductRow
                     key={product.key}
                     first={i === 0}
-                    seed={product.row.brand ?? product.code}
-                    form={formOf(product)}
+                    clean={product.scores?.clean ?? null}
                     title={product.title}
                     detail={`${modeWord(product)} · ${whenLine(at, offset, log.today)}`}
                     label={`${product.title}. ${saved ? 'In your stack. Remove it' : 'Add to stack'}`}
