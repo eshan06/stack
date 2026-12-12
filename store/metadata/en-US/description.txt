@@ -34,5 +34,5 @@ A health check for the label, not for you. Scores rate products, never people. I
 
 SUBSCRIPTION
 stack: clean gains needs a subscription: 3 days free, then $29.99 a year, or $9.99 a month with no free trial. Payment is charged to your Apple Account when you confirm, or when the free trial ends. It renews automatically unless you cancel at least 24 hours before the end of the current period. Manage or cancel any time in your App Store account settings.
-Terms of Use: (link needed before submission)
-Privacy Policy: (link needed before submission)
+Terms of Use: https://stack-api.stack-worker.workers.dev/terms
+Privacy Policy: https://stack-api.stack-worker.workers.dev/privacy

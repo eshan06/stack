@@ -58,7 +58,6 @@ export default function ScanScreen() {
   const params = useLocalSearchParams<{ code?: string; mode?: string; at?: string }>();
   const handledLink = useRef<string | null>(null);
   const [permission, requestPermission, getPermission] = useCameraPermissions();
-  const [notNow, setNotNow] = useState(false);
   const [torch, setTorch] = useState(false);
   const [focused, setFocused] = useState(true);
   const [lookup, setLookup] = useState<Lookup | null>(null);
@@ -223,13 +222,8 @@ export default function ScanScreen() {
   );
 
   const onOpenSettings = useCallback(async () => {
-    // Never asked yet ("Not now"): the phone's own prompt is the quickest way back.
-    if (permission?.canAskAgain) {
-      await requestPermission();
-      return;
-    }
     await Linking.openSettings();
-  }, [permission?.canAskAgain, requestPermission]);
+  }, []);
 
   const barTop = insets.top + 6;
   const frameTop = barTop + layout.iconButton + 54;
@@ -270,11 +264,7 @@ export default function ScanScreen() {
   if (!permission) return <View style={styles.screen} />;
 
   if (!permission.granted) {
-    return notNow || !permission.canAskAgain ? (
-      <CameraOff onOpenSettings={onOpenSettings} />
-    ) : (
-      <CameraPermission onAllow={() => void requestPermission()} onNotNow={() => setNotNow(true)} />
-    );
+    return permission.canAskAgain ? <CameraPermission onContinue={() => void requestPermission()} /> : <CameraOff onOpenSettings={onOpenSettings} />;
   }
 
   return (

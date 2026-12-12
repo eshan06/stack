@@ -4,8 +4,10 @@ import {
   buildingRows,
   everySaid,
   genderSaid,
+  goalRows,
   goalsSaid,
   kindsSaid,
+  longTermPath,
   planRows,
   planTarget,
   planWhy,
@@ -167,6 +169,35 @@ describe('Building your stack', () => {
     expect(plan({ ...V3, why: 'other' })).toBe('Ready');
     // The gender changes no row of Building.
     expect(buildingRows(V3, 100).filter((r) => r.key !== 'plan')).toEqual(buildingRows(BOARD, 100).filter((r) => r.key !== 'plan'));
+  });
+});
+
+// Board b01 (App Store fixes): the long-term screen says only what is real, the Clean path after
+// each swap and the person's own goals and why. Its line starts at the plan's "Typical today", the
+// beta placeholder the project owner kept. Rejects: made-up curves, a lifts chart, or a promised outcome.
+describe('the long-term screen', () => {
+  it('draws the Clean path from the plan\'s typical today, then the real score after each swap', () => {
+    expect(longTermPath(ESTIMATE)).toEqual({
+      points: [65, 89, 90, 91],
+      labels: ['Today', 'Dec 21', 'Dec 28', 'Jan 4'],
+      caption: "A typical bar, powder and pre-workout today, then each one's top swap.",
+    });
+    const one = { path: [80, 87], dates: ESTIMATE.dates.slice(0, 2), swaps: [ESTIMATE.swaps[0]] };
+    expect(longTermPath(one)).toEqual({ points: [60, 87], labels: ['Today', 'Dec 21'], caption: 'A typical bar today, then its top swap.' });
+    expect(longTermPath(null)).toBeNull();
+    expect(longTermPath({ ...ESTIMATE, swaps: [] })).toBeNull();
+  });
+
+  it('says each goal back with what stack does about it on every label, then the why', () => {
+    expect(goalRows(['muscle', 'lean'], 'confident').map((r) => [r.title, r.detail])).toEqual([
+      ['Look leaner', 'I flag added sugar on every label.'],
+      ['Recover and build muscle', 'I check the protein on every label.'],
+      ['Feel more confident', 'Why it matters to you.'],
+    ]);
+    expect(goalRows(['feel', 'energy'], null).map((r) => r.detail)).toEqual(['I flag additives on every label.', 'I check the caffeine on every label.']);
+    expect(goalRows([], 'other').map((r) => [r.title, r.detail])).toEqual([['Just the scores', 'Every flag on every label.']]);
+    const text = WHYS.flatMap((w) => goalRows(['lean', 'muscle', 'energy', 'feel'], w)).map((r) => `${r.title} ${r.detail}`).join(' ');
+    expect(text).not.toMatch(/\bby \w+ \d|lifts|weeks|pounds|lbs|\d+ ?g\b/i);
   });
 });
 

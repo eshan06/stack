@@ -1,4 +1,4 @@
-import appConfig, { isReleaseBuild, testStoreBlock } from '../../../app.config';
+import appConfig, { appVersion, isPublicRelease, isReleaseBuild, PUBLIC_VERSION, releaseKindBlock, testStoreBlock } from '../../../app.config';
 
 // Public behavior: what a TestFlight build needs from the app config. Oracle: RevenueCat's docs
 // ("Test Store API keys in release builds": any build compiled without DEBUG, TestFlight
@@ -69,5 +69,37 @@ describe('the build number', () => {
   it('stays as app.json has it without STACK_BUILD_NUMBER', () => {
     const ios = withEnv({ STACK_BUILD_NUMBER: undefined }, () => appConfig({ config } as never).ios);
     expect(ios).toEqual({ bundleIdentifier: 'app.stackscan.stack', usesAppleSignIn: true });
+  });
+});
+
+describe('the public release (scripts/testflight.sh --release)', () => {
+  // Oracle: App Store Connect lets App Review pick any processed build, so the public release must
+  // be told apart from the closed beta by its version, and can never carry the beta's skip.
+  it('is on its own version line, 1.0.0, while every other build keeps app.json\'s', () => {
+    expect(PUBLIC_VERSION).toBe('1.0.0');
+    expect(appVersion('0.4.0', { STACK_PUBLIC_RELEASE: '1' })).toBe('1.0.0');
+    expect(appVersion('0.4.0', { STACK_BETA: '1' })).toBe('0.4.0');
+    expect(appVersion('0.4.0', { CONFIGURATION: 'Release' })).toBe('0.4.0');
+    expect(appVersion('0.4.0', {})).toBe('0.4.0');
+  });
+
+  it('counts as a public release from prebuild on, before Xcode sets CONFIGURATION', () => {
+    expect(isPublicRelease({ STACK_PUBLIC_RELEASE: '1' })).toBe(true);
+    expect(isPublicRelease({ STACK_PUBLIC_RELEASE: '1', CONFIGURATION: 'Release' })).toBe(true);
+    expect(isPublicRelease({ STACK_PUBLIC_RELEASE: '0' })).toBe(false);
+  });
+
+  it('can never also be the closed beta', () => {
+    expect(releaseKindBlock({ STACK_PUBLIC_RELEASE: '1', STACK_BETA: '1' })).toContain('both the public release');
+    expect(releaseKindBlock({ STACK_PUBLIC_RELEASE: '1' })).toBeNull();
+    expect(releaseKindBlock({ STACK_BETA: '1' })).toBeNull();
+    const env = { STACK_PUBLIC_RELEASE: '1', STACK_BETA: '1' };
+    expect(() => withEnv(env, () => appConfig({ config } as never))).toThrow('both the public release');
+  });
+
+  it('puts the public version and no closed beta flag in the config it builds', () => {
+    const built = withEnv({ STACK_PUBLIC_RELEASE: '1', STACK_BETA: undefined }, () => appConfig({ config: { ...config, version: '0.4.0' } } as never));
+    expect(built.version).toBe('1.0.0');
+    expect(built.extra).toEqual({ closedBeta: false });
   });
 });

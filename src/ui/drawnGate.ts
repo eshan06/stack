@@ -23,6 +23,16 @@ export function homeOf(gate: Gate): '/' | '/welcome' | '/paywall' {
   return gate === 'open' ? '/' : gate === 'welcome' ? '/welcome' : '/paywall';
 }
 
+/**
+ * Where Account and its sheets go once they are done or have nothing to show: Profile in the app,
+ * or the first screen of what the gate shows (the paywall) when they were opened from there.
+ */
+export function accountHome(): '/profile' | '/welcome' | '/paywall' {
+  const gate = drawnGate();
+  if (gate === null || gate === 'open') return '/profile';
+  return gate === 'welcome' ? '/welcome' : '/paywall';
+}
+
 /** For tests. */
 export function resetDrawnGate(): void {
   drawn = null;

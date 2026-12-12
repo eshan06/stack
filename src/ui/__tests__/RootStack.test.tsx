@@ -13,6 +13,8 @@ import { RootStack } from '../RootStack';
 // change applied before the running fade has ended.
 
 const mockStackRenders: string[] = [];
+/** The screens the last draw made routable: those inside an open guard, or in none. */
+const mockScreens: string[] = [];
 jest.mock('expo-router', () => {
   const Stack = function Stack({ children }: { children: unknown }) {
     return children;
@@ -21,7 +23,8 @@ jest.mock('expo-router', () => {
     mockStackRenders.push(`guard ${guard}`);
     return guard ? children : null;
   };
-  Stack.Screen = function Screen() {
+  Stack.Screen = function Screen({ name }: { name: string }) {
+    mockScreens.push(name);
     return null;
   };
   return { Stack };
@@ -46,6 +49,7 @@ const flush = () =>
 
 beforeEach(() => {
   mockStackRenders.length = 0;
+  mockScreens.length = 0;
   mockAccess = { gate: 'paywall', plans: 'ready' };
 });
 afterEach(() => {
@@ -55,6 +59,16 @@ afterEach(() => {
 });
 
 describe('RootStack', () => {
+  // Oracle: Apple's guideline 5.1.1(v): someone who made an account must be able to delete it in
+  // the app, plan or no plan. Rejects: Account, Sign out, Delete account or Delete my data
+  // reachable only once a plan is active.
+  it('keeps Account, Sign out, Delete account and Delete my data open on the paywall', async () => {
+    await show(createRoot());
+    for (const name of ['paywall', 'account', 'sign-out', 'delete-account', 'delete-data', 'legal/privacy']) expect(mockScreens).toContain(name);
+    // The app itself stays behind the paywall.
+    for (const name of ['profile', '(tabs)', 'subscription']) expect(mockScreens).not.toContain(name);
+  });
+
   it('does not redraw for an Access change that leaves the gate alone', async () => {
     const root = createRoot();
     await show(root);

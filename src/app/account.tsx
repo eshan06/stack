@@ -14,13 +14,14 @@ import { Card, Row } from '../ui/components';
 import { Mascot } from '../ui/Mascot';
 import { Badge, NavRow } from '../ui/parts';
 import { colors, type, unbounded } from '../ui/theme';
+import { accountHome } from '../ui/drawnGate';
 import { nav, Redirect } from '../ui/nav';
 
 export default function Account() {
   const account = useAccount();
   const [now] = useState(() => Date.now());
   // Signed out from another screen (Delete my data) while this one was underneath.
-  if (account.status !== 'signed-in') return <Redirect href="/profile" />;
+  if (account.status !== 'signed-in') return <Redirect href={accountHome()} />;
   const backedUp = account.backedUpAt !== null;
 
   return (

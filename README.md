@@ -57,9 +57,12 @@ There is a hard paywall (see "Subscriptions"), and an optional account, with App
   The why comes back on Building and the plan; the gender only words the plan's training row.
   The result leads with the most tangible goal picked (looking leaner, building muscle, more energy, feeling better last) and shows a second one under it.
   The answers stay on the phone, and in the backup for someone who signs in, except the gender and the why, which never leave the phone; Delete my data forgets them all.
-  Some of its numbers and claims are made up for the closed beta (see "Placeholder numbers").
+  After the why, "Your stack, one swap a week." draws the stack's Clean score after each swap and says each goal and the why back with what stack does about it on every label.
+  Two of its numbers are placeholders, kept in the public release by the project owner's choice (see "Placeholder numbers").
 - **Your data:** your stack, scan history, avoid list and settings stay on the phone, and "Delete my data" removes them.
+  The paywall's footer opens it too ("Your data"), or Account when signed in, so signing out and deleting the account or the phone's data never wait for a plan.
   The scan log is a SQLite file on the phone (`src/data/scanLog.ts`).
+- **Support:** Profile's Email support, the privacy policy, the terms and the API's `/support` page give one address, `SUPPORT_EMAIL` in `src/core/legal.ts`.
 - **Save your progress:** after the result and before the paywall, and later from Profile, Sign in with Apple or Google backs all of that up, a moment after each change.
   Signing in is never required; on a new phone, Welcome's "Already have an account? Sign in" brings the stack back (see "Accounts").
 
@@ -153,7 +156,7 @@ If iOS asks whether stack may find devices on your local network, allow it.
 4. If Xcode says the bundle identifier is taken, change `ios.bundleIdentifier` in `app.json` to something unique to you (for example `com.yourname.stack`), then run `npx expo prebuild --platform ios --clean` and go back to step 3.
 5. Run `EXPO_PUBLIC_API_URL=http://my-mac.local:8787 npx expo run:ios --device` and pick your iPhone.
    For a build that runs without Metro, add `--configuration Release`; it still needs the API.
-   A Release build stops while the placeholder numbers are in; for the closed beta, start the command with `STACK_BETA=1` (see "Placeholder numbers").
+   For the closed beta's paywall skip, start the command with `STACK_BETA=1` (see "Closed beta").
 6. The first time, the iPhone refuses to open an app from a new developer.
    Trust it under Settings, General, VPN & Device Management, then open stack.
 
@@ -350,7 +353,7 @@ Release builds need these, set up by the project owner; none of their keys are c
    Fill in App Privacy to match the privacy policy and `ios.privacyManifests` in `app.json`: linked to the person, for app functionality and only for those who sign in, a User ID, Other User Content (the backup) and Purchase History; not linked, anonymous usage data and crash data, only in builds with those keys; none used for tracking.
    Set the age rating, and give the privacy policy and terms URLs from step 6.
 8. **Placeholder numbers.**
-   Replace every one with a real number before the first public release (see "Placeholder numbers"); until then a Release build stops.
+   Two remain, and the project owner chose to ship them (see "Placeholder numbers"); replace them once the beta measures real ones.
 
 ## Accounts
 
@@ -384,22 +387,17 @@ A free Personal Team cannot have the Sign in with Apple capability: build for yo
 
 ## Placeholder numbers
 
-Onboarding's long-term chart, the plan's Clean score today and the result's target date are made up for the closed beta, as asked, until the beta measures real ones.
-They must all be replaced, or their screens rewritten without them, before a public release.
-Every one is in one file, `src/core/placeholders.json`, and `src/core/placeholders.ts` says where each is shown:
+The plan's Clean score today and the result's target date are made up, until the beta measures real ones.
+The project owner chose to ship both in the first public release, an accepted App Review risk (guideline 2.3.1 asks for accurate claims), so no build refuses them.
+Both are in one file, `src/core/placeholders.json`, and `src/core/placeholders.ts` says where each is shown:
 
 | Placeholder | Where |
 |---|---|
-| `longTermTitle`, `longTermWithStack`, `longTermOnYourOwn`, `liftsWithStack`, `liftsOnYourOwn` | "stack creates long-term results": the title and the four drawn curves |
-| `planBeforeClean` | "Your plan is ready": the stack's Clean score today, a typical product of each kind with a swap (bar 60, powder 70, shake 55, pre-workout 65), averaged; the score after the swaps beside it is real |
+| `planBeforeClean` | "Your plan is ready": the stack's Clean score today, a typical product of each kind with a swap (bar 60, powder 70, shake 55, pre-workout 65), averaged; the score after the swaps beside it is real. "Your stack, one swap a week." starts its line at the same number |
 | `resultTargetWeeks` | The result: the target date for looking or feeling the part, 12 weeks out |
 
-Everything else onboarding shows is real: the typical products, the stack's Clean path and the swaps' prices come from the catalog and the app's own engine (`src/core/estimate.ts`), and the weekly count is the person's own pick.
-
-A public release cannot ship them by accident.
-`app.config.ts` stops any iOS build in a Release configuration while `src/core/placeholders.json` has an entry, naming them, and `src/core/__tests__/placeholders.test.ts` fails when run with that build's environment.
-Closed beta builds (TestFlight) say so with `STACK_BETA=1` in the build environment, which lets them through.
-To go public, delete each entry once its screen uses a real number, until the file is `{}`.
+Everything else onboarding shows is real: the typical products, the stack's Clean path after each swap and the swaps' prices come from the catalog and the app's own engine (`src/core/estimate.ts`), and the goals, the why and the weekly count are the person's own picks.
+To replace one, give its screen a real number, then delete its entry from both files.
 
 ## Closed beta
 
@@ -415,6 +413,7 @@ Remove it once the store sells plans in TestFlight.
 ## TestFlight
 
 `npm run testflight` (`scripts/testflight.sh`) builds the closed beta on a Mac and uploads it to App Store Connect.
+`npm run testflight:release` (`scripts/testflight.sh --release`) builds the public release the same way: the only kind of build to submit for App Review.
 It needs Xcode signed in to an Apple ID on team `H535678UF8` (`ios.appleTeamId` in `app.json`) and that team's Apple Distribution certificate in the keychain; signing is automatic (`store/ExportOptions.plist`).
 Run it from a commit with no changes, with these in the environment:
 
@@ -427,10 +426,13 @@ Run it from a commit with no changes, with these in the environment:
 | `EXPO_PUBLIC_POSTHOG_KEY`, `EXPO_PUBLIC_POSTHOG_HOST` | Optional: anonymous beta metrics |
 | `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` | Optional: readable crash reports (see "Going live") |
 
-The script sets `STACK_BETA=1`, so every build it makes is the closed beta, and gives each upload a new build number (`STACK_BUILD_NUMBER`, the UTC date and time, such as `202612091530`); the version is `version` in `app.json`.
+Without `--release` the script sets `STACK_BETA=1`, so the build is the closed beta, on `version` in `app.json` (`0.x`).
+With `--release` it sets `STACK_PUBLIC_RELEASE=1` and never `STACK_BETA`, so the build has no paywall skip and is on the public version line, `PUBLIC_VERSION` in `app.config.ts` (`1.0.0` and up), so App Store Connect's build picker tells the two apart.
+A build cannot be both: `app.config.ts` stops one that sets both variables.
+Each upload gets a new build number (`STACK_BUILD_NUMBER`, the UTC date and time, such as `202612091530`).
 Any Release build stops with RevenueCat's Test Store key (`test_...`), because RevenueCat's SDK crashes release builds that use it, TestFlight included.
 It also stops without `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`, and Sign in with Apple needs that capability on the App ID, which automatic signing adds.
-`scripts/testflight.sh --no-upload` builds and signs only, leaving the `.ipa` in `ios/build`.
+`--no-upload`, with or without `--release`, builds and signs only, leaving the `.ipa` in `ios/build`.
 The app declares no non-exempt encryption (`ios.config.usesNonExemptEncryption`), so App Store Connect does not ask about export compliance.
 Once App Store Connect has processed the build, it shows under TestFlight, ready for internal testers.
 
@@ -460,10 +462,11 @@ The flows run with React Native's warning notifications on, as any development s
 - `stack.yaml` removes a product from the Stack tab and undoes it, saves one from the picker, and removes and saves one from its result, checking the stack score and the stack events each time.
 - `score-pane.yaml` taps the stack score on Home, checks the score pane's score, numbers and each product's pull, closes it, then opens Stack from it.
 - `progress.yaml` checks Progress against seeded logs of 1 week, 3 weeks and 20 weeks, and one with a rules change: the header numbers, the change from last week, the chart's points and the method note.
-- `onboarding.yaml` walks Welcome, the demo scan, every question with the mascot saying each pick back, the long-term charts, Building, the plan and the result, skips Save your progress, then switches the paywall to Monthly and back, buys the yearly trial with local StoreKit testing and answers the reminder ask, checking Home's weekly label count and "Start your stack".
+- `onboarding.yaml` walks Welcome, the demo scan, every question with the mascot saying each pick back, the long-term screen, Building, the plan and the result, skips Save your progress, then switches the paywall to Monthly and back, buys the yearly trial with local StoreKit testing and answers the reminder ask, checking Home's weekly label count and "Start your stack".
   `subscription.yaml` goes through onboarding the quick way (`.maestro/subflows/onboard.yaml`).
 - `subscription.yaml` follows a subscription's life with local StoreKit testing: a trial, Subscription, a cancellation, the trial running out, a paid plan from the ended paywall, and Restore after a reinstall.
 - `accounts.yaml` signs in with Apple on Save your progress through the API's test mode, checks the backup on Profile and Account, signs out, then on a reinstall finds nothing for Google and brings the stack back with Apple, deletes the account and checks that nothing comes back; start the API with `ACCOUNT_TEST_MODE=1` (see "Accounts").
+- `paywall-account.yaml` signs in on Save your progress and, with no plan, opens Account from the paywall's footer, deletes the account there and checks the footer then offers "Your data", which opens Delete my data; start the API with `ACCOUNT_TEST_MODE=1`.
 - `legal.yaml` opens Privacy and Terms and their detail pages from Profile, then from the paywall before buying.
 - `checkin.yaml` opens the store seed's check-in 8 weeks in as its notification would, checks the month card's numbers, what moved it and the swap, checks that Progress from Home keeps its two numbers, and turns the check-in on in Profile.
 - `swaps.yaml` opens a low-scoring bar's swaps, a priced pick and its store, then a pick with no price yet from See all and its web search, and checks that each writes one "swap made"; it needs the no-price candidates loaded (`npm run candidates:load:local` in `worker/`).

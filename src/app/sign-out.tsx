@@ -9,6 +9,7 @@ import { useAccount } from '../data/account/Account';
 import { PillButton, TintIcon } from '../ui/components';
 import { Sheet, SheetLink } from '../ui/Sheet';
 import { colors, type, unbounded } from '../ui/theme';
+import { accountHome } from '../ui/drawnGate';
 import { nav } from '../ui/nav';
 
 export default function SignOut() {
@@ -17,8 +18,8 @@ export default function SignOut() {
   const confirm = async () => {
     setBusy(true);
     await signOut();
-    // Back to Profile, past Account, which has nothing to show signed out.
-    nav.dismissTo('/profile');
+    // Back past Account, which has nothing to show signed out: to Profile, or to the paywall it was opened from.
+    nav.dismissTo(accountHome());
   };
   return (
     <Sheet label="Sign out?" testID="sign-out-sheet">

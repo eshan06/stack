@@ -2,7 +2,8 @@
  * Profile and settings (approved design 6a, M6 board 12, M7 board 4, and accounts boards 5, 7 and 12),
  * opened from Home: the plan, which opens Subscription, the account (sign in, or who it is signed in
  * with and the last backup, which opens Account), the avoid list, the monthly check-in's switch, the
- * method, reporting a problem, where data comes from, privacy and terms, and deleting the phone's data.
+ * method, reporting a problem, Email support (App Store fixes board b08, the address shown so it
+ * works without a mail app), where data comes from, privacy and terms, and deleting the phone's data.
  */
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
@@ -25,6 +26,7 @@ import { profileLines } from '../features/onboarding/planCopy';
 import { methodVersion } from '../core/rules';
 import { APP_VERSION } from '../data/api';
 import { useAppState } from '../data/AppState';
+import { SUPPORT_EMAIL } from '../core/legal';
 import { formatDate } from '../core/methodology';
 import { ScanLogProbe } from '../features/profile/ScanLogProbe';
 import { Card, TintIcon } from '../ui/components';
@@ -182,6 +184,19 @@ export default function Profile() {
           title="Report a problem"
           detail="Wrong data or a score you doubt"
           onPress={() => nav.push('/report')}
+        />
+      </Card>
+
+      {/* Approved App Store fixes board b08: the one address that answers, for questions and privacy requests. */}
+      <Text style={[type.label, styles.section]}>HELP</Text>
+      <Card style={styles.card}>
+        <NavRow
+          first
+          icon="mail"
+          title="Email support"
+          detail={SUPPORT_EMAIL}
+          onPress={() => void Linking.openURL(`mailto:${SUPPORT_EMAIL}`).catch(() => undefined)}
+          testID="email-support"
         />
       </Card>
 

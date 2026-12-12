@@ -1,11 +1,15 @@
-/** Approved design 1a: why the camera is needed, shown before the phone's own prompt. */
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+/**
+ * Approved design 1a: why the camera is needed, shown before the phone's own prompt. One neutral
+ * button, "Continue", always opens that prompt, whose Don't Allow is the way to say no (Apple's
+ * guideline 5.1.1(iv); approved App Store fixes board b06): no "Allow" wording, no skip.
+ */
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Brackets, Card, PillButton, Row, RowText, TintIcon } from '../../ui/components';
 import type { IconName } from '../../ui/Icon';
 import { Mascot } from '../../ui/Mascot';
-import { colors, fonts, layout, type, unbounded } from '../../ui/theme';
+import { colors, type, unbounded } from '../../ui/theme';
+import { Frame } from '../onboarding/Frame';
 
 const PROMISES: { icon: IconName; title: string; detail: string }[] = [
   { icon: 'barcode', title: 'Reads barcodes and labels', detail: 'Only the number or the label text goes out.' },
@@ -13,15 +17,11 @@ const PROMISES: { icon: IconName; title: string; detail: string }[] = [
   { icon: 'toggle', title: 'Yours to switch off', detail: "Any time, in your phone's Settings." },
 ];
 
-export function CameraPermission({ onAllow, onNotNow }: { onAllow: () => void; onNotNow: () => void }) {
-  const insets = useSafeAreaInsets();
+export function CameraPermission({ onContinue }: { onContinue: () => void }) {
+  // The onboarding frame pins Continue to the bottom: on an iPhone SE the card reaches the
+  // screen's foot, and a button below it would need a scroll nobody knows to make.
   return (
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={[styles.content, { paddingTop: insets.top + 6, paddingBottom: Math.max(insets.bottom - 4, 16) }]}
-      bounces={false}
-      testID="camera-permission"
-    >
+    <Frame testID="camera-permission" footer={<PillButton label="Continue" onPress={onContinue} testID="allow-camera" />}>
       <View style={styles.header}>
         <Text style={type.wordmark} accessibilityRole="header">
           stack
@@ -50,23 +50,11 @@ export function CameraPermission({ onAllow, onNotNow }: { onAllow: () => void; o
           </Row>
         ))}
       </Card>
-
-      <View style={styles.spacer} />
-
-      <View style={styles.actions}>
-        <Text style={[type.secondary, styles.center]}>Your phone asks next. Tap Allow.</Text>
-        <PillButton label="Turn on camera" onPress={onAllow} style={styles.fullWidth} testID="allow-camera" />
-        <Pressable accessibilityRole="button" onPress={onNotNow} hitSlop={10} testID="camera-not-now">
-          <Text style={styles.notNow}>Not now</Text>
-        </Pressable>
-      </View>
-    </ScrollView>
+    </Frame>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
-  content: { flexGrow: 1, paddingHorizontal: layout.side },
   header: { height: 44, alignItems: 'center', justifyContent: 'center' },
   // Mockup: brackets 184 by 196 at top 118, mascot 132 wide 18 px inside them.
   art: { marginTop: 22, alignSelf: 'center', width: 184, height: 196 },
@@ -75,9 +63,4 @@ const styles = StyleSheet.create({
   title: { ...unbounded(28, 32, -0.56), color: colors.text },
   lede: { marginTop: 14 },
   card: { marginTop: 14 },
-  spacer: { flexGrow: 1, minHeight: 24 },
-  actions: { alignItems: 'center', gap: 16 },
-  center: { textAlign: 'center' },
-  fullWidth: { alignSelf: 'stretch' },
-  notNow: { fontFamily: fonts.manrope700, fontSize: 15, lineHeight: 24, color: colors.text },
 });

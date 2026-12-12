@@ -6,7 +6,10 @@
  * Home (PaywallPhone), then Continue, which starts the yearly plan's free trial. The amount billed
  * is the boldest price, its monthly share follows it in brackets, and Monthly is one small link
  * that swaps the lines in place (Apple's guideline 3.1.2); the terms sit under it in small type,
- * with Terms and Privacy at the bottom.
+ * with Terms and Privacy at the bottom, and beside them (approved App Store fixes board b04) one
+ * link to what the person can delete without a plan (Apple's guideline 5.1.1(v)): "Account" when
+ * signed in, which opens Account (Sign out, Delete account), or else "Your data", which opens
+ * Delete my data. Both close back to the paywall.
  *
  * Shown again in place of the app when a trial or plan lapses (`ended`), with the same layout,
  * their real Home on the phone, and whatever trial the store still offers this Apple Account
@@ -21,6 +24,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, useWindowDimensions, Vi
 
 import type { PlanKey } from '../core/plans';
 import { useAccess } from '../data/Access';
+import { useAccount } from '../data/account/Account';
 import { track } from '../data/telemetry';
 import { Frame } from '../features/onboarding/Frame';
 import { PaywallPhone } from '../features/onboarding/PaywallPhone';
@@ -42,6 +46,7 @@ const PHONE_GAP = 12;
 export default function Paywall() {
   const { plans, ended, reminder, purchase, commit, reloadPlans, closedBeta, skipPaywall } = useAccess();
   const estimate = useEstimate();
+  const signedIn = useAccount().status === 'signed-in';
   const { height: screenH } = useWindowDimensions();
   const [plan, setPlan] = useState<PlanKey>('yearly');
   const [buying, setBuying] = useState(false);
@@ -143,6 +148,14 @@ export default function Paywall() {
         </Pressable>
         <Pressable accessibilityRole="link" onPress={() => nav.push('/legal/privacy')} hitSlop={8} testID="open-privacy">
           <Text style={styles.link}>Privacy</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="link"
+          onPress={() => nav.push(signedIn ? '/account' : '/delete-data')}
+          hitSlop={8}
+          testID={signedIn ? 'paywall-account' : 'paywall-your-data'}
+        >
+          <Text style={[styles.link, styles.linkNew]}>{signedIn ? 'Account' : 'Your data'}</Text>
         </Pressable>
       </View>
       {closedBeta ? (
@@ -249,6 +262,8 @@ const styles = StyleSheet.create({
   },
   links: { marginTop: 14, height: 24, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 22 },
   link: { fontFamily: fonts.manrope700, fontSize: 13, color: colors.muted },
+  // One step brighter than Terms and Privacy, so the board's new link reads as one.
+  linkNew: { color: colors.text },
   skip: { marginTop: 4, minHeight: 44, paddingHorizontal: 16, alignSelf: 'center', justifyContent: 'center' },
   skipText: { fontFamily: fonts.manrope700, fontSize: 15, color: colors.soft, textDecorationLine: 'underline' },
 });

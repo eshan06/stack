@@ -36,6 +36,13 @@ describe('the App Store listing', () => {
     expect(keywords).not.toMatch(/\s/);
   });
 
+  it('ends with working Terms and Privacy links, the public pages the app\'s words are served on', () => {
+    // Oracle: Apple's Schedule 2 and guideline 3.1.2 (a subscription listing links its terms and
+    // privacy policy) and 2.1(a) (no placeholder text). The API serves both pages (worker/src/pages.ts).
+    expect(description).toMatch(/\nTerms of Use: https:\/\/stack-api\.stack-worker\.workers\.dev\/terms\nPrivacy Policy: https:\/\/stack-api\.stack-worker\.workers\.dev\/privacy$/);
+    expect(all).not.toMatch(/link needed/i);
+  });
+
   it('has six screenshot headlines, each two lines', () => {
     expect(headlines).toHaveLength(6);
     for (const [, head] of frames) expect(head.split('<br>')).toHaveLength(2);
@@ -52,8 +59,9 @@ describe('the App Store listing', () => {
   });
 
   it("never repeats onboarding's placeholder claims", () => {
-    // The numbers there are chart points; the claims are its words.
-    for (const value of Object.values(placeholders)) if (typeof value === 'string') expect(all.toLowerCase()).not.toContain(value.toLowerCase());
-    expect(all).not.toMatch(/long-term results|\d+ weeks out/i);
+    // What is left in placeholders.json is numbers; the listing never says the plan's typical
+    // score, the result's date, or the long-term claim the onboarding once made.
+    expect(Object.values(placeholders).every((v) => typeof v !== 'string')).toBe(true);
+    expect(all).not.toMatch(/long-term results|\d+ weeks out|typical today/i);
   });
 });

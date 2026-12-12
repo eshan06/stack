@@ -8,15 +8,19 @@
  * (the boards' words) and the full answer behind it. Two answers have their own page: what
  * leaves the phone (13d) and what a score is (13e).
  *
- * Pure TypeScript with no React Native imports, so the server can share it.
+ * Pure TypeScript with no React Native imports, so the server can share it: the support address
+ * below is the one place it is written, for the app and the public pages alike.
  */
 import { formatDate } from './methodology';
 
 /** The date these pages last changed, as YYYY-MM-DD. */
-export const LEGAL_UPDATED = '2026-12-14';
+export const LEGAL_UPDATED = '2026-12-10';
 
-/** Said after the date at the top of both documents. */
-export const LEGAL_DRAFT = 'A plain-words draft, not reviewed by a lawyer.';
+/**
+ * The public support address: Profile's Email support, the privacy policy, the terms and the
+ * API's /support page (the App Store's Support URL) all show this one constant.
+ */
+export const SUPPORT_EMAIL = 'eshanpost1@gmail.com';
 
 /** Accent colours by name; the app and the web pages each map them to Buddy Dark. */
 export type LegalTone = 'sage' | 'sand' | 'terra' | 'muted';
@@ -51,9 +55,9 @@ export type LegalDoc = {
   rows: LegalRow[];
 };
 
-/** "Updated Dec 14, 2026. A plain-words draft, not reviewed by a lawyer." */
+/** "Updated Dec 10, 2026." */
 export function updatedLine(): string {
-  return `Updated ${formatDate(LEGAL_UPDATED)}. ${LEGAL_DRAFT}`;
+  return `Updated ${formatDate(LEGAL_UPDATED)}.`;
 }
 
 export const PRIVACY: LegalDoc = {
@@ -137,7 +141,17 @@ export const PRIVACY: LegalDoc = {
       paragraphs: [
         'stack is not meant for children under 13, and we do not knowingly collect anything from them.',
         'When this policy changes, the date at the top changes with it, and anything that changes what leaves your phone is said in the app first.',
-        'For questions, use Profile, Report a problem.',
+        `For questions, email ${SUPPORT_EMAIL}.`,
+      ],
+    },
+    {
+      kind: 'topic',
+      id: 'who',
+      question: 'Who we are, and how to reach us',
+      answer: 'One developer. Email us any time.',
+      paragraphs: [
+        'stack is made by one independent developer, who sells it on the App Store. "We", "us" and "our" in this policy mean that developer.',
+        `To ask about your data, or to have us delete anything we keep, email ${SUPPORT_EMAIL}. Delete my data and Delete account in the app work without writing to us.`,
       ],
     },
   ],
@@ -183,6 +197,7 @@ export const TERMS: LegalDoc = {
       answer: 'USDA, NIH, Open Food Facts, your photos',
       paragraphs: [
         "Labels come from USDA FoodData Central, the NIH Dietary Supplement Label Database, Open Food Facts and people's own photos.",
+        'When you photograph a label, only the text read from it, never the photo, is sent to our server and then to OpenAI to read it into a label.',
         'Any of them can be wrong or out of date, and a product can change its recipe. Check the pack, and use Report a problem when a label or a score looks wrong.',
       ],
     },
@@ -217,6 +232,7 @@ export const TERMS: LegalDoc = {
         'We work to keep stack right and running, but it is provided as it is, without a promise that it is free of errors or always available. As far as the law allows, we are not liable for decisions made from a score.',
         "Apple's standard licence for apps applies along with these terms. By using stack you agree to both.",
         'When these terms change, the date at the top changes with them, and the app says so before a change that affects your plan.',
+        `"We" in these terms means stack's developer, who sells it on the App Store. For questions, email ${SUPPORT_EMAIL}.`,
       ],
     },
   ],
@@ -237,6 +253,8 @@ export type WhatLeavesRow = { what: string; why: string; to: string; kept: strin
 export const WHAT_LEAVES = {
   title: 'What leaves it, and who gets it?',
   lede: 'Only these things, and only for the reason next to each.',
+  /** Under the list: every service named gets the same care this policy promises (Apple 5.1.1(i)). */
+  note: 'Each service named here gets only what its row lists, uses it only to do that job for stack, and protects it at least as well as this policy does. Nothing goes to anyone else.',
   rows: [
     { what: 'A barcode you scan', why: 'To find the label and score it.', to: 'our server, then USDA, NIH or Open Food Facts', kept: 'the product, not who asked', tone: 'sage' },
     { what: 'Text read from a label photo', why: 'Only if you photograph one. The photo itself stays here.', to: 'our server, then OpenAI', kept: 'up to 30 days, never trained on', tone: 'sand' },

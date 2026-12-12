@@ -1,7 +1,7 @@
 # First run to a free trial (onboarding v3): Welcome, which fits you, a real scan, then the
 # questions, each asked by the mascot, which says each pick back (how often you train, how many
 # labels you read a week, what is stopping you, what you take, what you are after, why it
-# matters), the long-term charts, Building, the plan (the why, Clean today to after the swaps, the
+# matters), the long-term screen (the Clean path after each swap and the goals said back), Building, the plan (the why, Clean today to after the swaps, the
 # answers said back with the gender), the result with the most tangible goal first and a second
 # one under it, Save your progress skipped with Not now, the
 # paywall with their stack on its phone, a real purchase through local StoreKit testing, the
@@ -291,19 +291,27 @@ name: Onboarding to a free trial
 - tapOn:
     id: next
 
-# "stack creates long-term results": two drawn charts, no values; its button starts Building.
+# "Your stack, one swap a week.": the Clean path from the plan's typical today (65, the
+# placeholder) to the real score after each swap, then the goals and the why said back, with no
+# outcome promised; its button starts Building.
 - extendedWaitUntil:
     visible:
       id: onboarding-long-term
     timeout: 10000
-# A word joiner keeps "long-term" on one line.
-- assertVisible: "stack creates long-.?term results\\."
+- assertVisible: "Your stack,\\sone swap a week\\."
 - assertVisible:
     id: chart-clean
+- assertVisible:
+    id: long-term-caption
+    text: "A typical bar, powder and pre-workout today, then each one's top swap\\."
+- assertNotVisible: "YOUR LIFTS"
 - scrollUntilVisible:
     element:
-      id: chart-lifts
+      id: long-term-why
     direction: DOWN
+- assertVisible: "I flag added sugar on every label\\."
+- assertVisible: "I check the protein on every label\\."
+- assertVisible: "Feel more confident"
 - runFlow:
     file: subflows/ready.yaml
     env:
@@ -457,8 +465,9 @@ name: Onboarding to a free trial
     file: subflows/ready.yaml
     env:
       READY: "/reminder"
+# One neutral Continue opens the phone's prompt; the launch denies notifications, so both stay off.
 - tapOn:
-    id: not-now
+    id: reminder-continue
 - extendedWaitUntil:
     visible:
       id: home

@@ -7,10 +7,14 @@
  *   has Sentry's organization, project and auth token (SENTRY_ORG, SENTRY_PROJECT,
  *   SENTRY_AUTH_TOKEN). Without them the app still builds, and crash reporting stays off unless
  *   EXPO_PUBLIC_SENTRY_DSN is set (src/data/telemetry.ts);
- * - the placeholder guard: a public release build stops here while src/core/placeholders.json
- *   still holds made-up numbers and claims, so they can never ship publicly by accident;
  * - the closed beta flag, `extra.closedBeta`, true only with STACK_BETA=1, so the paywall's
  *   temporary "Skip for now (beta)" (src/data/closedBeta.ts) is never in a public release;
+ * - the public release, STACK_PUBLIC_RELEASE=1 (`scripts/testflight.sh --release`): the App Store
+ *   build, on its own version line (PUBLIC_VERSION, 1.0.0 and up) so it is plain in App Store
+ *   Connect's build picker, while the closed beta keeps app.json's 0.x version. It counts as a
+ *   public release from prebuild on, and it can never be the closed beta too. Onboarding's
+ *   placeholder numbers (src/core/placeholders.json) ship in it, as the project owner decided (README,
+ *   "Placeholder numbers");
  * - the Test Store guard: any iOS build in a Release configuration, TestFlight included, stops
  *   here when EXPO_PUBLIC_REVENUECAT_IOS_KEY is RevenueCat's Test Store key, which crashes a
  *   release build on purpose;
@@ -23,14 +27,20 @@
  */
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
-import placeholders from './src/core/placeholders.json';
-
 /** The build's environment, as the build tools see it. */
 export type BuildEnv = Readonly<Record<string, string | undefined>>;
 
 /** The build says it is the closed beta (TestFlight). */
 export function isClosedBeta(env: BuildEnv): boolean {
   return env.STACK_BETA === '1';
+}
+
+/** The version of a public release, for the App Store; the closed beta stays on app.json's 0.x. */
+export const PUBLIC_VERSION = '1.0.0';
+
+/** The build says it is the public release for the App Store (`scripts/testflight.sh --release`). */
+export function isPublicBuild(env: BuildEnv): boolean {
+  return env.STACK_PUBLIC_RELEASE === '1';
 }
 
 /**
@@ -44,19 +54,26 @@ export function isReleaseBuild(env: BuildEnv): boolean {
   return !!configuration && !configuration.includes('Debug');
 }
 
-/** A public release: a release build that does not say it is the closed beta (STACK_BETA=1). */
+/**
+ * A public release: a build that says it is one (STACK_PUBLIC_RELEASE=1), from prebuild on, or any
+ * release build that does not say it is the closed beta (STACK_BETA=1).
+ */
 export function isPublicRelease(env: BuildEnv): boolean {
-  return isReleaseBuild(env) && !isClosedBeta(env);
+  return isPublicBuild(env) || (isReleaseBuild(env) && !isClosedBeta(env));
 }
 
-/** Why this build must stop, or null when it may go on: a public release with placeholders still in. */
-export function placeholderBlock(env: BuildEnv, names: readonly string[] = Object.keys(placeholders)): string | null {
-  if (names.length === 0 || !isPublicRelease(env)) return null;
+/** Why this build must stop, or null: one that says it is both the public release and the closed beta. */
+export function releaseKindBlock(env: BuildEnv): string | null {
+  if (!isPublicBuild(env) || !isClosedBeta(env)) return null;
   return (
-    `stack: this is a public release build (CONFIGURATION=${env.CONFIGURATION}), and src/core/placeholders.json still holds ` +
-    `made-up numbers and claims: ${names.join(', ')}. Replace them with real ones before a public release, ` +
-    'or build the closed beta with STACK_BETA=1 (README, "Placeholder numbers").'
+    'stack: this build says it is both the public release (STACK_PUBLIC_RELEASE=1) and the closed beta (STACK_BETA=1). ' +
+    'Build one or the other: scripts/testflight.sh --release for the App Store, scripts/testflight.sh for TestFlight.'
   );
+}
+
+/** The app's version: PUBLIC_VERSION for the public release, app.json's for every other build. */
+export function appVersion(configVersion: string | undefined, env: BuildEnv): string | undefined {
+  return isPublicBuild(env) ? PUBLIC_VERSION : configVersion;
 }
 
 /**
@@ -103,7 +120,7 @@ export function accountConfig(config: ExpoConfig, env: BuildEnv): Pick<ExpoConfi
 }
 
 export default ({ config }: ConfigContext): ExpoConfig => {
-  const blocked = placeholderBlock(process.env) ?? testStoreBlock(process.env) ?? signInBlock(process.env);
+  const blocked = releaseKindBlock(process.env) ?? testStoreBlock(process.env) ?? signInBlock(process.env);
   if (blocked) throw new Error(blocked);
   const plugins = [
     ...(config.plugins ?? []),
@@ -120,6 +137,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   const buildNumber = process.env.STACK_BUILD_NUMBER?.trim();
   return {
     ...(config as ExpoConfig),
+    version: appVersion(config.version, process.env),
     ...accounts,
     ios: buildNumber ? { ...accounts.ios, buildNumber } : accounts.ios,
     plugins,

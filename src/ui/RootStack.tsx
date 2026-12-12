@@ -19,7 +19,7 @@ import { homeOf, setDrawnGate } from './drawnGate';
 import { colors } from './theme';
 
 /** Sheets draw over the screen under them and animate themselves. */
-const SHEETS = ['how/[code]', 'rule/[id]', 'check/[id]', 'report', 'delete-data', 'sign-in', 'sign-out', 'delete-account', 'stack-score'];
+const SHEETS = ['how/[code]', 'rule/[id]', 'check/[id]', 'report', 'sign-in', 'stack-score'];
 const SHEET_OPTIONS = { presentation: 'transparentModal', animation: 'none', contentStyle: { backgroundColor: 'transparent' } } as const;
 /** The app itself: open once a plan is active. */
 const APP = [
@@ -39,7 +39,6 @@ const APP = [
   'swaps/[key]/all',
   'swaps/[key]/[code]',
   'subscription',
-  'account',
 ];
 /** Before onboarding is done. */
 const ONBOARDING = [
@@ -63,8 +62,14 @@ const ONBOARDING = [
 ];
 /** Onboarding's sheets: Welcome's sign-in. */
 const ONBOARDING_SHEETS = ['onboarding/sign-in'];
-/** Open whatever the gate says: the reminder ask comes as a trial starts, and the paywall links here. */
-const ANYTIME = ['reminder', 'legal/index', 'legal/privacy', 'legal/terms', 'legal/what-leaves', 'legal/scores', 'legal/[topic]'];
+/**
+ * Open whatever the gate says: the reminder ask comes as a trial starts, and the paywall links here.
+ * Account, signing out and deleting the account or the phone's data never wait for a plan (Apple's
+ * guideline 5.1.1(v)): the paywall's footer opens them too.
+ */
+const ANYTIME = ['reminder', 'legal/index', 'legal/privacy', 'legal/terms', 'legal/what-leaves', 'legal/scores', 'legal/[topic]', 'account'];
+/** The sheets that open whatever the gate says, from the paywall as well as from Profile and Account. */
+const ANYTIME_SHEETS = ['delete-data', 'sign-out', 'delete-account'];
 
 export function RootStack() {
   return <GatedStack gate={useSettledGate(useAccess().gate)} />;
@@ -111,6 +116,9 @@ export const GatedStack = memo(function GatedStack({ gate }: { gate: Gate }) {
       </Stack.Protected>
       {ANYTIME.map((name) => (
         <Stack.Screen key={name} name={name} />
+      ))}
+      {ANYTIME_SHEETS.map((name) => (
+        <Stack.Screen key={name} name={name} options={SHEET_OPTIONS} />
       ))}
     </Stack>
   );

@@ -28,8 +28,9 @@ name: Subscription, cancel, lapse and restore
     file: subflows/ready.yaml
     env:
       READY: "/reminder"
+# One neutral Continue opens the phone's prompt; the launch denies notifications, so both stay off.
 - tapOn:
-    id: not-now
+    id: reminder-continue
 - extendedWaitUntil:
     visible:
       id: home

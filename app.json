@@ -14,7 +14,8 @@
       "appleTeamId": "H535678UF8",
       "config": { "usesNonExemptEncryption": false },
       "infoPlist": {
-        "LSApplicationQueriesSchemes": ["instagram-stories"]
+        "LSApplicationQueriesSchemes": ["instagram-stories"],
+        "NSPhotoLibraryAddUsageDescription": "Saves your stack card to Photos when you choose Save Image."
       },
       "privacyManifests": {
         "NSPrivacyTracking": false,

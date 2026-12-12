@@ -1,10 +1,9 @@
 /**
- * Onboarding's drawing: the two-line "with stack vs on your own" chart (approved onboarding v2
- * board 6, commit-version board 7), drawn on a 318 wide board and scaled down on a narrower
- * phone. Still: nothing draws in.
+ * Onboarding's drawing: the stack's Clean path on the long-term screen (approved App Store fixes
+ * board b01), drawn on a 318 wide board and scaled down on a narrower phone. Still: nothing draws in.
  */
 import { useWindowDimensions } from 'react-native';
-import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient, Path, Stop, Text as SvgText } from 'react-native-svg';
 
 import { colors, fonts } from '../../ui/theme';
 
@@ -15,66 +14,25 @@ function useChartWidth(): number {
   return Math.min(W, useWindowDimensions().width - 72);
 }
 
-/** A smooth line through the points: each bend eases out of one point and into the next. */
-export function smoothPath(pts: readonly (readonly [number, number])[]): string {
-  return (
-    `M${pts[0][0]} ${pts[0][1]}` +
-    pts
-      .slice(1)
-      .map(([x1, y1], i) => {
-        const [x0, y0] = pts[i];
-        const mid = Math.round(((x0 + x1) / 2) * 10) / 10;
-        return ` C${mid} ${y0} ${mid} ${y1} ${x1} ${y1}`;
-      })
-      .join('')
-  );
-}
-
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
-/** "On your own" in Terra mixed a fifth of the way to white, as the board writes small text on the dark. */
-const OWN_LABEL = '#E6997F';
-
 /**
- * Two drawn curves from one start (board 6): with stack in Sage over a soft fill, on your own in
- * Terra, a "stack" pill over the Sage end and "On your own" by the Terra one. No values: the
- * curves are illustrations (src/core/placeholders.ts).
+ * One line through the stack's Clean score today and after each swap (board b01): straight steps
+ * in Sage over a soft fill, today's point open in white, each value over its point (today and the
+ * last in white, the rest muted) and each date under it. Every value is shown.
  */
-export function TwoLineChart({
-  withStack,
-  onYourOwn,
-  lo,
-  hi,
-  labels,
-  ownLabelDrop = 22,
-  accessibilityLabel,
-  testID,
-}: {
-  withStack: readonly number[];
-  onYourOwn: readonly number[];
-  /** The values at the bottom and the top of the plot. */
-  lo: number;
-  hi: number;
-  /** Under the left end, and under the right. */
-  labels: [string, string];
-  /** How far below the Terra end its label sits when that end is the lower one. */
-  ownLabelDrop?: number;
-  accessibilityLabel: string;
-  testID?: string;
-}) {
+export function PathChart({ points, labels, accessibilityLabel, testID }: { points: readonly number[]; labels: readonly string[]; accessibilityLabel: string; testID?: string }) {
   const width = useChartWidth();
   const h = 150;
-  const base = h - 30;
-  const xs = [14, 84, 160, 236, 304];
-  const y = (v: number) => round1(30 + ((hi - v) / (hi - lo)) * (base - 42));
-  const st = withStack.map((v, i) => [xs[i], y(v)] as const);
-  const own = onYourOwn.map((v, i) => [xs[i], y(v)] as const);
-  const dStack = smoothPath(st);
-  const area = `${dStack} L${xs[st.length - 1]} ${base} L${xs[0]} ${base} Z`;
-  const [ex, ey] = st[st.length - 1];
-  const [ox, oy] = own[own.length - 1];
-  const ownLabelY = oy > ey ? oy + ownLabelDrop : oy - 12;
-  const gid = `area-${testID ?? 'two'}`;
+  const [left, right, top, bottom] = [22, 296, 34, 116];
+  const lo = Math.min(...points) - 6;
+  const hi = Math.max(...points) + 5;
+  const last = points.length - 1;
+  const xs = points.map((_, i) => round1(left + ((right - left) * i) / Math.max(last, 1)));
+  const ys = points.map((v) => round1(bottom - ((bottom - top) * (v - lo)) / (hi - lo)));
+  const line = xs.map((x, i) => `${i === 0 ? 'M' : 'L'}${x} ${ys[i]}`).join(' ');
+  const area = `${line} L${xs[last]} ${bottom} L${xs[0]} ${bottom} Z`;
+  const gid = `area-${testID ?? 'path'}`;
 
   return (
     <Svg width={width} height={(width * h) / W} viewBox={`0 0 ${W} ${h}`} accessible accessibilityRole="image" accessibilityLabel={accessibilityLabel} testID={testID}>
@@ -84,29 +42,42 @@ export function TwoLineChart({
           <Stop offset="1" stopColor={colors.good} stopOpacity={0} />
         </LinearGradient>
       </Defs>
-      {[Math.round(base / 3), Math.round((base * 2) / 3)].map((gy) => (
-        <Path key={gy} d={`M0 ${gy} H${W}`} stroke={colors.surface2} strokeWidth={1.5} strokeDasharray="3 6" />
-      ))}
-      <Path d={`M0 ${base} H${W}`} stroke={colors.line} strokeWidth={1.5} />
+      <Path d={`M0 ${bottom} H${W}`} stroke={colors.line} strokeWidth={2} />
       <Path d={area} fill={`url(#${gid})`} />
-      <Path d={smoothPath(own)} fill="none" stroke={colors.bad} strokeWidth={3.5} strokeLinecap="round" />
-      <Path d={dStack} fill="none" stroke={colors.good} strokeWidth={4} strokeLinecap="round" />
-      <Circle cx={st[0][0]} cy={st[0][1]} r={6} fill={colors.surface} stroke={colors.text} strokeWidth={2.5} />
-      <Circle cx={ox} cy={oy} r={5} fill={colors.surface} stroke={colors.bad} strokeWidth={2.5} />
-      <Circle cx={ex} cy={ey} r={6.5} fill={colors.good} stroke={colors.surface} strokeWidth={3} />
-      <Rect x={ex - 66} y={ey - 32} width={58} height={22} rx={11} fill={colors.good} />
-      <SvgText x={ex - 37} y={ey - 17} textAnchor="middle" fontFamily={fonts.manrope800} fontSize={12} fill={colors.background}>
-        stack
-      </SvgText>
-      <SvgText x={ox - 8} y={ownLabelY} textAnchor="end" fontFamily={fonts.manrope800} fontSize={12} fill={OWN_LABEL}>
-        On your own
-      </SvgText>
-      <SvgText x={2} y={h - 4} fontFamily={fonts.manrope700} fontSize={12} fill={colors.muted}>
-        {labels[0]}
-      </SvgText>
-      <SvgText x={W - 2} y={h - 4} textAnchor="end" fontFamily={fonts.manrope700} fontSize={12} fill={colors.muted}>
-        {labels[1]}
-      </SvgText>
+      <Path d={line} fill="none" stroke={colors.good} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
+      {xs.map((x, i) =>
+        i === 0 ? (
+          <Circle key={i} cx={x} cy={ys[i]} r={7} fill={colors.surface} stroke={colors.text} strokeWidth={3} />
+        ) : (
+          <Circle key={i} cx={x} cy={ys[i]} r={i === last ? 6 : 4.5} fill={colors.good} stroke={colors.surface} strokeWidth={2} />
+        ),
+      )}
+      {xs.map((x, i) => (
+        <SvgText
+          key={`v${i}`}
+          x={x}
+          y={ys[i] - 14}
+          textAnchor="middle"
+          fontFamily={i === 0 || i === last ? fonts.manrope800 : fonts.manrope700}
+          fontSize={14}
+          fill={i === 0 || i === last ? colors.text : colors.muted}
+        >
+          {points[i]}
+        </SvgText>
+      ))}
+      {xs.map((x, i) => (
+        <SvgText
+          key={`d${i}`}
+          x={i === 0 ? x - 8 : i === last ? x + 8 : x}
+          y={h - 8}
+          textAnchor={i === 0 ? 'start' : i === last ? 'end' : 'middle'}
+          fontFamily={fonts.manrope600}
+          fontSize={13}
+          fill={colors.muted}
+        >
+          {labels[i]}
+        </SvgText>
+      ))}
     </Svg>
   );
 }

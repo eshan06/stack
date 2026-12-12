@@ -1,8 +1,9 @@
 /**
  * The notifications ask (approved M6 board 7, and M7 board 1), right after a free trial starts and
  * never before: notification permission is asked for the trial reminder and the monthly stack
- * check-in, both shown as they will look. "Remind me" shows the system prompt and turns both on;
- * "Not now" turns both off and goes straight to Home. The reminder can be changed in
+ * check-in, both shown as they will look. One neutral button, "Continue" (Apple's guideline
+ * 5.1.1(iv); approved App Store fixes board b07), opens the phone's own prompt: Allow turns both
+ * on, Don't Allow leaves both off, and Home follows either way. The reminder can be changed in
  * Subscription, the check-in in Profile.
  */
 import { useState } from 'react';
@@ -14,8 +15,8 @@ import { offsetAt, shortDate as dayDate, weekAt } from '../core/weeks';
 import { useAccess } from '../data/Access';
 import { localArrival } from '../data/checkin';
 import { useLog } from '../data/LogState';
-import { reminderPlan } from '../data/trialReminder';
-import { Frame, FooterLink, Heading } from '../features/onboarding/Frame';
+import { askPermission, reminderPlan } from '../data/trialReminder';
+import { Frame, Heading } from '../features/onboarding/Frame';
 import { NotificationPreview } from '../features/onboarding/NotificationPreview';
 import { PillButton } from '../ui/components';
 import { Icon } from '../ui/Icon';
@@ -34,10 +35,11 @@ export default function ReminderAsk() {
   const offset = offsetAt(now);
   const firstCheckin = nextCheckins(installWeek ?? weekAt(now, offset), now, localArrival, 1, offset)[0];
 
-  const answer = async (on: boolean) => {
+  const go = async () => {
     if (busy) return;
     setBusy(true);
-    // The reminder asks for notifications; the check-in then uses that answer, with no second prompt.
+    // The phone's prompt, once; both follow its answer, with no second prompt.
+    const on = (await askPermission().catch(() => 'denied' as const)) === 'granted';
     await setReminder(on);
     await setCheckin(on, 'ask');
     await nav.replace('/');
@@ -48,23 +50,21 @@ export default function ReminderAsk() {
       testID="reminder-ask"
       contentStyle={styles.content}
       footer={
-        <>
-          <PillButton label="Remind me" disabled={busy} onPress={() => void answer(true)} testID="remind-me" />
-          <FooterLink label="Not now" disabled={busy} onPress={() => void answer(false)} testID="not-now" />
-        </>
+        <PillButton label="Continue" disabled={busy} onPress={() => void go()} testID="reminder-continue" />
       }
     >
       <View style={styles.mascot}>
         <Mascot width={112} face="shades" pose="tilt" />
       </View>
+      {/* A no-break space ties "a month." together, so the last line never holds one word. */}
       <Heading
         center
         style={styles.heading}
         title="You're in."
         body={
           end
-            ? `Free until ${longDate(end)}. Want a heads-up the day before, and a check-in once a month?`
-            : 'Want a heads-up the day before your trial ends, and a check-in once a month?'
+            ? `Free until ${longDate(end)}. stack can send a heads-up the day before, and a check-in once a\u00A0month.`
+            : 'stack can send a heads-up the day before your trial ends, and a check-in once a\u00A0month.'
         }
       />
       {preview ? (

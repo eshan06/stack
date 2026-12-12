@@ -9,12 +9,15 @@
  *   GET /privacy      privacy policy, with what leaves the phone
  *   GET /terms        terms of use, with what a score is and the disclosures
  *   GET /methodology  how stack scores
+ *   GET /support      how to reach us and how to delete your data (the App Store's Support URL)
+ *
+ * The support address is src/core/legal.ts's SUPPORT_EMAIL, the same constant the app shows.
  */
-import { DISCLOSURES, PRIVACY, SCORES, TERMS, updatedLine, WHAT_LEAVES, type LegalDoc, type LegalRow } from '../../src/core/legal';
+import { DISCLOSURES, PRIVACY, SCORES, SUPPORT_EMAIL, TERMS, updatedLine, WHAT_LEAVES, type LegalDoc, type LegalRow } from '../../src/core/legal';
 import { buildMethodology, type Methodology } from '../../src/core/methodology';
 import type { Rules } from '../../src/core/rules';
 
-export const PAGE_PATHS = ['/privacy', '/terms', '/methodology'] as const;
+export const PAGE_PATHS = ['/privacy', '/terms', '/methodology', '/support'] as const;
 export type PagePath = (typeof PAGE_PATHS)[number];
 
 export function isPagePath(path: string): path is PagePath {
@@ -72,7 +75,7 @@ function shell(path: PagePath | '/', title: string, body: string): string {
 </head>
 <body>
 <main>
-<nav><span class="mark">stack</span>${nav('/privacy', 'Privacy')}${nav('/terms', 'Terms')}${nav('/methodology', 'How we score')}</nav>
+<nav><span class="mark">stack</span>${nav('/privacy', 'Privacy')}${nav('/terms', 'Terms')}${nav('/methodology', 'How we score')}${nav('/support', 'Support')}</nav>
 ${body}${path === '/' ? '' : '\n<footer>stack scores protein bars, powders and supplements.</footer>'}
 </main>
 </body>
@@ -86,7 +89,7 @@ function whatLeavesTable(): string {
     (r) =>
       `<tr><td>${escape(r.what)}</td><td>${escape(r.why)}</td><td data-label="To">${escape(r.to)}</td><td data-label="Kept">${escape(r.kept)}</td></tr>`,
   );
-  return [`<p>${escape(WHAT_LEAVES.lede)}</p>`, `<table>${head}<tbody>${rows.join('')}</tbody></table>`].join('\n');
+  return [`<p>${escape(WHAT_LEAVES.lede)}</p>`, `<table>${head}<tbody>${rows.join('')}</tbody></table>`, `<p>${escape(WHAT_LEAVES.note)}</p>`].join('\n');
 }
 
 function scoresSection(): string {
@@ -146,7 +149,29 @@ function methodologyBody(m: Methodology): string {
   return parts.join('\n');
 }
 
-/** The page's HTML; the rules decide what the method page says. */
+/** Support: the address to write to, and how to delete your data with or without writing. */
+function supportBody(): string {
+  const mail = `<a href="mailto:${escape(SUPPORT_EMAIL)}">${escape(SUPPORT_EMAIL)}</a>`;
+  return [
+    '<h1>Support</h1>',
+    `<p class="lede">Questions, a problem, or a privacy request: email ${mail}.</p>`,
+    '<p>stack is made by one independent developer, who reads every email.</p>',
+    '<h2>Delete your data</h2>',
+    '<p class="answer">You can do it all in the app, without writing to us.</p>',
+    '<ul>',
+    "<li><strong>Everything on your phone:</strong> Profile, Delete my data. It clears your stack, scan history, avoid list and settings from the phone. Deleting the app does the same.</li>",
+    '<li><strong>Your account and its backup:</strong> if you signed in, Profile, Account, Delete account. It deletes the account and its backup from our server for good, at once, and ends Sign in with Apple for stack.</li>',
+    '<li><strong>Before you subscribe:</strong> the same links are under the paywall: Your data, or Account if you signed in.</li>',
+    '</ul>',
+    `<p>Can't open the app, or want something else deleted? Email ${mail} and we will do it.</p>`,
+    '<h2>Your subscription</h2>',
+    '<p>Cancel in Settings, your name, Subscriptions, at least a day before it renews. Deleting your data or your account does not cancel it. Apple takes the payment and handles refunds.</p>',
+    '<h2>A wrong label or score</h2>',
+    '<p>Use Report a problem on the product in the app: it sends the barcode with your note, so we can fix it.</p>',
+    `<p>Read the ${link('/privacy', 'privacy policy')} and the ${link('/terms', 'terms of use')}.</p>`,
+  ].join('\n');
+}
+
 /** The app's name, as the home page and Google's sign-in consent show it. */
 export const HOME_TITLE = 'stack: clean gains';
 
@@ -171,5 +196,7 @@ export function renderPage(path: PagePath, rules: Rules): string {
     }
     case '/methodology':
       return shell(path, 'How stack scores', methodologyBody(buildMethodology(rules)));
+    case '/support':
+      return shell(path, 'Support', supportBody());
   }
 }
