@@ -1,18 +1,22 @@
 /**
  * Stack (approved boards 5a to 5c and 8b): the saved products' score, lowest Clean first, each
  * with its best swap. Swipe a row left, or tap Edit, to remove it; the toast says what that did
- * to the score and offers Undo. Share opens the share card.
+ * to the score and offers Undo. Share opens the share card. A product saved from its result, or a
+ * swap bought, lands here with its own toast and Undo (stackNotice.ts); undoing a save opens that
+ * product's result again.
  */
+import { useIsFocused } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { useTabBarBottom, useTabBarSpace } from '../../ui/TabBar';
 import { Toast, useToast } from '../../ui/Toast';
 import { colors, layout } from '../../ui/theme';
-import { averageOf } from '../../core/stack';
+import { averageOf, productKey } from '../../core/stack';
 import { useLog } from '../../data/LogState';
 import type { StackEntry } from '../../data/logView';
 import { useOpenProduct } from '../../features/stack/openProduct';
+import { useStackNotice, type StackNotice } from '../../features/stack/stackNotice';
 import { EmptyState, ListCard, NavFade, SectionHead, TabHeader, useHeaderTop } from '../../features/stack/parts';
 import { AddRow, StackRow, StackScoreCard } from '../../features/stack/StackParts';
 import { dateLine } from '../../features/stack/stackCopy';
@@ -61,6 +65,30 @@ export default function StackScreen() {
     },
     [log, showToast],
   );
+
+  // A change made elsewhere (a save from a result, a swap bought) says so here, with its Undo.
+  const onNotice = useCallback(
+    (n: StackNotice) => {
+      showToast({
+        title: n.title,
+        detail: n.detail,
+        icon: n.kind === 'swapped' ? 'swaps' : 'check',
+        color: colors.good,
+        action: {
+          label: 'Undo',
+          onPress: () => {
+            showToast(null);
+            void log.undoChanges(n.undo).then(() => {
+              const product = n.reopen ? log.products.get(productKey(n.reopen)) : undefined;
+              if (product) openProduct(product);
+            });
+          },
+        },
+      });
+    },
+    [log, openProduct, showToast],
+  );
+  useStackNotice(useIsFocused(), onNotice);
 
   const addProduct = () => nav.push('/pick');
   const empty = log.loaded && rows.length === 0;

@@ -6,8 +6,10 @@
  *   start at 100 and lose points per serving for added sugars, saturated fat and sodium by
  *   FDA's proposed package-front cut-offs. A label with no added-sugar line uses total sugars.
  * - Everyday foods, everything else, are scored per 100 g (100 mL for a drink) with the
- *   published Nutri-Score 2023 formula placed on 0 to 100 (nutriScore.ts). A record without
- *   calories, sugars, saturated fat or sodium per 100 g is not scored.
+ *   published Nutri-Score 2023 formula placed on 0 to 100 (nutriScore.ts). A record that lacks
+ *   sugars, saturated fat or sodium per 100 g is scored on the rest, the missing ones counting
+ *   for no points, and the result names them; one with no calories, or none of the three, is
+ *   not scored.
  * On both tracks certain dyes and additives, and the non-nutritive sweetener class, then take
  * their points off. The method and its sources are in docs/methodology.md.
  *
@@ -59,21 +61,28 @@ export type CleanFinding = {
 /** Protein foods are scored per serving; everyday foods per 100 g or 100 mL. */
 export type CleanTrack = 'protein' | 'everyday';
 
-/** The four values an everyday food cannot be scored without, per 100 g or 100 mL. */
+/** The four values an everyday food is scored on, per 100 g or 100 mL. */
 export type EverydayNeed = 'kcal' | 'sugarsG' | 'satFatG' | 'sodiumMg';
 export const EVERYDAY_NEEDS: readonly EverydayNeed[] = ['kcal', 'sugarsG', 'satFatG', 'sodiumMg'];
+/**
+ * The three of them a record can lack and still be scored, as long as it has calories and at
+ * least one of them: a missing one counts for no points, so the real score could only be lower.
+ */
+export type EverydayPart = Exclude<EverydayNeed, 'kcal'>;
+export const EVERYDAY_PARTS: readonly EverydayPart[] = ['sugarsG', 'satFatG', 'sodiumMg'];
 
 /** How an everyday food scored, per 100 g or 100 mL. */
 export type EverydayResult = {
   kind: FoodKind;
+  /** Null when the record lacks it: named in `missing`, and counted for no points. */
   per100: {
     kcal: number;
-    sugarsG: number;
-    satFatG: number;
+    sugarsG: number | null;
+    satFatG: number | null;
     /** Total fat, when on record: the formula reads it for fats, oils, nuts and seeds. */
     fatG: number | null;
-    sodiumMg: number;
-    saltG: number;
+    sodiumMg: number | null;
+    saltG: number | null;
     fiberG: number;
     proteinG: number;
     /** Fruit, vegetables and legumes, percent. */
@@ -82,8 +91,10 @@ export type EverydayResult = {
   points: NutriPoints;
   /** The formula's points on the 0 to 100 scale, before the ingredient rules. */
   base: number;
-  /** Low, medium or high, as the result names them. */
-  levels: { kcal: Level; sugarsG: Level; satFatG: Level; saltG: Level };
+  /** Low, medium or high, as the result names them; null for a value the record lacks. */
+  levels: { kcal: Level; sugarsG: Level | null; satFatG: Level | null; saltG: Level | null };
+  /** Sugars, saturated fat or sodium the record lacks, in that order: the real score could be lower. */
+  missing: EverydayPart[];
 };
 
 export type CleanResult = {
@@ -107,7 +118,7 @@ export type CleanResult = {
 
 export type CleanUnscorable =
   | { unscorable: 'no-label-data' }
-  /** An everyday food whose record lacks one of these per 100 g. */
+  /** An everyday food whose record lacks calories, or all of sugars, saturated fat and sodium, per 100 g: these. */
   | { unscorable: 'missing-data'; missing: EverydayNeed[] };
 
 /**
@@ -282,9 +293,11 @@ export function everydayLevels(
 ): EverydayResult['levels'] {
   const cut = isDrink(kind) ? rules.levels.beverage : rules.levels.food;
   const big = servingG !== null && servingG > cut.portion.above;
-  const level = (key: 'sugarsG' | 'satFatG' | 'saltG') => {
-    const base = cutoffLevel(per100[key], cut[key]);
-    return big && (per100[key] * servingG!) / 100 > cut.portion[key] ? 'high' : base;
+  const level = (key: 'sugarsG' | 'satFatG' | 'saltG'): Level | null => {
+    const value = per100[key];
+    if (value === null) return null;
+    const base = cutoffLevel(value, cut[key]);
+    return big && (value * servingG!) / 100 > cut.portion[key] ? 'high' : base;
   };
   return {
     kcal: cutoffLevel(energyPoints(per100.kcal, kind, rules.nutriScore), rules.levels.energyPoints),
@@ -297,9 +310,12 @@ export function everydayLevels(
 /**
  * The values an everyday food is scored on, per 100 g or 100 mL. A record with no fat has no
  * saturated fat, and one with no carbohydrate no sugars; fiber, protein and fruit default to
- * none, which can only lower the score.
+ * none, which can only lower the score. Sugars, saturated fat and sodium can be missing (null,
+ * and listed) as long as calories and one of the three are there; otherwise it is not scored.
  */
-function everydayValues(input: CleanInput): { values: Omit<EverydayResult['per100'], 'saltG' | 'fvlPct'> } | { missing: EverydayNeed[] } {
+function everydayValues(
+  input: CleanInput,
+): { values: Omit<EverydayResult['per100'], 'saltG' | 'fvlPct'> & { kcal: number }; missing: EverydayPart[] } | { unscorable: EverydayNeed[] } {
   const p = input.per100g ?? null;
   const values = {
     kcal: p?.kcal ?? null,
@@ -307,20 +323,21 @@ function everydayValues(input: CleanInput): { values: Omit<EverydayResult['per10
     satFatG: p?.satFatG ?? (p?.fatG === 0 ? 0 : null),
     sodiumMg: p?.sodiumMg ?? null,
   };
-  const missing = EVERYDAY_NEEDS.filter((k) => values[k] === null);
-  if (missing.length > 0) return { missing };
+  const missing = EVERYDAY_PARTS.filter((k) => values[k] === null);
+  if (values.kcal === null || missing.length === EVERYDAY_PARTS.length) return { unscorable: EVERYDAY_NEEDS.filter((k) => values[k] === null) };
   const serving = input.servingG ?? null;
   const proteinFromServing = serving !== null && serving > 0 && input.proteinG !== undefined ? (input.proteinG * 100) / serving : 0;
   return {
     values: {
-      kcal: values.kcal!,
-      sugarsG: values.sugarsG!,
-      satFatG: values.satFatG!,
-      sodiumMg: values.sodiumMg!,
+      kcal: values.kcal,
+      sugarsG: values.sugarsG,
+      satFatG: values.satFatG,
+      sodiumMg: values.sodiumMg,
       fatG: p?.fatG ?? null,
       fiberG: p?.fiberG ?? 0,
       proteinG: p?.proteinG ?? proteinFromServing,
     },
+    missing,
   };
 }
 
@@ -345,8 +362,8 @@ function result(
 
 function computeEveryday(input: CleanInput, rules: CleanRules, avoid: AvoidList): CleanResult | CleanUnscorable {
   const got = everydayValues(input);
-  if ('missing' in got) return { unscorable: 'missing-data', missing: got.missing };
-  const { values } = got;
+  if ('unscorable' in got) return { unscorable: 'missing-data', missing: got.unscorable };
+  const { values, missing } = got;
   const kind: FoodKind = input.kind ?? 'food';
   const e = rules.everyday;
 
@@ -361,7 +378,7 @@ function computeEveryday(input: CleanInput, rules: CleanRules, avoid: AvoidList)
     satFatG: values.satFatG,
     fatG: values.fatG,
     sodiumMg: values.sodiumMg,
-    saltG: saltFromSodium(values.sodiumMg),
+    saltG: values.sodiumMg === null ? null : saltFromSodium(values.sodiumMg),
     fiberG: values.fiberG,
     proteinG: values.proteinG,
     fvlPct,
@@ -372,6 +389,7 @@ function computeEveryday(input: CleanInput, rules: CleanRules, avoid: AvoidList)
     points,
     base: scoreFromPoints(points.total, kind, e.toScore),
     levels: everydayLevels(per100, kind, input.servingG ?? null, e),
+    missing,
   };
   return result(rules, input, 'everyday', everyday, findings, []);
 }
@@ -380,7 +398,8 @@ function computeEveryday(input: CleanInput, rules: CleanRules, avoid: AvoidList)
  * Scores a product. On the protein track nutrient amounts are per serving as the label prints
  * them: a missing amount takes nothing off and is listed in `gaps`, and a product with no
  * ingredient list and none of the nutrients cannot be scored. On the everyday track a product
- * missing calories, sugars, saturated fat or sodium per 100 g cannot be scored.
+ * missing calories per 100 g, or all of sugars, saturated fat and sodium, cannot be scored; one
+ * missing some of those three is scored without them (`everyday.missing`).
  */
 export function computeClean(input: CleanInput, rules: CleanRules, avoid: AvoidList = EMPTY_AVOID_LIST): CleanResult | CleanUnscorable {
   if (cleanTrack(input, rules) === 'everyday') return computeEveryday(input, rules, avoid);
@@ -402,6 +421,14 @@ export function deductions(result: CleanResult): CleanFinding[] {
   return result.findings
     .filter((f) => f.status === 'deducts' && f.yourPoints > 0)
     .sort((a, b) => b.yourPoints - a.yourPoints);
+}
+
+/**
+ * True for an everyday food scored without some of its sugars, saturated fat or sodium. Its score
+ * can only be better than its label would make it, so it is never offered as a swap.
+ */
+export function isPartlyLabeled(result: CleanResult): boolean {
+  return (result.everyday?.missing.length ?? 0) > 0;
 }
 
 /** True when your avoid list changes this product's score. */

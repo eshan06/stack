@@ -7,8 +7,8 @@
  *   products      the last label or product seen for each barcode, as shown
  *   rules_seen    each rules version this phone has used, and when it first did
  *   events        app events worth keeping, such as a label photo read or shared
- *   swaps         each swap made: a store button tapped for a pick, from one barcode to another;
- *                 one row per pair a day, since we cannot see purchases, only the intent
+ *   swaps         each swap made: a pick the person said they bought ("Did you buy it?" Yes,
+ *                 after its store button), from one barcode to another; one row per pair a day
  *   stack_events  each product added to or removed from the saved stack, so the stack on any
  *                 past day, and so the stack score's history, can be rebuilt
  *   meta          the format version
@@ -96,6 +96,9 @@ export const MIGRATIONS: readonly string[] = [
      utc_offset INTEGER NOT NULL
    );
    CREATE INDEX IF NOT EXISTS stack_events_by_product ON stack_events (code, mode, at);`,
+  // Format 4: a swap made is a purchase the person confirmed, no longer a store button tapped.
+  // Every row before this was a tap that nobody confirmed, so none of them is counted any more.
+  `DELETE FROM swaps;`,
 ];
 
 export const FORMAT_VERSION = MIGRATIONS.length;
@@ -151,6 +154,12 @@ export type ProductEntry = {
 };
 
 export type SwapMade = { from: string | null; to: string; at: number };
+
+/**
+ * What "Did you buy it?" Yes wrote: the swap-made row (null when the pair was already made today),
+ * the stack events, and whether the pick took the other product's place in the stack.
+ */
+export type SwapChanges = { swap: number | null; stackEvents: number[]; replaced: boolean };
 
 /** The phone's local calendar date, YYYY-MM-DD. */
 export function localDay(ms: number): string {
@@ -286,8 +295,8 @@ export function makeScanLog(db: LogDb, nowOrOptions: (() => number) | LogOptions
       inTurn(() => db.run('INSERT INTO events (name, at, data_json) VALUES (?, ?, ?)', name, now(), data ? JSON.stringify(data) : null)),
 
     /**
-     * A swap made: a store button tapped for a pick. One row per pair a day; `from` is null for
-     * a label read from photos without a barcode. Resolves true when a row was written.
+     * A swap made: a pick the person bought. One row per pair a day; `from` is null for a label
+     * read from photos without a barcode. Resolves true when a row was written.
      */
     swapMade: (from: string | null, to: string): Promise<boolean> =>
       writing(async () => {
@@ -336,6 +345,69 @@ export function makeScanLog(db: LogDb, nowOrOptions: (() => number) | LogOptions
 
     /** Undo: the event is deleted, so the history reads as if it never happened. */
     undoStackEvent: (id: number): Promise<void> => writing(() => db.run('DELETE FROM stack_events WHERE id = ?', id)),
+
+    /**
+     * "Did you buy it?" Yes: the swap made, and, when the product swapped away from is in the
+     * stack, the pick in its place there (a remove and an add, as any save and remove), all at
+     * once. The pick's label is stored when the log has none for it, so the stack and the week
+     * can score it; no scan is logged. Resolves what Undo hands back to `undoChanges`.
+     */
+    confirmSwap: (from: ProductRef | null, pick: ProductEntry): Promise<SwapChanges> =>
+      writing(async () => {
+        const at = now();
+        const day = localDay(at);
+        const offset = offsetOf(at);
+        const changes: SwapChanges = { swap: null, stackEvents: [], replaced: false };
+        const lastId = async () => Number((await db.all<{ id: number }>('SELECT last_insert_rowid() AS id'))[0].id);
+        const isIn = async (ref: ProductRef) => {
+          const last = await db.all<{ action: string }>(
+            'SELECT action FROM stack_events WHERE code = ? AND mode = ? ORDER BY at DESC, id DESC LIMIT 1',
+            ref.code,
+            ref.mode,
+          );
+          return last.length > 0 && last[0].action === 'add';
+        };
+        const stackEvent = async (ref: ProductRef, action: StackAction) => {
+          await db.run('INSERT INTO stack_events (code, mode, action, at, utc_offset) VALUES (?, ?, ?, ?, ?)', ref.code, ref.mode, action, at, offset);
+          changes.stackEvents.push(await lastId());
+        };
+        await inTransaction(async () => {
+          await db.run(
+            `INSERT INTO products (code, mode, name, brand, source, data_json, saved_at, source_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+             ON CONFLICT (code, mode) DO NOTHING`,
+            pick.code,
+            pick.mode,
+            pick.name,
+            pick.brand,
+            pick.source,
+            JSON.stringify(pick.data),
+            at,
+            pick.sourceInfo === undefined ? null : JSON.stringify(pick.sourceInfo),
+          );
+          const fromCode = from?.code ?? null;
+          const seen = await db.all<{ n: number }>('SELECT COUNT(*) AS n FROM swaps WHERE from_code IS ? AND to_code = ? AND day = ?', fromCode, pick.code, day);
+          if (seen[0].n === 0) {
+            await db.run('INSERT INTO swaps (from_code, to_code, at, day, utc_offset) VALUES (?, ?, ?, ?, ?)', fromCode, pick.code, at, day, offset);
+            changes.swap = await lastId();
+          }
+          if (from && (await isIn(from))) {
+            await stackEvent(from, 'remove');
+            const to = { code: pick.code, mode: pick.mode };
+            if (!(await isIn(to))) await stackEvent(to, 'add');
+            changes.replaced = true;
+          }
+        });
+        return changes;
+      }),
+
+    /** Undo of several changes at once: the stack events and the swap made are deleted. */
+    undoChanges: (changes: Pick<SwapChanges, 'swap' | 'stackEvents'>): Promise<void> =>
+      writing(() =>
+        inTransaction(async () => {
+          for (const id of changes.stackEvents) await db.run('DELETE FROM stack_events WHERE id = ?', id);
+          if (changes.swap !== null) await db.run('DELETE FROM swaps WHERE id = ?', changes.swap);
+        }),
+      ),
 
     history: (): Promise<LogHistory> =>
       inTurn(async () => {
@@ -477,6 +549,7 @@ export function makeScanLog(db: LogDb, nowOrOptions: (() => number) | LogOptions
         at: Number(r.at),
         day: String(r.day),
         offset: offsetFor(r.utc_offset, Number(r.at)),
+        confirmed: true as const,
       })),
       stackEvents: stack.map((r) => ({
         code: String(r.code),

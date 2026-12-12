@@ -18,14 +18,18 @@ const KJ_PER_G_SAT_FAT = 37;
 /** Salt is sodium times 2.5. */
 const SALT_PER_SODIUM = 2.5;
 
-/** Per 100 g or 100 mL, with nothing missing, plus what the ingredient list says. */
+/**
+ * Per 100 g or 100 mL, plus what the ingredient list says. Sugars, saturated fat and sodium can be
+ * missing from a record (null): a missing one scores no points, so the total can only come out
+ * better than the label would make it (clean.ts says so on the result).
+ */
 export type NutriInput = {
   kcal: number;
-  sugarsG: number;
-  satFatG: number;
+  sugarsG: number | null;
+  satFatG: number | null;
   /** Total fat; needed only for fats, oils, nuts and seeds. */
   fatG: number | null;
-  sodiumMg: number;
+  sodiumMg: number | null;
   fiberG: number;
   proteinG: number;
   /** Fruit, vegetables and legumes, percent of the product. */
@@ -91,14 +95,15 @@ export function nutriScorePoints(x: NutriInput, kind: FoodKind, t: EverydayRules
   let energy: number;
   let satFat: number;
   if (kind === 'fat') {
-    energy = stepPoints(x.satFatG * KJ_PER_G_SAT_FAT, t.energyFromSatFatKj);
-    satFat = x.fatG !== null && x.fatG > 0 ? reachedPoints((100 * x.satFatG) / x.fatG, t.satFatSharePct) : 0;
+    // The formula counts a fat's energy from its saturated fat, so both go when that is missing.
+    energy = x.satFatG === null ? 0 : stepPoints(x.satFatG * KJ_PER_G_SAT_FAT, t.energyFromSatFatKj);
+    satFat = x.satFatG !== null && x.fatG !== null && x.fatG > 0 ? reachedPoints((100 * x.satFatG) / x.fatG, t.satFatSharePct) : 0;
   } else {
     energy = stepPoints(x.kcal * KJ_PER_KCAL, t.energyKj[table]);
-    satFat = stepPoints(x.satFatG, t.satFatG);
+    satFat = x.satFatG === null ? 0 : stepPoints(x.satFatG, t.satFatG);
   }
-  const sugars = stepPoints(x.sugarsG, t.sugarsG[table]);
-  const salt = stepPoints(saltFromSodium(x.sodiumMg), t.saltG);
+  const sugars = x.sugarsG === null ? 0 : stepPoints(x.sugarsG, t.sugarsG[table]);
+  const salt = x.sodiumMg === null ? 0 : stepPoints(saltFromSodium(x.sodiumMg), t.saltG);
   const sweeteners = drink && x.sweeteners ? t.sweetenerPoints : 0;
   const negative = energy + satFat + sugars + salt + sweeteners;
 

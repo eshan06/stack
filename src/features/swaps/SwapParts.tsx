@@ -3,11 +3,12 @@
  * (data/stack-m4-swaps/design: 1a, 2a, 2c, 3, 4a, 4b, 5 and 6).
  */
 import type { ReactNode } from 'react';
-import { Linking, Pressable, StyleSheet, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { dropRows, type Swaps } from '../../core/swaps';
-import { scanLog } from '../../data/scanLogStore';
+import { buyOf, openStore } from './buyCheck';
+import type { SwapsView } from './useSwaps';
 import { Card, IconButton, TintIcon } from '../../ui/components';
 import { keepTogether } from '../../ui/copy';
 import { Icon, type IconName } from '../../ui/Icon';
@@ -69,13 +70,12 @@ export function useBarBottom(): number {
 }
 
 /**
- * Makes a swap: writes one "swap made" event (one per pair per day), then opens the link in
- * the browser. We can't see purchases, so the event records the intent.
+ * A pick's store button, or a no-price pick's web search: opens the link in the browser and
+ * records nothing. We can't see purchases, so back in the app "Did you buy it?" asks, and only a
+ * Yes makes the swap (buyCheck.ts).
  */
-export async function makeSwap(from: string | null, to: string, url: string): Promise<void> {
-  const log = await scanLog();
-  await log?.swapMade(from, to).catch(() => false);
-  await Linking.openURL(url);
+export function goToStore(view: Pick<SwapsView, 'swaps' | 'fromCode' | 'yourName'>, pick: ShownPick, url: string): void {
+  void openStore(buyOf(view.swaps, { code: view.fromCode, name: view.yourName }, pick, Date.now()), url);
 }
 
 function Side({

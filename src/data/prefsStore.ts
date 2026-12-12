@@ -36,7 +36,7 @@ export async function saveRecent(list: RecentLookup[]): Promise<void> {
 
 /** "Delete my data": the avoid list, its settings and recent lookups. */
 export async function deleteMyData(): Promise<void> {
-  await remove(KEYS.avoidList, KEYS.recent);
+  await remove(KEYS.avoidList, KEYS.recent, KEYS.buy);
 }
 
 /** Turns one avoid-list rule on or off: opt-in rules are picked, switchable rules switched off. */

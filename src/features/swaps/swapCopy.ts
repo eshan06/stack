@@ -291,3 +291,17 @@ export function doCount(count: number): string {
 export function buyButton(paid: boolean, storeName?: string): { label: string; showPaidLabel: boolean } {
   return { label: storeName ? `Buy at ${storeName}` : 'Buy', showPaidLabel: paid };
 }
+
+/**
+ * "Did you buy it?" after a swap's store opened: the question, what Yes does, and what the sheet
+ * says once Yes counted a swap for a product that is not in the stack.
+ */
+export function boughtCopy(pickName: string, yourName: string, inStack: boolean): { title: string; body: string; counted: string } {
+  return {
+    title: `Did you buy ${pickName}?`,
+    body: inStack
+      ? `Yes swaps it into your stack in place of ${yourName}, so your stack score and this week move together.`
+      : `Yes counts it this week in place of ${yourName}.`,
+    counted: `This week counts ${pickName} in place of ${yourName}.`,
+  };
+}

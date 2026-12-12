@@ -216,7 +216,7 @@ export function buildMethodology(rules: Rules): Methodology {
         },
         {
           title: 'This week',
-          body: 'The average Clean score of every product you scanned this week, Sunday to Saturday, each counted once. A product you swapped away from that week counts as the swap.',
+          body: 'The average Clean score of every product you scanned this week, Sunday to Saturday, each counted once. A product you swapped away from that week counts as the swap, once you say you bought it. Your stack score is what you keep, so it can differ: a swap moves it when the product you swapped away from was in your stack.',
         },
         {
           title: 'The chart',

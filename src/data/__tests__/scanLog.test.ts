@@ -66,12 +66,24 @@ describe('format and migrations', () => {
     db.raw.exec("INSERT INTO meta (key, value) VALUES ('format', '2')");
     db.raw.exec("INSERT INTO scans (code, mode, scanned_at, source, clean, gains, rules_version) VALUES ('748927055726', 'food', 5000, 'usda', 37, 71, '1.2.0')");
     db.raw.exec("INSERT INTO swaps (from_code, to_code, at, day) VALUES ('748927055726', '753656709222', 6000, '1970-01-01')");
-    expect(await migrate(db)).toEqual({ from: 2, to: 3 });
+    expect(await migrate(db)).toEqual({ from: 2, to: FORMAT_VERSION });
     const log = makeScanLog(db, { now: () => 7000, offsetOf: () => -300 });
     const history = await log.history();
     expect(history.scans).toEqual([expect.objectContaining({ code: '748927055726', at: 5000, offset: -300 })]);
-    expect(history.swaps).toEqual([{ from: '748927055726', to: '753656709222', at: 6000, offset: -300 }]);
+    // A store button tapped, never confirmed: format 4 drops it.
+    expect(history.swaps).toEqual([]);
     expect(history.stackEvents).toEqual([]);
+  });
+
+  it('drops the swaps a format 3 log recorded for store buttons tapped, which nobody confirmed, and keeps the rest', async () => {
+    const db = nodeDb();
+    for (const step of MIGRATIONS.slice(0, 3)) db.raw.exec(step);
+    db.raw.exec("INSERT INTO meta (key, value) VALUES ('format', '3')");
+    db.raw.exec("INSERT INTO scans (code, mode, scanned_at, source, clean, gains, rules_version, utc_offset) VALUES ('748927055726', 'food', 5000, 'usda', 37, 71, '1.3.0', 0)");
+    db.raw.exec("INSERT INTO swaps (from_code, to_code, at, day, utc_offset) VALUES ('748927055726', '753656709222', 6000, '1970-01-01', 0)");
+    db.raw.exec("INSERT INTO stack_events (code, mode, action, at, utc_offset) VALUES ('748927055726', 'food', 'add', 5500, 0)");
+    expect(await migrate(db)).toEqual({ from: 3, to: 4 });
+    expect(await makeScanLog(db).count()).toMatchObject({ scans: 1, swaps: 0, stack_events: 1 });
   });
 
   it('leaves a log from a newer app alone', async () => {
@@ -203,6 +215,70 @@ describe('swaps made', () => {
   it('uses the local calendar date', () => {
     expect(localDay(new Date(2026, 0, 5, 23, 59).getTime())).toBe('2026-01-05');
     expect(localDay(new Date(2026, 0, 6, 0, 1).getTime())).toBe('2026-01-06');
+  });
+});
+
+describe('a swap bought ("Did you buy it?" Yes)', () => {
+  const noon = new Date(2026, 11, 12, 12).getTime();
+  const YOURS = { code: '748927055726', mode: 'food' as const };
+  const PICK = { code: '753656709222', mode: 'food' as const, name: 'Pure Protein Chocolate Deluxe', brand: 'Pure Protein', source: 'usda', data: { proteinG: 21 } };
+  const setup = async () => {
+    const db = nodeDb();
+    await migrate(db);
+    let t = noon;
+    const log = makeScanLog(db, { now: () => t, offsetOf: () => -300 });
+    return { db, log, later: () => (t += 60_000) };
+  };
+  const stackCodes = async (log: ReturnType<typeof makeScanLog>) => (await log.history()).stackEvents.map((e) => `${e.action} ${e.code}`);
+
+  it('puts the pick in the stack in place of the product swapped away from, with the swap made', async () => {
+    const { log, later } = await setup();
+    await log.stackChange(YOURS, 'add');
+    later();
+    const changes = await log.confirmSwap(YOURS, PICK);
+    expect(changes).toEqual({ swap: expect.any(Number), stackEvents: [expect.any(Number), expect.any(Number)], replaced: true });
+    expect(await stackCodes(log)).toEqual(['add 748927055726', 'remove 748927055726', 'add 753656709222']);
+    const history = await log.history();
+    expect(history.swaps).toEqual([{ from: YOURS.code, to: PICK.code, at: noon + 60_000, offset: -300 }]);
+    // The pick's label is kept, so the stack and the week can score it; no scan is logged.
+    expect(history.products.map((p) => p.code)).toEqual([PICK.code]);
+    expect(history.scans).toEqual([]);
+  });
+
+  it('takes all of it back with Undo', async () => {
+    const { log } = await setup();
+    await log.stackChange(YOURS, 'add');
+    await log.undoChanges(await log.confirmSwap(YOURS, PICK));
+    expect(await stackCodes(log)).toEqual(['add 748927055726']);
+    expect((await log.history()).swaps).toEqual([]);
+  });
+
+  it('only records the swap made for a product that was scanned but not saved', async () => {
+    const { log } = await setup();
+    const changes = await log.confirmSwap(YOURS, PICK);
+    expect(changes).toEqual({ swap: expect.any(Number), stackEvents: [], replaced: false });
+    expect(await stackCodes(log)).toEqual([]);
+    expect((await log.history()).swaps).toHaveLength(1);
+  });
+
+  it('keeps a pick already in the stack there once, and a label already stored as it is', async () => {
+    const { log, db } = await setup();
+    await log.logScan(
+      { code: PICK.code, mode: 'food', source: 'usda', clean: 90, gains: 98, safety: null, rulesVersion: '1.4.0' },
+      { ...PICK, data: { proteinG: 20, scanned: true } },
+    );
+    await log.stackChange(YOURS, 'add');
+    await log.stackChange(PICK, 'add');
+    const changes = await log.confirmSwap(YOURS, PICK);
+    expect(changes.stackEvents).toHaveLength(1);
+    expect(await stackCodes(log)).toEqual(['add 748927055726', 'add 753656709222', 'remove 748927055726']);
+    expect(await db.all('SELECT data_json FROM products')).toEqual([{ data_json: JSON.stringify({ proteinG: 20, scanned: true }) }]);
+  });
+
+  it('records a pair once a day, and has nothing to undo for the swap made the second time', async () => {
+    const { log } = await setup();
+    await log.confirmSwap(YOURS, PICK);
+    expect(await log.confirmSwap(YOURS, PICK)).toEqual({ swap: null, stackEvents: [], replaced: false });
   });
 });
 

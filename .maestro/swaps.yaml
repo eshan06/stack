@@ -1,11 +1,13 @@
-# Opens a low-scoring bar, its swaps and one priced swap's detail, taps the store button and
-# checks that the scan log holds one "swap made" event. Then does the same with a pick that has
-# no price yet: See all, its detail and "Search for it" make the second swap.
+# Opens a low-scoring bar, its swaps and one priced swap's detail, and taps the store button: the
+# store alone records nothing. Back in the app, "Did you buy it?" asks once; Not yet records
+# nothing. Saved to the stack, the same pick's store and Yes swap the pick into the stack and
+# record one "swap made". Then a pick with no price yet: See all, its detail, "Search for it" and
+# Yes record the second swap, for a product that is no longer in the stack.
 # Store links are plain until an affiliate program approves the app, so no "Paid link" shows.
 # Needs the API running (cd worker && npm run dev) with the no-price candidates loaded
 # (npm run candidates:load:local) and a network connection behind it.
 appId: app.stackscan.stack
-name: Making a swap writes a swap-made event
+name: A swap made is a purchase the person confirms
 ---
 - launchApp:
     clearState: true
@@ -66,13 +68,28 @@ name: Making a swap writes a swap-made event
       READY: "/swaps/.*"
 - tapOn:
     id: store-button
-# The event is written before the browser opens, so wait for the browser to cover the app.
+# Wait for the browser to cover the app, then come back to it.
 - extendedWaitUntil:
     notVisible:
       id: store-button
     timeout: 10000
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: bought-sheet
+    timeout: 10000
+- assertVisible: "Did you buy .*\\?"
+# The product was only scanned, so Yes would count the pick this week.
+- assertVisible: "Yes counts it this week in place of .*"
+- tapOn:
+    id: bought-not-yet
+- extendedWaitUntil:
+    visible:
+      id: swap-detail
+    timeout: 5000
 
-# Back in the app, the scan log has the swap. A fresh launch opens Home, which has Profile.
+# Not yet, and the store before it, recorded no swap.
 - launchApp
 - extendedWaitUntil:
     visible:
@@ -83,6 +100,9 @@ name: Making a swap writes a swap-made event
     file: subflows/ready.yaml
     env:
       READY: "/"
+# The question was asked once: it does not come back.
+- assertNotVisible:
+    id: bought-sheet
 - tapOn:
     id: open-profile
 - extendedWaitUntil:
@@ -96,7 +116,123 @@ name: Making a swap writes a swap-made event
 - extendedWaitUntil:
     visible:
       id: scan-log-probe
-      text: "scan log .* 1 swaps .*"
+      text: "scan log .* 0 swaps 0 stack"
+    timeout: 5000
+
+# Saved to the stack, the same pick's store and Yes put the pick in its place.
+- tapOn:
+    id: back
+- openLink: stack://lookup/0748927055726
+- tapOn:
+    text: "Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: add-to-stack
+    timeout: 20000
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/result/.*"
+- tapOn:
+    id: add-to-stack
+- extendedWaitUntil:
+    visible: "Saved to your stack"
+    timeout: 5000
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/stack"
+- openLink: stack://lookup/0748927055726
+- tapOn:
+    text: "Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: find-swap
+    timeout: 20000
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/result/.*"
+- tapOn:
+    id: find-swap
+- extendedWaitUntil:
+    visible:
+      id: swaps
+    timeout: 20000
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/swaps/.*"
+- tapOn:
+    id: "pick-.*"
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: swap-detail
+    timeout: 10000
+- assertVisible: "Price as of .*"
+- assertVisible: "Opens .* in your browser."
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/swaps/.*"
+- tapOn:
+    id: store-button
+# Wait for the browser to cover the app, then come back to it.
+- extendedWaitUntil:
+    notVisible:
+      id: store-button
+    timeout: 10000
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: bought-sheet
+    timeout: 10000
+- assertVisible: "Did you buy .*\\?"
+- assertVisible: "Yes swaps it into your stack in place of .*"
+- tapOn:
+    id: bought-yes
+- extendedWaitUntil:
+    visible:
+      id: stack
+    timeout: 8000
+- extendedWaitUntil:
+    visible: "Swapped in your stack"
+    timeout: 5000
+- assertVisible: ".*\\. Stack score 37 → \\d+"
+- assertNotVisible: "ON Deliciously Whipped.*"
+
+# One swap made; the stack has the save, then the remove and the add of the swap.
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: home
+    timeout: 20000
+# Coming back cold plays the launch intro over Home: tap once it has gone.
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/"
+# The question was asked once: it does not come back.
+- assertNotVisible:
+    id: bought-sheet
+- tapOn:
+    id: open-profile
+- extendedWaitUntil:
+    visible:
+      id: profile
+    timeout: 10000
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/profile"
+- extendedWaitUntil:
+    visible:
+      id: scan-log-probe
+      text: "scan log .* 1 swaps 3 stack"
     timeout: 5000
 
 # A pick with no price yet: from See all, its detail, then "Search for it".
@@ -120,6 +256,10 @@ name: Making a swap writes a swap-made event
     visible:
       id: swaps
     timeout: 20000
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/swaps/.*"
 - scrollUntilVisible:
     element:
       id: see-all
@@ -155,11 +295,29 @@ name: Making a swap writes a swap-made event
       READY: "/swaps/.*"
 - tapOn:
     id: search-button
-# The event is written before the browser opens, so wait for the browser to cover the app.
 - extendedWaitUntil:
     notVisible:
       id: search-button
     timeout: 10000
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: bought-sheet
+    timeout: 10000
+# The product swapped away from is no longer in the stack, so Yes only counts the swap.
+- tapOn:
+    id: bought-yes
+- extendedWaitUntil:
+    visible: "Swap counted."
+    timeout: 5000
+- assertVisible: "This week counts .* in place of .*"
+- tapOn:
+    id: bought-done
+- extendedWaitUntil:
+    visible:
+      id: search-button
+    timeout: 5000
 
 - launchApp
 - extendedWaitUntil:
@@ -171,6 +329,9 @@ name: Making a swap writes a swap-made event
     file: subflows/ready.yaml
     env:
       READY: "/"
+# The question was asked once: it does not come back.
+- assertNotVisible:
+    id: bought-sheet
 - tapOn:
     id: open-profile
 - extendedWaitUntil:
@@ -184,5 +345,5 @@ name: Making a swap writes a swap-made event
 - extendedWaitUntil:
     visible:
       id: scan-log-probe
-      text: "scan log .* 2 swaps .*"
+      text: "scan log .* 2 swaps 3 stack"
     timeout: 5000

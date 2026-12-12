@@ -58,7 +58,7 @@ describe('reading a backup from the API', () => {
           scans: [scan('1', 10)],
           products: [product('1', 10)],
           rulesSeen: [{ version: '1.2.0', at: 5 }],
-          swaps: [{ from: '1', to: '2', at: 20, day: '2026-12-09', offset: -300 }],
+          swaps: [{ from: '1', to: '2', at: 20, day: '2026-12-09', offset: -300, confirmed: true }],
           stackEvents: [{ code: '1', mode: 'food', action: 'add', at: 15, offset: -300 }],
           events: [{ name: 'label-read', at: 12, data: { code: '1' } }],
         },
@@ -88,6 +88,13 @@ describe('reading a backup from the API', () => {
     expect(parsed?.log.stackEvents).toEqual([]);
     expect(parsed?.settings.avoid).toEqual({ picked: ['a'], switchedOff: [] });
     expect(parsed?.settings.answers).toEqual({ kinds: ['bar'], goals: [], workouts: null, weekly: null, blockers: ['price'] });
+  });
+
+  it('leaves out the swaps an app before "Did you buy it?" wrote for every store button tapped', () => {
+    const tapped = { from: '1', to: '2', at: 20, day: '2026-12-09', offset: 0 };
+    const bought = { from: '1', to: '3', at: 30, day: '2026-12-09', offset: 0, confirmed: true };
+    const parsed = parseBackup({ format: 1, log: { swaps: [tapped, { ...tapped, confirmed: 'yes' }, bought] }, settings: {} });
+    expect(parsed?.log.swaps).toEqual([bought]);
   });
 
   it('reads a backup made before labels a week was asked as that one answer unanswered', () => {
@@ -125,14 +132,14 @@ describe('merging two copies', () => {
       backup({
         products: [product('1', 10, 'Old name')],
         rulesSeen: [{ version: '1.2.0', at: 50 }],
-        swaps: [{ from: '1', to: '2', at: 40, day: '2026-12-09', offset: 0 }],
+        swaps: [{ from: '1', to: '2', at: 40, day: '2026-12-09', offset: 0, confirmed: true }],
       }),
       backup({
         products: [product('1', 30, 'New name')],
         rulesSeen: [{ version: '1.2.0', at: 20 }],
         swaps: [
-          { from: '1', to: '2', at: 30, day: '2026-12-09', offset: 0 },
-          { from: '1', to: '2', at: 90, day: '2026-12-10', offset: 0 },
+          { from: '1', to: '2', at: 30, day: '2026-12-09', offset: 0, confirmed: true },
+          { from: '1', to: '2', at: 90, day: '2026-12-10', offset: 0, confirmed: true },
         ],
       }),
     );

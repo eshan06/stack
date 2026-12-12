@@ -24,6 +24,8 @@ export const KEYS = {
   telemetry: 'stack.telemetry.v1',
   /** The signed-in account and its backup's revision; absent when signed out (src/data/account/accountStore.ts). */
   account: 'stack.account.v1',
+  /** A swap pick whose store opened, until "Did you buy it?" is asked (src/features/swaps/buyCheck.ts). */
+  buy: 'stack.buy.v1',
 } as const;
 
 export async function readJson<T>(key: string): Promise<T | null> {

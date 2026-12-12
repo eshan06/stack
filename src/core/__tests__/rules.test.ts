@@ -10,9 +10,9 @@ describe('rules/rules.json', () => {
     expect(parsed.ok ? [] : parsed.errors).toEqual([]);
   });
 
-  it('is version 1.3, method v1.3', () => {
-    expect(RULES.version).toMatch(/^1\.3\.\d+$/);
-    expect(methodVersion(RULES)).toBe('1.3');
+  it('is version 1.4, method v1.4', () => {
+    expect(RULES.version).toMatch(/^1\.4\.\d+$/);
+    expect(methodVersion(RULES)).toBe('1.4');
   });
 
   it('holds the default Clean rules C1 to C7 and the avoid-list rules C8 to C11, and nothing else', () => {

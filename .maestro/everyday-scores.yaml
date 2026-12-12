@@ -1,8 +1,8 @@
 # Rules 1.3: a food under 5 g of protein per 100 kcal is scored per 100 g, a protein food per
 # serving. Opens four products by test link: Flamin' Hot Cheetos (Clean 11, with what it holds
 # per 100 g), Sprite (a 0 g protein drink: a score and Gains 0, not the error screen), Celsius
-# Sparkling Orange (Open Food Facts has no sugar line for it: "Not enough label data"), and the
-# Quest Coconut Cashew bar (a protein food, still scored per serving).
+# Sparkling Orange (rules 1.4: Open Food Facts has no sugar line for it, so it is scored on the
+# rest and says so), and the Quest Coconut Cashew bar (a protein food, still scored per serving).
 # Needs the API running (cd worker && npm run dev) and a network connection behind it.
 # Expected scores are worked out in src/core/__tests__/everyday.test.ts and docs/golden-set.md.
 appId: app.stackscan.stack
@@ -121,19 +121,27 @@ name: Everyday foods are scored per 100 g, protein foods per serving
 - tapOn:
     id: back
 
-# Not enough label data: Open Food Facts has Celsius Sparkling Orange, but no sugar line.
+# Open Food Facts has Celsius Sparkling Orange, but no sugar line: scored on the rest, which
+# says the sugars are not on file and the real score could be lower.
 - runFlow:
     file: subflows/link.yaml
     env:
       LINK: stack://lookup/0889392000313
 - extendedWaitUntil:
     visible:
-      id: not-found
+      id: clean-score
     timeout: 20000
-- assertVisible: "Not enough label data."
-- assertVisible: "Open Food Facts has this barcode, but not its sugars per 100 mL, so I won't guess a score."
+- assertVisible:
+    id: clean-score
+    text: "Clean score 64 out of 100"
+- scrollUntilVisible:
+    element:
+      id: row-missing
+- assertVisible:
+    id: row-missing
+    text: "Sugars not on file. Not counted. The real score could be lower."
 - tapOn:
-    id: scan-something-else
+    id: back
 
 # A protein food: Quest Coconut Cashew, 20 g protein in 190 kcal, scored per serving as before.
 - runFlow:

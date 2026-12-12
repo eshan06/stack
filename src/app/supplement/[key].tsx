@@ -166,6 +166,7 @@ export default function SupplementResult() {
       >
         <ResultActions
           product={{ code: labelKey(entry.label) ?? '', mode: 'supplement' }}
+          name={supplementTitle(entry.label)}
           scores={{ clean: clean?.yourScore ?? null, gains: null }}
           onToast={showToast}
           other={

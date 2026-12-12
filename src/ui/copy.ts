@@ -154,27 +154,39 @@ export function per100(kind: FoodKind): string {
   return isDrink(kind) ? 'per 100 mL' : 'per 100 g';
 }
 
-export type NutrientLine = { key: 'kcal' | 'sugarsG' | 'satFatG' | 'saltG'; level: Level; title: string; detail: string };
+/** One of calories, sugar, saturated fat and salt; `level` is null when the record lacks it. */
+export type NutrientLine = { key: 'kcal' | 'sugarsG' | 'satFatG' | 'saltG'; level: Level | null; title: string; detail: string };
+
+/** What a value the record lacks says in its place. */
+export const NOT_ON_FILE = 'Not on file, so not counted';
 
 /**
  * Calories, sugar, saturated fat and salt as the result names them: "High calories", "607 kcal
- * per 100 g"; "No sugar" when there is none. Salt is shown as the sodium a US label prints.
+ * per 100 g"; "No sugar" when there is none; "Sugar not on file" when the record lacks it. Salt
+ * is shown as the sodium a US label prints.
  */
 export function everydayNutrients(e: EverydayResult): NutrientLine[] {
   const unit = per100(e.kind);
-  const word = (level: Level, none: boolean, name: string) => (level === 'low' && none ? `No ${name}` : `${LEVEL_WORD[level]} ${name}`);
+  const line = (key: Exclude<NutrientLine['key'], 'kcal'>, level: Level | null, value: number | null, name: string, none: number, detail: (v: number) => string): NutrientLine => {
+    if (level === null || value === null) return { key, level: null, title: `${sentenceCase(name)} not on file`, detail: NOT_ON_FILE };
+    return { key, level, title: level === 'low' && value < none ? `No ${name}` : `${LEVEL_WORD[level]} ${name}`, detail: detail(value) };
+  };
   const { per100: v, levels } = e;
   return [
     { key: 'kcal', level: levels.kcal, title: `${LEVEL_WORD[levels.kcal]} calories`, detail: `${Math.round(v.kcal)} kcal ${unit}` },
-    { key: 'sugarsG', level: levels.sugarsG, title: word(levels.sugarsG, v.sugarsG < 0.05, 'sugar'), detail: `${grams(v.sugarsG)} ${unit}` },
-    {
-      key: 'satFatG',
-      level: levels.satFatG,
-      title: word(levels.satFatG, v.satFatG < 0.05, 'saturated fat'),
-      detail: `${grams(v.satFatG)} ${unit}`,
-    },
-    { key: 'saltG', level: levels.saltG, title: word(levels.saltG, v.sodiumMg < 5, 'salt'), detail: `${Math.round(v.sodiumMg)} mg sodium ${unit}` },
+    line('sugarsG', levels.sugarsG, v.sugarsG, 'sugar', 0.05, (g) => `${grams(g)} ${unit}`),
+    line('satFatG', levels.satFatG, v.satFatG, 'saturated fat', 0.05, (g) => `${grams(g)} ${unit}`),
+    line('saltG', levels.saltG, v.sodiumMg, 'salt', 5, (mg) => `${Math.round(mg)} mg sodium ${unit}`),
   ];
+}
+
+/**
+ * The row an everyday food's catch gets for the values its record lacks: "Sugars not on file",
+ * "Not counted. The real score could be lower." Null when nothing is missing.
+ */
+export function missingRow(e: EverydayResult): { title: string; detail: string } | null {
+  if (e.missing.length === 0) return null;
+  return { title: `${sentenceCase(missingList(e.missing))} not on file`, detail: 'Not counted. The real score could be lower.' };
 }
 
 /** The note under an everyday food's result. */
