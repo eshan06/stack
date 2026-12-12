@@ -156,7 +156,7 @@ export default function Paywall() {
           hitSlop={8}
           testID={signedIn ? 'paywall-account' : 'paywall-your-data'}
         >
-          <Text style={[styles.link, styles.linkNew]}>{signedIn ? 'Account' : 'Your data'}</Text>
+          <Text kind="body" style={[styles.link, styles.linkNew]}>{signedIn ? 'Account' : 'Your data'}</Text>
         </Pressable>
       </View>
       {closedBeta ? (
