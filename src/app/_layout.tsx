@@ -16,6 +16,7 @@ import { LogStateProvider, useLog } from '../data/LogState';
 import { startTelemetry } from '../data/telemetry';
 import { REMINDER_URL, showWhileOpen } from '../data/trialReminder';
 import { LaunchIntro } from '../features/launch/LaunchIntro';
+import { BuyQuestion } from '../features/swaps/BuyQuestion';
 import { nav } from '../ui/nav';
 import { ReadyProbe } from '../ui/ReadyProbe';
 import { RootStack } from '../ui/RootStack';
@@ -55,6 +56,7 @@ export default function RootLayout() {
               <RootStack />
               <ReminderTaps />
               <CheckinSync />
+              <BuyQuestion />
             </WhenReady>
           </AccountProvider>
         </LogStateProvider>

@@ -244,7 +244,7 @@ function heavyBackup(): Backup {
         savedAt: start + i * 60_000,
       })),
       rulesSeen: Array.from({ length: 10 }, (_, i) => ({ version: `1.${i}.0`, at: start + i * 86_400_000 })),
-      swaps: Array.from({ length: 500 }, (_, i) => ({ from: code(i), to: code(i + 1), at: start + i * 86_400_000, day: '2025-01-01', offset: -300 })),
+      swaps: Array.from({ length: 500 }, (_, i) => ({ from: code(i), to: code(i + 1), at: start + i * 86_400_000, day: '2025-01-01', offset: -300, confirmed: true })),
       stackEvents: Array.from({ length: 400 }, (_, i) => ({ code: code(i), mode: 'food', action: i % 3 ? 'add' : 'remove', at: start + i * 3_600_000, offset: -300 })),
       events: Array.from({ length: 300 }, (_, i) => ({ name: 'label-shared', at: start + i * 3_600_000, data: { outcome: 'saved' } })),
     },

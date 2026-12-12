@@ -11,7 +11,7 @@ import { inStack } from '../core/stack';
 import { offsetAt } from '../core/weeks';
 import { useAppState } from './AppState';
 import { buildLogView, EMPTY_HISTORY, type LogView } from './logView';
-import type { LogHistory } from './scanLog';
+import type { LogHistory, SwapChanges } from './scanLog';
 import { onLogChange, scanLog } from './scanLogStore';
 
 type LogState = LogView & {
@@ -25,6 +25,8 @@ type LogState = LogView & {
   /** Adds or removes a product; resolves the event's id for Undo, or null when nothing changed. */
   changeStack: (ref: ProductRef, action: StackAction) => Promise<number | null>;
   undoStackChange: (id: number) => Promise<void>;
+  /** Takes back several changes at once: stack events and a swap made (a bought swap's Undo). */
+  undoChanges: (changes: Pick<SwapChanges, 'swap' | 'stackEvents'>) => Promise<void>;
 };
 
 const Context = createContext<LogState | null>(null);
@@ -90,9 +92,14 @@ export function LogStateProvider({ children }: { children: ReactNode }) {
     await log?.undoStackEvent(id).catch(() => {});
   }, []);
 
+  const undoChanges = useCallback(async (changes: Pick<SwapChanges, 'swap' | 'stackEvents'>) => {
+    const log = await scanLog();
+    await log?.undoChanges(changes).catch(() => {});
+  }, []);
+
   const value = useMemo<LogState>(
-    () => ({ ...view, loaded: loaded && ready, available, history, now, isInStack, changeStack, undoStackChange }),
-    [view, loaded, ready, available, history, now, isInStack, changeStack, undoStackChange],
+    () => ({ ...view, loaded: loaded && ready, available, history, now, isInStack, changeStack, undoStackChange, undoChanges }),
+    [view, loaded, ready, available, history, now, isInStack, changeStack, undoStackChange, undoChanges],
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

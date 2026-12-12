@@ -18,18 +18,23 @@ name: Delete my data empties the scan log
     visible:
       id: safety-passed
     timeout: 20000
-# Save it, so there is a stack to delete.
+# Save it, so there is a stack to delete: the save opens the Stack tab.
 - tapOn:
     id: add-to-stack
 - extendedWaitUntil:
     visible:
-      id: in-stack
+      id: stack
     timeout: 5000
-# A result's back button returns to the scanner, and the scanner closes to Home.
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/stack"
 - tapOn:
-    id: back
-- tapOn:
-    id: close-scanner
+    id: tab-home
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/"
 - tapOn:
     id: open-profile
 - extendedWaitUntil:

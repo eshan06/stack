@@ -36,7 +36,7 @@ import {
   type ProteinForm,
   type StoreLink,
 } from './catalog';
-import { computeClean, EMPTY_AVOID_LIST, type AvoidList, type CleanResult } from './clean';
+import { computeClean, EMPTY_AVOID_LIST, isPartlyLabeled, type AvoidList, type CleanResult } from './clean';
 import { computeGains, isUnscorable, type GainsResult } from './gains';
 import type { Product } from './product';
 import type { ProteinSourceId } from './proteinSources';
@@ -147,7 +147,8 @@ function scoreFood(entry: FoodEntry, rules: Rules, avoid: AvoidList): { clean: C
   const product = catalogProduct(entry);
   const clean = computeClean(product, rules.clean, avoid);
   const gains = computeGains(product, rules.gains);
-  if (isUnscorable(clean) || isUnscorable(gains)) return null;
+  // A label missing a line could only flatter its score: never a pick (docs/swaps.md).
+  if (isUnscorable(clean) || isUnscorable(gains) || isPartlyLabeled(clean)) return null;
   return { clean, gains };
 }
 

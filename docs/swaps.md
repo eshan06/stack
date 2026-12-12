@@ -34,6 +34,7 @@ The catalog holds 100 products: 34 bars, 36 powders (22 dairy, 12 plant, 2 other
 Each has its label from USDA FoodData Central or NIH DSLD, its store page, its pack, and the day its price was read by hand from that page.
 A label must print every line Clean deducts for (added sugars, saturated fat, sodium and ingredients), because a missing line could only flatter its score.
 An everyday food, under 5 g of protein per 100 kcal, is scored per 100 g, so its label also needs its calories, sugars, saturated fat and sodium per 100 g.
+A product scored without one of those, which the result marks as not on file, is never a pick, from the catalog or the label databases, since its real score could be lower.
 
 Priced picks rank by price per gram of protein, then Clean, then Gains; pre-workouts rank by price per serving.
 A pick must be in stock.
@@ -50,5 +51,11 @@ Their button opens a web search, since no store price has been checked.
 
 ## What we record
 
-Tapping a store or search button records a "swap made" on the phone: the two barcodes and the time, at most once a day for a pair.
-It is the intent to buy, never a purchase, and Delete my data removes it.
+A store or search button only opens the link: we cannot see purchases.
+When the app comes back to the foreground, it asks once, "Did you buy <pick>?".
+Yes records a "swap made" on the phone: the two barcodes and the time, at most once a day for a pair.
+When the product swapped away from is in the stack, Yes also takes it out and puts the pick in, so the stack score and this week's score move together; the Stack tab opens with Undo.
+When it was only scanned, Yes records the swap made alone, and this week counts the pick in its place.
+Not yet, or closing the question, records nothing, and a store opened more than a day ago is not asked about.
+Before this, a tap on a store button recorded a swap made by itself; an update deletes those rows from the phone (scan log format 4), and a backup drops any swap not marked as confirmed.
+Delete my data removes every swap made.

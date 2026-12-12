@@ -8,8 +8,11 @@ import { RULES } from '../__fixtures__/rules';
 import cheetosSearch from '../__fixtures__/upstream/usda-search-028400589895.json';
 import spriteSearch from '../__fixtures__/upstream/usda-search-049000054552.json';
 import welchsSearch from '../__fixtures__/upstream/usda-search-0034856840688.json';
-import { cleanTrack, computeClean, everydayLevels, type AvoidList, type CleanInput, type CleanResult } from '../clean';
+import { cleanTrack, computeClean, EMPTY_AVOID_LIST, everydayLevels, type AvoidList, type CleanInput, type CleanResult } from '../clean';
+import cheetosOff from '../__fixtures__/upstream/off-0028400769228.json';
 import { computeGains, isUnscorable, type GainsResult } from '../gains';
+import { scoreLogged } from '../logged';
+import { parseOffResponse, type OffResponse } from '../openFoodFacts';
 import type { Per100g, Product } from '../product';
 import { parseFdcFood, pickFdcFood, type FdcSearchResponse } from '../usda';
 
@@ -127,22 +130,73 @@ describe('which track a product is on', () => {
   });
 });
 
-describe('an everyday food with missing label data', () => {
-  const without = (missing: Partial<Per100g>) => computeClean({ ...SNACK, per100g: { ...PER100, ...missing } }, RULES.clean);
+describe("the owner's Flamin' Hot Cheetos, on Open Food Facts with no sugars", () => {
+  const parsed = parseOffResponse('0028400769228', cheetosOff as OffResponse);
+  if (parsed.kind !== 'product') throw new Error('incomplete: 0028400769228');
+  const product = parsed.product;
 
-  it('is not scored when calories, sugars, saturated fat or sodium is missing, and names what is', () => {
-    expect(without({ sodiumMg: null })).toEqual({ unscorable: 'missing-data', missing: ['sodiumMg'] });
+  it('has calories, saturated fat and sodium per 100 g, but no sugars', () => {
+    expect(product.per100g).toMatchObject({ sugarsG: null, satFatG: 5.35714285714286, sodiumMg: 750 });
+    expect(product.per100g!.kcal).toBeCloseTo(571.4, 1);
+  });
+
+  it('is scored on what is on file, with the sugars counted as no points and named as missing', () => {
+    const clean = scored(product);
+    expect(clean.track).toBe('everyday');
+    expect(clean.everyday).toMatchObject({
+      missing: ['sugarsG'],
+      per100: { sugarsG: null, satFatG: 5.35714285714286, sodiumMg: 750 },
+      points: { energy: 7, sugars: 0, satFat: 5, salt: 9 },
+      levels: { kcal: 'high', sugarsG: null, satFatG: 'high', saltG: 'high' },
+    });
+    // Dyes still take their 10 points off.
+    expect(clean.findings.find((f) => f.rule.id === 'C4')).toMatchObject({ status: 'deducts', standardPoints: 10 });
+    expect(clean.score).toBe(clean.everyday!.base - 10);
+  });
+
+  it('picks up that score where it was saved or scanned before, since saved products are scored again on the phone', () => {
+    expect(scoreLogged('food', product, RULES, EMPTY_AVOID_LIST)).toMatchObject({ clean: 12 });
+  });
+});
+
+describe('an everyday food with missing label data', () => {
+  const lacking = (missing: Partial<Per100g>): CleanInput => ({ ...SNACK, per100g: { ...PER100, ...missing } });
+  const without = (missing: Partial<Per100g>) => computeClean(lacking(missing), RULES.clean);
+
+  it('is not scored without calories, or without all of sugars, saturated fat and sodium, and names what is missing', () => {
+    expect(without({ kcal: null })).toEqual({ unscorable: 'missing-data', missing: ['kcal'] });
     expect(without({ kcal: null, satFatG: null })).toEqual({ unscorable: 'missing-data', missing: ['kcal', 'satFatG'] });
+    expect(without({ sugarsG: null, satFatG: null, sodiumMg: null })).toEqual({
+      unscorable: 'missing-data',
+      missing: ['sugarsG', 'satFatG', 'sodiumMg'],
+    });
     expect(computeClean({ ...SNACK, per100g: undefined }, RULES.clean)).toEqual({
       unscorable: 'missing-data',
       missing: ['kcal', 'sugarsG', 'satFatG', 'sodiumMg'],
     });
   });
 
+  it('scores calories and any of the three without the rest, each missing one counting for no points', () => {
+    const full = scored(lacking({}));
+    expect(full.everyday!.missing).toEqual([]);
+    const noSodium = scored(lacking({ sodiumMg: null }));
+    expect(noSodium.everyday).toMatchObject({ missing: ['sodiumMg'], per100: { sodiumMg: null, saltG: null }, points: { salt: 0 }, levels: { saltG: null } });
+    // Missing values can only make the score look better than the label would.
+    expect(noSodium.score).toBeGreaterThan(full.score);
+    const onlySugars = scored(lacking({ satFatG: null, sodiumMg: null }));
+    expect(onlySugars.everyday).toMatchObject({ missing: ['satFatG', 'sodiumMg'], points: { satFat: 0, salt: 0 }, levels: { satFatG: null, saltG: null } });
+    expect(onlySugars.everyday!.points.sugars).toBe(full.everyday!.points.sugars);
+  });
+
+  it('scores a fat without its saturated fat with no energy or saturated fat points, which the formula takes from it', () => {
+    const oil = scored({ ...SNACK, kind: 'fat', per100g: { ...PER100, kcal: 884, fatG: 100, satFatG: null } });
+    expect(oil.everyday).toMatchObject({ missing: ['satFatG'], points: { energy: 0, satFat: 0 } });
+  });
+
   it('reads no fat as no saturated fat, and no carbohydrate as no sugars', () => {
-    expect(isUnscorable(without({ satFatG: null, fatG: 0 }))).toBe(false);
-    expect(isUnscorable(without({ sugarsG: null, carbsG: 0 }))).toBe(false);
-    expect(without({ satFatG: null, fatG: 3 })).toEqual({ unscorable: 'missing-data', missing: ['satFatG'] });
+    expect(scored(lacking({ satFatG: null, fatG: 0 })).everyday!.missing).toEqual([]);
+    expect(scored(lacking({ sugarsG: null, carbsG: 0 })).everyday!.missing).toEqual([]);
+    expect(scored(lacking({ satFatG: null, fatG: 3 })).everyday!.missing).toEqual(['satFatG']);
   });
 
   it('counts missing fiber as none, which can only lower the score', () => {

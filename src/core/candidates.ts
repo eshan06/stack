@@ -39,7 +39,7 @@ import {
   type SwapRules,
 } from './catalog';
 import { normalizeBarcode } from './barcode';
-import { computeClean, EMPTY_AVOID_LIST, type AvoidList, type CleanResult } from './clean';
+import { computeClean, EMPTY_AVOID_LIST, isPartlyLabeled, type AvoidList, type CleanResult } from './clean';
 import { parseDsldLabel, type DsldLabel } from './dsld';
 import { computeGains, isUnscorable, type GainsResult } from './gains';
 import { tidyName } from './names';
@@ -331,7 +331,8 @@ export function scoreCandidate(c: Candidate, rules: Rules): CandidateScores {
     const clean = computeClean(product, rules.clean);
     const gains = computeGains(product, rules.gains);
     return {
-      clean: isUnscorable(clean) ? null : clean.score,
+      // A label missing a line could only flatter its score, so it is never offered (docs/swaps.md).
+      clean: isUnscorable(clean) || isPartlyLabeled(clean) ? null : clean.score,
       gains: isUnscorable(gains) ? null : gains.score,
       safetyPassed: null,
       bannedStimulant: false,
@@ -483,7 +484,7 @@ export function findNoPriceSwaps(
       const product = candidateProduct(c);
       const clean = computeClean(product, rules.clean, avoid);
       const gains = computeGains(product, rules.gains);
-      if (isUnscorable(clean) || isUnscorable(gains)) continue;
+      if (isUnscorable(clean) || isUnscorable(gains) || isPartlyLabeled(clean)) continue;
       if (clean.yourScore <= yours.clean.yourScore || clean.yourScore < minClean || gains.score < yours.gains.score) continue;
       picks.push({ candidate: c, clean, gains, safety: null });
     } else {

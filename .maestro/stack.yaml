@@ -84,7 +84,9 @@ name: Save to and remove from the stack
     visible: "Average of 3 products"
     timeout: 3000
 
-# From a result: the main button at the bottom says it is saved; a tap removes it, another saves it.
+# From a result: the main button at the bottom says it is saved; a tap removes it. Add to stack
+# saves it and opens the Stack tab, with the Undo there; Undo takes it out and opens the result
+# again, and a second save stays.
 - tapOn:
     id: stack-row-0
 - extendedWaitUntil:
@@ -105,19 +107,35 @@ name: Save to and remove from the stack
 - tapOn:
     id: add-to-stack
 - extendedWaitUntil:
+    visible:
+      id: stack
+    timeout: 5000
+- runFlow:
+    file: subflows/ready.yaml
+    env:
+      READY: "/stack"
+- extendedWaitUntil:
     visible: "Saved to your stack"
     timeout: 3000
+- assertVisible: ".*\\. Stack score \\d+ · 3 products"
+- assertVisible: "Average of 3 products"
+- tapOn:
+    id: toast-action
 - extendedWaitUntil:
     visible:
-      id: in-stack
-    timeout: 3000
+      id: add-to-stack
+      text: "Add to stack"
+    timeout: 8000
 - tapOn:
-    id: back
+    id: add-to-stack
+- extendedWaitUntil:
+    visible: "Saved to your stack"
+    timeout: 5000
 - extendedWaitUntil:
     visible: "Average of 3 products"
     timeout: 3000
 
-# The log has every change but the undone one: 3 seeded, then remove, add, remove, add.
+# The log has every change but the undone ones: 3 seeded, then remove, add, remove, add.
 - tapOn:
     id: tab-home
 - tapOn:

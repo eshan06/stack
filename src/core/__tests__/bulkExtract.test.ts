@@ -133,12 +133,12 @@ describe('extract_labels.py', () => {
     expect(candidateRow(c, RULES).clean).toEqual(expect.any(Number));
   });
 
-  it('without total sugars and the other per-100 g lines, leaves the candidate unscored, as the app reports it', () => {
+  it('without total sugars, leaves the candidate unscored, never a swap, though the app scores the product without them', () => {
     const food = extractLabels(BEFORE_1_3);
     expect(candidateRow(candidate(food), RULES).clean).toBeNull();
     const parsed = parseFdcFood(CODE, food);
     if (parsed.kind !== 'product') throw new Error('incomplete');
-    expect(computeClean(parsed.product, RULES.clean)).toMatchObject({ unscorable: 'missing-data', missing: ['sugarsG'] });
+    expect(computeClean(parsed.product, RULES.clean)).toMatchObject({ track: 'everyday', everyday: { missing: ['sugarsG'] } });
   });
 });
 

@@ -21,8 +21,8 @@ it('carries every source of every rule, with the same links as rules.json', () =
 });
 
 it('matches the approved method page: Gains parts, then the standard Clean rules', () => {
-  expect(method.version).toBe('v1.3');
-  expect(method.updated).toBe('Dec 9, 2026');
+  expect(method.version).toBe('v1.4');
+  expect(method.updated).toBe('Dec 12, 2026');
   const [gains, clean, everyday] = method.sections;
   expect(everyday.id).toBe('everyday');
   expect(gains.rules.map((r) => [r.title, r.sub, r.points])).toEqual([

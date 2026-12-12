@@ -12,7 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { NO_PRICE_PREVIEW, searchLink } from '../../../core/candidates';
 import { NoSwap } from '../../../features/swaps/NoSwap';
-import { makeSwap, PickRow, SectionHead, SortChips, SwapCard, SwapTopBar, swapStyles, useBarBottom, InfoRow, SCRIM } from '../../../features/swaps/SwapParts';
+import { goToStore, PickRow, SectionHead, SortChips, SwapCard, SwapTopBar, swapStyles, useBarBottom, InfoRow, SCRIM } from '../../../features/swaps/SwapParts';
 import {
   kindWords,
   shownNoPrice,
@@ -83,7 +83,7 @@ export default function SwapsScreen() {
     nav.push({ pathname: '/swaps/[key]/[code]', params: { key: key!, kind: subject, code: p.key } });
   const store = (p: ShownPick) => {
     const url = p.priced ? p.priced.link.url : searchLink(p.noPrice!.candidate);
-    void makeSwap(view.fromCode, p.key, url);
+    goToStore(view, p, url);
   };
   const seeAll = () => nav.push({ pathname: '/swaps/[key]/all', params: { key: key!, kind: subject, sort } });
 

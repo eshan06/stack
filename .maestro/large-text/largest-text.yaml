@@ -1,7 +1,8 @@
 # The largest text size, AX5 (Settings, Accessibility, Display & Text Size, Larger Text): Home,
-# its score pane, Progress, a result, how its score works, its swaps and a swap's detail still
-# show their numbers and reach every button. Each kind of text grows only as far as its cap in
-# src/ui/theme.ts, and side-by-side rows stack under each other at the accessibility sizes.
+# its score pane, Progress, a result, how its score works, its swaps, a swap's detail and the
+# "Did you buy it?" question after its store still show their numbers and reach every button.
+# Each kind of text grows only as far as its cap in src/ui/theme.ts, and side-by-side rows
+# stack under each other at the accessibility sizes.
 # The simulator's text size has to be AX5 first, so this lives outside the top folder that
 # `npm run e2e:ios` runs: `npm run e2e:ios:large-text` sets it, runs this and sets it back.
 # Development builds only (stack://dev and seed links). Needs the API running (README, "API").
@@ -162,3 +163,33 @@ name: The largest text size keeps every screen readable
     id: price-big
 - assertVisible:
     id: store-button
+- runFlow:
+    file: ../subflows/ready.yaml
+    env:
+      READY: "/swaps/.*"
+
+# Back from the store, "Did you buy it?" keeps both answers within reach.
+- tapOn:
+    id: store-button
+- extendedWaitUntil:
+    notVisible:
+      id: store-button
+    timeout: 10000
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible:
+      id: bought-sheet
+    timeout: 10000
+- assertVisible: "Did you buy .*\\?"
+- scrollUntilVisible:
+    element:
+      id: bought-not-yet
+- assertVisible:
+    id: bought-yes
+- tapOn:
+    id: bought-not-yet
+- extendedWaitUntil:
+    visible:
+      id: swap-detail
+    timeout: 5000

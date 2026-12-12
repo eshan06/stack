@@ -26,7 +26,8 @@ There is a hard paywall (see "Subscriptions"), and an optional account, with App
   Until then it scores only for you.
 - **Result:** the Clean score with what it deducted for and why, the Gains score, and what is good about the product.
   Every flag opens its detail: why the rule exists, how strong the evidence is, and links to its sources.
-  A food whose record lacks calories, sugars, saturated fat or sodium per 100 g says "Not enough label data" instead of a guessed score.
+  A food whose record lacks its sugars, saturated fat or sodium per 100 g is scored on the rest, and the result says which value is not on file and that the real score could be lower.
+  One with no calories, or none of those three, says "Not enough label data" instead of a guessed score.
 - **Avoid list:** seed oils, erythritol, sugar alcohols and carrageenan are off by default.
   Each one you pick takes 5 points off your own Clean score and is marked on the Result; the standard score never changes.
   Sweeteners can be switched off for your score too.
@@ -34,7 +35,8 @@ There is a hard paywall (see "Subscriptions"), and an optional account, with App
   Priced picks come from a hand-checked catalog of 100 products ([catalog/catalog.json](catalog/catalog.json)), each with its store page, pack and the day its price was read.
   Cleaner products with no checked price yet come from the label databases and open a web search.
   Store links are plain links: no affiliate program is set up, and Amazon is never a store.
-  Tapping a store button records a "swap made" in the scan history on the phone, never a purchase.
+  A store button only opens the store.
+  Back in the app, it asks "Did you buy it?": Yes records a "swap made" on the phone and, when the product swapped away from is in the stack, puts the pick in its place, with Undo; Not yet records nothing.
 - **How we score:** the whole method in the app, rule by rule, with its version and change log.
 - **Home:** this week's score above a week strip, your stack score with the one swap that would raise it most ("fix this first"), and your recent scans.
   Tapping the stack score opens the score pane: the score and what the best swap lands it on, this week's Clean score, the stack's Gains average, its added sugar, your scans and swaps, the dyes and sweeteners on its labels, and how much each product pulls the average up or down.
@@ -454,13 +456,13 @@ The Maestro flows in `.maestro/` need [Maestro](https://docs.maestro.dev) and a 
 Each flow but `onboarding.yaml` and `subscription.yaml` skips the paywall with `stack://dev/open` (`.maestro/subflows/unlock.yaml`).
 The flows run with React Native's warning notifications on, as any development session has them, so a warning during a flow covers the bottom of the screen and fails it; screens change only through `src/ui/nav.tsx`, which waits for the running transition, so the app raises none.
 - `test-link-score.yaml` opens two products by test link and checks their Gains scores.
-- `everyday-scores.yaml` opens a snack, a 0 g protein drink, a product with no sugar line and a protein bar by test link, and checks that the first two are scored per 100 g, the third says "Not enough label data" and the bar is still scored per serving.
+- `everyday-scores.yaml` opens a snack, a 0 g protein drink, a product with no sugar line and a protein bar by test link, and checks that the first two are scored per 100 g, the third is scored on the rest and says its sugars are not on file, and the bar is still scored per serving.
 - `avoid-list.yaml` reads a bar's Clean score, picks Seed oils in the avoid list, and checks that only your own score drops by 5.
 - `supplement-checks.yaml` opens a pre-workout by test link in Supplement mode, checks its safety checks, and opens a check's sheet with its source links.
 - `label-photo.yaml` reaches Not found yet in Supplement mode, picks the two sample photos, reads them on the simulator, checks the label and gets its safety checks, signed out, so nothing promises or sends a shared label; start the API with `--var LABEL_READER:fixture` for it.
 - `label-photo-signed-in.yaml` does the same signed in through the accounts' test mode, where the screens say others see the label once a second photo matches and saving sends it; start the API with `--var LABEL_READER:fixture --var ACCOUNT_TEST_MODE:1`.
 - `delete-my-data.yaml` saves a supplement to the stack, then checks that Delete my data empties the scan log and the stack.
-- `stack.yaml` removes a product from the Stack tab and undoes it, saves one from the picker, and removes and saves one from its result, checking the stack score and the stack events each time.
+- `stack.yaml` removes a product from the Stack tab and undoes it, saves one from the picker, and removes and saves one from its result, checking the stack score and the stack events each time; a save from a result opens the Stack tab, and its Undo there opens the result again.
 - `score-pane.yaml` taps the stack score on Home, checks the score pane's score, numbers and each product's pull, closes it, then opens Stack from it.
 - `progress.yaml` checks Progress against seeded logs of 1 week, 3 weeks and 20 weeks, and one with a rules change: the header numbers, the change from last week, the chart's points and the method note.
 - `onboarding.yaml` walks Welcome, the demo scan, every question with the mascot saying each pick back, the long-term screen, Building, the plan and the result, skips Save your progress, then switches the paywall to Monthly and back, buys the yearly trial with local StoreKit testing and answers the reminder ask, checking Home's weekly label count and "Start your stack".
@@ -470,7 +472,7 @@ The flows run with React Native's warning notifications on, as any development s
 - `paywall-account.yaml` signs in on Save your progress and, with no plan, opens Account from the paywall's footer, deletes the account there and checks the footer then offers "Your data", which opens Delete my data; start the API with `ACCOUNT_TEST_MODE=1`.
 - `legal.yaml` opens Privacy and Terms and their detail pages from Profile, then from the paywall before buying.
 - `checkin.yaml` opens the store seed's check-in 8 weeks in as its notification would, checks the month card's numbers, what moved it and the swap, checks that Progress from Home keeps its two numbers, and turns the check-in on in Profile.
-- `swaps.yaml` opens a low-scoring bar's swaps, a priced pick and its store, then a pick with no price yet from See all and its web search, and checks that each writes one "swap made"; it needs the no-price candidates loaded (`npm run candidates:load:local` in `worker/`).
+- `swaps.yaml` opens a low-scoring bar's swaps, a priced pick and its store, then a pick with no price yet from See all and its web search, and checks that a store alone writes no "swap made", that "Did you buy it?" Not yet writes none, and that Yes writes one and swaps the pick into the stack; it needs the no-price candidates loaded (`npm run candidates:load:local` in `worker/`).
 - `large-text/largest-text.yaml` runs at the largest accessibility text size (AX5): Home's score, its score pane and the tabs, Progress and its method link, a result and how its score works, its swaps and a priced pick's store button.
   It is outside the top folder because the simulator's text size has to change first: `npm run e2e:ios:large-text` sets it to AX5, runs the flow and sets it back to the default.
 

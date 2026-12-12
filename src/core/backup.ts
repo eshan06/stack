@@ -52,7 +52,11 @@ export type BackupProduct = {
   savedAt: number;
 };
 
-export type BackupSwap = { from: string | null; to: string; at: number; day: string; offset: number };
+/**
+ * A swap made: a pick the person said they bought. Apps before that question wrote a row for every
+ * store button tapped, with no `confirmed`; those are never read, so they count nowhere.
+ */
+export type BackupSwap = { from: string | null; to: string; at: number; day: string; offset: number; confirmed: true };
 export type BackupStackEvent = { code: string; mode: Mode; action: StackAction; at: number; offset: number };
 export type BackupEvent = { name: string; at: number; data: unknown };
 export type BackupRulesSeen = { version: string; at: number };
@@ -128,7 +132,9 @@ function swap(r: Record<string, unknown>): BackupSwap | null {
   const day = str(r.day);
   const offset = num(r.offset);
   if (to === null || at === null || day === null || offset === null || (r.from !== null && typeof r.from !== 'string')) return null;
-  return { from: r.from as string | null, to, at, day, offset };
+  // A store button tapped, from an app before "Did you buy it?": never a confirmed swap.
+  if (r.confirmed !== true) return null;
+  return { from: r.from as string | null, to, at, day, offset, confirmed: true };
 }
 
 function stackEvent(r: Record<string, unknown>): BackupStackEvent | null {

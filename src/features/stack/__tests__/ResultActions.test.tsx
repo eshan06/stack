@@ -1,11 +1,14 @@
 import { act } from 'react';
 import { createRoot, type TestInstance } from 'test-renderer';
 
+import { nav } from '../../../ui/nav';
 import { fadeStop, RESULT_ACTIONS_HEIGHT, RESULT_FADE, ResultActions } from '../AddToStack';
+import { takeStackNotice } from '../stackNotice';
 
 // Public behavior: a result's main button adds the product to the stack, and finding a better
 // alternative is the quieter second button under it. Once saved, the main button says so and
 // takes the product out again; with no stack to save to, the other action is the only button.
+// A save opens the Stack tab, where its Undo is (the owner's ask: no Back through the camera).
 
 type Entry = { code: string; mode: 'food' | 'supplement'; scores: { clean: number | null; gains: number | null } };
 
@@ -18,6 +21,7 @@ const mockLog = {
   undoStackChange: jest.fn(async () => {}),
 };
 jest.mock('../../../data/LogState', () => ({ useLog: () => mockLog }));
+jest.mock('../../../ui/nav', () => ({ nav: { dismissTo: jest.fn(async () => {}), push: jest.fn(), back: jest.fn() } }));
 
 const product = { code: '0888849005956', mode: 'food' as const };
 const scores = { clean: 77, gains: 89 };
@@ -32,7 +36,7 @@ async function render(other = { label: 'Find a better alternative', onPress: jes
   const onToast = jest.fn();
   const root = createRoot();
   await act(async () => {
-    root.render(<ResultActions product={product} scores={scores} onToast={onToast} other={other} onLayout={() => {}} />);
+    root.render(<ResultActions product={product} name="Quest Cookies & Cream" scores={scores} onToast={onToast} other={other} onLayout={() => {}} />);
   });
   return { c: root.container, onToast, other };
 }
@@ -60,12 +64,22 @@ describe('a result’s actions', () => {
     expect(textOf(byId(c, 'find-swap'))).toBe('Find a better alternative');
   });
 
-  it('saves the product and says so with the new stack score', async () => {
+  it('saves the product and opens the Stack tab, which names it with the new stack score and its Undo', async () => {
     mockLog.stack = [{ code: '1', mode: 'food', scores: { clean: 85, gains: 0 } }];
     const { c, onToast } = await render();
     await press(byId(c, 'add-to-stack'));
     expect(mockLog.changeStack).toHaveBeenCalledWith(product, 'add');
-    expect(onToast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Saved to your stack', detail: 'Stack score 81 · 2 products' }));
+    expect(nav.dismissTo).toHaveBeenCalledWith('/stack');
+    expect(onToast).not.toHaveBeenCalled();
+    expect(takeStackNotice()).toEqual({
+      kind: 'saved',
+      title: 'Saved to your stack',
+      detail: 'Quest Cookies & Cream. Stack score 81 · 2 products',
+      undo: { stackEvents: [7], swap: null },
+      reopen: product,
+    });
+    // Shown once.
+    expect(takeStackNotice()).toBeNull();
   });
 
   it('opens the swaps from the second button', async () => {

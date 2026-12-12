@@ -26,6 +26,7 @@ import {
   everydayNote,
   everydayNutrients,
   findingLine,
+  missingRow,
   GAINS_CHIP,
   gainsLine,
   gapsLine,
@@ -84,17 +85,19 @@ function ResultRow({ row, first }: { row: RowSpec; first: boolean }) {
 
 /**
  * An everyday food's calories, sugar, saturated fat and salt, per 100 g: the medium and high
- * ones for the catch, high first. The good is low sugar and low salt, then fiber and protein
- * when the formula counts them.
+ * ones for the catch, high first, then what the record lacks, which the score could not count.
+ * The good is low sugar and low salt, then fiber and protein when the formula counts them.
  */
 function everydayRows(clean: CleanResult, onPress: () => void): { catches: RowSpec[]; goods: RowSpec[] } {
   const e = clean.everyday!;
   const lines = everydayNutrients(e);
   const rank = { high: 0, medium: 1, low: 2 } as const;
-  const catches = lines
-    .filter((l) => l.level !== 'low')
+  const catches: RowSpec[] = lines
+    .flatMap((l) => (l.level === null || l.level === 'low' ? [] : [{ ...l, level: l.level }]))
     .sort((a, b) => rank[a.level] - rank[b.level])
     .map((l) => ({ key: l.key, color: l.level === 'high' ? colors.bad : colors.caution, title: l.title, detail: l.detail, onPress }));
+  const missing = missingRow(e);
+  if (missing) catches.push({ key: 'missing', color: colors.muted, ...missing, onPress });
   const goods: RowSpec[] = lines
     .filter((l) => l.level === 'low' && (l.key === 'sugarsG' || l.key === 'saltG'))
     .map((l) => ({ key: l.key, color: colors.good, title: l.title, detail: l.detail, onPress }));
@@ -342,7 +345,9 @@ export default function ResultScreen() {
                 <Dot color={colors.muted} />
                 <View style={styles.rowText}>
                   <Text kind="body" style={type.rowTitle}>Nothing stands out</Text>
-                  <Text kind="body" style={type.secondary}>Not low in sugar or salt, and little fiber</Text>
+                  <Text kind="body" style={type.secondary}>
+                    {clean.everyday?.missing.length ? 'Nothing low that is on file, and little fiber' : 'Not low in sugar or salt, and little fiber'}
+                  </Text>
                 </View>
                 <Chevron />
               </PressRow>
@@ -392,6 +397,7 @@ export default function ResultScreen() {
       >
         <ResultActions
           product={{ code: product.code, mode: 'food' }}
+          name={productTitle(product)}
           scores={{ clean: clean.yourScore, gains: gains.score }}
           onToast={showToast}
           other={

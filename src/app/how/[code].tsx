@@ -22,6 +22,7 @@ import {
   grams,
   keepTogether,
   MINUS,
+  NOT_ON_FILE,
   per100,
   perServing,
   signed,
@@ -112,7 +113,10 @@ function BreakdownRow({
   );
 }
 
-/** One line of the formula: what the label says per 100 g, its level, and its points. */
+/**
+ * One line of the formula: what the label says per 100 g, its level, and its points. A value the
+ * record lacks (`points` null) says so in place of its amount, with no level and no points.
+ */
 function FormulaRow({
   title,
   detail,
@@ -124,30 +128,28 @@ function FormulaRow({
 }: {
   title: string;
   detail: string;
-  points: number;
+  points: number | null;
   /** Points against (calories, sugars...) or points for (fiber, protein...). */
   against: boolean;
-  level?: CleanFinding['level'];
+  level?: CleanFinding['level'] | null;
   first: boolean;
   onPress: () => void;
 }) {
-  const color = points === 0 ? colors.muted : against ? (level === 'high' ? colors.bad : colors.caution) : colors.good;
-  const text = points === 0 ? '0' : against ? `+${points}` : `${MINUS}${points}`;
+  const color = !points ? colors.muted : against ? (level === 'high' ? colors.bad : colors.caution) : colors.good;
+  const text = points === null ? '' : points === 0 ? '0' : against ? `+${points}` : `${MINUS}${points}`;
   return (
     <PressRow
       first={first}
       height={58}
       onPress={onPress}
-      label={`${title}. ${detail}. ${points} ${points === 1 ? 'point' : 'points'} ${against ? 'against' : 'for'}`}
+      label={points === null ? `${title}. ${detail}` : `${title}. ${detail}. ${points} ${points === 1 ? 'point' : 'points'} ${against ? 'against' : 'for'}`}
     >
       <View style={styles.text}>
         <Text kind="body" style={type.rowTitle}>{title}</Text>
         <Text kind="body" style={type.secondary}>{keepTogether(detail)}</Text>
       </View>
       {level ? <LevelMeter level={level} /> : null}
-      <View style={styles.pointsBox}>
-        <Points text={text} color={color} />
-      </View>
+      <View style={styles.pointsBox}>{text ? <Points text={text} color={color} /> : null}</View>
     </PressRow>
   );
 }
@@ -174,16 +176,25 @@ function EverydayCard({ clean, openRule }: { clean: CleanResult; openRule: (id: 
   const nutrients = Object.fromEntries(everydayNutrients(e).map((l) => [l.key, l]));
   const open = () => openRule(rules.clean.everyday.id);
   const fat = e.kind === 'fat';
-  const share = e.per100.fatG ? Math.round((100 * e.per100.satFatG) / e.per100.fatG) : 0;
-  const rows = [
+  const satFat = e.per100.satFatG;
+  const share = e.per100.fatG && satFat !== null ? Math.round((100 * satFat) / e.per100.fatG) : 0;
+  // A value the record lacks shows as not on file, with no points, never as a zero.
+  const known = (value: number | null, points: number) => (value === null ? null : points);
+  const rows: { key: string; title: string; detail: string; points: number | null; against: boolean; level?: CleanFinding['level'] | null }[] = [
     fat
-      ? { key: 'energy', title: 'Energy from saturated fat', detail: `${Math.round(e.per100.satFatG * 37)} kJ ${unit}`, points: p.energy, against: true }
+      ? {
+          key: 'energy',
+          title: 'Energy from saturated fat',
+          detail: satFat === null ? NOT_ON_FILE : `${Math.round(satFat * 37)} kJ ${unit}`,
+          points: known(satFat, p.energy),
+          against: true,
+        }
       : { key: 'energy', title: 'Calories', detail: nutrients.kcal.detail, points: p.energy, against: true, level: e.levels.kcal },
-    { key: 'sugars', title: 'Sugars', detail: nutrients.sugarsG.detail, points: p.sugars, against: true, level: e.levels.sugarsG },
+    { key: 'sugars', title: 'Sugars', detail: nutrients.sugarsG.detail, points: known(e.per100.sugarsG, p.sugars), against: true, level: e.levels.sugarsG },
     fat
-      ? { key: 'satFat', title: 'Saturated fat share', detail: `${share}% of the fat`, points: p.satFat, against: true }
-      : { key: 'satFat', title: 'Saturated fat', detail: nutrients.satFatG.detail, points: p.satFat, against: true, level: e.levels.satFatG },
-    { key: 'salt', title: 'Salt', detail: nutrients.saltG.detail, points: p.salt, against: true, level: e.levels.saltG },
+      ? { key: 'satFat', title: 'Saturated fat share', detail: satFat === null ? NOT_ON_FILE : `${share}% of the fat`, points: known(satFat, p.satFat), against: true }
+      : { key: 'satFat', title: 'Saturated fat', detail: nutrients.satFatG.detail, points: known(satFat, p.satFat), against: true, level: e.levels.satFatG },
+    { key: 'salt', title: 'Salt', detail: nutrients.saltG.detail, points: known(e.per100.sodiumMg, p.salt), against: true, level: e.levels.saltG },
     ...(p.sweeteners > 0 ? [{ key: 'sweeteners', title: 'Sweeteners in a drink', detail: 'Counted by the formula too', points: p.sweeteners, against: true }] : []),
     { key: 'fiber', title: 'Fiber', detail: `${grams(e.per100.fiberG)} ${unit}`, points: p.fiber, against: false },
     {

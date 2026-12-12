@@ -1,6 +1,6 @@
 # How stack scores
 
-Method v1.3 (rules 1.3.0), updated Dec 9, 2026.
+Method v1.4 (rules 1.4.0), updated Dec 12, 2026.
 
 <!-- Generated from rules/rules.json by src/core/methodology.ts. Edit those, then run: npm run docs:methodology -->
 
@@ -185,7 +185,9 @@ Drinks, and fats, oils, nuts and seeds, use the formula's own versions, and a dr
 Fruit and vegetables count only for a product that is one of them, or 100% juice, since labels rarely print the share.
 The points are placed on 0 to 100 so the formula's two best grades land at 80 to 100, its middle grade at 50 to 79 and its two worst under 50.
 The dye, Red No. 3, titanium dioxide and sweetener rules then take their points off, as for every food.
-If the record has no calories, sugars, saturated fat or sodium, we say so instead of scoring it.
+If the record lacks its sugars, saturated fat or sodium, we score it on the rest: the missing value counts for no points, and the result says it is not on file and that the real score could be lower.
+A fat, oil, nut or seed without its saturated fat gets no energy points either, since the formula counts its energy from that.
+If the record has no calories, or none of sugars, saturated fat and sodium, we say there is not enough label data instead of scoring it.
 On the result, sugars, saturated fat and salt are called low, medium or high by the UK's front-of-pack cut-offs, and calories by the formula's energy points.
 Nutri-Score is a registered trademark of Santé publique France.
 We use its published formula only: stack is not affiliated with Santé publique France and does not show the Nutri-Score logo or grades.
@@ -378,7 +380,8 @@ The Gains average takes only the products that have a Gains score.
 ### This week
 
 The average Clean score of every product you scanned this week, Sunday to Saturday, each counted once.
-A product you swapped away from that week counts as the swap.
+A product you swapped away from that week counts as the swap, once you say you bought it.
+Your stack score is what you keep, so it can differ: a swap moves it when the product you swapped away from was in your stack.
 
 ### The chart
 
@@ -411,6 +414,9 @@ Averages round half up.
 
 ## Changes
 
+- **1.4.0**, Dec 12, 2026: An everyday food whose record lacks its sugars, saturated fat or sodium is scored on the rest instead of not at all: a missing value counts for no points, and the result says it is not on file and that the real score could be lower.
+  A record with no calories, or none of those three, still says there is not enough label data.
+  A product scored this way is never offered as a swap.
 - **1.3.0**, Dec 9, 2026: Clean scores two kinds of food.
   Protein foods, with at least 5 g of protein per 100 kcal, keep the per-serving rules, and use total sugars when a label has no added-sugar line.
   Everyday foods, such as snacks, candy and drinks, are scored per 100 g with the published Nutri-Score 2023 formula, then lose the same additive points.

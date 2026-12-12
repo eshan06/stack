@@ -9,7 +9,7 @@ import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { searchLink } from '../../../core/candidates';
-import { makeSwap, PickRow, SectionHead, SwapTopBar, swapStyles, useBarBottom, SCRIM } from '../../../features/swaps/SwapParts';
+import { goToStore, PickRow, SectionHead, SwapTopBar, swapStyles, useBarBottom, SCRIM } from '../../../features/swaps/SwapParts';
 import { shownNoPrice, sortPicks, swapsTitle, type ShownPick, type SwapSort } from '../../../features/swaps/swapCopy';
 import { useSwaps, type SwapSubject } from '../../../features/swaps/useSwaps';
 import { Card } from '../../../ui/components';
@@ -52,7 +52,7 @@ export default function AllNoPrice() {
   }
 
   const open = (p: ShownPick) => nav.push({ pathname: '/swaps/[key]/[code]', params: { key: key!, kind: subject, code: p.key } });
-  const store = (p: ShownPick) => void makeSwap(view.fromCode, p.key, searchLink(p.noPrice!.candidate));
+  const store = (p: ShownPick) => goToStore(view, p, searchLink(p.noPrice!.candidate));
 
   return (
     <View style={swapStyles.screen} testID="swaps-all">
