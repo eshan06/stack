@@ -6,9 +6,10 @@
  */
 import { usePathname } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { settleAfterNavigation } from '../core/transitions';
+import { Text } from './Text';
 
 export function ReadyProbe({ introDone }: { introDone: boolean }) {
   const pathname = usePathname();
@@ -28,7 +29,7 @@ export function ReadyProbe({ introDone }: { introDone: boolean }) {
   if (!__DEV__ || !introDone || nav.pathname !== pathname || settledId !== id) return null;
   return (
     <View pointerEvents="none" style={styles.box}>
-      <Text testID="app-ready" style={styles.text}>{`ready ${pathname}`}</Text>
+      <Text kind="body" testID="app-ready" style={styles.text}>{`ready ${pathname}`}</Text>
     </View>
   );
 }

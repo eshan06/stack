@@ -446,6 +446,7 @@ npm run docs:methodology   # regenerates docs/methodology.md from rules/rules.js
 (cd worker && npm test)    # the API on recorded upstream answers, with a local D1; no network
 (cd worker && npm run typecheck)
 npm run e2e:ios        # Maestro, on the iOS Simulator
+npm run e2e:ios:large-text   # Maestro at the largest text size (AX5), on the booted simulator
 ```
 
 GitHub Actions runs the typecheck, lint and Jest for the app, and the typecheck and tests for the API, on every pull request (`.github/workflows/ci.yml`).
@@ -470,6 +471,8 @@ The flows run with React Native's warning notifications on, as any development s
 - `legal.yaml` opens Privacy and Terms and their detail pages from Profile, then from the paywall before buying.
 - `checkin.yaml` opens the store seed's check-in 8 weeks in as its notification would, checks the month card's numbers, what moved it and the swap, checks that Progress from Home keeps its two numbers, and turns the check-in on in Profile.
 - `swaps.yaml` opens a low-scoring bar's swaps, a priced pick and its store, then a pick with no price yet from See all and its web search, and checks that each writes one "swap made"; it needs the no-price candidates loaded (`npm run candidates:load:local` in `worker/`).
+- `large-text/largest-text.yaml` runs at the largest accessibility text size (AX5): Home's score, its score pane and the tabs, Progress and its method link, a result and how its score works, its swaps and a priced pick's store button.
+  It is outside the top folder because the simulator's text size has to change first: `npm run e2e:ios:large-text` sets it to AX5, runs the flow and sets it back to the default.
 
 `stack.yaml`, `score-pane.yaml`, `progress.yaml` and `checkin.yaml` need no API: they start from seeded logs, which a development build opens with `stack://seed/<name>` (`empty`, `1-week`, `3-weeks`, `20-weeks`, `method-change`, `swap-day` or `store`; see `src/data/seed.ts`).
 `store` is the App Store screenshots' 12 weeks, with made-up brands only, and it swaps in a made-up catalog until another seed is opened (`src/data/storeWorld.ts`, `store/README.md`).
@@ -484,6 +487,17 @@ Release builds have no seed link.
 Maestro needs Java 17 or later; with Homebrew, `brew install openjdk@21` and set `JAVA_HOME` to its `libexec/openjdk.jdk/Contents/Home`.
 
 There is no Android SDK on the machine these were written on, so the flows have run on iOS only, and the Android text reader (ML Kit) and Android sharing are untested.
+
+### Large text
+
+Text follows the system text size (Dynamic Type), each kind only as far as its cap in `src/ui/theme.ts`.
+Every text comes from `src/ui/Text.tsx` and names its kind (`score`, `display`, `title`, `body`, `label`, `button`, `chart`, `tab` or `fixed`); lint refuses React Native's own `Text` and `TextInput`.
+A big score grows least, so its digits never split, and tab and switch labels keep their size, with a long press showing them large, as UIKit's tab bars do.
+At the accessibility sizes (AX1 and up), `useAccessibilityText()` is true, and rows that sit side by side at the default size stack instead: a name over its value, yours over the pick.
+A `lines` limit on a `Text` holds at the standard sizes and lifts at the accessibility sizes, so a long name shows whole.
+Text drawn inside a picture, such as the paywall's phone, sits in `PictureText` and keeps its size, as an image does.
+At the default size every screen looks exactly as designed: the caps and the stacked layouts only change what larger sizes show.
+To look at a size by hand, `xcrun simctl ui booted content_size accessibility-extra-extra-extra-large` (or `large` for the default).
 
 ## Project layout
 

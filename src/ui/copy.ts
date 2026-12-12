@@ -136,6 +136,19 @@ export function andList(items: string[]): string {
 
 // ------------------------------------------------------------------ everyday foods
 
+/**
+ * Text for the screen with the words that read as one kept on one line: an amount and its unit
+ * ("100 g", "607 kcal", "100 mL"), a dye and its number ("Red 40") and acesulfame K. When large
+ * text narrows a column, the line breaks before them, never inside. For what is shown only: labels
+ * for VoiceOver keep the plain spaces.
+ */
+export function keepTogether(text: string): string {
+  return text
+    .replace(/(\d) (?=(?:g|mg|mcg|kcal|mL|IU)\b)/g, '$1\u00A0')
+    .replace(/\b(Red|Yellow|Blue|Green) (?=\d)/g, '$1\u00A0')
+    .replace(/\b([Aa]cesulfame) K\b/g, '$1\u00A0K');
+}
+
 /** "per 100 g", or "per 100 mL" for a drink. */
 export function per100(kind: FoodKind): string {
   return isDrink(kind) ? 'per 100 mL' : 'per 100 g';

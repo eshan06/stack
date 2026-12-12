@@ -4,7 +4,7 @@
  * products clear each test. When the label database could not be reached, it says that instead
  * of claiming nothing qualifies, and offers to try again.
  */
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Card, PillButton } from '../../ui/components';
@@ -16,6 +16,7 @@ import { beatRows, checkedLine, doCount } from './swapCopy';
 import { scoreColor, SwapTopBar, swapStyles, useBarBottom } from './SwapParts';
 import type { SwapsView } from './useSwaps';
 import { nav } from '../../ui/nav';
+import { Text } from '../../ui/Text';
 
 export function NoSwap({ view, title, offline, onRetry }: { view: SwapsView; title: string; offline?: boolean; onRetry?: () => void }) {
   const insets = useSafeAreaInsets();
@@ -36,10 +37,10 @@ export function NoSwap({ view, title, offline, onRetry }: { view: SwapsView; tit
         <View style={styles.mascot}>
           <Mascot width={112} lid={color} />
         </View>
-        <Text style={[type.screenTitle, styles.title]} accessibilityRole="header">
+        <Text kind="title" style={[type.screenTitle, styles.title]} accessibilityRole="header">
           No better swap yet.
         </Text>
-        <Text style={[type.body, styles.lead]}>
+        <Text kind="body" style={[type.body, styles.lead]}>
           {offline
             ? 'Nothing I track with a price beats this. I couldn’t check the label database just now.'
             : 'Nothing I know of beats this on both scores, priced or not. I won’t push a worse one.'}
@@ -49,12 +50,12 @@ export function NoSwap({ view, title, offline, onRetry }: { view: SwapsView; tit
           <View style={styles.productRow}>
             <Swatch seed={swaps.yours.entry?.brand ?? view.yourName} />
             <View style={styles.text}>
-              <Text style={styles.name} numberOfLines={2}>
+              <Text kind="body" style={styles.name} lines={2}>
                 {view.yourName}
               </Text>
               <View style={styles.scores}>
                 <Dot color={color} size={8} />
-                <Text style={styles.scoresText}>
+                <Text kind="body" style={styles.scoresText}>
                   {yourClean === null ? 'No Clean score' : `Clean ${yourClean}`} · {second}
                 </Text>
               </View>
@@ -63,21 +64,21 @@ export function NoSwap({ view, title, offline, onRetry }: { view: SwapsView; tit
         </Card>
 
         <View style={styles.head}>
-          <Text style={type.label}>A SWAP HAS TO BEAT</Text>
-          <Text style={styles.checked}>{checkedLine(swaps, counts.checked)}</Text>
+          <Text kind="label" style={type.label}>A SWAP HAS TO BEAT</Text>
+          <Text kind="body" style={styles.checked}>{checkedLine(swaps, counts.checked)}</Text>
         </View>
         <Card style={styles.needs}>
           {rows.map((r, i) => (
             <View key={r.title} style={[styles.need, i > 0 && styles.divider]} testID={`beat-${i}`}>
               <View style={styles.text}>
-                <Text style={type.rowTitle}>{r.title}</Text>
-                <Text style={type.secondary}>{r.detail}</Text>
+                <Text kind="body" style={type.rowTitle}>{r.title}</Text>
+                <Text kind="body" style={type.secondary}>{r.detail}</Text>
               </View>
-              <Text style={styles.count}>{doCount(r.count)}</Text>
+              <Text kind="body" style={styles.count}>{doCount(r.count)}</Text>
             </View>
           ))}
         </Card>
-        <Text style={[type.secondary, styles.foot]}>{offline ? 'Priced picks only.' : 'None do both. Rechecked weekly.'}</Text>
+        <Text kind="body" style={[type.secondary, styles.foot]}>{offline ? 'Priced picks only.' : 'None do both. Rechecked weekly.'}</Text>
       </View>
 
       <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom - 4, 16) }]}>
@@ -86,7 +87,7 @@ export function NoSwap({ view, title, offline, onRetry }: { view: SwapsView; tit
         ) : (
           <PillButton label="Scan another" onPress={() => nav.dismissTo('/')} testID="scan-another" />
         )}
-        <Text accessibilityRole="button" onPress={() => nav.back()} style={styles.backLink} testID="back-to-result">
+        <Text kind="body" accessibilityRole="button" onPress={() => nav.back()} style={styles.backLink} testID="back-to-result">
           Back to result
         </Text>
       </View>

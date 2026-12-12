@@ -10,7 +10,7 @@
  */
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -21,8 +21,8 @@ import { addDays, shortDate, weekRange } from '../core/weeks';
 import { TintIcon } from '../ui/components';
 import { Icon } from '../ui/Icon';
 import { Mascot } from '../ui/Mascot';
-import { Chevron } from '../ui/parts';
-import { colors, fonts, layout, type, unbounded } from '../ui/theme';
+import { Chevron, NameAndDetail } from '../ui/parts';
+import { colors, fonts, layout, pillBox, type, unbounded } from '../ui/theme';
 import { TopScrim } from '../ui/TopScrim';
 import { useAppState } from '../data/AppState';
 import { rankedSwaps } from '../data/logView';
@@ -34,6 +34,7 @@ import { ListCard, Score, scoreColor } from '../features/stack/parts';
 import { products, stackHeadLine } from '../features/stack/stackCopy';
 import { SCRIM, SwapTopBar, useBarBottom } from '../features/swaps/SwapParts';
 import { nav } from '../ui/nav';
+import { Text, useAccessibilityText } from '../ui/Text';
 
 const WORD: Record<ScoreKind, string> = { clean: 'Clean', gains: 'Gains' };
 const WEEK_ONE = 'One week in. I draw the line after week two.';
@@ -48,7 +49,8 @@ function Segments<T extends string>({
   options: readonly { id: T; label: string }[];
   value: T;
   onChange: (id: T) => void;
-  width: number;
+  /** Undefined: as wide as its row. */
+  width?: number;
   testID: string;
 }) {
   return (
@@ -64,7 +66,7 @@ function Segments<T extends string>({
             testID={`${testID}-${o.id}`}
             style={[styles.segItem, on && styles.segOn]}
           >
-            <Text style={[styles.segText, { color: on ? colors.ink : colors.muted }]}>{o.label}</Text>
+            <Text kind="body" style={[styles.segText, { color: on ? colors.ink : colors.muted }]}>{o.label}</Text>
           </Pressable>
         );
       })}
@@ -75,18 +77,18 @@ function Segments<T extends string>({
 function HeadCard({ label, value, word, sub, testID, bare }: { label: string; value: number | null; word: string; sub: string; testID: string; bare?: boolean }) {
   return (
     <View style={styles.headCard} accessible accessibilityLabel={`${label === 'STACK' ? 'Stack' : 'This week'}: ${value !== null ? `${word} ${value}, ` : bare ? '' : 'none, '}${sub}`} testID={testID}>
-      <Text style={type.label}>{label}</Text>
-      <View style={styles.headLine}>
+      <Text kind="label" style={type.label}>{label}</Text>
+      <View style={[styles.headLine, useAccessibilityText() && styles.wrap]}>
         {value !== null ? (
           <>
-            <Text style={[styles.headNumber, { color: scoreColor(value) }]}>{value}</Text>
-            <Text style={styles.headWord}>{word}</Text>
+            <Text kind="score" style={[styles.headNumber, { color: scoreColor(value) }]}>{value}</Text>
+            <Text kind="body" style={styles.headWord}>{word}</Text>
           </>
         ) : bare ? null : (
-          <Text style={[styles.headNumber, styles.headNone]}>None</Text>
+          <Text kind="score" style={[styles.headNumber, styles.headNone]}>None</Text>
         )}
       </View>
-      <Text style={styles.headSub}>{sub}</Text>
+      <Text kind="body" style={styles.headSub}>{sub}</Text>
     </View>
   );
 }
@@ -96,15 +98,15 @@ function Legend() {
     <View style={styles.legend}>
       <View style={styles.legendItem}>
         <View style={[styles.dot, { backgroundColor: colors.muted }]} />
-        <Text style={styles.legendText}>Your scans</Text>
+        <Text kind="body" style={styles.legendText}>Your scans</Text>
       </View>
       <View style={styles.legendItem}>
         <View style={styles.dash} />
-        <Text style={styles.legendText}>Stack</Text>
+        <Text kind="body" style={styles.legendText}>Stack</Text>
       </View>
       <View style={styles.legendItem}>
         <View style={[styles.dot, styles.openDot]} />
-        <Text style={styles.legendText}>Under 3, or so far</Text>
+        <Text kind="body" style={styles.legendText}>Under 3, or so far</Text>
       </View>
     </View>
   );
@@ -118,8 +120,8 @@ function WeekRow({ week, kind, first, index }: { week: WeekPoint; kind: ScoreKin
     return (
       <View style={[styles.weekRow, !first && styles.divider]} testID={`week-${index}`}>
         <View style={styles.flex}>
-          <Text style={type.rowTitle}>{label}</Text>
-          <Text style={type.secondary}>{week.current ? 'No scans yet' : 'No scans'}</Text>
+          <Text kind="body" style={type.rowTitle}>{label}</Text>
+          <Text kind="body" style={type.secondary}>{week.current ? 'No scans yet' : 'No scans'}</Text>
         </View>
       </View>
     );
@@ -134,8 +136,8 @@ function WeekRow({ week, kind, first, index }: { week: WeekPoint; kind: ScoreKin
       style={({ pressed }) => [styles.weekRow, !first && styles.divider, pressed && { opacity: 0.6 }]}
     >
       <View style={styles.flex}>
-        <Text style={type.rowTitle}>{label}</Text>
-        <Text style={[type.secondary, styles.tabular]}>{sub}</Text>
+        <Text kind="body" style={type.rowTitle}>{label}</Text>
+        <Text kind="body" style={[type.secondary, styles.tabular]}>{sub}</Text>
       </View>
       {v !== null ? <Score value={v} /> : null}
       <Chevron />
@@ -182,6 +184,8 @@ export default function ProgressScreen() {
   const word = WORD[kind];
   const fix = rankedSwaps(log.stack)[0] ?? null;
   const shade = month ? { from: month.start, to: addDays(month.day, -7), label: '4 WEEKS' } : null;
+  // At the accessibility sizes the two head cards, and the two switches, stack instead of sharing a row.
+  const big = useAccessibilityText();
 
   return (
     <View style={styles.screen} testID="progress">
@@ -199,7 +203,7 @@ export default function ProgressScreen() {
         ) : null}
         {now && !month ? (
           <>
-            <View style={styles.heads}>
+            <View style={[styles.heads, big && styles.stacked]}>
               <HeadCard
                 testID="head-week"
                 label="THIS WEEK"
@@ -220,7 +224,7 @@ export default function ProgressScreen() {
               {change !== null ? (
                 <>
                   <Icon name={change >= 0 ? 'up' : 'down'} size={15} color={colors.muted} strokeWidth={2.6} />
-                  <Text style={styles.changeText} testID="week-change">
+                  <Text kind="body" style={styles.changeText} testID="week-change">
                     {change === 0 ? 'Level with last week.' : `${change > 0 ? 'Up' : 'Down'} ${Math.abs(change)} from last week.`}
                   </Text>
                 </>
@@ -231,10 +235,10 @@ export default function ProgressScreen() {
         {now ? (
           <>
             <View style={styles.chartCard}>
-              <View style={styles.controls}>
+              <View style={[styles.controls, big && styles.stacked]}>
                 <Segments
                   testID="score-kind"
-                  width={150}
+                  width={big ? undefined : 150}
                   value={kind}
                   onChange={setKind}
                   options={[
@@ -244,7 +248,7 @@ export default function ProgressScreen() {
                 />
                 <Segments
                   testID="range"
-                  width={136}
+                  width={big ? undefined : 136}
                   value={range}
                   onChange={setRange}
                   options={[
@@ -256,9 +260,9 @@ export default function ProgressScreen() {
               <View style={styles.chart} accessible accessibilityRole="image" accessibilityLabel={`${chartSummary(weeks, kind, ticks)}${progress.weeks.length === 1 ? ` ${WEEK_ONE}` : ''}`} testID="progress-chart">
                 <ProgressChart width={chartWidth} weeks={weeks} slots={slots} kind={kind} ticks={ticks} shade={shade} />
                 {progress.weeks.length === 1 ? (
-                  <View style={styles.weekOne}>
+                  <View style={big ? styles.weekOneUnder : styles.weekOne}>
                     <Mascot width={44} />
-                    <Text style={styles.weekOneText}>{WEEK_ONE}</Text>
+                    <Text kind="body" style={styles.weekOneText}>{WEEK_ONE}</Text>
                   </View>
                 ) : null}
               </View>
@@ -268,7 +272,7 @@ export default function ProgressScreen() {
                 return (
                   <View key={t.version} style={styles.note} accessible accessibilityLabel={note} testID="method-note">
                     <Icon name="info" size={18} color={colors.text} strokeWidth={2.2} />
-                    <Text style={styles.noteText}>{note}</Text>
+                    <Text kind="body" style={styles.noteText}>{note}</Text>
                   </View>
                 );
               })}
@@ -279,13 +283,12 @@ export default function ProgressScreen() {
                 style={({ pressed }) => [styles.howRow, pressed && { opacity: 0.6 }]}
               >
                 <TintIcon icon="book" color={colors.muted} alpha={0.12} size={32} iconSize={16} strokeWidth={2} />
-                <Text style={[type.rowTitle, styles.howText]}>How this works</Text>
-                <Text style={type.secondary}>Method v{methodVersion(rules)}</Text>
+                <NameAndDetail name="How this works" detail={`Method v${methodVersion(rules)}`} nameStyle={styles.howText} />
                 <Chevron />
               </Pressable>
             </View>
 
-            <Text style={[type.label, styles.weeksLabel]}>WEEKS</Text>
+            <Text kind="label" style={[type.label, styles.weeksLabel]}>WEEKS</Text>
             <ListCard style={styles.weekList}>
               {[...progress.weeks].reverse().map((w, i) => (
                 <WeekRow key={w.start} week={w} kind={kind} first={i === 0} index={i} />
@@ -306,22 +309,26 @@ const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   tabular: { fontVariant: ['tabular-nums'] },
   heads: { flexDirection: 'row', gap: 10 },
+  stacked: { flexDirection: 'column', alignItems: 'stretch' },
   headCard: { flex: 1, minWidth: 0, padding: 14, borderRadius: 18, backgroundColor: colors.surface },
   headLine: { marginTop: 8, flexDirection: 'row', alignItems: 'baseline', gap: 6 },
+  wrap: { flexWrap: 'wrap' },
   headNumber: { ...unbounded(40, 42, -1.6), fontVariant: ['tabular-nums'] },
   headNone: { color: colors.muted, fontSize: 26, lineHeight: 42 },
   headWord: { fontFamily: fonts.manrope800, fontSize: 13, color: colors.text },
   headSub: { marginTop: 6, fontFamily: fonts.manrope600, fontSize: 12, lineHeight: 16, color: colors.muted, fontVariant: ['tabular-nums'] },
-  change: { marginTop: 12, height: 20, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  change: { marginTop: 12, minHeight: 20, flexDirection: 'row', alignItems: 'center', gap: 6 },
   changeText: { fontFamily: fonts.manrope700, fontSize: 13, color: colors.text },
   chartCard: { marginTop: 12, paddingTop: 14, paddingHorizontal: 12, paddingBottom: 4, borderRadius: 22, backgroundColor: colors.surface },
   controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   seg: { flexDirection: 'row', gap: 2, padding: 3, borderRadius: 999, backgroundColor: colors.background },
-  segItem: { flex: 1, height: 30, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  segItem: { flex: 1, ...pillBox(30, { fontSize: 13 }), borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
   segOn: { backgroundColor: colors.text },
   segText: { fontFamily: fonts.manrope800, fontSize: 13 },
   chart: { marginTop: 14 },
   weekOne: { position: 'absolute', left: 112, right: 6, top: 34, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  // Under the chart at the accessibility sizes, where the line is too big to sit in the chart.
+  weekOneUnder: { marginTop: 8, flexDirection: 'row', alignItems: 'center', gap: 10 },
   weekOneText: { flex: 1, fontFamily: fonts.manrope700, fontSize: 13, lineHeight: 18, color: colors.text },
   legend: { marginTop: 10, flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 6 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
@@ -332,7 +339,7 @@ const styles = StyleSheet.create({
   note: { marginTop: 12, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 14, backgroundColor: colors.surface2, flexDirection: 'row', alignItems: 'center', gap: 10 },
   noteText: { flex: 1, fontFamily: fonts.manrope700, fontSize: 13, lineHeight: 18, color: colors.text },
   howRow: { marginTop: 8, minHeight: 50, paddingVertical: 8, paddingHorizontal: 2, borderTopWidth: 1, borderTopColor: colors.line, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  howText: { flex: 1, fontSize: 14 },
+  howText: { fontSize: 14 },
   weeksLabel: { marginTop: 20 },
   weekList: { marginTop: 8, paddingVertical: 0 },
   weekRow: { minHeight: 56, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 12 },

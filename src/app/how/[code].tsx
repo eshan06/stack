@@ -6,7 +6,7 @@
  */
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { CleanFinding, CleanResult } from '../../core/clean';
 import { bandFor } from '../../core/gains';
@@ -20,6 +20,7 @@ import {
   comparedWith,
   everydayNutrients,
   grams,
+  keepTogether,
   MINUS,
   per100,
   perServing,
@@ -28,10 +29,11 @@ import {
   sourcesTitle,
 } from '../../ui/copy';
 import { Icon } from '../../ui/Icon';
-import { Badge, Bar, Chevron, LabelRow, LevelMeter, Points, PressRow } from '../../ui/parts';
+import { Badge, Bar, Chevron, LabelRow, LevelMeter, NameAndDetail, Points, PressRow } from '../../ui/parts';
 import { Sheet, SheetHead } from '../../ui/Sheet';
 import { bandColor, colors, fonts, type, unbounded } from '../../ui/theme';
 import { nav } from '../../ui/nav';
+import { Text } from '../../ui/Text';
 
 type Tab = 'clean' | 'gains';
 
@@ -56,8 +58,8 @@ function Segmented({
         testID={`tab-${id}`}
         style={[styles.seg, on && { backgroundColor: colors.text }]}
       >
-        <Text style={[styles.segText, { color: on ? colors.ink : colors.muted }]}>{name}</Text>
-        <Text style={[styles.segText, { color: on ? colors.ink : colors.muted }]}>{score}</Text>
+        <Text kind="body" style={[styles.segText, { color: on ? colors.ink : colors.muted }]}>{name}</Text>
+        <Text kind="body" style={[styles.segText, { color: on ? colors.ink : colors.muted }]}>{score}</Text>
       </Pressable>
     );
   };
@@ -97,10 +99,10 @@ function BreakdownRow({
     >
       <View style={styles.text}>
         <View style={styles.titleRow}>
-          <Text style={type.rowTitle}>{title}</Text>
+          <Text kind="body" style={type.rowTitle}>{title}</Text>
           {mine ? <Badge text="YOUR LIST" /> : null}
         </View>
-        <Text style={type.secondary}>{detail}</Text>
+        <Text kind="body" style={type.secondary}>{keepTogether(detail)}</Text>
       </View>
       {level ? <LevelMeter level={level} /> : null}
       <View style={styles.pointsBox}>
@@ -139,8 +141,8 @@ function FormulaRow({
       label={`${title}. ${detail}. ${points} ${points === 1 ? 'point' : 'points'} ${against ? 'against' : 'for'}`}
     >
       <View style={styles.text}>
-        <Text style={type.rowTitle}>{title}</Text>
-        <Text style={type.secondary}>{detail}</Text>
+        <Text kind="body" style={type.rowTitle}>{title}</Text>
+        <Text kind="body" style={type.secondary}>{keepTogether(detail)}</Text>
       </View>
       {level ? <LevelMeter level={level} /> : null}
       <View style={styles.pointsBox}>
@@ -155,10 +157,10 @@ function TotalRow({ title, detail, value, color }: { title: string; detail?: str
   return (
     <View style={[styles.totalRow, styles.divider]}>
       <View style={styles.text}>
-        <Text style={type.rowTitle}>{title}</Text>
-        {detail ? <Text style={type.secondary}>{detail}</Text> : null}
+        <Text kind="body" style={type.rowTitle}>{title}</Text>
+        {detail ? <Text kind="body" style={type.secondary}>{keepTogether(detail)}</Text> : null}
       </View>
-      <Text style={[styles.total, { color }]}>{value}</Text>
+      <Text kind="title" style={[styles.total, { color }]}>{value}</Text>
     </View>
   );
 }
@@ -289,13 +291,13 @@ function CleanTab({ scored }: { scored: ScoredProduct }) {
           />
         ))}
         <View style={[styles.totalRow, styles.divider]}>
-          <Text style={[type.rowTitle, styles.text]}>{diff ? 'Your Clean score' : 'Clean score'}</Text>
-          <Text style={[styles.total, { color: bandColor[clean.yourBand] }]}>{clean.yourScore}</Text>
+          <Text kind="body" style={[type.rowTitle, styles.text]}>{diff ? 'Your Clean score' : 'Clean score'}</Text>
+          <Text kind="title" style={[styles.total, { color: bandColor[clean.yourBand] }]}>{clean.yourScore}</Text>
         </View>
       </Card>
-      <Text style={[type.secondary, styles.note]}>{note}</Text>
+      <Text kind="body" style={[type.secondary, styles.note]}>{note}</Text>
       {everyday && rules.clean.everyday.note ? (
-        <Text style={[type.secondary, styles.note]} testID="trademark-note">
+        <Text kind="body" style={[type.secondary, styles.note]} testID="trademark-note">
           {rules.clean.everyday.note}
         </Text>
       ) : null}
@@ -326,12 +328,12 @@ function PartRow({
     >
       <View style={styles.partHead}>
         <View style={styles.text}>
-          <Text style={type.rowTitle}>{title}</Text>
-          <Text style={type.secondary}>{detail}</Text>
+          <Text kind="body" style={type.rowTitle}>{title}</Text>
+          <Text kind="body" style={type.secondary}>{keepTogether(detail)}</Text>
         </View>
-        <Text style={styles.partPoints}>
+        <Text kind="body" style={styles.partPoints}>
           {Math.round(got)}
-          <Text style={{ color: colors.muted }}> / {of}</Text>
+          <Text kind="body" style={{ color: colors.muted }}> / {of}</Text>
         </Text>
       </View>
       <View style={{ marginTop: 10 }}>
@@ -387,26 +389,26 @@ function GainsTab({ scored }: { scored: ScoredProduct }) {
       <Card style={styles.cardGap}>
         <View style={styles.scaleRow}>
           <View style={styles.text}>
-            <Text style={type.rowTitle}>On one scale</Text>
-            <Text style={type.secondary}>
+            <Text kind="body" style={type.rowTitle}>On one scale</Text>
+            <Text kind="body" style={type.secondary}>
               {sourcesTitle(gains.sources)}: quality {gains.quality.toFixed(1)}
             </Text>
           </View>
-          <Text style={styles.partPoints}>
+          <Text kind="body" style={styles.partPoints}>
             {Math.round(gains.raw)}
-            <Text style={{ color: colors.muted }}> / 100</Text>
+            <Text kind="body" style={{ color: colors.muted }}> / 100</Text>
           </Text>
         </View>
         <View style={[styles.totalRow, styles.divider]}>
           <View style={styles.text}>
-            <Text style={type.rowTitle}>{scale ? `Against other ${product.category}s` : 'Gains score'}</Text>
-            <Text style={type.secondary}>
+            <Text kind="body" style={type.rowTitle}>{scale ? `Against other ${product.category}s` : 'Gains score'}</Text>
+            <Text kind="body" style={type.secondary}>
               {gains.capped
                 ? `Capped at ${rules.gains.spikingCap}: lists free amino acids`
                 : comparedWith(product.category, scale?.fullAt ?? 100)}
             </Text>
           </View>
-          <Text style={[styles.total, { color }]}>{gains.score}</Text>
+          <Text kind="title" style={[styles.total, { color }]}>{gains.score}</Text>
         </View>
       </Card>
     </>
@@ -428,14 +430,12 @@ export default function HowScoreWorks() {
       <Card style={styles.links}>
         <PressRow first role="link" onPress={() => nav.push('/methodology')} testID="read-method">
           <Icon name="book" size={18} color={colors.muted} />
-          <Text style={[type.rowTitle, styles.text]}>Read the full method</Text>
-          <Text style={type.secondary}>v{methodVersion(rules)}</Text>
+          <NameAndDetail name="Read the full method" detail={`v${methodVersion(rules)}`} />
           <Chevron />
         </PressRow>
         <PressRow onPress={() => nav.push({ pathname: '/report', params: { code } })} testID="report-link">
           <Icon name="flag" size={18} color={colors.muted} />
-          <Text style={[type.rowTitle, styles.text]}>Something look wrong?</Text>
-          <Text style={type.secondary}>Report it</Text>
+          <NameAndDetail name="Something look wrong?" detail="Report it" />
           <Chevron />
         </PressRow>
       </Card>
@@ -468,7 +468,8 @@ const styles = StyleSheet.create({
   links: { marginTop: 14 },
   text: { flex: 1, minWidth: 0 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  pointsBox: { width: 34, alignItems: 'flex-end' },
+  // At least 34 wide, so the points line up; wider when the text size needs it, so "-10" stays whole.
+  pointsBox: { minWidth: 34, alignItems: 'flex-end' },
   divider: { borderTopWidth: 1, borderTopColor: colors.line },
   totalRow: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
   scaleRow: { minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },

@@ -1,5 +1,5 @@
 /** Approved design 1b: the camera was refused or switched off; send the user to Settings. */
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Brackets, Card, PillButton, Row, SectionLabel } from '../../ui/components';
@@ -7,6 +7,7 @@ import { Icon } from '../../ui/Icon';
 import { colors, fonts, layout, type } from '../../ui/theme';
 import { BottomFade, NoCameraBackdrop } from './backdrops';
 import { closeScanner, ScanTopBar } from './ScanTopBar';
+import { Text } from '../../ui/Text';
 
 const STEPS = ['Tap Open Settings', 'Switch Camera on', 'Come back and scan'];
 
@@ -23,7 +24,7 @@ export function CameraOff({ onOpenSettings }: { onOpenSettings: () => void }) {
         <View style={styles.frame}>
           <Brackets color="rgba(167,168,173,0.45)" style={StyleSheet.absoluteFill} />
           <Icon name="cameraOff" size={32} color={colors.muted} />
-          <Text style={type.rowTitle}>Camera is off</Text>
+          <Text kind="body" style={type.rowTitle}>Camera is off</Text>
         </View>
 
         <View style={styles.spacer} />
@@ -33,9 +34,9 @@ export function CameraOff({ onOpenSettings }: { onOpenSettings: () => void }) {
             {STEPS.map((step, i) => (
               <Row key={step} first={i === 0} height={58}>
                 <View style={styles.stepNumber}>
-                  <Text style={styles.stepNumberText}>{i + 1}</Text>
+                  <Text kind="body" style={styles.stepNumberText}>{i + 1}</Text>
                 </View>
-                <Text style={[type.rowTitle, styles.stepText]}>{step}</Text>
+                <Text kind="body" style={[type.rowTitle, styles.stepText]}>{step}</Text>
               </Row>
             ))}
           </Card>

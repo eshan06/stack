@@ -3,7 +3,7 @@
  * A tap adds or removes the product, with the same toast and Undo as a result screen.
  */
 import { useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { averageOf, productKey } from '../core/stack';
@@ -17,6 +17,7 @@ import type { LoggedProduct } from '../data/logView';
 import { ListCard, ProductRow } from '../features/stack/parts';
 import { formOf, modeWord, savedDetail, whenLine } from '../features/stack/stackCopy';
 import { nav } from '../ui/nav';
+import { Text } from '../ui/Text';
 
 export default function PickScreen() {
   const insets = useSafeAreaInsets();
@@ -77,7 +78,7 @@ export default function PickScreen() {
         <PillButton label="Scan a product" icon="barcode" onPress={() => nav.push('/scan')} style={styles.scan} testID="pick-scan" />
         {scanned.length > 0 ? (
           <>
-            <Text style={[type.label, styles.label]}>FROM YOUR SCANS</Text>
+            <Text kind="label" style={[type.label, styles.label]}>FROM YOUR SCANS</Text>
             <ListCard style={styles.list}>
               {scanned.map(({ product, at, offset }, i) => {
                 const saved = log.isInStack(product);

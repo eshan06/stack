@@ -5,7 +5,7 @@
  */
 import { useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAccess } from '../data/Access';
@@ -17,6 +17,7 @@ import { Mascot } from '../ui/Mascot';
 import { Toast, useToast } from '../ui/Toast';
 import { colors, type, unbounded } from '../ui/theme';
 import { nav } from '../ui/nav';
+import { Text } from '../ui/Text';
 
 export default function Welcome() {
   const { height } = useWindowDimensions();
@@ -61,15 +62,15 @@ export default function Welcome() {
       // Above the footer's pill and link.
       overlay={<Toast message={toast} bottom={Math.max(insets.bottom - 4, 16) + 112} />}
     >
-      <Text style={[type.wordmark, styles.wordmark]} accessibilityRole="header">
+      <Text kind="title" style={[type.wordmark, styles.wordmark]} accessibilityRole="header">
         stack
       </Text>
       <View style={[styles.mascot, { marginTop: small ? 32 : 68 }]}>
         <Mascot width={small ? 140 : 176} />
       </View>
       <View style={[styles.copy, { marginTop: small ? 30 : 54 }]}>
-        <Text style={styles.title}>{'I read labels.\nYou lift.'}</Text>
-        <Text style={[type.body, styles.body]}>Scan any bar, powder or pre-workout. Get a straight answer.</Text>
+        <Text kind="display" style={styles.title}>{'I read labels.\nYou lift.'}</Text>
+        <Text kind="body" style={[type.body, styles.body]}>Scan any bar, powder or pre-workout. Get a straight answer.</Text>
       </View>
     </Frame>
   );

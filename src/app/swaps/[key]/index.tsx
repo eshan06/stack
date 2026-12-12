@@ -6,7 +6,7 @@
  */
 import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -29,6 +29,7 @@ import { Mascot } from '../../../ui/Mascot';
 import { colors, fonts, layout, type } from '../../../ui/theme';
 import { TopScrim } from '../../../ui/TopScrim';
 import { nav, Redirect } from '../../../ui/nav';
+import { Text } from '../../../ui/Text';
 
 export default function SwapsScreen() {
   const insets = useSafeAreaInsets();
@@ -57,7 +58,7 @@ export default function SwapsScreen() {
       <View style={swapStyles.screen} testID="swaps-loading">
         <View style={styles.loading}>
           <Mascot width={88} face="shades" />
-          <Text style={[type.body, styles.loadingText]}>Checking the label database…</Text>
+          <Text kind="body" style={[type.body, styles.loadingText]}>Checking the label database…</Text>
           <ActivityIndicator color={colors.muted} />
         </View>
         <SwapTopBar title={title} back="Back to result" />
@@ -136,7 +137,7 @@ export default function SwapsScreen() {
               <Card style={styles.sectionCard}>
                 <View style={styles.pending} testID="no-price-loading">
                   <ActivityIndicator color={colors.muted} />
-                  <Text style={type.secondary}>Checking the label database…</Text>
+                  <Text kind="body" style={type.secondary}>Checking the label database…</Text>
                 </View>
               </Card>
             </>
@@ -151,8 +152,8 @@ export default function SwapsScreen() {
                   style={({ pressed }) => [styles.pending, pressed && { opacity: 0.6 }]}
                 >
                   <View style={{ flex: 1 }}>
-                    <Text style={type.rowTitle}>Couldn’t check the label database</Text>
-                    <Text style={type.secondary}>Tap to try again</Text>
+                    <Text kind="body" style={type.rowTitle}>Couldn’t check the label database</Text>
+                    <Text kind="body" style={type.secondary}>Tap to try again</Text>
                   </View>
                 </Pressable>
               </Card>
@@ -160,7 +161,7 @@ export default function SwapsScreen() {
           ) : null}
 
           {priced.length > 0 ? (
-            <Text style={[swapStyles.footnote, styles.footnote]}>
+            <Text kind="body" style={[swapStyles.footnote, styles.footnote]}>
               {anyPaid
                 ? 'We may earn a commission when you buy. Scores are never for sale.'
                 : 'Prices checked by hand at each store. Scores are never for sale.'}

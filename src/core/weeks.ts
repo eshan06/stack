@@ -100,9 +100,12 @@ export function dayOfMonth(day: Day): number {
   return Number(day.slice(8, 10));
 }
 
-/** "8:10 AM" for a moment, on the phone's calendar at that moment. */
+/**
+ * "8:10 AM" for a moment, on the phone's calendar at that moment. A no-break space joins the time
+ * and AM or PM, as iOS's own clock does, so large text never leaves "PM" alone on a line.
+ */
 export function clockTime(at: number, offsetMinutes: number): string {
   const d = new Date(at + offsetMinutes * MINUTE_MS);
   const h = d.getUTCHours();
-  return `${h % 12 === 0 ? 12 : h % 12}:${pad(d.getUTCMinutes())} ${h < 12 ? 'AM' : 'PM'}`;
+  return `${h % 12 === 0 ? 12 : h % 12}:${pad(d.getUTCMinutes())}\u00A0${h < 12 ? 'AM' : 'PM'}`;
 }

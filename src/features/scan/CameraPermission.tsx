@@ -3,12 +3,13 @@
  * button, "Continue", always opens that prompt, whose Don't Allow is the way to say no (Apple's
  * guideline 5.1.1(iv); approved App Store fixes board b06): no "Allow" wording, no skip.
  */
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Brackets, Card, PillButton, Row, RowText, TintIcon } from '../../ui/components';
 import type { IconName } from '../../ui/Icon';
 import { Mascot } from '../../ui/Mascot';
 import { colors, type, unbounded } from '../../ui/theme';
+import { Text } from '../../ui/Text';
 import { Frame } from '../onboarding/Frame';
 
 const PROMISES: { icon: IconName; title: string; detail: string }[] = [
@@ -23,7 +24,7 @@ export function CameraPermission({ onContinue }: { onContinue: () => void }) {
   return (
     <Frame testID="camera-permission" footer={<PillButton label="Continue" onPress={onContinue} testID="allow-camera" />}>
       <View style={styles.header}>
-        <Text style={type.wordmark} accessibilityRole="header">
+        <Text kind="title" style={type.wordmark} accessibilityRole="header">
           stack
         </Text>
       </View>
@@ -36,10 +37,10 @@ export function CameraPermission({ onContinue }: { onContinue: () => void }) {
       </View>
 
       <View style={styles.copy}>
-        <Text style={styles.title} accessibilityRole="header">
+        <Text kind="display" style={styles.title} accessibilityRole="header">
           Show me the label.{'\n'}I need the camera.
         </Text>
-        <Text style={[type.body, styles.lede]}>Point it at a bar or a tub and I score the protein in about two seconds.</Text>
+        <Text kind="body" style={[type.body, styles.lede]}>Point it at a bar or a tub and I score the protein in about two seconds.</Text>
       </View>
 
       <Card style={styles.card}>

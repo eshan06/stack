@@ -3,7 +3,7 @@
  * when, who it is signed in with, then Sign out and Delete account, each its own sheet.
  */
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { PROVIDER_NAMES } from '../core/account';
 import { useAccount } from '../data/account/Account';
@@ -16,6 +16,7 @@ import { Badge, NavRow } from '../ui/parts';
 import { colors, type, unbounded } from '../ui/theme';
 import { accountHome } from '../ui/drawnGate';
 import { nav, Redirect } from '../ui/nav';
+import { Text } from '../ui/Text';
 
 export default function Account() {
   const account = useAccount();
@@ -36,8 +37,8 @@ export default function Account() {
           <View style={styles.badge}>
             <Badge text={backedUp ? 'BACKED UP' : 'NOT YET'} color={backedUp ? colors.good : colors.caution} />
           </View>
-          <Text style={styles.head}>{backupHead(account.backedUpAt, now)}</Text>
-          <Text style={[type.secondary, styles.line]}>Your stack, scan history, avoid list and settings.</Text>
+          <Text kind="title" style={styles.head}>{backupHead(account.backedUpAt, now)}</Text>
+          <Text kind="body" style={[type.secondary, styles.line]}>Your stack, scan history, avoid list and settings.</Text>
         </View>
         <Mascot width={70} face="shades" />
       </View>
@@ -46,8 +47,8 @@ export default function Account() {
         <Row first height={62}>
           <ProviderBadge provider={account.provider} />
           <View style={styles.text}>
-            <Text style={type.rowTitle}>Signed in with {PROVIDER_NAMES[account.provider]}</Text>
-            <Text style={type.secondary}>Backs up after every change</Text>
+            <Text kind="body" style={type.rowTitle}>Signed in with {PROVIDER_NAMES[account.provider]}</Text>
+            <Text kind="body" style={type.secondary}>Backs up after every change</Text>
           </View>
         </Row>
       </Card>

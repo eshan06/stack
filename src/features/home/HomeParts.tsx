@@ -6,7 +6,7 @@
  */
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import type { Progress } from '../../core/progress';
@@ -17,23 +17,41 @@ import type { IconName } from '../../ui/Icon';
 import { Mascot } from '../../ui/Mascot';
 import { Chevron } from '../../ui/parts';
 import { Swatch } from '../../ui/Swatch';
-import { colors, fonts, tint, type, unbounded } from '../../ui/theme';
+import { colors, fonts, pillBox, tint, type, unbounded } from '../../ui/theme';
 import type { StackEntry } from '../../data/logView';
 import { scoreColor } from '../stack/parts';
 import { formOf, leavesSomeOut, products, ringKind } from '../stack/stackCopy';
 import { moodFor, SCORE_FADE, stackCardSpoken, sparkEndsThisWeek, sparkPoints, sparkValues, START_FADE, weekDelta, type DeltaTone, type weekTarget } from './homeModel';
+import { Text, useAccessibilityText } from '../../ui/Text';
 
 /** The boards' placeholder grey: the "?" with no score, the sparkline's past weeks. */
 const DIM = '#55575D';
 const MASCOT_WIDTH = 92;
+/** The score cards' padding. */
+const CARD_PADDING = 18;
 
 /** The mascot's one-word line: a dark bubble with its tail corner toward the mascot. */
-function Bubble({ word, right, top }: { word: string; right: number; top: number }) {
+function Bubble({ word, right, top, onLayout }: { word: string; right: number; top: number; onLayout?: (e: LayoutChangeEvent) => void }) {
   return (
-    <View pointerEvents="none" style={[styles.bubble, { right, top }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Text style={styles.bubbleText}>{word}</Text>
+    <View pointerEvents="none" style={[styles.bubble, { right, top }]} onLayout={onLayout} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Text kind="body" style={styles.bubbleText}>{word}</Text>
     </View>
   );
+}
+
+/**
+ * Room for the bubble over the card's "STACK SCORE". At the default size the label sits beside
+ * the one-word bubble (the board's 110 stops it short). At the accessibility sizes the word and
+ * the label both grow and no longer fit side by side, so the label starts under the bubble as it
+ * is drawn.
+ */
+function useBubbleRoom() {
+  const big = useAccessibilityText();
+  const [bottom, setBottom] = useState(0);
+  return {
+    clear: big ? { marginTop: Math.max(0, bottom + 6 - CARD_PADDING) } : null,
+    onLayout: (e: LayoutChangeEvent) => setBottom(e.nativeEvent.layout.y + e.nativeEvent.layout.height),
+  };
 }
 
 /**
@@ -50,10 +68,10 @@ export function BandMeter({ score }: { score: number }) {
         <View style={[styles.marker, { left: `${score}%`, backgroundColor: scoreColor(score) }]} />
       </View>
       <View style={styles.meterLabels}>
-        <Text style={[styles.meterLabel, styles.labelStart]}>0</Text>
-        <Text style={[styles.meterLabel, styles.labelMid, { left: '50%' }]}>50</Text>
-        <Text style={[styles.meterLabel, styles.labelMid, { left: '80%' }]}>80</Text>
-        <Text style={[styles.meterLabel, styles.labelEnd]}>100</Text>
+        <Text kind="chart" style={[styles.meterLabel, styles.labelStart]}>0</Text>
+        <Text kind="chart" style={[styles.meterLabel, styles.labelMid, { left: '50%' }]}>50</Text>
+        <Text kind="chart" style={[styles.meterLabel, styles.labelMid, { left: '80%' }]}>80</Text>
+        <Text kind="chart" style={[styles.meterLabel, styles.labelEnd]}>100</Text>
       </View>
     </View>
   );
@@ -86,6 +104,8 @@ export function StackCard({
   const color = clean === null ? colors.good : scoreColor(clean);
   const mood = moodFor(clean);
   const count = leavesSomeOut(average, size) ? `average of ${products(average.n)}` : products(size);
+  const big = useAccessibilityText();
+  const bubble = useBubbleRoom();
   return (
     <View style={[styles.card, pressed && styles.cardPressed]} testID="stack-card">
       <LinearGradient
@@ -105,20 +125,20 @@ export function StackCard({
         testID="open-stack-score"
         style={[styles.open, fix?.swap ? styles.openAboveFix : styles.openToEnd]}
       >
-        <Text style={[type.label, styles.besideWide]}>STACK SCORE</Text>
-        <View style={styles.scoreRow}>
+        <Text kind="label" style={[type.label, styles.besideWide, bubble.clear]}>STACK SCORE</Text>
+        <View style={[styles.scoreRow, big && styles.wrapRow]}>
           {clean === null ? (
-            <Text style={[styles.bigScore, { color: DIM }]} testID="stack-no-score">
+            <Text kind="score" style={[styles.bigScore, { color: DIM }]} testID="stack-no-score">
               ?
             </Text>
           ) : (
-            <Text style={[styles.bigScore, { color }]} testID="stack-score">
+            <Text kind="score" style={[styles.bigScore, { color }]} testID="stack-score">
               {clean}
             </Text>
           )}
-          <Text style={[styles.outOf, styles.flex]}>/ 100 · {count}</Text>
+          <Text kind="body" style={[styles.outOf, big ? styles.shrink : styles.flex]}>/ 100 · {count}</Text>
         </View>
-        <Text style={[styles.line, styles.beside]}>{clean === null ? 'No Clean score yet.' : line}</Text>
+        <Text kind="body" style={[styles.line, styles.beside]}>{clean === null ? 'No Clean score yet.' : line}</Text>
         {clean !== null ? (
           <View style={styles.meterWrap}>
             <BandMeter score={clean} />
@@ -126,33 +146,37 @@ export function StackCard({
         ) : null}
       </Pressable>
       {fix?.swap ? (
-        <View style={styles.fix}>
-          <Swatch seed={fix.row.brand ?? fix.code} size="small" form={formOf(fix)} />
-          <View style={styles.flex}>
-            <Text style={styles.fixTitle} numberOfLines={1}>
-              Swap your {fix.title}
-            </Text>
-            <Text style={styles.fixDetail} numberOfLines={1}>
-              <Text style={{ color: scoreColor(fix.scores?.clean ?? 0), fontFamily: fonts.manrope800 }}>Clean {fix.scores?.clean}</Text>
-              {' · '}
-              {fix.swap.gain > 0 ? (
-                <>
-                  <Text style={styles.gain}>+{fix.swap.gain}</Text> to your score
-                </>
-              ) : (
-                'a cleaner pick'
-              )}
-            </Text>
+        <View style={[styles.fix, big && styles.fixStacked]}>
+          <View style={[styles.fixMain, big ? styles.top : styles.flex]}>
+            <Swatch seed={fix.row.brand ?? fix.code} size="small" form={formOf(fix)} />
+            <View style={styles.flex}>
+              <Text kind="body" style={styles.fixTitle} lines={1}>
+                Swap your {fix.title}
+              </Text>
+              <Text kind="body" style={styles.fixDetail} lines={1}>
+                <Text kind="body" style={{ color: scoreColor(fix.scores?.clean ?? 0), fontFamily: fonts.manrope800 }}>Clean {fix.scores?.clean}</Text>
+                {' · '}
+                {fix.swap.gain > 0 ? (
+                  <>
+                    <Text kind="body" style={styles.gain}>+{fix.swap.gain}</Text> to your score
+                  </>
+                ) : (
+                  'a cleaner pick'
+                )}
+              </Text>
+            </View>
           </View>
-          <Pressable accessibilityRole="button" onPress={onSwap} testID="fix-first" style={({ pressed }) => [styles.swapButton, pressed && { opacity: 0.85 }]}>
-            <Text style={styles.swapText}>Swap</Text>
-          </Pressable>
+          <View style={big && styles.fixButtonRow}>
+            <Pressable accessibilityRole="button" onPress={onSwap} testID="fix-first" style={({ pressed }) => [styles.swapButton, pressed && { opacity: 0.85 }]}>
+              <Text kind="body" style={styles.swapText}>Swap</Text>
+            </Pressable>
+          </View>
         </View>
       ) : null}
       <View style={[styles.mascot, { top: 30 }]} pointerEvents="none">
         <Mascot width={MASCOT_WIDTH} face={mood.face} pose={mood.pose} lid={color} />
       </View>
-      <Bubble word={mood.word} right={96} top={12} />
+      <Bubble word={mood.word} right={96} top={12} onLayout={bubble.onLayout} />
     </View>
   );
 }
@@ -160,6 +184,7 @@ export function StackCard({
 /** The score card before anything is in the stack (board 8): no number yet, and the way to start one. */
 export function EmptyStackCard({ hasScans, onScan, onPick }: { hasScans: boolean; onScan: () => void; onPick: () => void }) {
   const mood = moodFor(null);
+  const bubble = useBubbleRoom();
   return (
     <View style={styles.card} testID="stack-card-empty">
       <LinearGradient
@@ -168,13 +193,13 @@ export function EmptyStackCard({ hasScans, onScan, onPick }: { hasScans: boolean
         locations={[0, START_FADE.stop]}
         style={StyleSheet.absoluteFill}
       />
-      <Text style={[type.label, styles.besideWide]}>STACK SCORE</Text>
+      <Text kind="label" style={[type.label, styles.besideWide, bubble.clear]}>STACK SCORE</Text>
       <View style={[styles.startScoreRow, styles.besideWide]} accessible accessibilityLabel="No stack score yet">
-        <Text style={styles.question}>?</Text>
-        <Text style={styles.outOf}>/ 100</Text>
+        <Text kind="score" style={styles.question}>?</Text>
+        <Text kind="body" style={styles.outOf}>/ 100</Text>
       </View>
-      <Text style={[styles.line, styles.besideWide]}>Nothing to judge yet.</Text>
-      <Text style={[type.secondary, styles.startBody, styles.besideWide]}>
+      <Text kind="body" style={[styles.line, styles.besideWide]}>Nothing to judge yet.</Text>
+      <Text kind="body" style={[type.secondary, styles.startBody, styles.besideWide]}>
         {hasScans ? 'Add what you take from your scans.' : 'Scan what you take.'} I&apos;ll average it into one number.
       </Text>
       {hasScans ? (
@@ -185,7 +210,7 @@ export function EmptyStackCard({ hasScans, onScan, onPick }: { hasScans: boolean
       <View style={[styles.mascot, { top: 34 }]} pointerEvents="none">
         <Mascot width={MASCOT_WIDTH} face={mood.face} pose={mood.pose} />
       </View>
-      <Bubble word={mood.word} right={92} top={14} />
+      <Bubble word={mood.word} right={92} top={14} onLayout={bubble.onLayout} />
     </View>
   );
 }
@@ -230,6 +255,7 @@ export function WeekCard({
 }) {
   const week = progress.weeks[progress.weeks.length - 1]?.average ?? null;
   const scanned = days.some((d) => d.scanned);
+  const big = useAccessibilityText();
   const spark = sparkValues(progress);
   return (
     <Pressable
@@ -240,33 +266,33 @@ export function WeekCard({
       testID="open-progress"
       style={({ pressed }) => [styles.weekCard, pressed && { opacity: 0.7 }]}
     >
-      <View style={styles.weekHead}>
-        <Text style={type.label}>THIS WEEK</Text>
+      <View style={[styles.weekHead, big && styles.wrapRow]}>
+        <Text kind="label" style={type.label}>THIS WEEK</Text>
         <View style={styles.weekRight}>
           {target ? (
-            <Text style={[type.secondary, styles.tabular]} testID="week-target">
-              <Text style={[styles.targetCount, target.reached && styles.targetReached]}>{target.count}</Text> {target.rest}
+            <Text kind="body" style={[type.secondary, styles.tabular]} testID="week-target">
+              <Text kind="body" style={[styles.targetCount, target.reached && styles.targetReached]}>{target.count}</Text> {target.rest}
             </Text>
           ) : hasScans ? null : (
-            <Text style={type.secondary}>Scan today to start it</Text>
+            <Text kind="body" style={type.secondary}>Scan today to start it</Text>
           )}
           {hasScans ? <Chevron /> : null}
         </View>
       </View>
       {hasScans ? (
-        <View style={styles.weekMid}>
-          <View style={styles.flex}>
+        <View style={[styles.weekMid, big && styles.weekMidStacked]}>
+          <View style={!big && styles.flex}>
             {week && week.clean !== null ? (
               <>
-                <Text style={[styles.weekScore, { color: scoreColor(week.clean) }]} testID="this-week-score">
+                <Text kind="display" style={[styles.weekScore, { color: scoreColor(week.clean) }]} testID="this-week-score">
                   Clean {week.clean}
                 </Text>
                 <WeekLine delta={weekDelta(progress)} n={week.n} />
               </>
             ) : (
               <>
-                <Text style={[styles.weekScore, { color: DIM }]}>Clean ?</Text>
-                <Text style={[type.secondary, styles.weekSub]}>{scanned ? `No Clean score yet · ${products(week?.n ?? 0)}` : 'Scan today to start it'}</Text>
+                <Text kind="display" style={[styles.weekScore, { color: DIM }]}>Clean ?</Text>
+                <Text kind="body" style={[type.secondary, styles.weekSub]}>{scanned ? `No Clean score yet · ${products(week?.n ?? 0)}` : 'Scan today to start it'}</Text>
               </>
             )}
           </View>
@@ -282,8 +308,8 @@ const TONE: Record<DeltaTone, string> = { up: colors.good, down: colors.bad, mut
 
 function WeekLine({ delta, n }: { delta: { text: string; tone: DeltaTone }; n: number }) {
   return (
-    <Text style={[type.secondary, styles.weekSub]} testID="week-delta">
-      <Text style={{ color: TONE[delta.tone], fontFamily: delta.tone === 'muted' ? fonts.manrope600 : fonts.manrope800 }}>{delta.text}</Text>
+    <Text kind="body" style={[type.secondary, styles.weekSub]} testID="week-delta">
+      <Text kind="body" style={{ color: TONE[delta.tone], fontFamily: delta.tone === 'muted' ? fonts.manrope600 : fonts.manrope800 }}>{delta.text}</Text>
       {` · ${products(n)}`}
     </Text>
   );
@@ -320,7 +346,7 @@ export function WeekStrip({ days, today }: { days: WeekDay[]; today: Day }) {
         const color = scoreColor(average?.clean ?? 0);
         return (
           <View key={day} style={styles.dayCell}>
-            <Text style={[styles.dayName, isToday && styles.dayNameToday]}>{weekdayShort(day)}</Text>
+            <Text kind="chart" style={[styles.dayName, isToday && styles.dayNameToday]}>{weekdayShort(day)}</Text>
             <View
               style={[
                 styles.ring,
@@ -331,7 +357,7 @@ export function WeekStrip({ days, today }: { days: WeekDay[]; today: Day }) {
                     : [styles.ringEmpty, isToday && styles.ringToday],
               ]}
             >
-              <Text style={styles.dayNumber}>{dayOfMonth(day)}</Text>
+              <Text kind="chart" style={styles.dayNumber}>{dayOfMonth(day)}</Text>
             </View>
           </View>
         );
@@ -346,10 +372,10 @@ export function Tile({ icon, color, value, label }: { icon: IconName; color: str
     <View style={styles.tile} accessible accessibilityLabel={`${value} ${label}`}>
       <TintIcon icon={icon} color={color} alpha={0.16} size={30} iconSize={16} strokeWidth={2.2} />
       <View style={styles.flex}>
-        <Text style={styles.tileValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+        <Text kind="title" style={styles.tileValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
           {value}
         </Text>
-        <Text style={styles.tileLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
+        <Text kind="body" style={styles.tileLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
           {label}
         </Text>
       </View>
@@ -358,18 +384,19 @@ export function Tile({ icon, color, value, label }: { icon: IconName; color: str
 }
 
 export function Tiles({ children }: { children: ReactNode }) {
-  return <View style={styles.tiles}>{children}</View>;
+  // Three across leave each count too narrow at the accessibility sizes: there they stack.
+  return <View style={useAccessibilityText() ? styles.tilesStacked : styles.tiles}>{children}</View>;
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
-  card: { padding: 18, borderRadius: 24, backgroundColor: colors.surface, overflow: 'hidden' },
+  card: { padding: CARD_PADDING, borderRadius: 24, backgroundColor: colors.surface, overflow: 'hidden' },
   // A light press, not a jump: the card settles 1.5% smaller while a finger is on it.
   cardPressed: { transform: [{ scale: 0.985 }] },
   // The button reaches the card's edges, so the whole score area (the mascot's corner too) takes the tap.
-  open: { marginHorizontal: -18, marginTop: -18, paddingHorizontal: 18, paddingTop: 18 },
+  open: { marginHorizontal: -CARD_PADDING, marginTop: -CARD_PADDING, paddingHorizontal: CARD_PADDING, paddingTop: CARD_PADDING },
   openAboveFix: { paddingBottom: 14 },
-  openToEnd: { marginBottom: -18, paddingBottom: 18 },
+  openToEnd: { marginBottom: -CARD_PADDING, paddingBottom: CARD_PADDING },
   fade: { position: 'absolute', left: 0, right: 0, top: 0, height: SCORE_FADE.height },
   // Text beside the mascot stops short of it: the board's 110 for the first-run text, and 84 for
   // the score and its line, which the board lets run closer; that still clears the tilted lid.
@@ -397,11 +424,19 @@ const styles = StyleSheet.create({
   labelStart: { left: 0 },
   labelMid: { width: 40, marginLeft: -20, textAlign: 'center' },
   labelEnd: { right: 0 },
+  wrapRow: { flexWrap: 'wrap' },
+  shrink: { flexShrink: 1 },
   fix: { paddingTop: 14, borderTopWidth: 1, borderTopColor: colors.line, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  fixMain: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  // At the accessibility sizes the swap's lines wrap beside the swatch, and its button goes under
+  // them on the right.
+  fixStacked: { flexDirection: 'column', alignItems: 'stretch' },
+  top: { alignItems: 'flex-start' },
+  fixButtonRow: { alignItems: 'flex-end' },
   fixTitle: { fontFamily: fonts.manrope800, fontSize: 14, lineHeight: 19, color: colors.text },
   fixDetail: { fontFamily: fonts.manrope600, fontSize: 12, lineHeight: 17, color: colors.muted, fontVariant: ['tabular-nums'] },
   gain: { color: colors.good, fontFamily: fonts.manrope800 },
-  swapButton: { height: 32, paddingHorizontal: 14, borderRadius: 999, backgroundColor: colors.text, justifyContent: 'center' },
+  swapButton: { ...pillBox(32, { fontSize: 13 }), paddingHorizontal: 14, borderRadius: 999, backgroundColor: colors.text, justifyContent: 'center' },
   swapText: { fontFamily: fonts.manrope800, fontSize: 13, color: colors.ink },
   mascot: { position: 'absolute', right: 16 },
   bubble: {
@@ -423,6 +458,8 @@ const styles = StyleSheet.create({
   tabular: { fontVariant: ['tabular-nums'] },
   targetCount: { fontFamily: fonts.manrope800, color: colors.text },
   targetReached: { color: colors.good },
+  // At the accessibility sizes the sparkline goes under the week's score instead of beside it.
+  weekMidStacked: { flexDirection: 'column', alignItems: 'flex-start' },
   weekMid: { marginTop: 6, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   weekScore: { ...unbounded(26, 32, -0.78), fontVariant: ['tabular-nums'] },
   weekSub: { marginTop: 4, fontVariant: ['tabular-nums'] },
@@ -436,6 +473,7 @@ const styles = StyleSheet.create({
   ringToday: { borderColor: colors.good },
   dayNumber: { fontFamily: fonts.manrope800, fontSize: 14, color: colors.text, fontVariant: ['tabular-nums'] },
   tiles: { flexDirection: 'row', gap: 10 },
+  tilesStacked: { gap: 10 },
   tile: { flex: 1, minWidth: 0, borderRadius: 18, paddingVertical: 12, paddingHorizontal: 14, backgroundColor: colors.surface, flexDirection: 'row', alignItems: 'center', gap: 10 },
   tileValue: { ...unbounded(18, 22, -0.36), color: colors.text, fontVariant: ['tabular-nums'] },
   tileLabel: { marginTop: 2, fontFamily: fonts.manrope700, fontSize: 12, lineHeight: 16, color: colors.muted },

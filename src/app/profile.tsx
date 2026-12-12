@@ -7,7 +7,7 @@
  */
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Linking, StyleSheet, Text, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { nextCheckins } from '../core/checkin';
@@ -36,6 +36,7 @@ import { Chevron, NavRow, PressRow, Toggle } from '../ui/parts';
 import { Toast, useToast } from '../ui/Toast';
 import { colors, type } from '../ui/theme';
 import { nav } from '../ui/nav';
+import { Text } from '../ui/Text';
 
 /** The monthly check-in's row (M7 board 4): on only after a yes and while notifications are allowed. */
 function CheckinRow({ onDenied }: { onDenied: () => void }) {
@@ -67,8 +68,8 @@ function CheckinRow({ onDenied }: { onDenied: () => void }) {
     <View style={styles.checkinRow} testID="checkin-row">
       <TintIcon icon="calendar" color={colors.muted} alpha={0.12} size={36} iconSize={18} strokeWidth={2} />
       <View style={styles.text}>
-        <Text style={type.rowTitle}>Monthly check-in</Text>
-        <Text style={[type.secondary, styles.checkinDetail]} testID="checkin-detail">
+        <Text kind="body" style={type.rowTitle}>Monthly check-in</Text>
+        <Text kind="body" style={[type.secondary, styles.checkinDetail]} testID="checkin-detail">
           {detail}
         </Text>
       </View>
@@ -114,8 +115,8 @@ export default function Profile() {
         <PressRow first onPress={() => nav.push('/subscription')} label={`${plan.title}. ${plan.detail} Opens Subscription`} testID="open-subscription" style={styles.introRow}>
           <Mascot width={52} face="shades" />
           <View style={styles.text}>
-            <Text style={type.rowTitle}>{plan.title}</Text>
-            <Text style={[type.secondary, styles.introDetail]}>{plan.detail}</Text>
+            <Text kind="body" style={type.rowTitle}>{plan.title}</Text>
+            <Text kind="body" style={[type.secondary, styles.introDetail]}>{plan.detail}</Text>
           </View>
           <Chevron />
         </PressRow>
@@ -123,7 +124,7 @@ export default function Profile() {
 
       {account.status === 'loading' ? null : (
         <>
-          <Text style={[type.label, styles.section]}>ACCOUNT</Text>
+          <Text kind="label" style={[type.label, styles.section]}>ACCOUNT</Text>
           <Card style={styles.card}>
             {account.status === 'signed-in' ? (
               <AccountRow provider={account.provider} {...accountRow(account.provider, account.backedUpAt, now)} />
@@ -131,8 +132,8 @@ export default function Profile() {
               <PressRow first height={62} onPress={() => nav.push('/sign-in')} testID="open-sign-in">
                 <TintIcon icon="cloudUp" color={colors.good} alpha={0.16} size={36} iconSize={18} strokeWidth={2.2} />
                 <View style={styles.text}>
-                  <Text style={type.rowTitle}>Save your progress</Text>
-                  <Text style={type.secondary}>Keep your stack on any phone</Text>
+                  <Text kind="body" style={type.rowTitle}>Save your progress</Text>
+                  <Text kind="body" style={type.secondary}>Keep your stack on any phone</Text>
                 </View>
                 <Chevron />
               </PressRow>
@@ -141,7 +142,7 @@ export default function Profile() {
         </>
       )}
 
-      <Text style={[type.label, styles.section]}>YOUR SCORE</Text>
+      <Text kind="label" style={[type.label, styles.section]}>YOUR SCORE</Text>
       <Card style={styles.card}>
         <NavRow
           first
@@ -154,7 +155,7 @@ export default function Profile() {
         />
       </Card>
 
-      <Text style={[type.label, styles.section]}>NOTIFICATIONS</Text>
+      <Text kind="label" style={[type.label, styles.section]}>NOTIFICATIONS</Text>
       <Card style={styles.card}>
         <CheckinRow
           onDenied={() =>
@@ -169,7 +170,7 @@ export default function Profile() {
         />
       </Card>
 
-      <Text style={[type.label, styles.section]}>THE METHOD</Text>
+      <Text kind="label" style={[type.label, styles.section]}>THE METHOD</Text>
       <Card style={styles.card}>
         <NavRow
           first
@@ -188,7 +189,7 @@ export default function Profile() {
       </Card>
 
       {/* Approved App Store fixes board b08: the one address that answers, for questions and privacy requests. */}
-      <Text style={[type.label, styles.section]}>HELP</Text>
+      <Text kind="label" style={[type.label, styles.section]}>HELP</Text>
       <Card style={styles.card}>
         <NavRow
           first
@@ -200,7 +201,7 @@ export default function Profile() {
         />
       </Card>
 
-      <Text style={[type.label, styles.section]}>YOUR DATA</Text>
+      <Text kind="label" style={[type.label, styles.section]}>YOUR DATA</Text>
       <Card style={styles.card}>
         <NavRow
           first
@@ -226,7 +227,7 @@ export default function Profile() {
         />
       </Card>
 
-      <Text style={[type.secondary, styles.version]}>
+      <Text kind="body" style={[type.secondary, styles.version]}>
         stack {APP_VERSION} · rules v{methodVersion(rules)}, updated {formatDate(rules.updated)}
       </Text>
     </Page>
@@ -238,8 +239,8 @@ function AccountRow({ provider, title, detail }: { provider: Provider; title: st
     <PressRow first height={62} onPress={() => nav.push('/account')} testID="open-account">
       <ProviderBadge provider={provider} />
       <View style={styles.text}>
-        <Text style={type.rowTitle}>{title}</Text>
-        <Text style={type.secondary} testID="account-backed-up">
+        <Text kind="body" style={type.rowTitle}>{title}</Text>
+        <Text kind="body" style={type.secondary} testID="account-backed-up">
           {detail}
         </Text>
       </View>

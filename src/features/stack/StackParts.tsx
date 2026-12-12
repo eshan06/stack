@@ -3,7 +3,7 @@
  * product row that swipes left to show Remove, and the "Add a product" row.
  */
 import { useEffect, useRef } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions, type ScrollViewInstance } from 'react-native';
 
 import { Icon } from '../../ui/Icon';
 import { Chevron } from '../../ui/parts';
@@ -13,6 +13,7 @@ import type { StackEntry } from '../../data/logView';
 import { Score } from './parts';
 import { averageLine, formOf, products } from './stackCopy';
 import type { Average } from '../../core/stack';
+import { Text } from '../../ui/Text';
 
 /** Width of the terracotta Remove area a row swipes open. */
 export const REMOVE_WIDTH = 92;
@@ -21,30 +22,30 @@ export function StackScoreCard({ average }: { average: Average }) {
   return (
     <View style={styles.scoreCard} testID="stack-score-card">
       <View style={styles.flex}>
-        <Text style={type.label}>STACK SCORE</Text>
+        <Text kind="label" style={type.label}>STACK SCORE</Text>
         {average.clean === null ? (
-          <Text style={[type.secondary, styles.under]} testID="stack-no-score">
+          <Text kind="body" style={[type.secondary, styles.under]} testID="stack-no-score">
             No Clean score yet
           </Text>
         ) : (
           <>
             <View style={styles.scoreLine}>
-              <Text style={styles.bigScore} testID="stack-score">
+              <Text kind="score" style={styles.bigScore} testID="stack-score">
                 {average.clean}
               </Text>
-              <Text style={styles.outOf}>/ 100</Text>
+              <Text kind="body" style={styles.outOf}>/ 100</Text>
             </View>
-            <Text style={[type.secondary, styles.under]}>{averageLine(average)}</Text>
+            <Text kind="body" style={[type.secondary, styles.under]}>{averageLine(average)}</Text>
           </>
         )}
       </View>
       {average.gains !== null ? (
         <View style={styles.gains}>
-          <Text style={type.label}>GAINS</Text>
-          <Text style={styles.gainsScore} testID="stack-gains">
+          <Text kind="label" style={type.label}>GAINS</Text>
+          <Text kind="display" style={styles.gainsScore} testID="stack-gains">
             {average.gains}
           </Text>
-          <Text style={[type.secondary, styles.under]}>{products(average.nGains)}</Text>
+          <Text kind="body" style={[type.secondary, styles.under]}>{products(average.nGains)}</Text>
         </View>
       ) : null}
     </View>
@@ -122,16 +123,16 @@ export function StackRow({
         <View style={[styles.row, !first && styles.divider]}>
           <Swatch seed={entry.row.brand ?? entry.code} size="small" form={formOf(entry)} />
           <View style={styles.flex}>
-            <Text style={type.rowTitle} numberOfLines={1}>
+            <Text kind="body" style={type.rowTitle} lines={1}>
               {entry.title}
             </Text>
-            <Text style={[styles.detail, detail.swap && styles.swapDetail]} numberOfLines={1}>
+            <Text kind="body" style={[styles.detail, detail.swap && styles.swapDetail]} lines={1}>
               {detail.text}
             </Text>
           </View>
           <View style={styles.right}>
-            <Text style={styles.cleanLabel}>CLEAN</Text>
-            {clean === null ? <Text style={styles.none}>None</Text> : <Score value={clean} size={18} />}
+            <Text kind="label" style={styles.cleanLabel}>CLEAN</Text>
+            {clean === null ? <Text kind="body" style={styles.none}>None</Text> : <Score value={clean} size={18} />}
           </View>
         </View>
       </Pressable>
@@ -143,7 +144,9 @@ export function StackRow({
         style={({ pressed }) => [styles.remove, pressed && { opacity: 0.85 }]}
       >
         <Icon name="trash" size={20} color={colors.ink} strokeWidth={2.4} />
-        <Text style={styles.removeText}>Remove</Text>
+        <Text kind="button" style={styles.removeText} numberOfLines={1} adjustsFontSizeToFit>
+          Remove
+        </Text>
       </Pressable>
     </ScrollView>
   );
@@ -161,8 +164,8 @@ export function AddRow({ onPress, first }: { onPress: () => void; first: boolean
         <Icon name="plus" size={18} color={colors.text} strokeWidth={2.4} />
       </View>
       <View style={styles.flex}>
-        <Text style={type.rowTitle}>Add a product</Text>
-        <Text style={styles.detail} numberOfLines={1}>
+        <Text kind="body" style={type.rowTitle}>Add a product</Text>
+        <Text kind="body" style={styles.detail} lines={1}>
           Scan it, or pick one from your scans
         </Text>
       </View>

@@ -65,6 +65,7 @@
     "lint": "expo lint",
     "e2e:ios": "maestro test .maestro",
     "e2e:ios:beta": "maestro test .maestro/beta",
+    "e2e:ios:large-text": "xcrun simctl ui booted content_size accessibility-extra-extra-extra-large && maestro test .maestro/large-text; code=$?; xcrun simctl ui booted content_size large; exit $code",
     "testflight": "scripts/testflight.sh",
     "testflight:release": "scripts/testflight.sh --release",
     "docs:methodology": "UPDATE_DOCS=1 jest src/core/__tests__/methodology.test.ts"

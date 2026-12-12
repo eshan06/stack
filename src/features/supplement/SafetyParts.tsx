@@ -1,10 +1,11 @@
 /** Pieces the supplement result and the check sheets share (approved designs 5 and 6). */
-import { Linking, StyleSheet, Text, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 
 import type { Source, SafetyStatus } from '../../core/rules';
 import { Icon, type IconName } from '../../ui/Icon';
 import { PressRow } from '../../ui/parts';
-import { colors, fonts, tint, type } from '../../ui/theme';
+import { colors, fonts, pillBox, tint, type } from '../../ui/theme';
+import { Text } from '../../ui/Text';
 
 const LOOK: Record<SafetyStatus, { color: string; icon: IconName; badge: string }> = {
   pass: { color: colors.good, icon: 'check', badge: 'PASSED' },
@@ -29,7 +30,7 @@ export function StatusBadge({ status }: { status: SafetyStatus }) {
   const { color, badge } = LOOK[status];
   return (
     <View style={[styles.badge, { backgroundColor: tint(color, 0.16) }]}>
-      <Text style={[styles.badgeText, { color }]}>{badge}</Text>
+      <Text kind="label" style={[styles.badgeText, { color }]}>{badge}</Text>
     </View>
   );
 }
@@ -55,8 +56,8 @@ export function SourceRow({ source, first, testID }: { source: Source; first: bo
       testID={testID}
     >
       <View style={styles.text}>
-        <Text style={type.rowTitle}>{source.title}</Text>
-        <Text style={type.secondary}>{sourceDetail(source)}</Text>
+        <Text kind="body" style={type.rowTitle}>{source.title}</Text>
+        <Text kind="body" style={type.secondary}>{sourceDetail(source)}</Text>
       </View>
       <Icon name="external" size={16} color={colors.muted} />
     </PressRow>
@@ -65,7 +66,7 @@ export function SourceRow({ source, first, testID }: { source: Source; first: bo
 
 const styles = StyleSheet.create({
   icon: { borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
-  badge: { height: 24, paddingHorizontal: 10, borderRadius: 999, justifyContent: 'center', alignSelf: 'flex-start' },
+  badge: { ...pillBox(24, { fontSize: 11 }), paddingHorizontal: 10, borderRadius: 999, justifyContent: 'center', alignSelf: 'flex-start' },
   badgeText: { fontFamily: fonts.manrope800, fontSize: 11, letterSpacing: 0.88 },
   text: { flex: 1, minWidth: 0 },
 });

@@ -2,13 +2,14 @@
  * Privacy: what leaves the phone, who gets it and how long it is kept (approved M6 board 13d), and
  * under the list, that every service named protects it as well as the policy does.
  */
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { PRIVACY, WHAT_LEAVES } from '../../core/legal';
 import { Chip, DotRow, LegalHeading } from '../../features/legal/LegalParts';
 import { BarPage } from '../../ui/BarPage';
 import { Card } from '../../ui/components';
 import { type } from '../../ui/theme';
+import { Text } from '../../ui/Text';
 
 export default function WhatLeaves() {
   return (
@@ -24,7 +25,7 @@ export default function WhatLeaves() {
           </DotRow>
         ))}
       </Card>
-      <Text style={[type.secondary, styles.note]} testID="what-leaves-note">
+      <Text kind="body" style={[type.secondary, styles.note]} testID="what-leaves-note">
         {WHAT_LEAVES.note}
       </Text>
     </BarPage>

@@ -4,7 +4,7 @@
  * says what the number averages; no handle, as an account, when there is one, has no name.
  */
 import type { ComponentRef, Ref } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { Average } from '../../core/stack';
 import { Mascot } from '../../ui/Mascot';
@@ -12,6 +12,7 @@ import { colors, fonts, type, unbounded } from '../../ui/theme';
 import type { StackEntry } from '../../data/logView';
 import { scoreColor } from '../stack/parts';
 import { products } from '../stack/stackCopy';
+import { Text } from '../../ui/Text';
 
 export const CARD_WIDTH = 326;
 export const CARD_HEIGHT = 410;
@@ -50,22 +51,22 @@ export function ShareCard({ average, stack, ref }: { average: Average; stack: re
     <View ref={ref} collapsable={false} style={styles.shot} testID="share-card">
       <View style={styles.tilt}>
         <View style={[styles.card, { top: CARD_TOP }]}>
-          <Text style={type.label}>MY STACK SCORED</Text>
-          <Text style={styles.score}>{average.clean}</Text>
+          <Text kind="fixed" style={type.label}>MY STACK SCORED</Text>
+          <Text kind="fixed" style={styles.score}>{average.clean}</Text>
           <View style={styles.grid}>
             {tiles.map((t, i) => (
               <View key={i} style={styles.tile}>
-                <Text style={styles.tileLabel} numberOfLines={1}>
+                <Text kind="fixed" style={styles.tileLabel} numberOfLines={1}>
                   {t.label}
                 </Text>
-                {t.score !== null ? <Text style={[styles.tileScore, { color: scoreColor(t.score) }]}>{t.score}</Text> : null}
+                {t.score !== null ? <Text kind="fixed" style={[styles.tileScore, { color: scoreColor(t.score) }]}>{t.score}</Text> : null}
               </View>
             ))}
           </View>
-          <Text style={styles.beat}>Can you beat it?</Text>
+          <Text kind="fixed" style={styles.beat}>Can you beat it?</Text>
           <View style={styles.foot}>
-            <Text style={styles.footText}>Clean · {products(average.n)}</Text>
-            <Text style={styles.wordmark}>stack</Text>
+            <Text kind="fixed" style={styles.footText}>Clean · {products(average.n)}</Text>
+            <Text kind="fixed" style={styles.wordmark}>stack</Text>
           </View>
         </View>
         <View style={[styles.mascot, { top: MASCOT_TOP }]}>

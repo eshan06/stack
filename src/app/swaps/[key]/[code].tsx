@@ -7,7 +7,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -23,6 +23,7 @@ import { useLayoutHeight } from '../../../ui/useLayoutHeight';
 import { TopScrim } from '../../../ui/TopScrim';
 import type { Swaps } from '../../../core/swaps';
 import { Redirect } from '../../../ui/nav';
+import { Text, useAccessibilityText } from '../../../ui/Text';
 
 function PriceCard({ pick }: { pick: NonNullable<ShownPick['priced']> }) {
   const { entry } = pick;
@@ -30,15 +31,17 @@ function PriceCard({ pick }: { pick: NonNullable<ShownPick['priced']> }) {
   const price = entry.price;
   const big = pick.perGram !== null ? money(pick.perGram) : money(pick.perServing);
   const per = pick.perGram !== null ? 'per gram of protein' : `a ${price.unit}`;
+  // At the accessibility sizes "per gram of protein" wraps under the price when it has no room beside it.
+  const large = useAccessibilityText();
   return (
     <Card style={styles.priceCard}>
-      <View style={styles.priceHead}>
-        <Text style={[styles.bigPrice, old && { color: colors.caution }]} testID="price-big">
+      <View style={[styles.priceHead, large && styles.priceHeadWrap]}>
+        <Text kind="display" style={[styles.bigPrice, old && { color: colors.caution }]} testID="price-big">
           {big}
         </Text>
-        <Text style={styles.per}>{per}</Text>
+        <Text kind="body" style={[styles.per, large && styles.perShrink]}>{per}</Text>
       </View>
-      <Text style={[type.secondary, styles.tabular, { marginTop: 4 }]}>
+      <Text kind="body" style={[type.secondary, styles.tabular, { marginTop: 4 }]}>
         {money(price.amount)} for {servingsText(price.servings, price.unit)}
         {pick.perGram !== null ? ` · ${money(pick.perServing)} a ${price.unit}` : ''}
       </Text>
@@ -119,10 +122,10 @@ export default function SwapPick() {
         <View style={styles.head}>
           <Mascot width={52} face="shades" />
           <View style={styles.headText}>
-            <Text style={type.label} numberOfLines={1}>
+            <Text kind="label" style={type.label} lines={1}>
               {instead(view.yourName)}
             </Text>
-            <Text style={styles.name} testID="pick-name">
+            <Text kind="title" style={styles.name} testID="pick-name">
               {pick.name}
             </Text>
           </View>
@@ -172,7 +175,7 @@ export default function SwapPick() {
         ) : (
           <PillButton label="Search for it" icon="search" role="link" onPress={go} testID="search-button" />
         )}
-        <Text style={[swapStyles.footnote, styles.footnote]}>
+        <Text kind="body" style={[swapStyles.footnote, styles.footnote]}>
           {priced
             ? priced.link.paid
               ? 'We may earn a commission when you buy. Scores are never for sale.'
@@ -203,6 +206,8 @@ const styles = StyleSheet.create({
   priceHead: { flexDirection: 'row', alignItems: 'baseline', gap: 8, paddingTop: 10 },
   bigPrice: { ...unbounded(28, 34, -0.56), color: colors.text, fontVariant: ['tabular-nums'] },
   per: { fontFamily: fonts.manrope700, fontSize: 13, color: colors.text },
+  priceHeadWrap: { flexWrap: 'wrap' },
+  perShrink: { flexShrink: 1 },
   tabular: { fontVariant: ['tabular-nums'] },
   priceDate: { marginTop: 10, borderTopWidth: 1, borderTopColor: colors.line, paddingBottom: 2 },
   drop: { marginTop: 16 },

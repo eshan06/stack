@@ -8,8 +8,8 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import { useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Image, Pressable, ScrollView, StyleSheet, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatBarcode, normalizeBarcode } from '../../core/barcode';
@@ -20,9 +20,10 @@ import { BottomFade } from '../../features/scan/backdrops';
 import { StepMark } from '../../features/scan/LookingItUp';
 import { Brackets, Card, IconButton, PillButton, TintIcon } from '../../ui/components';
 import { Icon, type IconName } from '../../ui/Icon';
-import { colors, fonts, layout, type } from '../../ui/theme';
+import { colors, fonts, layout, pillBox, type } from '../../ui/theme';
 import { canReadText } from '../../../modules/label-text';
 import { nav } from '../../ui/nav';
+import { Text, useAccessibilityText } from '../../ui/Text';
 
 type Shot = 'panel' | 'ingredients';
 type Stage = 'text' | 'sorting' | 'ready';
@@ -74,7 +75,7 @@ function Progress({ shot }: { shot: Shot }) {
       <View style={[styles.segBar, { backgroundColor: state === 'done' ? colors.good : state === 'now' ? colors.text : colors.line }]} />
       <View style={styles.segLabel}>
         {state === 'done' ? <Icon name="check" size={13} color={colors.good} strokeWidth={3} /> : null}
-        <Text style={[styles.segText, state === 'next' && { color: colors.muted }]}>{name}</Text>
+        <Text kind="body" style={[styles.segText, state === 'next' && { color: colors.muted }]}>{name}</Text>
       </View>
     </View>
   );
@@ -90,14 +91,28 @@ function StepRow({ state, text }: { state: 'done' | 'now' | 'next'; text: string
   return (
     <View style={styles.step}>
       <StepMark state={state} />
-      <Text style={[styles.stepText, state === 'next' && { color: colors.muted }]}>{text}</Text>
+      <Text kind="body" style={[styles.stepText, state === 'next' && { color: colors.muted }]}>{text}</Text>
     </View>
+  );
+}
+
+/** The shutter's size. */
+const SHUTTER = 84;
+
+/** What sits under the frame: a plain block, or one that scrolls when it has a bottom to stop at. */
+function BelowFrame({ scroll, style, children }: { scroll: boolean; style: StyleProp<ViewStyle>; children: ReactNode }) {
+  if (!scroll) return <View style={style}>{children}</View>;
+  return (
+    <ScrollView style={style} contentContainerStyle={styles.belowScroll} showsVerticalScrollIndicator={false}>
+      {children}
+    </ScrollView>
   );
 }
 
 export default function LabelCapture() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
+  const big = useAccessibilityText();
   const params = useLocalSearchParams<{ code?: string }>();
   const barcode = params.code ? normalizeBarcode(params.code) : null;
   const { setPendingLabel } = useAppState();
@@ -227,10 +242,10 @@ export default function LabelCapture() {
       <View style={[styles.topBar, { top: barTop }]}>
         <IconButton icon="close" label="Close" strokeWidth={2.2} onPress={() => nav.back()} testID="capture-close" />
         <View style={styles.title}>
-          <Text style={type.rowTitle} accessibilityRole="header">
+          <Text kind="body" style={type.rowTitle} accessibilityRole="header">
             {spec.title}
           </Text>
-          <Text style={styles.sub}>{spec.sub}</Text>
+          <Text kind="body" style={styles.sub}>{spec.sub}</Text>
         </View>
         <IconButton
           icon={torch ? 'flash' : 'flashOff'}
@@ -242,26 +257,28 @@ export default function LabelCapture() {
 
       {reading ? null : (
         <>
-          <View style={[styles.below, { top: barTop + 380 }]}>
+          {/* At the accessibility sizes the tips outgrow the room above the shutter, so they
+              scroll between the frame and the shutter instead of running under it. */}
+          <BelowFrame scroll={big} style={[styles.below, { top: barTop + 380 }, big && { bottom: insets.bottom + 10 + SHUTTER + 12 }]}>
             <Progress shot={shot} />
             <Card style={styles.tips}>
               {spec.tips.map((tip, i) => (
                 <View key={tip.title} style={[styles.tip, i > 0 && styles.divider]}>
                   <TintIcon icon={tip.icon} color={colors.muted} alpha={0.12} size={34} iconSize={17} strokeWidth={2} />
                   <View style={styles.text}>
-                    <Text style={type.rowTitle}>{tip.title}</Text>
-                    <Text style={type.secondary}>{tip.detail}</Text>
+                    <Text kind="body" style={type.rowTitle}>{tip.title}</Text>
+                    <Text kind="body" style={type.secondary}>{tip.detail}</Text>
                   </View>
                 </View>
               ))}
             </Card>
             <View style={styles.privacy}>
               <Icon name="lock" size={14} color={colors.muted} strokeWidth={2.2} />
-              <Text style={type.secondary}>
+              <Text kind="body" style={type.secondary}>
                 {cameraOn ? 'The photo stays on this phone.' : 'No camera here. Choose a photo instead.'}
               </Text>
             </View>
-          </View>
+          </BelowFrame>
 
           <View style={[styles.shutterRow, { bottom: insets.bottom + 10 }]}>
             {shot === 'ingredients' && photos.panel ? (
@@ -297,16 +314,16 @@ export default function LabelCapture() {
       {reading ? (
         <View accessibilityRole="summary" accessibilityLiveRegion="polite" style={[styles.sheet, { paddingBottom: insets.bottom + 30 }]} testID="reading-label">
           <View style={styles.headRow}>
-            <Text style={type.label}>{failure ? 'NOT READ YET' : 'READING THE LABEL'}</Text>
+            <Text kind="label" style={type.label}>{failure ? 'NOT READ YET' : 'READING THE LABEL'}</Text>
             <View style={styles.chip}>
-              <Text style={styles.chipText}>2 PHOTOS</Text>
+              <Text kind="body" style={styles.chipText}>2 PHOTOS</Text>
             </View>
           </View>
-          <Text style={styles.code}>{barcode ? formatBarcode(barcode) : 'No barcode'}</Text>
+          <Text kind="title" style={styles.code}>{barcode ? formatBarcode(barcode) : 'No barcode'}</Text>
           {failure ? (
             <View style={styles.steps}>
-              <Text style={type.rowTitle}>{failure.title}</Text>
-              <Text style={[type.secondary, { marginTop: 2 }]}>{failure.detail}</Text>
+              <Text kind="body" style={type.rowTitle}>{failure.title}</Text>
+              <Text kind="body" style={[type.secondary, { marginTop: 2 }]}>{failure.detail}</Text>
               {failure.retry ? (
                 <PillButton label="Try again" onPress={() => void read(photos.panel!, photos.ingredients!)} style={styles.pill} testID="read-again" />
               ) : null}
@@ -328,7 +345,7 @@ export default function LabelCapture() {
           )}
           <View style={styles.sheetPrivacy}>
             <Icon name="lock" size={14} color={colors.muted} strokeWidth={2.2} />
-            <Text style={type.secondary}>Only the text goes to stack. The photos stay here.</Text>
+            <Text kind="body" style={type.secondary}>Only the text goes to stack. The photos stay here.</Text>
           </View>
         </View>
       ) : null}
@@ -342,6 +359,7 @@ const styles = StyleSheet.create({
   title: { alignItems: 'center' },
   sub: { fontFamily: fonts.manrope700, fontSize: 12, lineHeight: 16, color: colors.muted, fontVariant: ['tabular-nums'] },
   below: { position: 'absolute', left: layout.side, right: layout.side },
+  belowScroll: { paddingBottom: 8 },
   progress: { flexDirection: 'row', gap: 10 },
   seg: { flex: 1, minWidth: 0 },
   segBar: { height: 4, borderRadius: 999 },
@@ -353,7 +371,7 @@ const styles = StyleSheet.create({
   text: { flex: 1, minWidth: 0 },
   privacy: { marginTop: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   shutterRow: { position: 'absolute', left: 36, right: 36, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  shutter: { width: 84, height: 84, borderRadius: 999, borderWidth: 4, borderColor: colors.text, alignItems: 'center', justifyContent: 'center' },
+  shutter: { width: SHUTTER, height: SHUTTER, borderRadius: 999, borderWidth: 4, borderColor: colors.text, alignItems: 'center', justifyContent: 'center' },
   shutterInner: { width: 66, height: 66, borderRadius: 999, backgroundColor: colors.text },
   spacer: { width: 52, height: 52 },
   thumb: { width: 52, height: 52, borderRadius: 14, overflow: 'hidden', borderWidth: 2, borderColor: colors.good, backgroundColor: colors.surface },
@@ -370,11 +388,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   headRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  chip: { height: 24, paddingHorizontal: 10, borderRadius: 999, backgroundColor: colors.surface2, justifyContent: 'center' },
+  chip: { ...pillBox(24, { fontSize: 12 }), paddingHorizontal: 10, borderRadius: 999, backgroundColor: colors.surface2, justifyContent: 'center' },
   chipText: { fontFamily: fonts.manrope800, fontSize: 12, color: colors.muted },
   code: { marginTop: 6, fontFamily: fonts.manrope800, fontSize: 22, lineHeight: 30, letterSpacing: 0.88, color: colors.text, fontVariant: ['tabular-nums'] },
   steps: { marginTop: 14, paddingTop: 8, borderTopWidth: 1, borderTopColor: colors.line },
-  step: { flexDirection: 'row', alignItems: 'center', gap: 12, height: 44 },
+  step: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 },
   stepText: { fontFamily: fonts.manrope700, fontSize: 15, color: colors.text },
   sheetPrivacy: { marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 6 },
   pill: { marginTop: 14 },

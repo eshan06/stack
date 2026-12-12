@@ -59,7 +59,7 @@ describe('the local day comes from the moment and the phone offset at that momen
   it('keeps a scan in its week after travel: the stored offset decides, not the one the phone has now', () => {
     // Scanned Saturday 11:30 PM in New York, then the phone flew to Paris.
     const saturdayNight = Date.UTC(2026, 11, 13, 4, 30);
-    expect(clockTime(saturdayNight, NEW_YORK_WINTER)).toBe('11:30 PM');
+    expect(clockTime(saturdayNight, NEW_YORK_WINTER)).toBe('11:30\u00A0PM');
     expect(weekAt(saturdayNight, NEW_YORK_WINTER)).toBe('2026-12-06');
     // Read with Paris time it would wrongly be Sunday morning of the next week.
     expect(weekAt(saturdayNight, PARIS_WINTER)).toBe('2026-12-13');
@@ -74,14 +74,14 @@ describe('the local day comes from the moment and the phone offset at that momen
     expect(weekAt(saturdayLate, NEW_YORK_SUMMER)).toBe('2026-10-25');
     expect(weekAt(sundayEarly, NEW_YORK_SUMMER)).toBe('2026-11-01');
     expect(weekAt(sundayAfter, NEW_YORK_WINTER)).toBe('2026-11-01');
-    expect(clockTime(sundayEarly, NEW_YORK_SUMMER)).toBe('1:30 AM');
-    expect(clockTime(sundayAfter, NEW_YORK_WINTER)).toBe('1:30 AM');
+    expect(clockTime(sundayEarly, NEW_YORK_SUMMER)).toBe('1:30\u00A0AM');
+    expect(clockTime(sundayAfter, NEW_YORK_WINTER)).toBe('1:30\u00A0AM');
   });
 
   it('puts midnight in the day it starts', () => {
     const midnight = Date.UTC(2026, 11, 6, 5, 0); // 12:00 AM Sunday in New York
     expect(localDay(midnight, NEW_YORK_WINTER)).toBe('2026-12-06');
-    expect(clockTime(midnight, NEW_YORK_WINTER)).toBe('12:00 AM');
+    expect(clockTime(midnight, NEW_YORK_WINTER)).toBe('12:00\u00A0AM');
     expect(localDay(midnight - 1, NEW_YORK_WINTER)).toBe('2026-12-05');
   });
 });
@@ -91,7 +91,7 @@ describe('labels', () => {
     expect(shortDate('2026-12-06')).toBe('Dec 6');
     expect(weekRange('2026-11-29')).toBe('Nov 29 to Dec 5');
     expect(weekdayName('2026-12-12')).toBe('Saturday');
-    expect(clockTime(Date.UTC(2026, 11, 12, 17, 5), 0)).toBe('5:05 PM');
-    expect(clockTime(Date.UTC(2026, 11, 12, 12, 0), 0)).toBe('12:00 PM');
+    expect(clockTime(Date.UTC(2026, 11, 12, 17, 5), 0)).toBe('5:05\u00A0PM');
+    expect(clockTime(Date.UTC(2026, 11, 12, 12, 0), 0)).toBe('12:00\u00A0PM');
   });
 });

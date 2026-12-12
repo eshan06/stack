@@ -3,7 +3,7 @@
  * start list.
  */
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
 import type { Blocker, Gender, Goal, Kind, WeeklyTarget, Why, Workouts } from '../../core/onboarding';
@@ -11,6 +11,7 @@ import { TintIcon } from '../../ui/components';
 import { Icon, type IconName } from '../../ui/Icon';
 import { Swatch, type SwatchForm } from '../../ui/Swatch';
 import { colors, fonts, tint, type } from '../../ui/theme';
+import { Text } from '../../ui/Text';
 
 export const KIND_COPY: Record<Kind, { title: string; detail: string; form: SwatchForm; seed: string }> = {
   powder: { title: 'Protein powder', detail: 'Whey, casein or plant', form: 'tub', seed: 'gold standard whey' },
@@ -160,7 +161,7 @@ export function WeeklyIcon({ target, on }: { target: WeeklyTarget; on: boolean }
   if (target === 'all') return <TintIcon icon="barcode" color={color} alpha={on ? 0.16 : 0.12} size={40} iconSize={20} strokeWidth={2} />;
   return (
     <View style={[styles.dots, { backgroundColor: tint(color, on ? 0.16 : 0.12) }]}>
-      <Text style={[styles.number, { color }]}>{target}</Text>
+      <Text kind="body" style={[styles.number, { color }]}>{target}</Text>
     </View>
   );
 }
@@ -172,7 +173,7 @@ export function GenderIcon({ gender, on }: { gender: Gender; on: boolean }) {
   if (!letter) return <TintIcon icon="lock" color={color} alpha={on ? 0.16 : 0.12} size={40} iconSize={20} strokeWidth={2.2} />;
   return (
     <View style={[styles.dots, { backgroundColor: tint(color, on ? 0.16 : 0.12) }]}>
-      <Text style={[styles.number, { color }]}>{letter}</Text>
+      <Text kind="body" style={[styles.number, { color }]}>{letter}</Text>
     </View>
   );
 }
@@ -233,8 +234,8 @@ export function CheckRow({
     >
       {lead}
       <View style={styles.text}>
-        <Text style={type.rowTitle}>{title}</Text>
-        <Text style={[type.secondary, styles.detail]}>{detail}</Text>
+        <Text kind="body" style={type.rowTitle}>{title}</Text>
+        <Text kind="body" style={[type.secondary, styles.detail]}>{detail}</Text>
       </View>
       <CheckBox on={on} />
     </Pressable>
@@ -277,8 +278,8 @@ export function PickTile({
     >
       {lead}
       <View style={styles.text}>
-        <Text style={type.rowTitle}>{title}</Text>
-        {detail ? <Text style={[type.secondary, styles.detail]}>{detail}</Text> : null}
+        <Text kind="body" style={type.rowTitle}>{title}</Text>
+        {detail ? <Text kind="body" style={[type.secondary, styles.detail]}>{detail}</Text> : null}
       </View>
       {radio ? <RadioDot on={on} /> : <CheckBox on={on} />}
     </Pressable>

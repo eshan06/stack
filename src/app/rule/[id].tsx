@@ -5,7 +5,7 @@
  */
 import { useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { buildMethodology } from '../../core/methodology';
 import type { CleanRule, Source } from '../../core/rules';
@@ -16,8 +16,9 @@ import { findingLine, MINUS } from '../../ui/copy';
 import { Icon } from '../../ui/Icon';
 import { Dot, GradeMeter, PressRow } from '../../ui/parts';
 import { Sheet, sheetType } from '../../ui/Sheet';
-import { colors, fonts, tint, type } from '../../ui/theme';
+import { colors, fonts, pillBox, tint, type } from '../../ui/theme';
 import { nav } from '../../ui/nav';
+import { Text } from '../../ui/Text';
 
 function host(url: string): string {
   return url
@@ -36,8 +37,8 @@ function SourceRow({ source, first }: { source: Source; first: boolean }) {
       onPress={() => void Linking.openURL(source.url)}
     >
       <View style={styles.text}>
-        <Text style={type.rowTitle}>{source.title}</Text>
-        <Text style={type.secondary}>
+        <Text kind="body" style={type.rowTitle}>{source.title}</Text>
+        <Text kind="body" style={type.secondary}>
           {source.detail} · {host(source.url)}
         </Text>
       </View>
@@ -105,16 +106,16 @@ export default function RuleDetail() {
         <View style={styles.text}>
           <View style={styles.titleRow}>
             <Dot color={color} size={12} />
-            <Text style={[sheetType.title, styles.title]} accessibilityRole="header">
+            <Text kind="title" style={[sheetType.title, styles.title]} accessibilityRole="header">
               {method.title}
             </Text>
             {pill ? (
               <View style={[styles.pill, { backgroundColor: tint(finding ? color : colors.muted, 0.16) }]}>
-                <Text style={[styles.pillText, { color: finding ? color : colors.muted }]}>{pill}</Text>
+                <Text kind="body" style={[styles.pillText, { color: finding ? color : colors.muted }]}>{pill}</Text>
               </View>
             ) : null}
           </View>
-          <Text style={[type.secondary, { marginTop: 6 }]}>{sub}</Text>
+          <Text kind="body" style={[type.secondary, { marginTop: 6 }]}>{sub}</Text>
         </View>
         <IconButton
           icon="close"
@@ -127,18 +128,18 @@ export default function RuleDetail() {
         />
       </View>
 
-      <Text style={[type.label, styles.section]}>{headingFor(rule)}</Text>
-      <Text style={styles.why}>{method.body}</Text>
-      {finding?.status === 'info' && rule?.info ? <Text style={[type.body, styles.note]}>{rule.info}</Text> : null}
-      {method.note ? <Text style={[type.body, styles.note]}>{method.note}</Text> : null}
+      <Text kind="label" style={[type.label, styles.section]}>{headingFor(rule)}</Text>
+      <Text kind="body" style={styles.why}>{method.body}</Text>
+      {finding?.status === 'info' && rule?.info ? <Text kind="body" style={[type.body, styles.note]}>{rule.info}</Text> : null}
+      {method.note ? <Text kind="body" style={[type.body, styles.note]}>{method.note}</Text> : null}
 
-      <Text style={[type.label, styles.section]}>EVIDENCE</Text>
+      <Text kind="label" style={[type.label, styles.section]}>EVIDENCE</Text>
       <Card style={styles.evidence}>
         <GradeMeter grade={method.grade} />
-        <Text style={[type.secondary, styles.evidenceNote]}>{method.evidenceNote}</Text>
+        <Text kind="body" style={[type.secondary, styles.evidenceNote]}>{method.evidenceNote}</Text>
       </Card>
 
-      <Text style={[type.label, styles.section]}>SOURCES</Text>
+      <Text kind="label" style={[type.label, styles.section]}>SOURCES</Text>
       <Card style={styles.card}>
         {method.sources.map((s, i) => (
           <SourceRow key={s.url} source={s} first={i === 0} />
@@ -152,8 +153,8 @@ export default function RuleDetail() {
           style={styles.avoid}
           testID="open-avoid-list"
         >
-          <Text style={type.secondary}>
-            {avoidText} <Text style={styles.avoidLink}>Avoid list</Text>
+          <Text kind="body" style={type.secondary}>
+            {avoidText} <Text kind="body" style={styles.avoidLink}>Avoid list</Text>
           </Text>
         </Pressable>
       ) : null}
@@ -166,7 +167,7 @@ const styles = StyleSheet.create({
   text: { flex: 1, minWidth: 0 },
   title: { flexShrink: 1 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 40 },
-  pill: { height: 24, paddingHorizontal: 10, borderRadius: 999, justifyContent: 'center' },
+  pill: { ...pillBox(24, { fontSize: 13 }), paddingHorizontal: 10, borderRadius: 999, justifyContent: 'center' },
   pillText: { fontFamily: fonts.manrope800, fontSize: 13, fontVariant: ['tabular-nums'] },
   section: { marginTop: 20 },
   why: { marginTop: 8, fontFamily: fonts.manrope600, fontSize: 15, lineHeight: 22, color: colors.text },

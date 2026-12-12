@@ -1,19 +1,10 @@
 /** Small building blocks shared by the screens, sized from the design handoff. */
 import { useCallback, useState, type ReactNode } from 'react';
-import {
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-  type LayoutChangeEvent,
-  type StyleProp,
-  type TextLayoutEvent,
-  type TextStyle,
-  type ViewStyle,
-} from 'react-native';
+import { Pressable, StyleSheet, View, type LayoutChangeEvent, type StyleProp, type TextLayoutEvent, type TextStyle, type ViewStyle } from 'react-native';
 
 import { Icon, type IconName } from './Icon';
 import { colors, layout, tint, type } from './theme';
+import { Text } from './Text';
 
 /** The four rounded corner brackets of the scanner frame. */
 export function Brackets({
@@ -77,12 +68,6 @@ export function IconButton({
     </Pressable>
   );
 }
-
-/**
- * The most a pill label grows with the system text size: twice its 16 pt, which is the first
- * accessibility size (AX2). Larger settings keep that size, and the label wraps instead.
- */
-export const PILL_MAX_FONT_SCALE = 2;
 
 /**
  * The primary 56 px pill: Text background, Ink label. `color` changes the fill (Terracotta
@@ -162,8 +147,8 @@ export function PillLabel({ label, color, textStyle }: { label: string; color: s
   }, []);
   return (
     <Text
+      kind="button"
       style={[type.button, textStyle, styles.pillLabel, { color }, wrapped && styles.pillLabelWrapped]}
-      maxFontSizeMultiplier={PILL_MAX_FONT_SCALE}
       onTextLayout={onTextLayout}
     >
       {label}
@@ -211,7 +196,7 @@ export function TintIcon({
 export function SectionLabel({ children, style }: { children: string; style?: StyleProp<ViewStyle> }) {
   return (
     <View style={style}>
-      <Text style={type.label}>{children.toUpperCase()}</Text>
+      <Text kind="label" style={type.label}>{children.toUpperCase()}</Text>
     </View>
   );
 }
@@ -245,8 +230,8 @@ export function Row({
 export function RowText({ title, detail }: { title: string; detail?: string }) {
   return (
     <View style={styles.rowText}>
-      <Text style={type.rowTitle}>{title}</Text>
-      {detail ? <Text style={type.secondary}>{detail}</Text> : null}
+      <Text kind="body" style={type.rowTitle}>{title}</Text>
+      {detail ? <Text kind="body" style={type.secondary}>{detail}</Text> : null}
     </View>
   );
 }

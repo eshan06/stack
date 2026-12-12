@@ -6,7 +6,7 @@
  */
 import { useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
-import { Linking, StyleSheet, Text, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 import { useAnimatedRef, type AnimatedRef } from 'react-native-reanimated';
 import type Animated from 'react-native-reanimated';
 
@@ -18,6 +18,7 @@ import { Page } from '../ui/Page';
 import { Chevron, GradeMini, LabelRow, PressRow } from '../ui/parts';
 import { colors, fonts, type } from '../ui/theme';
 import { nav } from '../ui/nav';
+import { Text, useAccessibilityText } from '../ui/Text';
 
 function RuleRow({ rule, first, grade }: { rule: MethodRule; first: boolean; grade: boolean }) {
   return (
@@ -28,11 +29,12 @@ function RuleRow({ rule, first, grade }: { rule: MethodRule; first: boolean; gra
       testID={`method-${rule.id}`}
     >
       <View style={styles.text}>
-        <Text style={type.rowTitle}>{rule.title}</Text>
-        <Text style={type.secondary}>{rule.sub}</Text>
+        <Text kind="body" style={type.rowTitle}>{rule.title}</Text>
+        <Text kind="body" style={type.secondary}>{rule.sub}</Text>
       </View>
       {grade ? <GradeMini grade={rule.grade} /> : null}
-      <Text style={styles.points}>{rule.points}</Text>
+      {/* A no-break space keeps "50 pts" whole when large text narrows its column. */}
+      <Text kind="body" style={styles.points}>{rule.points.replace(' ', '\u00A0')}</Text>
       <Chevron />
     </PressRow>
   );
@@ -42,22 +44,24 @@ export default function Methodology() {
   const { rules } = useAppState();
   const { at } = useLocalSearchParams<{ at?: string }>();
   const method = useMemo(() => buildMethodology(rules), [rules]);
+  // At the accessibility sizes the date goes under the version when the two no longer share a line.
+  const big = useAccessibilityText();
   const scrollRef: AnimatedRef<Animated.ScrollView> = useAnimatedRef();
 
   return (
     <Page title="How we score" back="Back" scrollRef={scrollRef} testID="methodology">
-      <View style={styles.meta}>
+      <View style={[styles.meta, big && styles.metaWrap]}>
         <View style={styles.versionPill}>
-          <Text style={styles.versionText}>Method {method.version}</Text>
+          <Text kind="body" style={styles.versionText}>Method {method.version}</Text>
         </View>
-        <Text style={type.secondary}>Rules updated {method.updated}</Text>
+        <Text kind="body" style={[type.secondary, big && styles.shrink]}>Rules updated {method.updated}</Text>
       </View>
-      <Text style={[type.body, styles.intro]}>{method.intro}</Text>
+      <Text kind="body" style={[type.body, styles.intro]}>{method.intro}</Text>
 
       {method.sections.map((section) => (
         <View key={section.id}>
           <LabelRow label={section.label} aside={section.aside} style={styles.section} />
-          {section.intro ? <Text style={[type.secondary, styles.sectionIntro]}>{section.intro}</Text> : null}
+          {section.intro ? <Text kind="body" style={[type.secondary, styles.sectionIntro]}>{section.intro}</Text> : null}
           <Card style={styles.card}>
             {section.rules.map((r, i) => (
               <RuleRow key={r.id} rule={r} first={i === 0} grade={section.id === 'clean' || section.id === 'everyday' || section.id === 'avoid'} />
@@ -67,7 +71,7 @@ export default function Methodology() {
       ))}
 
       <LabelRow label={method.safety.label} aside={method.safety.aside} style={styles.section} />
-      <Text style={[type.secondary, styles.sectionIntro]}>{method.safety.intro}</Text>
+      <Text kind="body" style={[type.secondary, styles.sectionIntro]}>{method.safety.intro}</Text>
       <Card style={styles.card}>
         {method.safety.checks.map((c, i) => (
           <PressRow
@@ -78,8 +82,8 @@ export default function Methodology() {
             testID={`method-check-${c.id}`}
           >
             <View style={styles.text}>
-              <Text style={type.rowTitle}>{c.title}</Text>
-              <Text style={type.secondary}>{c.sub}</Text>
+              <Text kind="body" style={type.rowTitle}>{c.title}</Text>
+              <Text kind="body" style={type.secondary}>{c.sub}</Text>
             </View>
             <Chevron />
           </PressRow>
@@ -91,24 +95,24 @@ export default function Methodology() {
           if (at === 'weeks') scrollRef.current?.scrollTo({ y: e.nativeEvent.layout.y - 8, animated: false });
         }}
       >
-        <Text style={[type.label, styles.section]}>{method.weeks.label.toUpperCase()}</Text>
+        <Text kind="label" style={[type.label, styles.section]}>{method.weeks.label.toUpperCase()}</Text>
         <Card style={styles.card}>
           {method.weeks.items.map((w, i) => (
             <View key={w.title} style={[styles.changeRow, i > 0 && styles.divider]} testID={`method-week-${i}`}>
-              <Text style={type.rowTitle}>{w.title}</Text>
-              <Text style={[type.secondary, styles.dataBody]}>{w.body}</Text>
+              <Text kind="body" style={type.rowTitle}>{w.title}</Text>
+              <Text kind="body" style={[type.secondary, styles.dataBody]}>{w.body}</Text>
             </View>
           ))}
         </Card>
       </View>
 
-      <Text style={[type.label, styles.section]}>READING A SCORE</Text>
+      <Text kind="label" style={[type.label, styles.section]}>READING A SCORE</Text>
       <Card style={styles.card}>
         {method.bands.map((b, i) => (
           <View key={b.range} style={[styles.bandRow, i > 0 && styles.divider]}>
             <View style={[styles.bandDot, { backgroundColor: [colors.good, colors.caution, colors.bad][i] }]} />
-            <Text style={[type.rowTitle, styles.bandRange]}>{b.range}</Text>
-            <Text style={[type.secondary, styles.text]}>{b.meaning}</Text>
+            <Text kind="body" style={[type.rowTitle, styles.bandRange]}>{b.range}</Text>
+            <Text kind="body" style={[type.secondary, styles.text]}>{b.meaning}</Text>
           </View>
         ))}
       </Card>
@@ -118,7 +122,7 @@ export default function Methodology() {
           if (at === 'data') scrollRef.current?.scrollTo({ y: e.nativeEvent.layout.y - 8, animated: false });
         }}
       >
-        <Text style={[type.label, styles.section]}>WHERE THE DATA COMES FROM</Text>
+        <Text kind="label" style={[type.label, styles.section]}>WHERE THE DATA COMES FROM</Text>
         <Card style={styles.card}>
           {method.data.map((d, i) => (
             <PressRow
@@ -129,8 +133,8 @@ export default function Methodology() {
               style={styles.dataRow}
             >
               <View style={styles.text}>
-                <Text style={type.rowTitle}>{d.title}</Text>
-                <Text style={[type.secondary, styles.dataBody]}>{d.body}</Text>
+                <Text kind="body" style={type.rowTitle}>{d.title}</Text>
+                <Text kind="body" style={[type.secondary, styles.dataBody]}>{d.body}</Text>
               </View>
               <Icon name="external" size={16} color={colors.muted} />
             </PressRow>
@@ -138,18 +142,18 @@ export default function Methodology() {
         </Card>
       </View>
 
-      <Text style={[type.label, styles.section]}>CHANGES</Text>
+      <Text kind="label" style={[type.label, styles.section]}>CHANGES</Text>
       <Card style={styles.card}>
         {method.changes.map((c, i) => (
           <View key={c.version} style={[styles.changeRow, i > 0 && styles.divider]}>
-            <Text style={type.rowTitle}>
-              {c.version} <Text style={type.secondary}>· {c.date}</Text>
+            <Text kind="body" style={type.rowTitle}>
+              {c.version} <Text kind="body" style={type.secondary}>· {c.date}</Text>
             </Text>
-            <Text style={[type.secondary, styles.dataBody]}>{c.summary}</Text>
+            <Text kind="body" style={[type.secondary, styles.dataBody]}>{c.summary}</Text>
           </View>
         ))}
       </Card>
-      <Text style={[type.secondary, styles.footer]}>
+      <Text kind="body" style={[type.secondary, styles.footer]}>
         Something look wrong? Report it from any result. Fixes show up here.
       </Text>
     </Page>
@@ -159,6 +163,8 @@ export default function Methodology() {
 const styles = StyleSheet.create({
   text: { flex: 1, minWidth: 0 },
   meta: { marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  metaWrap: { flexWrap: 'wrap', rowGap: 6 },
+  shrink: { flexShrink: 1 },
   versionPill: {
     height: 26,
     paddingHorizontal: 10,

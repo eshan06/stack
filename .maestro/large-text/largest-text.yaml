@@ -1,0 +1,164 @@
+# The largest text size, AX5 (Settings, Accessibility, Display & Text Size, Larger Text): Home,
+# its score pane, Progress, a result, how its score works, its swaps and a swap's detail still
+# show their numbers and reach every button. Each kind of text grows only as far as its cap in
+# src/ui/theme.ts, and side-by-side rows stack under each other at the accessibility sizes.
+# The simulator's text size has to be AX5 first, so this lives outside the top folder that
+# `npm run e2e:ios` runs: `npm run e2e:ios:large-text` sets it, runs this and sets it back.
+# Development builds only (stack://dev and seed links). Needs the API running (README, "API").
+# Taps wait for the dev-only app-ready probe (src/ui/ReadyProbe.tsx), which shows once a screen takes touches.
+appId: app.stackscan.stack
+name: The largest text size keeps every screen readable
+---
+- launchApp:
+    clearState: true
+    permissions:
+      camera: allow
+- runFlow: ../subflows/unlock.yaml
+- runFlow:
+    file: ../subflows/seed.yaml
+    env:
+      LINK: stack://seed/20-weeks
+
+# Home: the stack's score, and the tabs, whose labels keep their size.
+- runFlow:
+    file: ../subflows/ready.yaml
+    env:
+      READY: "/"
+- assertVisible:
+    id: stack-score
+    text: "\\d+"
+- assertVisible:
+    id: tab-home
+- assertVisible:
+    id: tab-stack
+- assertVisible:
+    id: tab-swaps
+
+# The score pane from the card: its score, each product's pull, its buttons, and Close.
+- tapOn:
+    id: open-stack-score
+- extendedWaitUntil:
+    visible:
+      id: stack-score-pane
+    timeout: 5000
+- assertVisible:
+    id: pane-score
+    text: "\\d+"
+- assertVisible:
+    id: pane-open-stack
+- scrollUntilVisible:
+    element:
+      id: pane-row-0
+    direction: DOWN
+- scrollUntilVisible:
+    element:
+      id: sheet-close
+    direction: UP
+- tapOn:
+    id: sheet-close
+- extendedWaitUntil:
+    notVisible:
+      id: stack-score-pane
+    timeout: 3000
+
+# Progress, and "How this works" at the end of its card.
+- scrollUntilVisible:
+    element:
+      id: open-progress
+    direction: DOWN
+- tapOn:
+    id: open-progress
+- extendedWaitUntil:
+    visible:
+      id: head-week
+    timeout: 10000
+- runFlow:
+    file: ../subflows/ready.yaml
+    env:
+      READY: "/progress"
+- scrollUntilVisible:
+    element:
+      id: how-this-works
+    direction: DOWN
+- tapOn:
+    id: how-this-works
+- extendedWaitUntil:
+    visible:
+      id: methodology
+    timeout: 10000
+
+# A result: ON Deliciously Whipped Protein Snack, Clean 37.
+- openLink: stack://lookup/0748927055726
+- tapOn:
+    text: "Open"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: clean-score
+      text: "Clean score 37 out of 100"
+    timeout: 20000
+- runFlow:
+    file: ../subflows/ready.yaml
+    env:
+      READY: "/result/.*"
+# At AX5 the link sits under the fixed buttons until the page scrolls; centring it brings it clear.
+- scrollUntilVisible:
+    element:
+      id: how-it-works
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: how-it-works
+- extendedWaitUntil:
+    visible:
+      id: how-sheet
+    timeout: 10000
+- assertVisible: "How this score works"
+- scrollUntilVisible:
+    element:
+      id: report-link
+    direction: DOWN
+- scrollUntilVisible:
+    element:
+      id: sheet-close
+    direction: UP
+- tapOn:
+    id: sheet-close
+- extendedWaitUntil:
+    notVisible:
+      id: how-sheet
+    timeout: 10000
+
+# Its swaps: yours above the pick, then a priced pick's detail and its store button.
+- scrollUntilVisible:
+    element:
+      id: find-swap
+    direction: DOWN
+- tapOn:
+    id: find-swap
+- extendedWaitUntil:
+    visible:
+      id: swap-yours
+    timeout: 20000
+- assertVisible:
+    id: swap-pick
+- runFlow:
+    file: ../subflows/ready.yaml
+    env:
+      READY: "/swaps/.*"
+- scrollUntilVisible:
+    element:
+      id: "pick-.*"
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: "pick-.*"
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: swap-detail
+    timeout: 10000
+- assertVisible:
+    id: price-big
+- assertVisible:
+    id: store-button

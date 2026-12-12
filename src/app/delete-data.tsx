@@ -4,7 +4,7 @@
  * not yet backed up, so the empty phone never backs itself up over the account's copy.
  */
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useAccess } from '../data/Access';
 import { useAccount } from '../data/account/Account';
@@ -14,6 +14,7 @@ import { PillButton, TintIcon } from '../ui/components';
 import { Sheet, SheetLink } from '../ui/Sheet';
 import { colors, type, unbounded } from '../ui/theme';
 import { nav } from '../ui/nav';
+import { Text } from '../ui/Text';
 
 export default function DeleteData() {
   const { deleteAll } = useAppState();
@@ -41,16 +42,16 @@ export default function DeleteData() {
     <Sheet label="Delete my data" testID="delete-sheet">
       <View style={styles.body}>
         <TintIcon icon="trash" color={colors.bad} alpha={0.16} size={52} iconSize={24} strokeWidth={2} />
-        <Text style={[styles.title, signedIn && styles.titleSignedIn]} accessibilityRole="header">
+        <Text kind="title" style={[styles.title, signedIn && styles.titleSignedIn]} accessibilityRole="header">
           {signedIn ? 'Delete everything on this phone?' : 'Delete everything?'}
         </Text>
-        <Text style={[type.body, styles.text, signedIn && styles.textSignedIn]}>
+        <Text kind="body" style={[type.body, styles.text, signedIn && styles.textSignedIn]}>
           {signedIn
             ? "Your stack, scan history, avoid list and settings go from this phone, and you're signed out. Your backup stays, so signing in brings it back."
             : "Your stack, scan history, avoid list and settings go. Labels you shared stay, with no name on them, and your plan stays with your Apple Account. You're not signed in, so nothing here is backed up."}
         </Text>
         {failed ? (
-          <Text style={[type.body, styles.text, { color: colors.bad }]} accessibilityRole="alert">
+          <Text kind="body" style={[type.body, styles.text, { color: colors.bad }]} accessibilityRole="alert">
             Couldn&apos;t finish deleting. Try again.
           </Text>
         ) : null}

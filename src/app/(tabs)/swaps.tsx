@@ -3,7 +3,7 @@
  * biggest gain to the stack score first. A card opens that product's full swap list. With no
  * stack it points to the Stack tab; when nothing beats the stack it says so and lists it.
  */
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Icon } from '../../ui/Icon';
 import { Chevron } from '../../ui/parts';
@@ -26,6 +26,7 @@ import {
 } from '../../features/stack/parts';
 import { dateLine, entryForm, formOf, modeWord, stackScoreAside } from '../../features/stack/stackCopy';
 import { nav } from '../../ui/nav';
+import { Text } from '../../ui/Text';
 
 /** "A", "A or B", "A, B or C". */
 function orList(names: readonly string[]): string {
@@ -36,8 +37,8 @@ function orList(names: readonly string[]): string {
 /** "Clean 37 · Gains 71", "Clean 85 · 2 of 5 checks", with the price for a pick. */
 function ScoreLine({ clean, rest }: { clean: number | null; rest: string[] }) {
   return (
-    <Text style={styles.scoreLine} numberOfLines={1}>
-      {clean !== null ? <Text style={{ color: scoreColor(clean), fontFamily: fonts.manrope800 }}>Clean {clean}</Text> : 'No Clean score'}
+    <Text kind="body" style={styles.scoreLine} lines={1}>
+      {clean !== null ? <Text kind="body" style={{ color: scoreColor(clean), fontFamily: fonts.manrope800 }}>Clean {clean}</Text> : 'No Clean score'}
       {rest.length ? ` · ${rest.join(' · ')}` : ''}
     </Text>
   );
@@ -71,13 +72,13 @@ function SwapCard({ entry, swap, index, onPress }: { entry: StackEntry; swap: St
       style={({ pressed }) => [styles.card, pressed && { opacity: 0.7 }]}
     >
       <View style={styles.cardHead}>
-        <Text style={[styles.gain, swap.gain === 0 && { color: colors.muted }]}>{head}</Text>
+        <Text kind="label" style={[styles.gain, swap.gain === 0 && { color: colors.muted }]}>{head}</Text>
         <Chevron />
       </View>
       <View style={styles.pair}>
         <Swatch seed={entry.row.brand ?? entry.code} size="small" form={formOf(entry)} />
         <View style={styles.flex}>
-          <Text style={styles.name} numberOfLines={1}>
+          <Text kind="body" style={styles.name} lines={1}>
             {entry.title}
           </Text>
           <ScoreLine clean={entry.scores?.clean ?? null} rest={yourDetail(entry)} />
@@ -89,7 +90,7 @@ function SwapCard({ entry, swap, index, onPress }: { entry: StackEntry; swap: St
       <View style={styles.pair}>
         <Swatch seed={swap.pick.entry.brand} size="small" form={entryForm(swap.pick.entry)} />
         <View style={styles.flex}>
-          <Text style={styles.name} numberOfLines={1}>
+          <Text kind="body" style={styles.name} lines={1}>
             {swap.title}
           </Text>
           <ScoreLine clean={swap.scores.clean} rest={pickDetail(swap)} />
@@ -148,11 +149,11 @@ export default function SwapsTab() {
   } else {
     body = (
       <>
-        <Text style={[type.secondary, styles.lede]}>For your stack, biggest gain first.</Text>
+        <Text kind="body" style={[type.secondary, styles.lede]}>For your stack, biggest gain first.</Text>
         {ranked.map((entry, i) => (
           <SwapCard key={entry.key} entry={entry} swap={entry.swap} index={i} onPress={() => openSwaps(entry)} />
         ))}
-        {without.length ? <Text style={[type.secondary, styles.footer]}>No swap to show for {orList(without)}.</Text> : null}
+        {without.length ? <Text kind="body" style={[type.secondary, styles.footer]}>No swap to show for {orList(without)}.</Text> : null}
       </>
     );
   }

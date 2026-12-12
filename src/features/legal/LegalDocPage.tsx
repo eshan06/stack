@@ -3,7 +3,7 @@
  * then each question with its one-line answer. The policy's one switch turns usage and crash
  * reports on and off, for real (src/data/telemetry.ts).
  */
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { updatedLine, type LegalDoc, type LegalSwitch } from '../../core/legal';
 import { useShareReports } from '../../data/telemetry';
@@ -12,11 +12,12 @@ import { Toggle } from '../../ui/parts';
 import { BarPage } from '../../ui/BarPage';
 import { type } from '../../ui/theme';
 import { QuestionRow, ShortVersion, topicHref } from './LegalParts';
+import { Text } from '../../ui/Text';
 
 export function LegalDocPage({ doc }: { doc: LegalDoc }) {
   return (
     <BarPage title={doc.bar} testID={`legal-${doc.id}`}>
-      <Text style={type.secondary}>{updatedLine()}</Text>
+      <Text kind="body" style={type.secondary}>{updatedLine()}</Text>
       <View style={styles.short}>
         <ShortVersion points={doc.short} />
       </View>
@@ -45,8 +46,8 @@ function SharingRow({ row, first }: { row: LegalSwitch; first: boolean }) {
   return (
     <Row first={first} height={58}>
       <View style={styles.text}>
-        <Text style={type.rowTitle}>{row.question}</Text>
-        <Text style={[type.secondary, styles.answer]}>{row.answer}</Text>
+        <Text kind="body" style={type.rowTitle}>{row.question}</Text>
+        <Text kind="body" style={[type.secondary, styles.answer]}>{row.answer}</Text>
       </View>
       <Toggle value={on} onChange={setOn} label={row.question} testID="share-reports" />
     </Row>

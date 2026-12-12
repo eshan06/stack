@@ -5,7 +5,7 @@
  */
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { REPORT_MAX_DETAILS, REPORT_REASONS, type ReportReason } from '../core/api';
 import { formatBarcode, normalizeBarcode } from '../core/barcode';
@@ -19,6 +19,7 @@ import { PressRow } from '../ui/parts';
 import { Sheet, SheetHead } from '../ui/Sheet';
 import { colors, fonts, type, unbounded } from '../ui/theme';
 import { nav } from '../ui/nav';
+import { Text, TextInput } from '../ui/Text';
 
 const REASON_TEXT: Record<ReportReason, string> = {
   'wrong-product': 'Wrong product',
@@ -44,7 +45,7 @@ function Radio({ text, on, onPress, first }: { text: string; on: boolean; onPres
       >
         {on ? <View style={styles.radioDot} /> : null}
       </View>
-      <Text style={type.rowTitle} accessibilityRole="radio" accessibilityState={{ checked: on }}>
+      <Text kind="body" style={type.rowTitle} accessibilityRole="radio" accessibilityState={{ checked: on }}>
         {text}
       </Text>
     </PressRow>
@@ -65,7 +66,7 @@ export default function ReportProblem() {
     return (
       <Sheet label="Report a problem" testID="report-sheet">
         <SheetHead title="Report a problem" />
-        <Text style={[type.body, styles.empty]}>
+        <Text kind="body" style={[type.body, styles.empty]}>
           Scan the product first. Its result has a link to report it, with the barcode filled in.
         </Text>
         <PillButton label="Back to scanning" onPress={() => nav.dismissTo('/scan')} style={styles.emptyButton} />
@@ -81,10 +82,10 @@ export default function ReportProblem() {
       <Sheet label="Report sent" testID="report-sent">
         <View style={styles.sent}>
           <TintIcon icon="check" size={52} iconSize={24} strokeWidth={2.4} />
-          <Text style={[styles.sentTitle]} accessibilityRole="header">
+          <Text kind="title" style={[styles.sentTitle]} accessibilityRole="header">
             Got it. Thanks.
           </Text>
-          <Text style={[type.body, styles.sentBody]}>
+          <Text kind="body" style={[type.body, styles.sentBody]}>
             We read every report. Fixes show up in the method&apos;s change log.
           </Text>
         </View>
@@ -128,17 +129,17 @@ export default function ReportProblem() {
             <Icon name="barcode" size={18} color={colors.muted} />
           </View>
           <View style={styles.text}>
-            <Text style={type.rowTitle} numberOfLines={1}>
+            <Text kind="body" style={type.rowTitle} lines={1}>
               {productTitle(product)}
             </Text>
-            <Text style={[type.secondary, styles.tabular]}>
+            <Text kind="body" style={[type.secondary, styles.tabular]}>
               {barcode ? formatBarcode(barcode) : product.code} · Clean {clean.score} · Gains {gains.score}
             </Text>
           </View>
         </View>
       </Card>
 
-      <Text style={[type.label, styles.section]}>WHAT&apos;S WRONG</Text>
+      <Text kind="label" style={[type.label, styles.section]}>WHAT&apos;S WRONG</Text>
       <Card style={styles.card}>
         <View accessibilityRole="radiogroup">
           {REPORT_REASONS.map((r, i) => (
@@ -147,9 +148,10 @@ export default function ReportProblem() {
         </View>
       </Card>
 
-      <Text style={[type.label, styles.section]}>TELL US MORE</Text>
+      <Text kind="label" style={[type.label, styles.section]}>TELL US MORE</Text>
       <Card style={[styles.card, styles.inputCard]}>
         <TextInput
+          kind="body"
           value={details}
           onChangeText={setDetails}
           maxLength={REPORT_MAX_DETAILS}
@@ -162,16 +164,16 @@ export default function ReportProblem() {
           accessibilityLabel="Tell us more"
           testID="report-details"
         />
-        <Text style={[type.secondary, styles.counter]}>
+        <Text kind="body" style={[type.secondary, styles.counter]}>
           {details.length} / {REPORT_MAX_DETAILS}
         </Text>
       </Card>
-      <Text style={[type.secondary, styles.privacy]}>
+      <Text kind="body" style={[type.secondary, styles.privacy]}>
         Sent with the barcode, app version and rules version. No name, no email, no account. Fixes show up in the
         method&apos;s change log.
       </Text>
       {outcome ? (
-        <Text accessibilityRole="alert" style={[type.secondary, styles.failed]}>
+        <Text kind="body" accessibilityRole="alert" style={[type.secondary, styles.failed]}>
           {FAILED[outcome]}
         </Text>
       ) : null}

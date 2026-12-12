@@ -60,6 +60,8 @@ export const fonts = {
 
 /** Unbounded's natural line height, ascent 995 plus descent 245 per 1,000 units of font size. */
 export const UNBOUNDED_NATURAL = 1.24;
+/** Manrope's line height on iOS when a style sets none: its ascender plus its descender, in ems. */
+export const MANROPE_NATURAL = 1.366;
 
 /**
  * An Unbounded text style that puts the glyphs where the designs (CSS) put them.
@@ -125,6 +127,53 @@ export const type = {
   button: { fontFamily: fonts.manrope800, fontSize: 16, color: colors.ink },
 } as const;
 
+/**
+ * The kinds of text, by how far each may grow with the system text size (Dynamic Type on iOS,
+ * font size on Android). Every Text names its kind (src/ui/Text.tsx).
+ *   score    a big number in Unbounded, 40 pt and up: the Clean score, a stats figure
+ *   display  an Unbounded headline over 24 pt: onboarding's and the paywall's statements
+ *   title    Unbounded from 15 to 24 pt, and Manrope over 16 pt: screen titles, verdicts, card heads
+ *   body     Manrope reading text: row titles, second lines, paragraphs, chips, links, fields
+ *   label    the small capitals over a section, and small print in a fixed-size badge or chart key
+ *   button   a pill's label
+ *   chart    a tick label on a drawn chart or meter, or a number in a drawn mark (a step's
+ *            circle, a day's ring): the drawing keeps its size, so its text grows only a little
+ *   tab      a tab bar or segmented switch label: it keeps its size, and a long press shows it
+ *            large (TabBar.tsx, ModeSwitch.tsx)
+ *   fixed    text inside a drawn picture that keeps its size, as an image does: the share card
+ */
+export type TextKind = 'score' | 'display' | 'title' | 'body' | 'label' | 'button' | 'chart' | 'tab' | 'fixed';
+
+/**
+ * The most each kind of text grows, as a multiple of its size here. Reading text grows to the
+ * first accessibility size and a little past; type that is already large grows least, as in
+ * Apple's own text styles, so a headline word never breaks and a score never splits its digits on
+ * the smallest phone (the iPhone SE's 335 pt between the side margins). Smaller system
+ * sizes shrink every kind but `fixed`.
+ */
+export const maxFontScale: Record<Exclude<TextKind, 'fixed'>, number> = {
+  score: 1.15,
+  display: 1.3,
+  title: 1.5,
+  body: 2,
+  label: 2,
+  button: 2,
+  chart: 1.35,
+  tab: 1,
+};
+
+/**
+ * The font scale where the accessibility text sizes start. React Native on iOS reports 1.353 for
+ * the largest standard size (xxxL) and 1.786 for the first accessibility size (AX1); this sits
+ * between them, so it catches AX1 to AX5 and nothing smaller.
+ */
+export const ACCESSIBILITY_FONT_SCALE = 1.5;
+
+/** The Text props that apply a kind's cap. */
+export function fontScaleProps(kind: TextKind): { allowFontScaling: false } | { maxFontSizeMultiplier: number } {
+  return kind === 'fixed' ? { allowFontScaling: false } : { maxFontSizeMultiplier: maxFontScale[kind] };
+}
+
 /** Layout constants from the handoff (390 by 844 frames). */
 export const layout = {
   side: 20,
@@ -134,3 +183,18 @@ export const layout = {
   /** The scanner frame: 326 by 210, 150 from the top of an 844 frame. */
   bracketBox: { width: 326, height: 210, top: 150 },
 } as const;
+
+/** The room `pillBox` leaves for iOS rounding a text's height up to whole pixels. */
+export const PILL_SLACK = 1;
+
+/**
+ * The box of a pill or chip that grows with large text but is exactly `height` tall at the default
+ * size: a minimum height, and the most vertical padding that keeps the text's line (its
+ * `lineHeight`, or Manrope's natural line), the padding and the border inside that height, with
+ * `PILL_SLACK` to spare for iOS rounding the text's height up to whole pixels. A fixed height would
+ * cut large text; padding that overflows the height would grow the pill at every size.
+ */
+export function pillBox(height: number, text: { fontSize: number; lineHeight?: number }, border = 0): { minHeight: number; paddingVertical: number } {
+  const line = text.lineHeight ?? text.fontSize * MANROPE_NATURAL;
+  return { minHeight: height, paddingVertical: Math.max(0, Math.floor((height - PILL_SLACK - line - 2 * border) / 2)) };
+}

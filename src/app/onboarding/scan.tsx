@@ -5,7 +5,7 @@
  */
 import { LinearGradient } from 'expo-linear-gradient';
 import { useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { catchLine, demoScan, DEMO_VERDICT } from '../../core/demoScan';
 import { useAppState } from '../../data/AppState';
@@ -17,6 +17,7 @@ import { Mascot } from '../../ui/Mascot';
 import { Dot, Points } from '../../ui/parts';
 import { bandColor, colors, fonts, tint, type, unbounded } from '../../ui/theme';
 import { nav } from '../../ui/nav';
+import { Text } from '../../ui/Text';
 
 export default function ScanDemo() {
   const { rules } = useAppState();
@@ -58,20 +59,20 @@ export default function ScanDemo() {
             accessibilityLabel={`Clean score ${clean.score} out of 100. ${DEMO_VERDICT[clean.band]}`}
             testID="demo-clean"
           >
-            <Text style={type.label}>CLEAN SCORE</Text>
-            <Text style={[styles.score, { color }]}>{clean.score}</Text>
-            <Text style={styles.verdict}>{DEMO_VERDICT[clean.band]}</Text>
+            <Text kind="label" style={type.label}>CLEAN SCORE</Text>
+            <Text kind="score" style={[styles.score, { color }]}>{clean.score}</Text>
+            <Text kind="title" style={styles.verdict}>{DEMO_VERDICT[clean.band]}</Text>
           </View>
         </View>
-        <Text style={[type.secondary, styles.name]}>ON Deliciously Whipped Protein Snack</Text>
+        <Text kind="body" style={[type.secondary, styles.name]}>ON Deliciously Whipped Protein Snack</Text>
         <View style={styles.gains} accessible accessibilityLabel={`Gains ${gains.score}. ${gainsLine(gains, 20)}`}>
           <TintIcon icon="dumbbell" color={bandColor[gains.band]} alpha={0.16} size={36} iconSize={18} />
           <View style={styles.text}>
-            <Text style={styles.gainsTitle}>Gains {gains.score}</Text>
-            <Text style={type.secondary}>{gainsLine(gains, 20)}</Text>
+            <Text kind="body" style={styles.gainsTitle}>Gains {gains.score}</Text>
+            <Text kind="body" style={type.secondary}>{gainsLine(gains, 20)}</Text>
           </View>
         </View>
-        <Text style={[type.label, styles.catchLabel]}>THE CATCH</Text>
+        <Text kind="label" style={[type.label, styles.catchLabel]}>THE CATCH</Text>
         <Card style={styles.catch}>
           {demo.catch.map((f, i) => {
             const c = f.standardPoints >= 10 ? colors.bad : colors.caution;
@@ -79,8 +80,8 @@ export default function ScanDemo() {
               <Row key={f.rule.id} first={i === 0}>
                 <Dot color={c} />
                 <View style={styles.text}>
-                  <Text style={type.rowTitle}>{f.rule.title}</Text>
-                  <Text style={type.secondary}>{catchLine(f)}</Text>
+                  <Text kind="body" style={type.rowTitle}>{f.rule.title}</Text>
+                  <Text kind="body" style={type.secondary}>{catchLine(f)}</Text>
                 </View>
                 <Points text={signed(-f.standardPoints)} color={c} />
               </Row>

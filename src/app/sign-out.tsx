@@ -3,7 +3,7 @@
  * A change not yet backed up is sent first, as long as that takes no more than a few seconds.
  */
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useAccount } from '../data/account/Account';
 import { PillButton, TintIcon } from '../ui/components';
@@ -11,6 +11,7 @@ import { Sheet, SheetLink } from '../ui/Sheet';
 import { colors, type, unbounded } from '../ui/theme';
 import { accountHome } from '../ui/drawnGate';
 import { nav } from '../ui/nav';
+import { Text } from '../ui/Text';
 
 export default function SignOut() {
   const { signOut } = useAccount();
@@ -25,10 +26,10 @@ export default function SignOut() {
     <Sheet label="Sign out?" testID="sign-out-sheet">
       <View style={styles.body}>
         <TintIcon icon="logout" color={colors.muted} alpha={0.16} size={52} iconSize={24} strokeWidth={2} />
-        <Text style={styles.title} accessibilityRole="header">
+        <Text kind="title" style={styles.title} accessibilityRole="header">
           Sign out?
         </Text>
-        <Text style={[type.body, styles.text]}>Your stack stays on this phone. New changes aren&apos;t backed up until you sign in again.</Text>
+        <Text kind="body" style={[type.body, styles.text]}>Your stack stays on this phone. New changes aren&apos;t backed up until you sign in again.</Text>
       </View>
       <PillButton label="Sign out" disabled={busy} onPress={() => void confirm()} style={styles.pill} testID="confirm-sign-out" />
       <SheetLink label="Stay signed in" onPress={() => nav.back()} testID="stay-signed-in" />

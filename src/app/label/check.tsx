@@ -6,7 +6,7 @@
  * phone, and the screen promises no sharing.
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Image, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View, type TextInputInstance } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View, type TextInputInstance } from 'react-native';
 import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -23,10 +23,11 @@ import { recordScan, supplementRecord } from '../../data/scanRecords';
 import { deletePhotos } from '../../features/label/photos';
 import { Card, IconButton, PillButton } from '../../ui/components';
 import { Icon } from '../../ui/Icon';
-import { colors, fonts, layout, tint, type } from '../../ui/theme';
+import { colors, fonts, layout, pillBox, tint, type } from '../../ui/theme';
 import { useLayoutHeight } from '../../ui/useLayoutHeight';
 import { TopScrim } from '../../ui/TopScrim';
 import { nav } from '../../ui/nav';
+import { Text, TextInput } from '../../ui/Text';
 
 type Field = 'name' | 'serving' | 'ingredients' | 'caffeine' | `row-${number}`;
 
@@ -34,7 +35,7 @@ function SeePhoto({ open, onPress, testID }: { open: boolean; onPress: () => voi
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={styles.seePhoto} testID={testID}>
       <Icon name="image" size={16} color={colors.muted} strokeWidth={2} />
-      <Text style={styles.seePhotoText}>{open ? 'Hide photo' : 'See photo'}</Text>
+      <Text kind="body" style={styles.seePhotoText}>{open ? 'Hide photo' : 'See photo'}</Text>
     </Pressable>
   );
 }
@@ -42,7 +43,7 @@ function SeePhoto({ open, onPress, testID }: { open: boolean; onPress: () => voi
 function Section({ label, right }: { label: string; right?: ReactNode }) {
   return (
     <View style={styles.section}>
-      <Text style={type.label}>{label}</Text>
+      <Text kind="label" style={type.label}>{label}</Text>
       {right}
     </View>
   );
@@ -71,6 +72,7 @@ function EditField({
   const input = useRef<TextInputInstance>(null);
   return (
     <TextInput
+      kind="body"
       ref={input}
       autoFocus
       defaultValue={initial}
@@ -122,8 +124,8 @@ function FieldRow({
       testID={testID}
     >
       <View style={styles.text}>
-        <Text style={unsure ? type.rowTitle : styles.fieldName}>{title}</Text>
-        {shown ? <Text style={[type.secondary, { color: colors.caution }]}>{shown}</Text> : null}
+        <Text kind="body" style={unsure ? type.rowTitle : styles.fieldName}>{title}</Text>
+        {shown ? <Text kind="body" style={[type.secondary, { color: colors.caution }]}>{shown}</Text> : null}
       </View>
       {editing ? (
         <EditField
@@ -135,7 +137,7 @@ function FieldRow({
         />
       ) : (
         <View style={[styles.valueBox, unsure && styles.valueUnsure]}>
-          <Text style={[styles.value, unsure && { color: colors.caution }]}>{value}</Text>
+          <Text kind="body" style={[styles.value, unsure && { color: colors.caution }]}>{value}</Text>
         </View>
       )}
       <Icon name="pencil" size={18} color={unsure ? colors.caution : colors.chevron} strokeWidth={2} />
@@ -238,14 +240,14 @@ export default function CheckWhatIRead() {
             testID="retake"
           >
             <Icon name="camera" size={18} strokeWidth={2.2} />
-            <Text style={styles.retakeText}>Retake</Text>
+            <Text kind="body" style={styles.retakeText}>Retake</Text>
           </Pressable>
         </View>
 
-        <Text style={[type.screenTitle, styles.title]} accessibilityRole="header">
+        <Text kind="title" style={[type.screenTitle, styles.title]} accessibilityRole="header">
           Check what I read
         </Text>
-        <Text style={[type.body, styles.lede]}>
+        <Text kind="body" style={[type.body, styles.lede]}>
           {!code
             ? 'Fix anything I got wrong. With no barcode, it stays on this phone.'
             : signedIn
@@ -276,9 +278,9 @@ export default function CheckWhatIRead() {
                   testID="field-name-input"
                 />
               ) : (
-                <Text style={type.rowTitle}>{draft.name ? supplementTitle(draft) : 'Name not read. Add it'}</Text>
+                <Text kind="body" style={type.rowTitle}>{draft.name ? supplementTitle(draft) : 'Name not read. Add it'}</Text>
               )}
-              <Text style={[type.secondary, styles.tabular]}>{barcode ? formatBarcode(barcode) : 'No barcode'}</Text>
+              <Text kind="body" style={[type.secondary, styles.tabular]}>{barcode ? formatBarcode(barcode) : 'No barcode'}</Text>
             </View>
             <Icon name="pencil" size={18} color={colors.chevron} strokeWidth={2} />
           </Pressable>
@@ -352,6 +354,7 @@ export default function CheckWhatIRead() {
           >
             {editing === 'ingredients' ? (
               <TextInput
+                kind="body"
                 autoFocus
                 multiline
                 accessibilityLabel="Ingredients"
@@ -364,12 +367,12 @@ export default function CheckWhatIRead() {
                 testID="field-ingredients-input"
               />
             ) : (
-              <Text style={[styles.ingredientsText, styles.text]}>{draft.otherIngredients ?? 'Not read. Add them'}</Text>
+              <Text kind="body" style={[styles.ingredientsText, styles.text]}>{draft.otherIngredients ?? 'Not read. Add them'}</Text>
             )}
             <Icon name="pencil" size={18} color={colors.chevron} strokeWidth={2} />
           </Pressable>
         </Card>
-        {refused ? <Text style={[type.secondary, styles.refused]}>{refused}</Text> : null}
+        {refused ? <Text kind="body" style={[type.secondary, styles.refused]}>{refused}</Text> : null}
       </Animated.ScrollView>
       {/* The top bar scrolls away here, so only the status bar needs covering. */}
       <TopScrim scrollY={scrollY} height={insets.top + 16} solid={0.7} fadeOver={24} />
@@ -398,7 +401,7 @@ function sentences(...parts: (string | null | undefined)[]): string {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  retake: { height: 36, paddingHorizontal: 14, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.10)', flexDirection: 'row', alignItems: 'center', gap: 8 },
+  retake: { ...pillBox(36, { fontSize: 14 }), paddingHorizontal: 14, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.10)', flexDirection: 'row', alignItems: 'center', gap: 8 },
   retakeText: { fontFamily: fonts.manrope800, fontSize: 14, color: colors.text },
   title: { marginTop: 20 },
   lede: { marginTop: 8 },
@@ -412,7 +415,7 @@ const styles = StyleSheet.create({
   text: { flex: 1, minWidth: 0 },
   tabular: { fontVariant: ['tabular-nums'] },
   fieldName: { fontFamily: fonts.manrope600, fontSize: 15, lineHeight: 20, color: colors.muted },
-  valueBox: { paddingHorizontal: 0, height: 32, justifyContent: 'center' },
+  valueBox: { paddingHorizontal: 0, ...pillBox(32, { fontSize: 15 }, 1.5), justifyContent: 'center' },
   valueUnsure: { paddingHorizontal: 10, borderRadius: 10, borderWidth: 1.5, borderColor: colors.caution, backgroundColor: tint(colors.caution, 0.08) },
   value: { fontFamily: fonts.manrope800, fontSize: 15, color: colors.text, fontVariant: ['tabular-nums'] },
   input: { padding: 0, color: colors.text },
