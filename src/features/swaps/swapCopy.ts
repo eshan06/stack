@@ -124,10 +124,14 @@ export function swapVerdict(swaps: Swaps, pick: Pick<ShownPick, 'clean' | 'safet
   return `${protein} ${junk}`;
 }
 
+/** "Gains 100", or "4 checks passed" for a pre-workout: the score beside Clean. */
+export function secondScoreLine(pick: Pick<ShownPick, 'gains' | 'safety'>): string {
+  return pick.gains ? `Gains ${pick.gains.score}` : `${pick.safety?.passed ?? 0} checks passed`;
+}
+
 /** "Clean 95 · Gains 100", or "Clean 95 · 4 checks passed" for a pre-workout. */
 export function scoresLine(pick: Pick<ShownPick, 'clean' | 'gains' | 'safety'>): string {
-  const second = pick.gains ? `Gains ${pick.gains.score}` : `${pick.safety?.passed ?? 0} checks passed`;
-  return `Clean ${pick.clean.yourScore} · ${second}`;
+  return `Clean ${pick.clean.yourScore} · ${secondScoreLine(pick)}`;
 }
 
 /** Under a no-price pick's name: "Dymatize · USDA, Nov 2023". */

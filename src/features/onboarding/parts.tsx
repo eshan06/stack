@@ -9,16 +9,15 @@ import Svg, { Circle } from 'react-native-svg';
 import type { Blocker, Gender, Goal, Kind, WeeklyTarget, Why, Workouts } from '../../core/onboarding';
 import { TintIcon } from '../../ui/components';
 import { Icon, type IconName } from '../../ui/Icon';
-import { Swatch, type SwatchForm } from '../../ui/Swatch';
 import { colors, fonts, tint, type } from '../../ui/theme';
 import { Text } from '../../ui/Text';
 
-export const KIND_COPY: Record<Kind, { title: string; detail: string; form: SwatchForm; seed: string }> = {
-  powder: { title: 'Protein powder', detail: 'Whey, casein or plant', form: 'tub', seed: 'gold standard whey' },
-  bar: { title: 'Protein bars', detail: 'And protein snacks', form: 'wrapper', seed: 'quest bar' },
-  shake: { title: 'Ready-to-drink shakes', detail: 'Bottles, cans and cartons', form: 'can', seed: 'slate milk' },
-  preworkout: { title: 'Pre-workout', detail: 'Caffeine, blends, banned stimulants', form: 'can', seed: 'bucked up' },
-  other: { title: 'Other supplements', detail: 'Creatine, aminos, vitamins', form: 'tub', seed: 'creatine' },
+export const KIND_COPY: Record<Kind, { title: string; detail: string }> = {
+  powder: { title: 'Protein powder', detail: 'Whey, casein or plant' },
+  bar: { title: 'Protein bars', detail: 'And protein snacks' },
+  shake: { title: 'Ready-to-drink shakes', detail: 'Bottles, cans and cartons' },
+  preworkout: { title: 'Pre-workout', detail: 'Caffeine, blends, banned stimulants' },
+  other: { title: 'Other supplements', detail: 'Creatine, aminos, vitamins' },
 };
 
 type Look = { icon: IconName; color: string; title: string; detail: string };
@@ -115,11 +114,6 @@ export const BLOCKER_COPY: Record<Blocker, { icon: IconName; title: string; deta
     answer: 'One scan, a second each.',
   },
 };
-
-export function KindSwatch({ kind }: { kind: Kind }) {
-  const k = KIND_COPY[kind];
-  return <Swatch seed={k.seed} form={k.form} size="small" />;
-}
 
 const DOTS: Record<1 | 3 | 6, [number, number][]> = {
   1: [[12, 12]],

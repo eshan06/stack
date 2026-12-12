@@ -14,7 +14,7 @@ import { keepTogether } from '../../ui/copy';
 import { Icon, type IconName } from '../../ui/Icon';
 import { Mascot } from '../../ui/Mascot';
 import { Dot } from '../../ui/parts';
-import { Swatch } from '../../ui/Swatch';
+import { CleanTile, ScoreTile } from '../../ui/ScoreTile';
 import { bandColor, colors, fonts, layout, pillBox, type, unbounded } from '../../ui/theme';
 import { bandFor } from '../../core/gains';
 import {
@@ -25,6 +25,7 @@ import {
   noPriceSourceLine,
   pickPriceLine,
   scoresLine,
+  secondScoreLine,
   shortDate,
   swapVerdict,
   yourPriceLine,
@@ -78,8 +79,8 @@ export function goToStore(view: Pick<SwapsView, 'swaps' | 'fromCode' | 'yourName
   void openStore(buyOf(view.swaps, { code: view.fromCode, name: view.yourName }, pick, Date.now()), url);
 }
 
+/** One side of the swap card: its Clean score as the picture, then the name, Gains (or checks) and price. */
 function Side({
-  seed,
   name,
   clean,
   second,
@@ -87,7 +88,6 @@ function Side({
   stacked,
   testID,
 }: {
-  seed: string;
   name: string;
   clean: number | null;
   second: string;
@@ -95,23 +95,13 @@ function Side({
   stacked: boolean;
   testID: string;
 }) {
-  const color = clean === null ? colors.muted : scoreColor(clean);
-  const good = color === colors.good;
   return (
     <View style={stacked ? styles.sideStacked : styles.side} testID={testID}>
-      <View>
-        <Swatch seed={seed} size="card" fill />
-        <View style={[styles.mark, { backgroundColor: color }]}>
-          <Icon name={good ? 'check' : 'x'} size={12} color={colors.ink} strokeWidth={3} />
-        </View>
-      </View>
+      <CleanTile clean={clean} testID={`${testID}-clean`} />
       <Text kind="body" style={styles.sideName} lines={3}>
         {name}
       </Text>
-      <Text kind="body" style={styles.sideScores}>
-        <Text kind="body" style={{ color }}>{clean === null ? 'No Clean score' : `Clean ${clean}`}</Text>
-        <Text kind="body" style={styles.sideSecond}> · {second}</Text>
-      </Text>
+      <Text kind="body" style={styles.sideSecond}>{second}</Text>
       <Text kind="body" style={styles.sidePrice}>{priceLine}</Text>
     </View>
   );
@@ -120,7 +110,7 @@ function Side({
 /** "THE SWAP": yours against the best pick, and one line on what changes. */
 export function SwapCard({ swaps, yourName, pick, onPress }: { swaps: Swaps; yourName: string; pick: ShownPick; onPress: () => void }) {
   const yours = swaps.yours;
-  const yourSecond = swaps.kind === 'food' ? `Gains ${yours.gains?.score ?? 0}` : `${yours.safety?.passed ?? 0} checks`;
+  const yourSecond = swaps.kind !== 'food' ? `${yours.safety?.passed ?? 0} checks` : yours.gains ? `Gains ${yours.gains.score}` : 'No Gains score';
   const theirSecond = pick.gains ? `Gains ${pick.gains.score}` : `${pick.safety?.passed ?? 0} checks`;
   // At the accessibility sizes two names side by side break mid-word, so yours goes above the
   // pick, with the arrow pointing down between them.
@@ -128,7 +118,7 @@ export function SwapCard({ swaps, yourName, pick, onPress }: { swaps: Swaps; you
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`The swap: ${pick.name} instead of yours. ${swapVerdict(swaps, pick)}`}
+      accessibilityLabel={`The swap: ${pick.name} instead of yours, Clean ${yours.clean?.yourScore ?? 'none'} to ${pick.clean.yourScore}. ${swapVerdict(swaps, pick)}`}
       onPress={onPress}
       testID="swap-card"
       style={({ pressed }) => [styles.swapCard, pressed && { opacity: 0.85 }]}
@@ -139,7 +129,6 @@ export function SwapCard({ swaps, yourName, pick, onPress }: { swaps: Swaps; you
       <Text kind="label" style={type.label}>THE SWAP</Text>
       <View style={big ? styles.sidesStacked : styles.sides}>
         <Side
-          seed={yours.entry?.brand ?? yourName}
           name={yourName}
           clean={yours.clean?.yourScore ?? null}
           second={yourSecond}
@@ -151,7 +140,6 @@ export function SwapCard({ swaps, yourName, pick, onPress }: { swaps: Swaps; you
           <Icon name="arrow" size={20} color={colors.muted} strokeWidth={2.2} />
         </View>
         <Side
-          seed={pick.brand || pick.name}
           name={pick.name}
           clean={pick.clean.yourScore}
           second={theirSecond}
@@ -225,7 +213,10 @@ export function PaidLinkLabel({ testID, style }: { testID?: string; style?: Styl
   );
 }
 
-/** One pick in a list: priced (price and Buy) or not (source, scores and Search). */
+/**
+ * One pick in a list: its Clean score as the picture, the name, where its price or label is from,
+ * then its price per gram of protein (priced) or Gains (no price), and Buy or Search.
+ */
 export function PickRow({
   pick,
   first,
@@ -240,7 +231,6 @@ export function PickRow({
   /** Before each test ID, for a screen stacked over another list of the same picks (See all). */
   idPrefix?: string;
 }) {
-  const color = scoreColor(pick.clean.yourScore);
   const priced = pick.priced;
   const old = priced?.age === 'old';
   const buy = buyButton(priced?.link.paid ?? false);
@@ -255,7 +245,7 @@ export function PickRow({
         onPress={onOpen}
         style={({ pressed }) => [styles.pickOpen, big && styles.pickOpenStacked, pressed && { opacity: 0.6 }]}
       >
-        <Swatch seed={pick.brand || pick.name} />
+        <ScoreTile clean={pick.clean.yourScore} />
         <View style={styles.pickText}>
           <Text kind="body" style={styles.pickName} lines={2}>
             {pick.name}
@@ -265,12 +255,9 @@ export function PickRow({
               ? `${priced.entry.store.name} · price ${old ? 'from' : 'as of'} ${shortDate(priced.entry.price.checked)}`
               : noPriceSourceLine(pick.noPrice!.candidate)}
           </Text>
-          <View style={styles.pickScores}>
-            <Dot color={color} size={8} />
-            <Text kind="body" style={styles.pickScoresText}>
-              {priced ? `Clean ${pick.clean.yourScore} · ${priced.perGram !== null ? `$${priced.perGram.toFixed(2)}/g` : pickPriceLine(priced)}` : scoresLine(pick)}
-            </Text>
-          </View>
+          <Text kind="body" style={styles.pickScores}>
+            {priced ? pickPriceLine(priced) : secondScoreLine(pick)}
+          </Text>
         </View>
       </Pressable>
       {priced ? (
@@ -442,10 +429,8 @@ const styles = StyleSheet.create({
   side: { flex: 1, minWidth: 0 },
   sidesStacked: { marginTop: 12 },
   sideStacked: { minWidth: 0 },
-  mark: { position: 'absolute', left: 8, top: 8, width: 20, height: 20, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
   sideName: { marginTop: 8, fontFamily: fonts.manrope800, fontSize: 14, lineHeight: 18, color: colors.text },
-  sideScores: { marginTop: 4, fontFamily: fonts.manrope800, fontSize: 13, lineHeight: 18, fontVariant: ['tabular-nums'] },
-  sideSecond: { color: colors.muted, fontFamily: fonts.manrope700 },
+  sideSecond: { marginTop: 4, fontFamily: fonts.manrope700, fontSize: 13, lineHeight: 18, color: colors.text, fontVariant: ['tabular-nums'] },
   sidePrice: { fontFamily: fonts.manrope600, fontSize: 12, lineHeight: 17, color: colors.muted, fontVariant: ['tabular-nums'] },
   arrow: { width: 24, height: 64, alignItems: 'center', justifyContent: 'center' },
   arrowDown: { height: 32, width: 24, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '90deg' }] },
@@ -464,8 +449,7 @@ const styles = StyleSheet.create({
   pickText: { flex: 1, minWidth: 0 },
   pickName: { fontFamily: fonts.manrope800, fontSize: 15, lineHeight: 20, color: colors.text },
   pickSub: { marginTop: 2, fontFamily: fonts.manrope600, fontSize: 12, lineHeight: 16, color: colors.muted },
-  pickScores: { marginTop: 3, flexDirection: 'row', alignItems: 'center', gap: 6 },
-  pickScoresText: { fontFamily: fonts.manrope700, fontSize: 12, lineHeight: 16, color: colors.text, fontVariant: ['tabular-nums'] },
+  pickScores: { marginTop: 3, fontFamily: fonts.manrope700, fontSize: 12, lineHeight: 16, color: colors.text, fontVariant: ['tabular-nums'] },
   pickRight: { alignItems: 'flex-end', gap: 6 },
   pickRightStacked: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: 10 },
   pickPrice: { fontFamily: fonts.manrope800, fontSize: 15, lineHeight: 20, color: colors.text, fontVariant: ['tabular-nums'] },

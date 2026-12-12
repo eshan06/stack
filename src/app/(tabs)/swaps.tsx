@@ -7,7 +7,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Icon } from '../../ui/Icon';
 import { Chevron } from '../../ui/parts';
-import { Swatch } from '../../ui/Swatch';
+import { ScoreTile } from '../../ui/ScoreTile';
 import { useTabBarSpace } from '../../ui/TabBar';
 import { colors, fonts, layout, type } from '../../ui/theme';
 import { useLog } from '../../data/LogState';
@@ -19,12 +19,11 @@ import {
   NavFade,
   PROFILE_BUTTON,
   ProductRow,
-  scoreColor,
   SectionHead,
   TabHeader,
   useHeaderTop,
 } from '../../features/stack/parts';
-import { dateLine, entryForm, formOf, modeWord, stackScoreAside } from '../../features/stack/stackCopy';
+import { dateLine, modeWord, stackScoreAside } from '../../features/stack/stackCopy';
 import { nav } from '../../ui/nav';
 import { Text } from '../../ui/Text';
 
@@ -34,12 +33,16 @@ function orList(names: readonly string[]): string {
   return `${names.slice(0, -1).join(', ')} or ${names[names.length - 1]}`;
 }
 
-/** "Clean 37 · Gains 71", "Clean 85 · 2 of 5 checks", with the price for a pick. */
+/**
+ * "Gains 71", "2 of 5 checks", with the price for a pick: the line beside the Clean score's tile.
+ * With no Clean score it says so, since the tile shows only a dash.
+ */
 function ScoreLine({ clean, rest }: { clean: number | null; rest: string[] }) {
+  const parts = clean === null ? ['No Clean score', ...rest] : rest;
+  if (parts.length === 0) return null;
   return (
     <Text kind="body" style={styles.scoreLine} lines={1}>
-      {clean !== null ? <Text kind="body" style={{ color: scoreColor(clean), fontFamily: fonts.manrope800 }}>Clean {clean}</Text> : 'No Clean score'}
-      {rest.length ? ` · ${rest.join(' · ')}` : ''}
+      {parts.join(' · ')}
     </Text>
   );
 }
@@ -76,7 +79,7 @@ function SwapCard({ entry, swap, index, onPress }: { entry: StackEntry; swap: St
         <Chevron />
       </View>
       <View style={styles.pair}>
-        <Swatch seed={entry.row.brand ?? entry.code} size="small" form={formOf(entry)} />
+        <ScoreTile clean={entry.scores?.clean ?? null} size="small" />
         <View style={styles.flex}>
           <Text kind="body" style={styles.name} lines={1}>
             {entry.title}
@@ -88,7 +91,7 @@ function SwapCard({ entry, swap, index, onPress }: { entry: StackEntry; swap: St
         <Icon name="down" size={14} color={colors.chevron} strokeWidth={2.2} />
       </View>
       <View style={styles.pair}>
-        <Swatch seed={swap.pick.entry.brand} size="small" form={entryForm(swap.pick.entry)} />
+        <ScoreTile clean={swap.scores.clean} size="small" />
         <View style={styles.flex}>
           <Text kind="body" style={styles.name} lines={1}>
             {swap.title}
@@ -135,11 +138,9 @@ export default function SwapsTab() {
             <ProductRow
               key={e.key}
               first={i === 0}
-              seed={e.row.brand ?? e.code}
-              form={formOf(e)}
               title={e.title}
               detail={modeWord(e)}
-              score={e.scores?.clean ?? null}
+              clean={e.scores?.clean ?? null}
               onPress={() => openProduct(e)}
             />
           ))}

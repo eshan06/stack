@@ -28,6 +28,7 @@ import {
   pickName,
   pickPriceLine,
   scoresLine,
+  secondScoreLine,
   servingsText,
   shortDate,
   shownNoPrice,
@@ -146,6 +147,8 @@ describe('a priced pick', () => {
     expect(first.proteinG).toBe(26);
     expect(first.noPrice).toBeNull();
     expect(scoresLine(first)).toBe(`Clean ${first.clean.yourScore} · Gains ${first.gains!.score}`);
+    // The row shows Clean as its tile, so its line gives only the second score.
+    expect(secondScoreLine(first)).toBe(`Gains ${first.gains!.score}`);
     expect(pickPriceLine(swaps.picks[0])).toBe('$0.08/g protein');
     expect(pickPriceLine(swaps.picks[1])).toBe('$0.15/g protein');
   });

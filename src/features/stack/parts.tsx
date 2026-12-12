@@ -13,7 +13,7 @@ import { IconButton, OutlinePill, PillButton } from '../../ui/components';
 import type { IconName } from '../../ui/Icon';
 import { Mascot, type MascotFace } from '../../ui/Mascot';
 import { Chevron } from '../../ui/parts';
-import { Swatch, type SwatchForm } from '../../ui/Swatch';
+import { ScoreTile } from '../../ui/ScoreTile';
 import { bandColor, colors, fonts, layout, tint, type, unbounded } from '../../ui/theme';
 import { nav } from '../../ui/nav';
 import { Text, useAccessibilityText } from '../../ui/Text';
@@ -69,16 +69,13 @@ export function TabHeader({
 }
 
 /**
- * A product in a list: its package, title over a second line, and its Clean score. The title
- * stays on one line and ends with an ellipsis, so every row is the same height.
+ * A product in a list: its Clean score as its picture, then its title over a second line. The
+ * title stays on one line and ends with an ellipsis, so every row is the same height.
  */
 export function ProductRow({
-  seed,
-  form,
+  clean,
   title,
   detail,
-  score,
-  muted,
   onPress,
   first,
   height = 58,
@@ -88,19 +85,16 @@ export function ProductRow({
   label,
   testID,
 }: {
-  seed: string;
-  form: SwatchForm;
+  /** The product's Clean score, or null when it has none. */
+  clean: number | null;
   title: string;
   detail: ReactNode;
-  score?: number | null;
-  /** A repeat scan: the score shows muted, as it does not count again. */
-  muted?: boolean;
   onPress?: () => void;
   first?: boolean;
   height?: number;
   /** A line under the second line, such as "Swapped for ...". */
   below?: ReactNode;
-  /** Replaces the score on the right. */
+  /** Something on the right, such as the row's action. */
   right?: ReactNode;
   /** The chevron after a row that opens something; off when `right` is the row's action. */
   chevron?: boolean;
@@ -116,7 +110,7 @@ export function ProductRow({
       testID={testID}
       style={({ pressed }) => [styles.row, { minHeight: height }, !first && styles.divider, pressed && { opacity: 0.6 }]}
     >
-      <Swatch seed={seed} size="small" form={form} />
+      <ScoreTile clean={clean} size="small" />
       <View style={styles.rowText}>
         <Text kind="body" style={[type.rowTitle, styles.rowTitle]} lines={1}>
           {title}
@@ -130,7 +124,7 @@ export function ProductRow({
         )}
         {below}
       </View>
-      {right ?? (score === null || score === undefined ? null : <Score value={score} color={muted ? colors.muted : undefined} />)}
+      {right}
       {onPress && chevron ? <Chevron /> : null}
     </Pressable>
   );

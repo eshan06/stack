@@ -16,7 +16,7 @@ import { countLabel, weekDelta } from '../features/home/homeModel';
 import { addedSugar, ADDED_SUGAR_DAILY_VALUE_G, labelFlags, paneRows, pullText, shortName, type PaneRow } from '../features/home/scorePane';
 import { useOpenProduct, useOpenSwaps } from '../features/stack/openProduct';
 import { ListCard, ProductRow, scoreColor, SectionHead } from '../features/stack/parts';
-import { formOf, leavesSomeOut, products, stackLine, weekEmptyLine } from '../features/stack/stackCopy';
+import { leavesSomeOut, products, stackLine, weekEmptyLine } from '../features/stack/stackCopy';
 import { PillButton } from '../ui/components';
 import { keepTogether } from '../ui/copy';
 import { Chevron, Dot } from '../ui/parts';
@@ -211,8 +211,7 @@ export default function StackScoreSheet() {
               <ProductRow
                 key={row.entry.key}
                 first={i === 0}
-                seed={row.entry.row.brand ?? row.entry.code}
-                form={formOf(row.entry)}
+                clean={row.clean}
                 title={row.entry.title}
                 detail={<PullLine row={row} />}
                 right={row.pull === null ? null : <PullBar pull={row.pull} full={fullPull} />}
@@ -248,8 +247,6 @@ function PullLine({ row }: { row: PaneRow }) {
   const up = row.pull >= 0;
   return (
     <Text kind="body" style={[type.secondary, styles.tabular]} lines={1}>
-      <Text kind="body" style={[styles.strong, { color: scoreColor(row.clean) }]}>Clean {row.clean}</Text>
-      {' · '}
       <Text kind="body" style={[styles.strong, { color: up ? colors.good : colors.bad }]}>{pullText(row.pull)}</Text> on the average
     </Text>
   );

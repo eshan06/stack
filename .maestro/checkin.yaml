@@ -58,7 +58,9 @@ name: The monthly check-in opens its month on Progress
       id: month-fix
     direction: DOWN
 - assertVisible: "Swap your Summit Whey Protein, Birthday Cake"
-- assertVisible: "Clean 42 · \\+9 to your score"
+- assertVisible: "\\+9 to your score"
+# Its Clean score is the tile, as on Home, so the line under it does not repeat it.
+- assertVisible: "Clean 42"
 - scrollUntilVisible:
     element:
       id: progress-chart
