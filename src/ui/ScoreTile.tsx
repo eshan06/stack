@@ -1,7 +1,8 @@
 /**
  * A product's Clean score where its picture goes: the number in its band's colour, on a tint of
  * that colour (good 80 and up, caution 50 to 79, bad under 50). With no Clean score it shows a
- * dash on the plain tile, as the result screen does, and never makes a number up. The tile keeps
+ * dash on the plain tile, as the result screen does, and never makes a number up; a kind nobody
+ * has scanned yet shows "?", as the stack score does before there is one. The tile keeps
  * its size at every text size, as the picture it replaces did, so its number does too; it reads
  * out as "Clean 37" or "No Clean score".
  */
@@ -14,7 +15,8 @@ import { Text } from './Text';
 /** The tile's fill: a 14% tint of the band's colour. */
 const FILL = 0.14;
 
-function look(clean: number | null, muted?: boolean) {
+function look(clean: number | null, muted?: boolean, unscanned?: boolean) {
+  if (unscanned) return { fill: colors.surface2, ink: colors.muted, text: '?', spoken: 'Not scanned yet' };
   if (clean === null) return { fill: colors.surface2, ink: colors.muted, text: '–', spoken: 'No Clean score' };
   const color = muted ? colors.muted : bandColor[bandFor(clean)];
   return { fill: tint(color, FILL), ink: color, text: String(clean), spoken: `Clean ${clean}` };
@@ -31,10 +33,23 @@ const SIZES = {
 
 export type ScoreTileSize = keyof typeof SIZES;
 
-/** A square tile for a list row. `muted` greys the number, for a score that does not count. */
-export function ScoreTile({ clean, size = 'row', muted }: { clean: number | null; size?: ScoreTileSize; muted?: boolean }) {
+/**
+ * A square tile for a list row. `muted` greys the number, for a score that does not count;
+ * `unscanned` is for a kind of product with nothing scanned yet.
+ */
+export function ScoreTile({
+  clean,
+  size = 'row',
+  muted,
+  unscanned,
+}: {
+  clean: number | null;
+  size?: ScoreTileSize;
+  muted?: boolean;
+  unscanned?: boolean;
+}) {
   const s = SIZES[size];
-  const l = look(clean, muted);
+  const l = look(clean, muted, unscanned);
   return (
     <View style={[styles.tile, { width: s.box, height: s.box, borderRadius: s.radius, backgroundColor: l.fill }]}>
       <Text

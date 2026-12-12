@@ -57,8 +57,8 @@ export default function WhatYouTake() {
         {KINDS.map((k) => (
           <PickTile
             key={k}
-            // Nothing is scanned yet, so each kind's Clean score tile is empty.
-            lead={<ScoreTile clean={null} size="small" />}
+            // Nothing is scanned yet, so no kind has a Clean score.
+            lead={<ScoreTile clean={null} unscanned size="small" />}
             title={KIND_COPY[k].title}
             detail={KIND_COPY[k].detail}
             on={kinds.includes(k)}

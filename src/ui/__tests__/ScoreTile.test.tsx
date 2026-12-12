@@ -39,6 +39,12 @@ describe('ScoreTile', () => {
     expect(tile.style.backgroundColor).toBe(colors.surface2);
   });
 
+  it('shows "?" for a kind nobody has scanned yet', async () => {
+    const { texts, tile } = await render(<ScoreTile clean={null} unscanned />);
+    expect(texts[0]).toMatchObject({ text: '?', label: 'Not scanned yet', style: { color: colors.muted } });
+    expect(tile.style.backgroundColor).toBe(colors.surface2);
+  });
+
   it('greys the number when it does not count', async () => {
     const { texts } = await render(<ScoreTile clean={92} muted />);
     expect(texts[0].style.color).toBe(colors.muted);

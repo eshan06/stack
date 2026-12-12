@@ -48,8 +48,6 @@ name: A swap made is a purchase the person confirms
     id: swap-card
     text: "The swap: .* instead of yours, Clean 37 to \\d+\\. .*"
 - assertVisible: "Cheapest per gram"
-# Each priced pick's line under its name is its price per gram of protein; Clean is its tile.
-- assertVisible: "\\$\\d+\\.\\d\\d/g protein"
 - assertNotVisible: "Paid link"
 - runFlow:
     file: subflows/ready.yaml

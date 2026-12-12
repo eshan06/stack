@@ -1,7 +1,7 @@
 /**
  * Home's "Start your stack" (approved M6 board 8): the kinds picked in onboarding, each opening
  * the scanner in the right mode and ticked once a product of that kind is in the stack. Each row
- * leads with the Clean score of the first product of its kind in the stack, empty until there is
+ * leads with the Clean score of the first product of its kind in the stack, "?" until there is
  * one. It goes away once every kind picked is in.
  */
 import { useMemo } from 'react';
@@ -54,7 +54,7 @@ export function StartList({ list, style }: { list: { kind: Kind; done: boolean; 
           <CheckRow
             key={r.kind}
             first={i === 0}
-            lead={<ScoreTile clean={r.clean} size="small" />}
+            lead={<ScoreTile clean={r.clean} unscanned={!r.done} size="small" />}
             title={KIND_COPY[r.kind].title}
             detail={r.done ? 'In your stack' : HOW[r.kind]}
             on={r.done}
